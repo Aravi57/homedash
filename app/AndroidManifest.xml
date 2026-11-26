@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.aravi.homedash"
+    android:versionCode="6"
+    android:versionName="2.3">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="29" />
+
+    <!-- No permissions: no internet, no storage, no start-on-boot.
+         Backups use Android's own file picker; reminders are re-set whenever the home screen starts. -->
+
+    <application
+        android:label="Home"
+        android:icon="@drawable/ic_launcher"
+        android:allowBackup="false"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <!-- The dashboard is a home screen: it opens when Home is pressed. -->
+        <activity
+            android:name=".DashboardActivity"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:clearTaskOnLaunch="true"
+            android:excludeFromRecents="true"
+            android:resumeWhilePausing="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Shows task reminders (only the app's own alarms can trigger it). -->
+        <receiver android:name=".Reminders" android:exported="false" />
+    </application>
+</manifest>

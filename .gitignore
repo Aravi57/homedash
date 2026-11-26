@@ -1,0 +1,12 @@
+# Signing key and its password: never publish
+*.jks
+keystore.pass
+# Build output
+build/
+*.apk
+*.apk.idsig
+# Old copies of the page kept while working
+web/index.before-*.html
+# Local tool settings
+.claude/
+.env

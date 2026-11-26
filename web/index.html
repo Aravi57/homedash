@@ -1,0 +1,3319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130b" media="(prefers-color-scheme: dark)">
+<title>HomeDash</title>
+<meta name="description" content="To-do, checklists, trips, workouts and vehicle reminders in one place.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HomeDash">
+<style>
+  /* Material 3, CSS-only (no web components): every colour, type style, shape and motion value
+     is a --md-sys-* token. Scheme generated from a warm amber seed (#F2B84B); light and dark
+     follow the phone's system setting. Layout: compact window, single column on an 8dp grid. */
+  :root {
+    /* colour roles - light */
+    --md-sys-color-primary: #7c5800;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #ffdea8;
+    --md-sys-color-on-primary-container: #271900;
+    --md-sys-color-secondary: #6d5c3f;
+    --md-sys-color-secondary-container: #f7dfbb;
+    --md-sys-color-on-secondary-container: #261904;
+    --md-sys-color-tertiary: #4b6545;
+    --md-sys-color-error: #ba1a1a;
+    --md-sys-color-on-error: #ffffff;
+    --md-sys-color-error-container: #ffdad6;
+    --md-sys-color-on-error-container: #410002;
+    --md-sys-color-surface: #fff8f2;
+    --md-sys-color-surface-container-low: #faf2e7;
+    --md-sys-color-surface-container: #f4ece1;
+    --md-sys-color-surface-container-high: #eee6db;
+    --md-sys-color-surface-container-highest: #e9e1d6;
+    --md-sys-color-on-surface: #1f1b13;
+    --md-sys-color-on-surface-variant: #4e4639;
+    --md-sys-color-outline: #807667;
+    --md-sys-color-outline-variant: #d1c5b4;
+    --md-sys-color-inverse-surface: #353027;
+    --md-sys-color-inverse-on-surface: #f8efe3;
+    --md-sys-color-inverse-primary: #f3bf5b;
+    color-scheme: light;
+
+    /* type scale (Roboto is the Android system face) */
+    --md-ref-typeface: Roboto, "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --md-sys-typescale-display-small: 400 36px/44px var(--md-ref-typeface);
+    --md-sys-typescale-headline-small: 400 24px/32px var(--md-ref-typeface);
+    --md-sys-typescale-title-large: 400 22px/28px var(--md-ref-typeface);
+    --md-sys-typescale-title-medium: 500 16px/24px var(--md-ref-typeface);
+    --md-sys-typescale-body-large: 400 16px/24px var(--md-ref-typeface);
+    --md-sys-typescale-body-medium: 400 14px/20px var(--md-ref-typeface);
+    --md-sys-typescale-label-large: 500 14px/20px var(--md-ref-typeface);
+    --md-sys-typescale-label-medium: 500 12px/16px var(--md-ref-typeface);
+
+    /* shape */
+    --md-sys-shape-corner-extra-small: 4px;
+    --md-sys-shape-corner-small: 8px;
+    --md-sys-shape-corner-medium: 12px;
+    --md-sys-shape-corner-large: 16px;
+    --md-sys-shape-corner-extra-large: 28px;
+    --md-sys-shape-corner-full: 9999px;
+
+    /* motion */
+    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-duration-short4: 200ms;
+    --md-sys-motion-duration-medium2: 300ms;
+
+    /* state layers */
+    --state-hover: 8%;
+    --state-pressed: 10%;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --md-sys-color-primary: #f3bf5b;
+      --md-sys-color-on-primary: #422c00;
+      --md-sys-color-primary-container: #5f4100;
+      --md-sys-color-on-primary-container: #ffdea8;
+      --md-sys-color-secondary: #d9c4a0;
+      --md-sys-color-secondary-container: #554430;
+      --md-sys-color-on-secondary-container: #f7dfbb;
+      --md-sys-color-tertiary: #b1cfa9;
+      --md-sys-color-error: #ffb4ab;
+      --md-sys-color-on-error: #690005;
+      --md-sys-color-error-container: #93000a;
+      --md-sys-color-on-error-container: #ffdad6;
+      --md-sys-color-surface: #16130b;
+      --md-sys-color-surface-container-low: #1f1b13;
+      --md-sys-color-surface-container: #231f17;
+      --md-sys-color-surface-container-high: #2e2921;
+      --md-sys-color-surface-container-highest: #39342b;
+      --md-sys-color-on-surface: #eae1d4;
+      --md-sys-color-on-surface-variant: #d1c5b4;
+      --md-sys-color-outline: #9a8f80;
+      --md-sys-color-outline-variant: #4e4639;
+      --md-sys-color-inverse-surface: #eae1d4;
+      --md-sys-color-inverse-on-surface: #353027;
+      --md-sys-color-inverse-primary: #7c5800;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --md-sys-color-primary: #f3bf5b;
+      --md-sys-color-on-primary: #422c00;
+      --md-sys-color-primary-container: #5f4100;
+      --md-sys-color-on-primary-container: #ffdea8;
+      --md-sys-color-secondary: #d9c4a0;
+      --md-sys-color-secondary-container: #554430;
+      --md-sys-color-on-secondary-container: #f7dfbb;
+      --md-sys-color-tertiary: #b1cfa9;
+      --md-sys-color-error: #ffb4ab;
+      --md-sys-color-on-error: #690005;
+      --md-sys-color-error-container: #93000a;
+      --md-sys-color-on-error-container: #ffdad6;
+      --md-sys-color-surface: #16130b;
+      --md-sys-color-surface-container-low: #1f1b13;
+      --md-sys-color-surface-container: #231f17;
+      --md-sys-color-surface-container-high: #2e2921;
+      --md-sys-color-surface-container-highest: #39342b;
+      --md-sys-color-on-surface: #eae1d4;
+      --md-sys-color-on-surface-variant: #d1c5b4;
+      --md-sys-color-outline: #9a8f80;
+      --md-sys-color-outline-variant: #4e4639;
+      --md-sys-color-inverse-surface: #eae1d4;
+      --md-sys-color-inverse-on-surface: #353027;
+      --md-sys-color-inverse-primary: #7c5800;
+      color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-body-large); }
+  body { overscroll-behavior: none; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; padding: 0; }
+  :focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  svg.i { width: 24px; height: 24px; fill: currentColor; flex: none; display: block; }
+  h1, h2, h3 { margin: 0; font-weight: inherit; }
+
+  /* state layer (hover / press) shared by interactive surfaces */
+  .sl { position: relative; overflow: hidden; isolation: isolate; }
+  .sl::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0;
+    transition: opacity var(--md-sys-motion-duration-short4) linear; pointer-events: none; z-index: -1; }
+  @media (hover: hover) { .sl:hover::before { opacity: var(--state-hover); } }
+  .sl:active::before { opacity: var(--state-pressed); }
+
+  /* ---------- screens ---------- */
+  .page { display: none; flex-direction: column; min-height: 100vh;
+    padding: 0 max(16px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .page.on { display: flex; animation: enter var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate); }
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+
+  /* top app bar (small) */
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 64px;
+    margin: 0 -12px 4px; padding: env(safe-area-inset-top) 4px 0; background: var(--md-sys-color-surface); }
+  .bar h1 { flex: 1; min-width: 0; font: var(--md-sys-typescale-title-large); padding-left: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hint { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); margin: 0 4px 8px; }
+
+  /* ---------- home ---------- */
+  .hero { display: flex; align-items: flex-start; gap: 8px; padding: calc(24px + env(safe-area-inset-top)) 0 24px 4px; }
+  .hero-text { flex: 1; min-width: 0; }
+  /* M3 toggle icon button: outlined when off, filled when on */
+  .toggle-btn { flex: none; width: 48px; height: 48px; margin-top: -4px; display: grid; place-items: center;
+    border-radius: var(--md-sys-shape-corner-full); position: relative; isolation: isolate; color: var(--md-sys-color-on-surface-variant); }
+  .toggle-btn::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; z-index: -1;
+    border: 1px solid var(--md-sys-color-outline); }
+  .toggle-btn[aria-pressed="true"] { color: var(--md-sys-color-on-primary); }
+  .toggle-btn[aria-pressed="true"]::after { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); }
+  .awake-note { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font: var(--md-sys-typescale-label-medium);
+    color: var(--md-sys-color-primary); }
+  .awake-note svg.i { width: 16px; height: 16px; }
+  .greet { font: var(--md-sys-typescale-title-medium); color: var(--md-sys-color-on-surface-variant); }
+  .date { font: var(--md-sys-typescale-display-small); margin-top: 4px; text-wrap: balance; }
+
+  .card { background: var(--md-sys-color-surface-container-low); border-radius: var(--md-sys-shape-corner-large); padding: 8px 0; }
+  .card.today { background: var(--md-sys-color-surface-container); }
+  .card-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 4px 16px; }
+  .card-head h2 { font: var(--md-sys-typescale-title-large); }
+  .count { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); white-space: nowrap;
+    font-variant-numeric: tabular-nums; }
+  .empty { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); padding: 12px 16px 16px; }
+
+  .label { font: var(--md-sys-typescale-title-medium); color: var(--md-sys-color-on-surface-variant); margin: 24px 4px 8px; }
+  .nav-list { display: flex; flex-direction: column; gap: 2px; border-radius: var(--md-sys-shape-corner-large); overflow: hidden; }
+  .nav-item { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 8px 16px; text-align: left;
+    background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); }
+  .nav-item .lead { width: 40px; height: 40px; border-radius: var(--md-sys-shape-corner-full); display: grid; place-items: center;
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .nav-item .txt { flex: 1; min-width: 0; }
+  .nav-item .h { display: block; font: var(--md-sys-typescale-body-large); }
+  .nav-item .s { display: block; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .nav-item > svg { color: var(--md-sys-color-on-surface-variant); }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 24px;
+    border-radius: var(--md-sys-shape-corner-full); font: var(--md-sys-typescale-label-large); }
+  .btn svg.i { width: 18px; height: 18px; }
+  .btn.filled { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .btn.tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .btn.text { color: var(--md-sys-color-primary); padding: 0 12px; }
+  .btn.compact { padding: 0 16px 0 12px; }
+  .btn:disabled { opacity: .38; cursor: default; }
+  .apps-btn { width: 100%; margin-top: 24px; min-height: 56px; border-radius: var(--md-sys-shape-corner-large); }
+
+  /* icon buttons: 40dp visual, 48dp touch target */
+  .tools { display: flex; align-items: center; gap: 0; margin-left: auto; }
+  .icon-btn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--md-sys-shape-corner-full);
+    color: var(--md-sys-color-on-surface-variant); background: transparent; position: relative; }
+  .icon-btn::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; background: var(--ib-bg, transparent); z-index: -1; }
+  .icon-btn { isolation: isolate; }
+  .icon-btn.add { --ib-bg: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .icon-btn.remove.armed { --ib-bg: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
+  .icon-btn:disabled { opacity: .38; cursor: default; }
+  .icon-btn.wide { width: auto; padding: 0 16px 0 12px; gap: 6px; display: inline-flex; align-items: center;
+    font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-on-secondary-container); --ib-bg: var(--md-sys-color-secondary-container); }
+  .icon-btn.wide::after { inset: 4px 0; }
+  .icon-btn.wide svg.i { width: 18px; height: 18px; }
+  .back { color: var(--md-sys-color-on-surface); }
+
+  /* FAB (primary action on To-do and Travel) */
+  .fab { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; gap: 12px; height: 56px; min-width: 56px; padding: 0 16px;
+    border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container); font: var(--md-sys-typescale-label-large);
+    box-shadow: 0 3px 6px rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.3); }
+  .fab.extended { padding: 0 20px 0 16px; }
+
+  /* ---------- list rows (tasks and checklist items) ---------- */
+  .list > .row + .row { border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .row { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 56px; padding: 4px 16px 4px 4px; }
+  .tick { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--md-sys-shape-corner-full);
+    color: var(--md-sys-color-on-primary); cursor: pointer; }
+  .tick .box { width: 18px; height: 18px; border-radius: 2px; border: 2px solid var(--md-sys-color-on-surface-variant);
+    display: grid; place-items: center; transition: background var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard); }
+  .tick .box svg { width: 14px; height: 14px; fill: currentColor; opacity: 0; transform: scale(.4);
+    transition: opacity var(--md-sys-motion-duration-short4), transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate); }
+  .row.done .tick .box { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); }
+  .row.done .tick .box svg { opacity: 1; transform: none; }
+  .row .t { flex: 1; min-width: 0; }
+  .row .name { text-align: left; padding: 8px 0; cursor: text; }
+  .row .t1 { font: var(--md-sys-typescale-body-large); overflow-wrap: anywhere; }
+  .row .t2 { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .row .t2.late { color: var(--md-sys-color-error); }
+  .row.done .t1 { color: var(--md-sys-color-on-surface-variant); text-decoration: line-through; }
+  .row.editing { gap: 8px; }
+
+  /* outlined text field, inline */
+  .inline-input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; font: var(--md-sys-typescale-body-large);
+    color: var(--md-sys-color-on-surface); background: transparent; border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-extra-small); outline: none; caret-color: var(--md-sys-color-primary); }
+  .inline-input:focus { border: 2px solid var(--md-sys-color-primary); padding: 0 11px; }
+  .inline-input::placeholder { color: var(--md-sys-color-on-surface-variant); }
+  .sec-input { font: var(--md-sys-typescale-title-medium); flex: 1 1 200px; }
+
+  /* date chip (assist chip) in the task editor */
+  .date-btn { position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 8px;
+    border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-small);
+    font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-on-surface); white-space: nowrap; cursor: pointer; }
+  .date-btn svg.i { width: 18px; height: 18px; color: var(--md-sys-color-primary); }
+  .date-btn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; }
+
+  /* ---------- sections ---------- */
+  .sec { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 24px 0 8px; padding-left: 4px; }
+  .sec .sec-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1 1 150px; }
+  .sec h3, .sec-title { font: var(--md-sys-typescale-title-medium); color: var(--md-sys-color-primary); text-align: left; overflow-wrap: anywhere; }
+  .sec h3.late { color: var(--md-sys-color-error); }
+  .sec h3.plain { color: var(--md-sys-color-on-surface-variant); }
+  .sec-title { padding: 12px 0; }
+  .group .sec:first-child h3 { font: var(--md-sys-typescale-title-large); }
+  .group + .group { margin-top: 16px; }
+  .subs { margin: 0 0 0 12px; padding-left: 12px; border-left: 2px solid var(--md-sys-color-outline-variant); }
+  .sec.sub { margin-top: 16px; }
+  .sec.sub .sec-title { color: var(--md-sys-color-on-surface); }
+  .card.sub { background: var(--md-sys-color-surface-container-low); }
+  .show-done { margin: 16px 0 0; }
+
+  /* ---------- apps ---------- */
+  .search { width: 100%; height: 56px; padding: 0 20px; border-radius: var(--md-sys-shape-corner-full); border: 0;
+    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-body-large); }
+  .search::placeholder { color: var(--md-sys-color-on-surface-variant); }
+  .apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px; margin-top: 24px; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; border-radius: var(--md-sys-shape-corner-medium); }
+  .app img, .app .ph { width: 52px; height: 52px; border-radius: var(--md-sys-shape-corner-large); }
+  .app .ph { display: grid; place-items: center; background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container); font: var(--md-sys-typescale-title-large); }
+  .app span { font: var(--md-sys-typescale-label-medium); text-align: center; overflow-wrap: anywhere; }
+  .note { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); margin-top: 16px; }
+
+  /* hero actions (search, settings, keep-screen-on) */
+  .hero { flex-direction: column; align-items: stretch; gap: 0; padding-top: calc(8px + env(safe-area-inset-top)); }
+  .hero-actions { display: flex; justify-content: flex-end; margin: 0 -4px 4px 0; }
+  .hero .toggle-btn { margin-top: 0; }
+
+  /* extra chips in the task editor (repeat, time) */
+  .row.editing { flex-wrap: wrap; }
+  .row.editing > .inline-input { flex: 1 1 160px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; padding: 0 0 8px 52px; }
+  .chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px;
+    border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-small);
+    font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-on-surface); white-space: nowrap; cursor: pointer; }
+  .chip.on { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: transparent; }
+  .chip svg.i { width: 18px; height: 18px; }
+  .chip input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; }
+  .meta { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; }
+  .meta svg.i { width: 14px; height: 14px; }
+
+  /* overdue + next-trip on the dashboard */
+  .card-foot { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 16px; text-align: left;
+    border-top: 1px solid var(--md-sys-color-outline-variant); font: var(--md-sys-typescale-label-large); }
+  .card-foot.late { color: var(--md-sys-color-error); }
+  .card-foot svg.i { width: 20px; height: 20px; }
+  .card-foot .grow { flex: 1; }
+  .next-trip { display: flex; align-items: center; gap: 16px; width: 100%; margin-top: 16px; padding: 16px; text-align: left;
+    border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container); }
+  .next-trip .big { display: block; font: var(--md-sys-typescale-title-large); }
+  .next-trip .small { display: block; font: var(--md-sys-typescale-body-medium); opacity: .85; }
+  .next-trip .txt { flex: 1; min-width: 0; }
+
+  /* drag to reorder */
+  .drag { flex: none; width: 40px; height: 48px; display: grid; place-items: center; cursor: grab; touch-action: none;
+    color: var(--md-sys-color-on-surface-variant); margin-right: -12px; }
+  .dragging { position: relative; z-index: 3; background: var(--md-sys-color-surface-container-highest);
+    box-shadow: 0 6px 14px rgba(0,0,0,.25); border-radius: var(--md-sys-shape-corner-medium); }
+  .sorting > * { transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard); }
+  .sorting > .dragging { transition: none; }
+  .sec .drag { margin: 0 -4px 0 -12px; }
+
+  /* trip dates */
+  .trip-dates { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 4px 8px; }
+  .countdown { font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-primary); }
+
+  /* panels (copy-from chooser, restore list, settings) */
+  .panel { background: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-corner-large); padding: 8px 0; margin: 8px 0 16px; }
+  .panel h3 { font: var(--md-sys-typescale-title-medium); padding: 8px 16px; }
+  .panel .opt { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: left; }
+  .panel .opt .txt { flex: 1; min-width: 0; }
+  .panel .opt .h { display: block; font: var(--md-sys-typescale-body-large); }
+  .panel .opt .s { display: block; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .panel .opt.armed { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+  .panel .actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px; }
+  .panel p { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); margin: 0; padding: 0 16px 8px; }
+  .segmented { display: flex; margin: 8px 16px; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-full); overflow: hidden; }
+  .segmented button { flex: 1; min-height: 40px; font: var(--md-sys-typescale-label-large); }
+  .segmented button + button { border-left: 1px solid var(--md-sys-color-outline); }
+  .segmented button[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+  /* search results */
+  .result { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: left; }
+  .result .txt { flex: 1; min-width: 0; }
+  .result .h { display: block; font: var(--md-sys-typescale-body-large); overflow-wrap: anywhere; }
+  .result .s { display: block; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .bar .search { height: 48px; flex: 1; }
+
+  /* snackbar */
+  .snackbar { position: fixed; z-index: 20; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; min-height: 48px;
+    padding: 4px 8px 4px 16px; border-radius: var(--md-sys-shape-corner-extra-small);
+    background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);
+    font: var(--md-sys-typescale-body-medium); box-shadow: 0 3px 6px rgba(0,0,0,.3);
+    transform: translateY(150%); transition: transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate); }
+  .snackbar.on { transform: none; }
+  .snackbar span { flex: 1; }
+  .snackbar .btn.text { color: var(--md-sys-color-inverse-primary); }
+  body.snack-on .fab { transform: translateY(-64px); transition: transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard); }
+
+  /* ---------- compact density: a step smaller everywhere, touch targets stay 44px ---------- */
+  :root {
+    --md-sys-typescale-display-small: 400 30px/38px var(--md-ref-typeface);
+    --md-sys-typescale-headline-small: 400 22px/28px var(--md-ref-typeface);
+    --md-sys-typescale-title-large: 500 19px/26px var(--md-ref-typeface);
+    --md-sys-typescale-title-medium: 500 15px/22px var(--md-ref-typeface);
+    --md-sys-typescale-body-large: 400 15px/22px var(--md-ref-typeface);
+    --md-sys-typescale-body-medium: 400 13px/18px var(--md-ref-typeface);
+    --md-sys-typescale-label-large: 500 13px/18px var(--md-ref-typeface);
+    --md-sys-typescale-label-medium: 500 11px/16px var(--md-ref-typeface);
+  }
+  svg.i { width: 20px; height: 20px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .icon-btn::after { inset: 5px; }
+  .toggle-btn { width: 44px; height: 44px; }
+  .toggle-btn::after { inset: 5px; }
+  .tick { width: 44px; height: 44px; }
+  .tick .box { width: 16px; height: 16px; }
+  .tick .box svg { width: 12px; height: 12px; }
+  .row { min-height: 48px; padding: 2px 12px 2px 2px; }
+  .row .name { padding: 6px 0; }
+  .drag { width: 32px; height: 44px; }
+  .drag svg.i { width: 18px; height: 18px; }
+  .card { padding: 4px 0; border-radius: var(--md-sys-shape-corner-medium); }
+  .card-head { padding: 6px 6px 2px 14px; }
+  .empty { padding: 10px 14px 12px; }
+  .hero { padding-bottom: 16px; }
+  .hero-actions { margin-bottom: 0; }
+  .label { margin: 20px 4px 6px; }
+  .nav-item { min-height: 60px; gap: 14px; padding: 6px 14px; }
+  .nav-item .lead { width: 34px; height: 34px; }
+  .nav-item .lead svg.i { width: 18px; height: 18px; }
+  .apps-btn { min-height: 48px; margin-top: 20px; }
+  .bar { min-height: 56px; }
+  .sec { margin: 18px 0 6px; }
+  .sec-title { padding: 8px 0; }
+  .sec.sub { margin-top: 12px; }
+  .icon-btn.wide { font: var(--md-sys-typescale-label-large); padding: 0 12px 0 10px; }
+  .icon-btn.wide svg.i { width: 16px; height: 16px; }
+  .fab { height: 48px; min-width: 48px; padding: 0 14px; border-radius: var(--md-sys-shape-corner-medium); }
+  .fab.extended { padding: 0 16px 0 12px; }
+  .inline-input { height: 42px; padding: 0 10px; }
+  .inline-input:focus { padding: 0 9px; }
+  .chips { gap: 6px; padding: 0 0 8px 46px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { height: 30px; padding: 0 10px 0 6px; gap: 4px; flex: none; }
+  .chip svg.i { width: 16px; height: 16px; }
+  .chip.chip-icon { width: 30px; padding: 0; justify-content: center; }
+  .date-btn.chip { border-radius: var(--md-sys-shape-corner-small); }
+  .row.editing > .inline-input { flex: 1 1 0; min-width: 0; max-width: none; }
+  .row.editing > .chips { flex: 0 0 100%; }
+  .next-trip { padding: 12px 14px; margin-top: 12px; }
+  .card-foot { padding: 10px 14px; }
+  .search { height: 48px; }
+  .app img, .app .ph { width: 46px; height: 46px; }
+  .panel .opt, .result { min-height: 48px; }
+  .segmented button { min-height: 36px; }
+  .meta svg.i { width: 13px; height: 13px; }
+
+  /* ---------- home list tiles ---------- */
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px 8px;
+    border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); }
+  .tile-ic, .tile > svg.i { width: 44px; height: 44px; padding: 11px; border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); box-sizing: border-box; }
+  .tile-l { font: var(--md-sys-typescale-label-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--md-sys-color-on-surface); text-align: center; }
+  .tile .badge { position: absolute; top: 6px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+    background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font: var(--md-sys-typescale-label-medium);
+    line-height: 18px; text-align: center; }
+
+  /* ---------- workouts ---------- */
+  .people { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; align-items: center; }
+  .people .person-input { height: 32px; flex: 0 1 180px; font: var(--md-sys-typescale-label-large); }
+  .form-row { padding: 0 16px 8px; display: flex; }
+  .form-row .inline-input { flex: 1; }
+  .week { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-corner-medium); padding: 12px 14px; min-width: 0; }
+  .stat-h { display: flex; align-items: center; gap: 6px; font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .stat-h svg.i { width: 16px; height: 16px; color: var(--md-sys-color-primary); }
+  .stat-big { font: var(--md-sys-typescale-headline-small); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .stat-s { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .log-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 4px; }
+  .log-btns .btn { min-height: 44px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; padding: 4px 16px 0; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field span { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .field.wide { grid-column: 1 / -1; }
+  .field .inline-input { width: 100%; }
+  .form-err { color: var(--md-sys-color-error) !important; min-height: 0; padding: 4px 16px 0 !important; }
+  .form-err:empty { display: none; }
+  .actions { justify-content: flex-end; }
+  .btn.danger { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
+  .row.work { text-align: left; gap: 12px; padding-left: 12px; }
+  .work-ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .work-ic svg.i { width: 18px; height: 18px; }
+  .work-ic.strength { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+
+  /* ---------- AI ---------- */
+  .qa { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 0 4px 0 12px; border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-high); }
+  .qa > svg.i { width: 20px; height: 20px; color: var(--md-sys-color-primary); flex: none; }
+  .qa .qa-input { background: transparent; border: 0; height: 44px; padding: 0 4px; }
+  .qa .qa-input:focus { outline: none; box-shadow: none; }
+  .qa.busy > svg.i { animation: qa-pulse 1s ease-in-out infinite alternate; }
+  @keyframes qa-pulse { from { opacity: .35; } to { opacity: 1; } }
+  .qa-msg { margin: -6px 12px 12px; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .key-row { display: flex; gap: 6px; align-items: center; }
+  .key-row .inline-input { flex: 1; min-width: 0; }
+  select.inline-input { appearance: auto; }
+  .ai-panel .segmented { margin: 4px 16px 8px; }
+  .ai-panel .field input[hidden] { display: none !important; }
+  .ai-panel .field > .inline-input { margin-top: 6px; }
+  .ai-status { flex: 1; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); align-self: center; }
+  .ai-btn { margin: 0 0 8px; }
+  .trip-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ai-btn svg.i { width: 18px; height: 18px; }
+
+  /* ---------- vehicles ---------- */
+  .tile { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 8px 6px; }
+  .tile-ic, .tile > svg.i { width: 32px; height: 32px; padding: 7px; flex: none; }
+  .tile-l { text-align: left; }
+  .tile .badge { top: 2px; left: 28px; right: auto; transform: none; min-width: 16px; height: 16px; line-height: 16px; padding: 0 4px; font-size: 10px; }
+  .veh-alert { display: block; width: 100%; margin-top: 12px; padding: 12px 14px; text-align: left; border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+  .va-head { display: flex; align-items: center; gap: 8px; font: var(--md-sys-typescale-title-medium); margin-bottom: 6px; }
+  .va-head svg.i, .va-row svg.i { width: 18px; height: 18px; flex: none; }
+  .va-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font: var(--md-sys-typescale-body-medium); }
+  .va-row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .va-row.bad .va-when { font-weight: 600; }
+  .va-when { flex: none; opacity: .9; }
+  .va-more { font: var(--md-sys-typescale-label-medium); opacity: .8; margin-top: 4px; }
+  .row.veh-row { gap: 12px; padding-left: 12px; text-align: left; width: 100%; }
+  .row.veh-row .t { flex: 1; min-width: 0; }
+  .row.veh-row .inline-input { flex: 1; }
+  .row.veh-row.small { min-height: 44px; }
+  .work-ic.bad { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+  .work-ic.soon { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  .work-ic.none { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); }
+  .pill { flex: none; padding: 2px 8px; border-radius: 10px; font: var(--md-sys-typescale-label-medium); }
+  .pill.bad { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
+  .pill.soon { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  .card.list .actions { padding: 0 8px 8px; }
+  .card.hist { margin-top: 8px; }
+  .add-docs { margin-top: 8px; }
+  .vform .segmented { margin: 4px 16px 8px; }
+  .vform .segmented svg.i { width: 18px; height: 18px; margin-right: 6px; }
+  .chip svg.i { width: 18px; height: 18px; }
+
+  /* ---------- sync & home layout ---------- */
+  .home-off { display: none !important; }
+  .sync-status { font: var(--md-sys-typescale-label-large) !important; color: var(--md-sys-color-primary) !important; }
+  .sync-status.err { color: var(--md-sys-color-error) !important; }
+  .code-row { display: flex; align-items: center; gap: 4px; margin: 4px 16px 4px; padding: 6px 6px 6px 14px;
+    border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-highest); }
+  .code-row .code { flex: 1; font: 600 15px/1.4 ui-monospace, "Roboto Mono", monospace; letter-spacing: .5px; word-break: break-all; }
+  .sync-panel .actions { flex-wrap: wrap; }
+  .home-sub { margin: 8px 16px 2px; font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-on-surface-variant); }
+  .home-row { gap: 8px; padding: 0 8px; min-height: 44px; }
+  .home-row .t { flex: 1; }
+  .home-row.off .t { opacity: .5; text-decoration: line-through; }
+
+  /* Wide screens (website on a PC or iPad): keep one comfortable column in the middle. */
+  @media (min-width: 760px) {
+    .page { max-width: 680px; margin: 0 auto; }
+    .fab { right: max(16px, calc((100vw - 680px) / 2 + 16px)); }
+    .snackbar { left: 16px; right: 16px; max-width: 648px; margin: 0 auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Dashboard (home screen) -->
+<section class="page on" id="p-home" aria-label="Home">
+  <header class="hero">
+    <div class="hero-actions">
+      <button class="icon-btn sl" data-go="search" type="button" aria-label="Search" title="Search"><span data-icon="search"></span></button>
+      <button class="icon-btn sl" data-go="settings" type="button" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
+      <button class="toggle-btn sl" id="awake-btn" type="button" aria-pressed="false"
+        aria-label="Keep screen on" title="Keep screen on"><span data-icon="bulb"></span></button>
+    </div>
+    <div class="hero-text">
+      <div class="greet" id="greet"></div>
+      <h1 class="date" id="date"></h1>
+      <div class="awake-note" id="awake-note" hidden><span data-icon="bulb"></span>Screen stays on</div>
+    </div>
+  </header>
+  <div id="quick-add" data-home="quick" hidden></div>
+  <div class="card today" data-home="today">
+    <div class="card-head">
+      <div class="sec-name"><h2>Today</h2><span class="count" id="today-count"></span></div>
+      <div class="tools" id="home-tools"></div>
+    </div>
+    <div class="list" id="today-list"></div>
+    <div id="today-foot"></div>
+  </div>
+  <div id="next-trip" data-home="trip"></div>
+  <div id="veh-alerts" data-home="vehicles"></div>
+  <div data-home="lists">
+  <h2 class="label">Lists</h2>
+  <nav class="tiles" aria-label="Lists">
+    <button class="tile sl" data-go="todo"><span class="tile-ic" data-icon="checklist"></span><span class="tile-l">To-do</span><span class="badge" id="nav-todo"></span></button>
+    <button class="tile sl" data-go="poy"><span class="tile-ic" data-icon="car"></span><span class="tile-l">Poy</span><span class="badge" id="nav-poy"></span></button>
+    <button class="tile sl" data-go="travel"><span class="tile-ic" data-icon="flight"></span><span class="tile-l">Travel</span><span class="badge" id="nav-travel"></span></button>
+    <button class="tile sl" data-go="trips"><span class="tile-ic" data-icon="map"></span><span class="tile-l">Trips</span><span class="badge" id="nav-trips"></span></button>
+    <button class="tile sl" data-go="vehicles"><span class="tile-ic" data-icon="car"></span><span class="tile-l">Vehicles</span><span class="badge" id="nav-vehicles"></span></button>
+    <button class="tile sl" data-go="workouts"><span class="tile-ic" data-icon="dumbbell"></span><span class="tile-l">Workouts</span><span class="badge" id="nav-workouts"></span></button>
+  </nav>
+  </div>
+  <button class="btn tonal apps-btn sl" data-go="apps" data-home="apps"><span data-icon="apps"></span>Apps</button>
+</section>
+
+<!-- To-do list -->
+<section class="page" id="p-todo" aria-label="To-do list">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>To-do</h1>
+    <div class="tools" id="todo-tools"></div></header>
+  <div id="todo-body"></div>
+  <button class="fab sl" id="todo-fab" aria-label="Add a task"><span data-icon="add"></span></button>
+</section>
+
+<!-- Poy checklists -->
+<section class="page" id="p-poy" aria-label="Poy checklists">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Poy checklists</h1>
+    <div class="tools"><button class="icon-btn sl" id="poy-reset" type="button" aria-label="Uncheck everything in Poy" title="Uncheck everything"><span data-icon="uncheck"></span></button>
+    <button class="icon-btn sl" id="poy-share" type="button" aria-label="Share Poy lists" title="Share"><span data-icon="share"></span></button></div></header>
+  <div id="poy-body"></div>
+</section>
+
+<!-- Travel essentials -->
+<section class="page" id="p-travel" aria-label="Travel essentials">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Travel essentials</h1></header>
+  <div id="travel-body"></div>
+  <button class="fab extended sl" id="travel-add-section" aria-label="Add a section"><span data-icon="folder"></span>Section</button>
+</section>
+
+<!-- Trip planner: list of trips -->
+<section class="page" id="p-trips" aria-label="Trip planner">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Trip planner</h1>
+    <div class="tools" id="trips-tools"></div></header>
+  <div id="trips-body"></div>
+  <button class="fab extended sl" id="trips-fab" aria-label="Add a trip"><span data-icon="add"></span>Trip</button>
+</section>
+
+<!-- One trip: its own sections and entries -->
+<section class="page" id="p-trip" aria-label="Trip">
+  <header class="bar"><button class="icon-btn back sl" id="trip-back" aria-label="Back to trips"><span data-icon="back"></span></button><h1 id="trip-title">Trip</h1>
+    <div class="tools"><button class="icon-btn sl" id="trip-copy" type="button" aria-label="Copy lists into this trip" title="Copy lists"><span data-icon="copy"></span></button>
+    <button class="icon-btn sl" id="trip-share" type="button" aria-label="Share this trip" title="Share"><span data-icon="share"></span></button></div></header>
+  <div class="trip-dates" id="trip-dates"></div>
+  <div id="trip-copy-panel"></div>
+  <div id="trip-ai"></div>
+  <div id="trip-body"></div>
+  <button class="fab extended sl" id="trip-add-section" aria-label="Add a section"><span data-icon="folder"></span>Section</button>
+</section>
+
+<!-- Workout logger -->
+<section class="page" id="p-workouts" aria-label="Workouts">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Workouts</h1>
+    <div class="tools"><button class="icon-btn sl" id="work-edit" type="button" aria-label="Edit person" title="Edit person"><span data-icon="edit"></span></button></div></header>
+  <div id="work-body"></div>
+</section>
+
+<!-- Vehicles -->
+<section class="page" id="p-vehicles" aria-label="Vehicles">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Vehicles</h1>
+    <div class="tools"><button class="icon-btn sl" id="veh-edit" type="button" aria-label="Edit vehicle" title="Edit vehicle"><span data-icon="edit"></span></button></div></header>
+  <div id="veh-body"></div>
+</section>
+
+<!-- Settings -->
+<section class="page" id="p-settings" aria-label="Settings">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Settings</h1></header>
+  <div id="settings-body"></div>
+  <input type="file" id="restore-file" accept=".json,application/json" hidden>
+</section>
+
+<!-- Search -->
+<section class="page" id="p-search" aria-label="Search">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button>
+    <input class="search" id="search-input" type="search" placeholder="Search everything" aria-label="Search everything"></header>
+  <div id="search-body"></div>
+</section>
+
+<!-- Apps -->
+<section class="page" id="p-apps" aria-label="Apps">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Apps</h1></header>
+  <input class="search" id="app-search" type="search" placeholder="Search apps" aria-label="Search apps">
+  <div class="apps" id="apps"></div>
+  <p class="note" id="apps-note"></p>
+</section>
+
+<div class="snackbar" id="snackbar" role="status" aria-live="polite"><span id="snack-text"></span>
+  <button class="btn text sl" id="snack-undo" type="button">Undo</button></div>
+
+<script>
+(() => {
+  // ------------------------------------------------------------------ storage
+  // Everything lives on the device (localStorage inside the app). In the final APK the
+  // Android wrapper may also hand over tasks from the old native version once.
+  const KEY = "homedash.v1";
+  const blank = () => ({ tasks: [], lists: { to: [], from: [] }, nextId: 1 });
+  let db = load();
+  function load() {
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.tasks) return d; } catch {}
+    return blank();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} try { syncReminders(); } catch {} try { syncChanged(); } catch {} }
+  const newId = () => { try { return syncId(); } catch { return db.nextId++; } };
+
+  // One-time import from the old native app (only present inside the APK).
+  try {
+    if (window.Android && Android.legacyData && !db.imported) {
+      const old = JSON.parse(Android.legacyData() || "null");
+      if (old) {
+        for (const t of old.tasks || []) db.tasks.push({ id: newId(), title: t.title, due: t.due, done: !!t.done, created: t.created || Date.now() });
+        for (const i of old.items || []) (db.lists[i.list] ||= []).push({ id: newId(), title: i.title, checked: !!i.checked, created: i.created || Date.now() });
+      }
+      db.imported = true; save();
+    }
+  } catch {}
+
+  // Poy: two fixed groups (To Poy, From Poy), each with its own items and custom sections.
+  // Older versions stored them as db.lists {to, from} or as db.poy sections; keep every item.
+  try {
+    if (!db.poyGroups) {
+      const old = db.lists || {}, prev = db.poy || [];
+      const named = n => prev.find(x => x.name === n);
+      const extra = prev.filter(x => x.name !== "To Poy" && x.name !== "From Poy");
+      db.poyGroups = [
+        { key: "to", name: "To Poy", items: (named("To Poy") || {}).items || old.to || [], sections: extra },
+        { key: "from", name: "From Poy", items: (named("From Poy") || {}).items || old.from || [], sections: [] },
+      ];
+      delete db.lists; delete db.poy;
+      save();
+    }
+  } catch {}
+
+
+
+  // ------------------------------------------------------------------ dates
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => iso(new Date());
+  const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+  function friendly(day) {
+    const [y, m, d] = day.split("-").map(Number);
+    const a = new Date(y, m - 1, d), t = new Date(); t.setHours(0, 0, 0, 0);
+    const diff = Math.round((a - t) / 86400000);
+    if (diff === 0) return "Today";
+    if (diff === 1) return "Tomorrow";
+    if (diff === -1) return "Yesterday";
+    return a.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  }
+
+  // ------------------------------------------------------------------ helpers
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  // ------------------------------------------------------------------ icons (Material icons, 24px)
+  const ICON = {
+    add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+    back: "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
+    check: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+    delete: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+    close: "M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+    uncheck: "M1.79 12l5.58 5.59L5.96 19 .37 13.41 1.79 12zm.45-7.78L12.9 14.89l-1.28 1.28L7.44 12l-1.41 1.41L11.62 19l2.69-2.69 4.89 4.89 1.41-1.41L3.65 2.81 2.24 4.22zm14.9 9.27L23.62 7 22.2 5.59l-6.48 6.48 1.42 1.42zM17.96 7l-1.41-1.41-3.65 3.66 1.41 1.41L17.96 7z",
+    event: "M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z",
+    apps: "M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z",
+    checklist: "M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z",
+    car: "M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z",
+    flight: "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z",
+    folder: "M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z",
+    chevron: "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+    map: "M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z",
+    edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+    restore: "M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z",
+    repeat: "M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z",
+    alarm: "M22 5.72l-4.6-3.86-1.29 1.53 4.6 3.86L22 5.72zM7.88 3.39L6.6 1.86 2 5.71l1.29 1.53 4.59-3.85zM12.5 8H11v6l4.75 2.85.75-1.23-4-2.37V8zM12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 0-18zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z",
+    drag: "M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
+    search: "M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+    settings: "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z",
+    share: "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z",
+    sparkle: "M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z",
+    send: "M2.01 21L23 12 2.01 3 2 10l15 2-15 2z",
+    eye: "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z",
+    eyeOff: "M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z",
+    bike: "M20 11c-.18 0-.36.03-.53.05L17.41 9H20V6l-3.72 1.86L13.41 5H9v2h3.59l2 2H11l-4 2-2-2H0v2h4c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4l2 2h3l3.49-6.1 1.01 1.01c-.91.73-1.5 1.84-1.5 3.09 0 2.21 1.79 4 4 4s4-1.79 4-4-1.79-4-4-4zM4 17c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm16 0c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z",
+    wrench: "M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z",
+    doc: "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z",
+    speed: "M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z",
+    badge: "M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM9 12c.83 0 1.5.67 1.5 1.5S9.83 15 9 15s-1.5-.67-1.5-1.5S8.17 12 9 12zm3 6H6v-.75c0-1 2-1.5 3-1.5s3 .5 3 1.5V18zm1-9h-2V4h2v5zm5 7.5h-4V15h4v1.5zm0-3h-4V12h4v1.5z",
+    warning: "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
+    walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
+    dumbbell: "M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z",
+    personAdd: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+    copy: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+    bulb: "M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z",
+  };
+  function svg(name) {
+    const ns = "http://www.w3.org/2000/svg";
+    const e = document.createElementNS(ns, "svg");
+    e.setAttribute("viewBox", "0 0 24 24"); e.setAttribute("class", "i"); e.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(ns, "path"); path.setAttribute("d", ICON[name]); e.append(path);
+    return e;
+  }
+  document.querySelectorAll("[data-icon]").forEach(n => n.replaceWith(svg(n.dataset.icon)));
+  // M3 checkbox: 18dp box inside a 48dp touch target.
+  function tickBtn(checked, label) {
+    const b = el("button", "tick sl");
+    b.type = "button";
+    b.setAttribute("role", "checkbox");
+    b.setAttribute("aria-checked", checked);
+    if (label) b.setAttribute("aria-label", label);
+    const box = el("span", "box"); box.append(svg("check")); b.append(box);
+    return b;
+  }
+  function tickMark(checked) { const s = el("span", "tick"); const box = el("span", "box"); box.append(svg("check")); s.append(box); return s; }
+
+  // Undo snackbar for deletes.
+  let snackTimer = null, undoState = null;
+  function snackbar(text, before) {
+    undoState = before;
+    $("snack-text").textContent = text;
+    $("snackbar").classList.add("on"); document.body.classList.add("snack-on");
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(hideSnack, 5000);
+  }
+  function hideSnack() { $("snackbar").classList.remove("on"); document.body.classList.remove("snack-on"); undoState = null; }
+  $("snack-undo").addEventListener("click", () => {
+    if (undoState) { db = JSON.parse(undoState); save(); render(); }
+    hideSnack();
+  });
+  const snapshot = () => JSON.stringify(db);
+
+  // Task: the circle ticks it, tapping the name edits it in place.
+  let taskEdit = null, taskAdd = null;   // id being edited / where a new task is being typed ("home" | "todo")
+  function taskRow(t, showDate) {
+    const r = el("div", "row" + (t.done ? " done" : ""));
+    const box = tickBtn(t.done, (t.done ? "Untick " : "Tick ") + t.title);
+    box.addEventListener("click", () => completeTask(t));
+    const name = el("button", "t name");
+    name.type = "button";
+    name.setAttribute("aria-label", "Edit " + t.title);
+    name.append(el("div", "t1", t.title));
+    const meta = taskMeta(t);
+    if (showDate || meta.length) {
+      const late = !t.done && t.due < today();
+      const line = el("div", "t2" + (late ? " late" : ""));
+      if (showDate) line.append(document.createTextNode(friendly(t.due) + (late ? " · overdue" : "") + (meta.length ? " · " : "")));
+      line.append(...meta);
+      name.append(line);
+    }
+    name.addEventListener("click", () => { taskEdit = t.id; taskAdd = null; render(); });
+    r.dataset.sort = "";
+    r.append(box, name, dragHandle(t.title));
+    return r;
+  }
+
+  // Inline task entry: text box plus a 📅 button to change the day (defaults to today).
+  // Enter saves (and on a new task opens the next empty row); tapping away saves; empty text cancels.
+  function taskInputRow(t, place) {
+    let day = t ? t.due : today();
+    const r = el("div", "row editing");
+    r.append(tickMark(t && t.done));
+    const input = el("input", "inline-input");
+    input.type = "text";
+    input.placeholder = t ? "Task" : "New task";
+    input.setAttribute("aria-label", t ? "Edit task" : "New task");
+    input.enterKeyHint = t ? "done" : "next";
+    input.value = t ? t.title : "";
+    const dateBtn = el("label", "date-btn");
+    const dateText = el("span", null, friendly(day));
+    const picker = el("input");
+    picker.type = "date";
+    picker.value = day;
+    picker.setAttribute("aria-label", "Change date");
+    dateBtn.append(svg("event"), dateText, picker);
+    dateBtn.addEventListener("pointerdown", () => { keepOpen = true; });
+    dateBtn.addEventListener("click", () => { try { picker.showPicker(); } catch {} });
+    picker.addEventListener("change", () => {
+      if (picker.value) { day = picker.value; dateText.textContent = friendly(day); }
+      keepOpen = false; input.focus();
+    });
+    let finished = false, keepOpen = false;
+    // Repeat chip cycles None → Daily → Weekly → Monthly; time chip sets a reminder.
+    let repeat = (t && t.repeat) || "none", remind = (t && t.remind) || "";
+    const chips = el("div", "chips");
+    const rep = el("button", "chip sl" + (repeat !== "none" ? " on" : "")); rep.type = "button";
+    const repText = el("span", null, REPEAT_LABEL[repeat]);
+    rep.append(svg("repeat"), repText);
+    rep.setAttribute("aria-label", "Repeat: " + REPEAT_LABEL[repeat]);
+    rep.addEventListener("pointerdown", () => { keepOpen = true; });
+    rep.addEventListener("click", () => {
+      repeat = REPEATS[(REPEATS.indexOf(repeat) + 1) % REPEATS.length];
+      repText.textContent = REPEAT_LABEL[repeat]; rep.classList.toggle("on", repeat !== "none");
+      rep.setAttribute("aria-label", "Repeat: " + REPEAT_LABEL[repeat]);
+      keepOpen = false; input.focus();
+    });
+    const tm = el("label", "chip" + (remind ? " on" : ""));
+    const tmText = el("span", null, remind ? fmtTime(remind) : "Remind");
+    const tmPick = el("input"); tmPick.type = "time"; tmPick.value = remind; tmPick.setAttribute("aria-label", "Reminder time");
+    tm.append(svg("alarm"), tmText, tmPick);
+    tm.addEventListener("pointerdown", () => { keepOpen = true; });
+    tm.addEventListener("click", () => { try { tmPick.showPicker(); } catch {} });
+    tmPick.addEventListener("change", () => {
+      remind = tmPick.value || ""; tmText.textContent = remind ? fmtTime(remind) : "Remind";
+      tm.classList.toggle("on", !!remind); keepOpen = false; input.focus();
+    });
+    const clr = el("button", "chip sl", "No reminder"); clr.type = "button"; clr.hidden = !remind;
+    clr.addEventListener("pointerdown", () => { keepOpen = true; });
+    clr.addEventListener("click", () => { remind = ""; tmPick.value = ""; tmText.textContent = "Remind"; tm.classList.remove("on"); clr.hidden = true; keepOpen = false; input.focus(); });
+    tmPick.addEventListener("change", () => { clr.hidden = !remind; });
+    // Date, repeat and remind sit together on one line under the text box.
+    dateBtn.classList.add("chip");
+    clr.textContent = ""; clr.append(svg("close")); clr.classList.add("chip-icon");
+    clr.setAttribute("aria-label", "Remove reminder"); clr.title = "Remove reminder";
+    chips.append(dateBtn, rep, tm, clr);
+    // Delete (existing tasks only). For a repeating task it removes the whole series,
+    // including the next occurrence that ticking already created.
+    if (t) {
+      const series = t.repeat && t.repeat !== "none";
+      const del = el("button", "chip sl chip-icon chip-del"); del.type = "button";
+      del.append(svg("delete"));
+      del.setAttribute("aria-label", series ? "Delete this repeating task" : "Delete task");
+      del.title = series ? "Delete repeating task" : "Delete task";
+      del.addEventListener("pointerdown", () => { keepOpen = true; });
+      del.addEventListener("click", () => {
+        finished = true;
+        const before = snapshot();
+        const sid = t.series || t.id;
+        const inSeries = x => x.id === t.id || (series &&
+          (x.series === sid || x.id === sid || (!x.series && x.title === t.title && x.repeat === t.repeat)));
+        const n = db.tasks.filter(inSeries).length;
+        db.tasks = db.tasks.filter(x => !inSeries(x));
+        taskEdit = null; save(); render();
+        snackbar(series ? "Repeating task deleted" + (n > 1 ? ` (${n})` : "") : "Task deleted", before);
+      });
+      chips.append(del);
+    }
+    const finish = keepAdding => {
+      if (finished) return;
+      finished = true;
+      const text = input.value.trim();
+      if (t) {
+        if (text) { t.title = text; t.due = day; t.repeat = repeat; t.remind = remind; }
+        taskEdit = null;
+      } else {
+        if (text) db.tasks.push({ id: newId(), title: text, due: day, done: false, created: Date.now(), repeat, remind });
+        taskAdd = keepAdding && text ? place : null;
+      }
+      save(); render();
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") { input.value = t ? t.title : ""; finish(false); }
+    });
+    // Leaving the row saves, unless focus moved to the date button inside it.
+    input.addEventListener("blur", () => setTimeout(() => {
+      if (!keepOpen && !r.contains(document.activeElement)) finish(false);
+    }, 150));
+    r.append(input, chips);
+    return r;
+  }
+
+  // Small icon tools shared by Today (home) and the To-do page.
+  function taskTools(container, scope, place, noAdd) {
+    container.innerHTML = "";
+    const ticked = scope().filter(t => t.done).length;
+    const add = iconBtn("add", "Add a task", "add");
+    add.addEventListener("click", () => { taskAdd = place; taskEdit = null; render(); });
+    const reset = iconBtn("uncheck", "Untick all", "");
+    reset.disabled = ticked === 0;
+    reset.addEventListener("click", () => { scope().forEach(t => t.done = false); save(); render(); });
+    const del = iconBtn("delete", "Delete ticked tasks", "del");
+    del.disabled = ticked === 0;
+    del.addEventListener("click", () => {
+      const before = snapshot();
+      const gone = new Set(scope().filter(t => t.done).map(t => t.id));
+      db.tasks = db.tasks.filter(t => !gone.has(t.id));
+      save(); render();
+      snackbar(`${gone.size} task${gone.size > 1 ? "s" : ""} deleted`, before);
+    });
+    container.append(...(noAdd ? [] : [add]), reset, del);
+  }
+
+  function focusInline() {
+    const i = document.querySelector(".page.on .inline-input");
+    if (i && document.activeElement !== i) { i.focus(); i.select(); }
+  }
+
+  // Poy item: the checkbox ticks it, tapping the name edits it in place.
+  function itemRow(list, it) {
+    const r = el("div", "row" + (it.checked ? " done" : ""));
+    const box = tickBtn(it.checked, (it.checked ? "Untick " : "Tick ") + it.title);
+    box.addEventListener("click", () => { it.checked = !it.checked; save(); render(); });
+    const name = el("button", "t name");
+    name.type = "button";
+    name.setAttribute("aria-label", "Edit " + it.title);
+    name.append(el("div", "t1", it.title));
+    name.addEventListener("click", () => { editing = it.id; addingTo = null; render(); });
+    r.dataset.sort = "";
+    r.append(box, name, dragHandle(it.title));
+    return r;
+  }
+
+  // ------------------------------------------------------------------ navigation
+  let page = "home";
+  function go(p) {
+    page = p;
+    addingTo = editing = taskEdit = taskAdd = sectionEdit = armedSection = addingSection = null;
+    tripEdit = null; tripAdd = false; restoreList = null; restoreArmed = null; copyOpen = false;
+    wForm = null; wPersonEdit = false; wAddPerson = false; wRemoveArmed = false; resetVehicleForms();
+    packOpen = false; packMsg = ""; qaMsg = ""; aiStatus = ""; aiShowKey = false;
+    syncJoin = false; syncMsg = ""; syncShowCode = false; syncArmed = null;
+    hideSnack();
+    document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
+    window.scrollTo(0, 0);
+    render();
+  }
+  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+  document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => go("home")));
+  // Called when Home is pressed while HomeDash is already open: show the dashboard.
+  window.homedashHome = () => {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (page !== "home") go("home");
+  };
+  // Called by the Android Back button: leave an open text box, else go up one screen. Returns true if handled.
+  window.homedashBack = () => {
+    if (cancelEditing()) return true;
+    if (page === "trip") { go("trips"); return true; }
+    if (page !== "home") { go("home"); return true; }
+    return true;   // the home screen keeps Back
+  };
+
+  // ------------------------------------------------------------------ render
+  let shownDay = today();
+  function render() {
+    shownDay = today();
+    if (page === "home") renderHome();
+    if (page === "todo") renderTodo();
+    if (page === "poy") renderPoy();
+    if (page === "travel") renderTravel();
+    if (page === "trips") renderTrips();
+    if (page === "trip") renderTrip();
+    if (page === "settings") renderSettings();
+    if (page === "search") { renderSearch(); setTimeout(() => $("search-input").focus(), 50); }
+    if (page === "workouts") renderWorkouts();
+    if (page === "vehicles") renderVehicles();
+    if (page === "apps") renderApps();
+  }
+
+  function renderHome() {
+    applyHomeLayout();
+    const h = new Date().getHours();
+    $("greet").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    $("date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    const list = $("today-list"); list.innerHTML = "";
+    const todays = () => db.tasks.filter(t => t.due === today());
+    const tasks = todays().sort((a, b) => a.done - b.done || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
+    const done = tasks.filter(t => t.done).length;
+    $("today-count").textContent = tasks.length ? `${done} of ${tasks.length} done` : "";
+    taskTools($("home-tools"), todays, "home");
+    // Small count badges on the list tiles (empty when there is nothing to count).
+    const badge = (id, n) => { $(id).textContent = n ? String(n) : ""; $(id).hidden = !n; };
+    badge("nav-todo", db.tasks.filter(t => !t.done).length);
+    badge("nav-poy", db.poyGroups.flatMap(g => [...g.items, ...g.sections.flatMap(x => x.items)]).filter(i => !i.checked).length);
+    badge("nav-travel", (db.travel || []).length);
+    badge("nav-trips", (db.trips || []).filter(t => !t.start || daysUntil(t.end || t.start) >= 0).length);
+    const wkStart = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); })();
+    badge("nav-workouts", (db.workouts || []).filter(w => w.date >= wkStart).length);
+    badge("nav-vehicles", vehicleAlerts().length);
+    renderVehicleAlerts();
+    if (!tasks.length && taskAdd !== "home") list.append(el("div", "empty", "Nothing planned for today. Tap + to add a task."));
+    tasks.forEach(t => list.append(taskEdit === t.id ? taskInputRow(t, "home") : taskRow(t, false)));
+    if (taskAdd === "home") list.append(taskInputRow(null, "home"));
+    sortable(list, (from, to) => { const arr = [...tasks]; moveIn(arr, from, to); arr.forEach((t, i) => t.order = i); });
+
+    // Overdue tasks from earlier days
+    const foot = $("today-foot"); foot.innerHTML = "";
+    const overdue = db.tasks.filter(t => !t.done && t.due < today()).length;
+    if (overdue) {
+      const b = el("button", "card-foot late sl"); b.type = "button";
+      b.append(svg("alarm"), el("span", "grow", `${overdue} overdue task${overdue > 1 ? "s" : ""}`), svg("chevron"));
+      b.addEventListener("click", () => go("todo"));
+      foot.append(b);
+    }
+    // Next trip
+    const nt = $("next-trip"); nt.innerHTML = "";
+    const trip = nextTrip();
+    if (trip) {
+      const b = el("button", "next-trip sl"); b.type = "button";
+      const txt = el("span", "txt");
+      const n = daysUntil(trip.start);
+      txt.append(el("span", "small", "Next trip"), el("span", "big", trip.name),
+        el("span", "small", tripWhen(trip)));
+      b.append(svg("map"), txt, el("span", "big", n > 0 ? String(n) : n === 0 ? "Today" : "Now"));
+      b.addEventListener("click", () => { currentTrip = trip.id; go("trip"); });
+      nt.append(b);
+    }
+    renderQuickAdd();
+    focusInline();
+  }
+
+  function renderTodo() {
+    const body = $("todo-body"); body.innerHTML = "";
+    const t0 = today();
+    taskTools($("todo-tools"), () => db.tasks, "todo", true);
+    const open = db.tasks.filter(t => !t.done), done = db.tasks.filter(t => t.done);
+    const row = (t, dates) => taskEdit === t.id ? taskInputRow(t, "todo") : taskRow(t, dates);
+    if (!db.tasks.length && taskAdd !== "todo") { body.append(el("div", "empty", "No tasks yet. Tap + to add your first one.")); return; }
+    const overdue = open.filter(t => t.due < t0).sort((a, b) => a.due.localeCompare(b.due));
+    const byDay = {};
+    open.filter(t => t.due >= t0).sort((a, b) => a.due.localeCompare(b.due) || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created)
+        .forEach(t => (byDay[t.due] ||= []).push(t));
+    if (taskAdd === "todo") byDay[t0] ||= [];
+    const days = Object.keys(byDay).sort();
+    const section = (title, tasks, cls, dates, withAdd) => {
+      const s = el("div", "sec"); s.append(el("h3", cls, title)); body.append(s);
+      const c = el("div", "card list");
+      tasks.forEach(t => c.append(row(t, dates)));
+      if (withAdd) c.append(taskInputRow(null, "todo"));
+      body.append(c);
+      sortable(c, (from, to) => { const arr = [...tasks]; moveIn(arr, from, to); arr.forEach((t, i) => t.order = i); });
+    };
+    if (overdue.length) section("Overdue", overdue, "late", true, false);
+    if (!byDay[t0]) { const s = el("div", "sec"); s.append(el("h3", "acc", "Today")); body.append(s); body.append(el("div", "empty", "Nothing for today")); }
+    for (const day of days) section(friendly(day), byDay[day], day === t0 ? "acc" : "", false, day === t0 && taskAdd === "todo");
+    if (done.length) {
+      const b = el("button", "btn text show-done sl", `${showDone ? "Hide" : "Show"} finished (${done.length})`);
+      b.addEventListener("click", () => { showDone = !showDone; render(); });
+      body.append(b);
+      if (showDone) { const c = el("div", "card list"); c.style.marginTop = "10px"; done.sort((a, b) => b.due.localeCompare(a.due)).forEach(t => c.append(row(t, true))); body.append(c); }
+    }
+    focusInline();
+  }
+  let showDone = false;
+
+  function iconBtn(icon, label, cls) {
+    const b = el("button", "icon-btn sl" + (cls ? " " + cls : ""));
+    b.append(svg(icon));
+    b.type = "button";
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    return b;
+  }
+
+  // ------------------------------------------------------------------ checklists
+  // A checklist is a list of items {id, title, checked}. Lists are addressed by key:
+  //   "pg:to" / "pg:from"  the fixed Poy groups' own items
+  //   "ps:<id>"            a custom section inside a Poy group
+  //   "travel:<id>"        a Travel essentials section
+  function sectionOf(key) {
+    const [kind, id] = key.split(":");
+    if (kind === "pg") return db.poyGroups.find(g => g.key === id);
+    if (kind === "ps") { for (const g of db.poyGroups) { const s = g.sections.find(x => String(x.id) === id); if (s) return s; } return null; }
+    if (kind === "travel") return (db.travel || []).find(s => String(s.id) === id);
+    if (kind === "tripsec") { for (const t of db.trips || []) { const s = t.sections.find(x => String(x.id) === id); if (s) return s; } return null; }
+    return null;
+  }
+  function listItems(key) { const s = sectionOf(key); return s ? s.items : []; }
+  function setListItems(key, items) { const s = sectionOf(key); if (s) s.items = items; }
+
+  // One checklist block: header (title, count, ＋ ✓ 🗑 and any extra tools) and its card.
+  function checklistSection(body, key, title, opts = {}) {
+    const items = listItems(key);
+    const checked = items.filter(i => i.checked).length;
+    const wrap = el("div", "secblock");
+    if (opts.dragLabel) wrap.dataset.sort = "";
+    const s = el("div", "sec" + (opts.sub ? " sub" : ""));
+    if (opts.dragLabel) s.append(dragHandle(opts.dragLabel));
+    const name = el("div", "sec-name");
+    name.append(opts.titleNode || el("h3", "acc", title));
+    name.append(el("span", "count", items.length ? `${checked} of ${items.length}` : ""));
+    s.append(name);
+
+    const tools = el("div", "tools");
+    const add = iconBtn("add", "Add to " + title, "add");
+    add.addEventListener("click", () => { addingTo = key; editing = null; addingSection = null; render(); });
+    const reset = iconBtn("uncheck", "Uncheck all in " + title, "");
+    reset.disabled = checked === 0;
+    reset.addEventListener("click", () => { items.forEach(i => i.checked = false); save(); render(); });
+    const del = iconBtn("delete", "Delete ticked items in " + title, "del");
+    del.disabled = checked === 0;
+    del.addEventListener("click", () => {
+      const before = snapshot(), n = items.filter(i => i.checked).length;
+      setListItems(key, items.filter(i => !i.checked)); save(); render();
+      snackbar(`${n} item${n > 1 ? "s" : ""} deleted`, before);
+    });
+    tools.append(add, reset, del, ...(opts.extraTools || []));
+    s.append(tools);
+    wrap.append(s);
+
+    const c = el("div", "card" + (opts.sub ? " sub" : ""));
+    const l = el("div", "list");
+    if (!items.length && addingTo !== key) l.append(el("div", "empty", opts.emptyText || "No items yet. Tap + to add one."));
+    items.forEach(it => l.append(editing === it.id ? inputRow(key, it) : itemRow(key, it)));
+    if (addingTo === key) l.append(inputRow(key, null));
+    c.append(l);
+    wrap.append(c);
+    body.append(wrap);
+    sortable(l, (from, to) => moveIn(items, from, to));
+    return wrap;
+  }
+
+  // ------------------------------------------------------------------ custom sections
+  // addingSection holds where a new section is being typed: "travel", "pg:to" or "pg:from".
+  let sectionEdit = null, addingSection = null, armedSection = null;
+
+  // Renders a list of custom sections (rename by tapping the name, ✕ to remove) plus the
+  // "new section" box when one is being added to this container.
+  function renderSectionList(outer, container, sections, prefix, sub) {
+    const body = el("div", "secs");
+    outer.append(body);
+    for (const sec of sections) {
+      const key = prefix + ":" + sec.id;
+      let titleNode;
+      if (sectionEdit === sec.id) {
+        titleNode = sectionInput(container, sections, prefix, sec);
+      } else {
+        titleNode = el("button", "sec-title", sec.name);
+        titleNode.type = "button";
+        titleNode.setAttribute("aria-label", "Rename section " + sec.name);
+        titleNode.addEventListener("click", () => { sectionEdit = sec.id; addingTo = editing = addingSection = null; render(); });
+      }
+      // ✕ removes the whole section: first tap turns it red, second tap deletes.
+      const x = iconBtn("close", "Delete section " + sec.name, "remove" + (armedSection === sec.id ? " armed" : ""));
+      x.addEventListener("click", () => {
+        if (armedSection !== sec.id) {
+          armedSection = sec.id; render();
+          setTimeout(() => { if (armedSection === sec.id) { armedSection = null; render(); } }, 3000);
+          return;
+        }
+        const before = snapshot();
+        const i = sections.findIndex(t => t.id === sec.id);
+        if (i >= 0) sections.splice(i, 1);
+        armedSection = null; save(); render();
+        snackbar(`Section “${sec.name}” removed`, before);
+      });
+      checklistSection(body, key, sec.name, { titleNode, extraTools: [x], sub, dragLabel: sec.name });
+    }
+    sortable(body, (from, to) => moveIn(sections, from, to));
+    if (addingSection === container) {
+      const s = el("div", "sec" + (sub ? " sub" : ""));
+      s.append(sectionInput(container, sections, prefix, null));
+      body.append(s);
+    }
+  }
+
+  // Poy: two fixed groups (To Poy, From Poy). Each has its own items and custom sections inside.
+  function renderPoy() {
+    const body = $("poy-body"); body.innerHTML = "";
+    for (const g of db.poyGroups) {
+      const container = "pg:" + g.key;
+      const addSec = el("button", "icon-btn wide sl");
+      addSec.append(svg("folder"), document.createTextNode("Section"));
+      addSec.type = "button";
+      addSec.setAttribute("aria-label", "Add a section inside " + g.name);
+      addSec.addEventListener("click", () => { addingSection = container; addingTo = editing = sectionEdit = null; render(); });
+      const group = el("div", "group");
+      checklistSection(group, container, g.name, {
+        extraTools: [addSec],
+        emptyText: g.sections.length ? "No loose items. Tap + to add one." : "No items yet. Tap + to add one, or Section to group them.",
+      });
+      const subs = el("div", "subs");
+      renderSectionList(subs, container, g.sections, "ps", true);
+      if (g.sections.length || addingSection === container) group.append(subs);
+      body.append(group);
+    }
+    focusInline();
+  }
+
+  // Travel essentials: sections the user creates.
+  function renderTravel() {
+    const body = $("travel-body"); body.innerHTML = "";
+    db.travel ||= [];
+    if (!db.travel.length && addingSection !== "travel") {
+      body.append(el("div", "empty", "No sections yet. Tap Section to create one, for example Clothes or Documents."));
+    }
+    renderSectionList(body, "travel", db.travel, "travel", false);
+    focusInline();
+  }
+
+  // ------------------------------------------------------------------ trip planner
+  // db.trips = [{id, name, done, created, sections: [{id, name, items}]}]
+  let tripEdit = null, tripAdd = false, currentTrip = null;
+  const tripById = id => (db.trips || []).find(t => t.id === id);
+
+  function renderTrips() {
+    db.trips ||= [];
+    const body = $("trips-body"); body.innerHTML = "";
+    const ticked = db.trips.filter(t => t.done).length;
+
+    // Header tools: untick all, delete ticked (with Undo). Adding is the Trip button.
+    const tools = $("trips-tools"); tools.innerHTML = "";
+    const reset = iconBtn("uncheck", "Untick all trips", "");
+    reset.disabled = ticked === 0;
+    reset.addEventListener("click", () => { db.trips.forEach(t => t.done = false); save(); render(); });
+    const del = iconBtn("delete", "Delete ticked trips", "del");
+    del.disabled = ticked === 0;
+    del.addEventListener("click", () => {
+      const before = snapshot();
+      db.trips = db.trips.filter(t => !t.done);
+      save(); render();
+      snackbar(`${ticked} trip${ticked > 1 ? "s" : ""} deleted`, before);
+    });
+    tools.append(reset, del);
+
+    if (!db.trips.length && !tripAdd) {
+      body.append(el("div", "empty", "No trips yet. Tap Trip to plan your first one, for example Ooty in May."));
+      return;
+    }
+    const card = el("div", "card list");
+    for (const trip of sortedTrips()) card.append(tripEdit === trip.id ? tripInputRow(trip) : tripRow(trip));
+    if (tripAdd) card.append(tripInputRow(null));
+    body.append(card);
+    focusInline();
+  }
+
+  function tripRow(trip) {
+    const r = el("div", "row" + (trip.done ? " done" : ""));
+    const box = tickBtn(trip.done, (trip.done ? "Untick " : "Tick ") + trip.name);
+    box.addEventListener("click", () => { trip.done = !trip.done; save(); render(); });
+    // Tapping the trip opens its own screen.
+    const open = el("button", "t name sl");
+    open.type = "button";
+    open.style.cursor = "pointer";
+    open.setAttribute("aria-label", "Open " + trip.name);
+    open.append(el("div", "t1", trip.name));
+    const items = trip.sections.reduce((n, s) => n + s.items.length, 0);
+    const when = tripWhen(trip);
+    const what = trip.sections.length
+      ? `${trip.sections.length} section${trip.sections.length > 1 ? "s" : ""} · ${items} item${items === 1 ? "" : "s"}`
+      : "No sections yet";
+    open.append(el("div", "t2", when ? when + " · " + what : what));
+    open.addEventListener("click", () => { currentTrip = trip.id; go("trip"); });
+    const edit = iconBtn("edit", "Rename " + trip.name, "");
+    edit.addEventListener("click", () => { tripEdit = trip.id; tripAdd = false; render(); });
+    r.append(box, open, edit);
+    return r;
+  }
+
+  // Inline box to name a new trip or rename one. Enter on a new trip opens it straight away.
+  function tripInputRow(trip) {
+    const r = el("div", "row editing");
+    r.append(tickMark(trip && trip.done));
+    const input = el("input", "inline-input");
+    input.type = "text";
+    input.placeholder = trip ? "Trip name" : "New trip, e.g. Ooty in May";
+    input.setAttribute("aria-label", trip ? "Rename trip" : "New trip name");
+    input.value = trip ? trip.name : "";
+    let finished = false;
+    const finish = (openIt) => {
+      if (finished) return;
+      finished = true;
+      const text = input.value.trim();
+      if (trip) { if (text) trip.name = text; tripEdit = null; save(); render(); return; }
+      tripAdd = false;
+      if (text) {
+        const t = { id: newId(), name: text, done: false, created: Date.now(), sections: [] };
+        db.trips.push(t); save();
+        if (openIt) { currentTrip = t.id; go("trip"); return; }
+      }
+      render();
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") { input.value = trip ? trip.name : ""; finish(false); }
+    });
+    input.addEventListener("blur", () => finish(false));
+    r.append(input);
+    return r;
+  }
+
+  function renderTrip() {
+    const trip = tripById(currentTrip);
+    if (!trip) { go("trips"); return; }
+    $("trip-title").textContent = trip.name;
+    renderTripDates(trip);
+    renderCopyPanel(trip);
+    renderPackPanel(trip);
+    const body = $("trip-body"); body.innerHTML = "";
+    const container = "trip:" + trip.id;
+    if (!trip.sections.length && addingSection !== container) {
+      body.append(el("div", "empty", "No sections yet. Tap Section to add one, for example Bookings, Places to visit or Packing."));
+    }
+    renderSectionList(body, container, trip.sections, "tripsec", false);
+    focusInline();
+  }
+
+  // Start / end date chips with a countdown.
+  function renderTripDates(trip) {
+    const box = $("trip-dates"); box.innerHTML = "";
+    const chip = (label, key) => {
+      const c = el("label", "chip" + (trip[key] ? " on" : ""));
+      const txt = el("span", null, trip[key] ? label + " " + fmtDay(trip[key]) : label);
+      const inp = el("input"); inp.type = "date"; inp.value = trip[key] || "";
+      inp.setAttribute("aria-label", label + " date");
+      inp.addEventListener("change", () => {
+        trip[key] = inp.value || "";
+        if (trip.start && trip.end && trip.end < trip.start) trip.end = trip.start;
+        if (key === "start" && trip.start && !trip.end) trip.end = trip.start;
+        save(); render();
+      });
+      c.addEventListener("click", () => { try { inp.showPicker(); } catch {} });
+      c.append(svg("event"), txt, inp);
+      return c;
+    };
+    box.append(chip("From", "start"), chip("To", "end"));
+    if (trip.start) box.append(el("span", "countdown", tripWhen(trip).split(" · ").pop()));
+  }
+
+  let copyOpen = false;
+  function renderCopyPanel(trip) {
+    const box = $("trip-copy-panel"); box.innerHTML = "";
+    if (!copyOpen) return;
+    const p = el("div", "panel");
+    p.append(el("h3", null, "Copy lists into this trip"));
+    p.append(el("p", null, "Sections with the same name are merged; items already there are skipped; ticks are cleared."));
+    const sources = [];
+    if ((db.travel || []).length) sources.push({ name: "Travel essentials", sections: db.travel });
+    for (const t of sortedTrips()) if (t.id !== trip.id && t.sections.length) sources.push({ name: t.name, sections: t.sections });
+    if (!sources.length) {
+      p.append(el("p", null, "Nothing to copy yet: Travel essentials and your other trips have no sections. Add some there first (for example Clothes, Documents), then copy them into any trip."));
+      const go2 = el("button", "btn tonal sl", "Open Travel essentials"); go2.type = "button";
+      go2.addEventListener("click", () => go("travel"));
+      p.append(go2);
+    }
+    for (const src of sources) {
+      const o = el("button", "opt sl"); o.type = "button";
+      const n = src.sections.reduce((k, s) => k + s.items.length, 0);
+      const txt = el("span", "txt"); txt.append(el("span", "h", src.name), el("span", "s", `${src.sections.length} section${src.sections.length > 1 ? "s" : ""} · ${n} item${n === 1 ? "" : "s"}`));
+      o.append(svg("copy"), txt);
+      o.addEventListener("click", () => {
+        const before = snapshot();
+        const added = copySectionsInto(trip, src.sections);
+        copyOpen = false; save(); render();
+        snackbar(`Copied ${added} item${added === 1 ? "" : "s"} from ${src.name}`, before);
+      });
+      p.append(o);
+    }
+    const close = el("div", "actions");
+    const c = el("button", "btn text sl", "Close"); c.type = "button";
+    c.addEventListener("click", () => { copyOpen = false; render(); });
+    close.append(c); p.append(close);
+    box.append(p);
+  }
+  $("trip-copy").addEventListener("click", () => { copyOpen = !copyOpen; render(); });
+  $("trip-share").addEventListener("click", () => {
+    const trip = tripById(currentTrip); if (!trip) return;
+    share(shareText(trip.name + (trip.start ? " (" + tripWhen(trip).split(" · ")[0] + ")" : ""), trip.sections));
+  });
+  $("poy-share").addEventListener("click", () => {
+    const parts = db.poyGroups.flatMap(g => [{ name: g.name, items: g.items }, ...g.sections.map(x => ({ name: g.name + " · " + x.name, items: x.items }))]);
+    share(shareText("Poy checklists", parts));
+  });
+  $("poy-reset").addEventListener("click", () => {
+    const all = db.poyGroups.flatMap(g => [...g.items, ...g.sections.flatMap(x => x.items)]);
+    const n = all.filter(i => i.checked).length;
+    if (!n) { toast("Nothing is ticked in Poy"); return; }
+    const before = snapshot();
+    all.forEach(i => i.checked = false); save(); render();
+    snackbar(`Unticked ${n} item${n > 1 ? "s" : ""} in Poy`, before);
+  });
+
+  $("trips-fab").addEventListener("click", () => { tripAdd = true; tripEdit = null; render(); });
+  $("trip-add-section").addEventListener("click", () => {
+    addingSection = "trip:" + currentTrip; addingTo = editing = sectionEdit = null; render();
+  });
+  $("trip-back").addEventListener("click", () => go("trips"));
+
+  // Inline box for a new section name, or for renaming one.
+  function sectionInput(container, sections, prefix, sec) {
+    const input = el("input", "inline-input sec-input");
+    input.type = "text";
+    input.placeholder = sec ? "Section name" : "New section, e.g. Clothes";
+    input.setAttribute("aria-label", sec ? "Rename section" : "New section name");
+    input.value = sec ? sec.name : "";
+    let finished = false;
+    const finish = commit => {
+      if (finished) return;
+      finished = true;
+      const text = input.value.trim();
+      if (sec) {
+        if (commit && text) sec.name = text;
+        sectionEdit = null;
+      } else {
+        addingSection = null;
+        if (commit && text) {
+          const ns = { id: newId(), name: text, items: [] };
+          sections.push(ns);
+          addingTo = prefix + ":" + ns.id;   // go straight to adding its first item
+        }
+      }
+      save(); render();
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") finish(false);
+    });
+    input.addEventListener("blur", () => finish(true));
+    return input;
+  }
+  $("todo-fab").addEventListener("click", () => { taskAdd = "todo"; taskEdit = null; render(); });
+  $("travel-add-section").addEventListener("click", () => {
+    addingSection = "travel"; addingTo = editing = sectionEdit = null; render();
+  });
+
+  // Inline entry: type, press Enter (or tap away) to save. Empty text cancels.
+  let addingTo = null, editing = null;
+  function inputRow(list, it) {
+    const r = el("div", "row");
+    r.append(tickMark(it && it.checked));
+    const input = el("input", "inline-input");
+    input.type = "text";
+    input.placeholder = it ? "Item name" : "New item";
+    input.setAttribute("aria-label", it ? "Rename item" : "New item");
+    input.enterKeyHint = it ? "done" : "next";
+    input.value = it ? it.title : "";
+    let finished = false;
+    const finish = keepAdding => {
+      if (finished) return;
+      finished = true;
+      const text = input.value.trim();
+      if (it) {
+        if (text) it.title = text;
+        editing = null;
+      } else {
+        if (text) listItems(list).push({ id: newId(), title: text, checked: false, created: Date.now() });
+        addingTo = keepAdding && text ? list : null;   // Enter on a new item opens the next empty row
+      }
+      save(); render();
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") { input.value = ""; finish(false); }
+    });
+    input.addEventListener("blur", () => finish(false));
+    r.append(input);
+    return r;
+  }
+
+  // Apps come from the Android wrapper; in the PC preview a sample list is shown.
+  let appCache = null;
+  function apps() {
+    if (appCache) return appCache;
+    try { if (window.Android && Android.apps) return (appCache = JSON.parse(Android.apps())); } catch {}
+    return (appCache = ["Camera", "Chrome", "Clock", "Contacts", "Gallery", "Maps", "Messages", "Phone",
+      "Play Store", "Settings", "Spotify", "WhatsApp", "YouTube", "CarDash"].map(n => ({ label: n, pkg: "", preview: true })));
+  }
+  function renderApps() {
+    const q = $("app-search").value.trim().toLowerCase();
+    const grid = $("apps"); grid.innerHTML = "";
+    const list = apps().filter(a => !q || a.label.toLowerCase().includes(q));
+    for (const a of list) {
+      const b = el("button", "app"); b.type = "button";
+      if (a.icon) { const img = el("img"); img.alt = ""; img.src = a.icon; b.append(img); }
+      else b.append(el("div", "ph", a.label[0]));
+      b.append(el("span", null, a.label));
+      b.addEventListener("click", () => { if (window.Android && Android.launch && a.pkg) Android.launch(a.pkg, a.activity || ""); });
+      grid.append(b);
+    }
+    $("apps-note").textContent = window.Android ? "" : "Preview: sample apps. On the phone this shows every installed app, with icons.";
+  }
+  $("app-search").addEventListener("input", renderApps);
+
+
+  // ================================================================== batch 2 features
+
+  // ------------------------------------------------------------------ backup & restore
+  // A backup is the whole data set as JSON. On the phone it is written to
+  // Documents/HomeDash/homedash-YYYY-MM-DD.json (one per day, last 14 kept); one is made
+  // automatically the first time the app is opened each day. In a browser, "Back up now"
+  // downloads the file and Restore reads a file you pick.
+  const hasBridge = name => !!(window.Android && Android[name]);
+  function backupJson() { return JSON.stringify({ app: "HomeDash", format: 1, saved: Date.now(), data: db }); }
+  function backupNow(manual) {
+    const name = `homedash-${today()}.json`;
+    let ok = false, where = "";
+    if (hasBridge("writeBackup")) {
+      const r = String(Android.writeBackup(name, backupJson()) || "");
+      ok = r && !r.startsWith("ERROR");
+      where = ok ? r : r.replace(/^ERROR:?\s*/, "");
+    } else if (manual) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([backupJson()], { type: "application/json" }));
+      a.download = name; a.click(); URL.revokeObjectURL(a.href);
+      ok = true; where = "Downloads";
+    } else {
+      try { localStorage.setItem("homedash.autobackup", backupJson()); ok = true; where = "browser storage"; } catch {}
+    }
+    if (ok) { db.lastBackup = Date.now(); db.lastBackupDay = today(); save(); }
+    if (manual) toast(ok ? "Backup saved" : "Backup failed: " + where);
+    return ok;
+  }
+  function autoBackup() { if (db.lastBackupDay !== today()) backupNow(false); }
+
+  function restoreFrom(text) {
+    let parsed;
+    try { parsed = JSON.parse(text); } catch { toast("That file isn't a HomeDash backup"); return; }
+    const data = parsed && parsed.data;
+    if (!data || !Array.isArray(data.tasks)) { toast("That file isn't a HomeDash backup"); return; }
+    const before = snapshot();
+    db = data; save(); applyTheme(); go("home");
+    snackbar("Backup restored", before);
+  }
+
+  function toast(text) {
+    $("snack-text").textContent = text;
+    $("snack-undo").hidden = true;
+    $("snackbar").classList.add("on"); document.body.classList.add("snack-on");
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(() => { hideSnack(); $("snack-undo").hidden = false; }, 3000);
+  }
+
+  // ------------------------------------------------------------------ theme
+  function applyTheme() {
+    const t = db.theme || "system";
+    if (t === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    const dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+    if (hasBridge("setDarkBars")) Android.setDarkBars(dark);
+  }
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+  // ------------------------------------------------------------------ settings screen
+  let restoreList = null, restoreArmed = null;
+  function renderSettings() {
+    const body = $("settings-body"); body.innerHTML = "";
+
+    // Backup
+    const b = el("div", "panel");
+    b.append(el("h3", null, "Backup"));
+    b.append(el("p", null, db.lastBackup
+      ? "Last backup: " + new Date(db.lastBackup).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+      : "No backup yet."));
+    b.append(el("p", null, hasBridge("writeBackup")
+      ? "A backup is made automatically every day inside the app (last 14 kept). These are removed if HomeDash is uninstalled, so use Save a copy now and then to keep one in Documents or Google Drive."
+      : "In a browser: Back up now keeps a copy in this browser; Save a copy downloads a file; Restore from a file reads one back. Turn on Cloud sync to keep everything safe across devices."));
+    const acts = el("div", "actions");
+    const now = el("button", "btn filled sl", "Back up now"); now.type = "button";
+    now.addEventListener("click", () => {
+      if (hasBridge("writeBackup")) backupNow(true);
+      else {   // preview: keep a copy inside the browser
+        try { localStorage.setItem("homedash.autobackup", backupJson()); db.lastBackup = Date.now(); db.lastBackupDay = today(); save(); toast("Backup saved in this browser"); }
+        catch { toast("Backup failed"); }
+      }
+      render();
+    });
+    acts.append(now);
+    if (hasBridge("listBackups")) {
+      const rest = el("button", "btn tonal sl", "Restore…"); rest.type = "button";
+      rest.addEventListener("click", () => {
+        try { restoreList = JSON.parse(Android.listBackups() || "[]"); } catch { restoreList = []; }
+        restoreArmed = null; render();
+      });
+      acts.append(rest);
+    }
+    // Save a copy / Restore from a file: Android's file picker on the phone, a download / file chooser on the PC.
+    const exp = el("button", "btn tonal sl", "Save a copy…"); exp.type = "button";
+    exp.addEventListener("click", () => {
+      if (hasBridge("exportBackup")) { Android.exportBackup(`homedash-${today()}.json`, backupJson()); return; }
+      backupNow(true);   // preview: downloads the file
+    });
+    const imp = el("button", "btn tonal sl", "Restore from a file…"); imp.type = "button";
+    imp.addEventListener("click", () => { if (hasBridge("importBackup")) Android.importBackup(); else $("restore-file").click(); });
+    acts.append(exp, imp);
+    b.append(acts);
+    if (restoreList) {
+      if (!restoreList.length) b.append(el("p", null, "No backups found yet."));
+      for (const f of restoreList) {
+        const o = el("button", "opt sl" + (restoreArmed === f.name ? " armed" : "")); o.type = "button";
+        const txt = el("span", "txt");
+        txt.append(el("span", "h", restoreArmed === f.name ? "Tap again to restore (replaces current data)" : f.name.replace(/^homedash-|\.json$/g, "")));
+        txt.append(el("span", "s", new Date(f.modified).toLocaleString() + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB"));
+        o.append(svg("restore"), txt);
+        o.addEventListener("click", () => {
+          if (restoreArmed !== f.name) { restoreArmed = f.name; render(); return; }
+          restoreList = null; restoreArmed = null;
+          restoreFrom(Android.readBackup(f.name));
+        });
+        b.append(o);
+      }
+    }
+    body.append(b);
+
+    // Theme
+    const t = el("div", "panel");
+    t.append(el("h3", null, "Theme"));
+    const seg = el("div", "segmented");
+    for (const [k, label] of [["system", "System"], ["light", "Light"], ["dark", "Dark"]]) {
+      const btn = el("button", "sl", label); btn.type = "button";
+      btn.setAttribute("aria-pressed", (db.theme || "system") === k);
+      btn.addEventListener("click", () => { db.theme = k; save(); applyTheme(); render(); });
+      seg.append(btn);
+    }
+    t.append(seg);
+    body.append(t);
+
+    renderSyncSettings(body);
+    renderHomeSettings(body);
+    renderAiSettings(body);
+  }
+  // Results from Android's file pickers.
+  window.homedashExported = ok => { if (ok) { db.lastBackup = Date.now(); save(); render(); } toast(ok ? "Copy saved" : "Couldn't save the copy"); };
+  window.homedashRestore = text => { if (text) restoreFrom(text); else toast("Couldn't read that file"); };
+  $("restore-file").addEventListener("change", e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    const r = new FileReader(); r.onload = () => restoreFrom(r.result); r.readAsText(f);
+  });
+
+  // ------------------------------------------------------------------ repeating tasks & reminders
+  const REPEATS = ["none", "daily", "weekly", "monthly"];
+  const REPEAT_LABEL = { none: "Repeat", daily: "Daily", weekly: "Weekly", monthly: "Monthly" };
+  function nextDue(day, rep) {
+    const [y, m, d] = day.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    if (rep === "daily") dt.setDate(dt.getDate() + 1);
+    if (rep === "weekly") dt.setDate(dt.getDate() + 7);
+    if (rep === "monthly") {
+      const target = new Date(y, m, 1);                         // first of next month
+      const last = new Date(y, m + 1, 0).getDate();             // days in next month
+      target.setDate(Math.min(d, last));
+      return iso(target);
+    }
+    return iso(dt);
+  }
+  // Ticking a repeating task schedules its next occurrence (once).
+  function completeTask(t) {
+    t.done = !t.done;
+    if (t.done && t.repeat && t.repeat !== "none" && !t.spawned) {
+      t.series ||= t.id;   // links every occurrence, so the series can be deleted together
+      db.tasks.push({ id: newId(), title: t.title, due: nextDue(t.due, t.repeat), done: false, created: Date.now(),
+        repeat: t.repeat, remind: t.remind || "", series: t.series });
+      t.spawned = true;
+    }
+    save(); render();
+  }
+  function taskMeta(t) {
+    const bits = [];
+    if (t.repeat && t.repeat !== "none") { const m = el("span", "meta"); m.append(svg("repeat"), document.createTextNode(REPEAT_LABEL[t.repeat])); bits.push(m); }
+    if (t.remind) { const m = el("span", "meta"); m.append(svg("alarm"), document.createTextNode(fmtTime(t.remind))); bits.push(m); }
+    return bits;
+  }
+  const fmtTime = hhmm => { const [h, m] = hhmm.split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0);
+    return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); };
+
+  // Give the phone the list of upcoming reminders (it shows them as notifications).
+  let reminderTimer = null;
+  function syncReminders() {
+    if (!hasBridge("setReminders")) return;
+    clearTimeout(reminderTimer);
+    reminderTimer = setTimeout(() => {
+      const now = Date.now();
+      const list = db.tasks.filter(t => !t.done && t.remind).map(t => {
+        const [y, m, d] = t.due.split("-").map(Number), [hh, mm] = t.remind.split(":").map(Number);
+        return { id: t.id, at: new Date(y, m - 1, d, hh, mm).getTime(), title: t.title };
+      }).filter(r => r.at > now);
+      try { list.push(...vehicleReminders(now)); } catch {}
+      Android.setReminders(JSON.stringify(list));
+    }, 300);
+  }
+
+  // ------------------------------------------------------------------ drag to reorder
+  // Drag a row by its handle (⋮⋮). Rows are the container's children marked data-sort.
+  function sortable(container, onMove) {
+    const rows = () => [...container.children].filter(c => c.dataset.sort != null);
+    rows().forEach(row => {
+      const handle = row.querySelector(":scope > .drag, :scope > .sec .drag, :scope > .row > .drag") || row.querySelector(".drag");
+      if (!handle) return;
+      handle.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        const list = rows(), from = list.indexOf(row);
+        const rects = list.map(r => r.getBoundingClientRect());
+        const startY = e.clientY;
+        let to = from;
+        handle.setPointerCapture(e.pointerId);
+        container.classList.add("sorting");
+        row.classList.add("dragging");
+        const move = ev => {
+          const dy = ev.clientY - startY;
+          row.style.transform = `translateY(${dy}px)`;
+          const mid = rects[from].top + rects[from].height / 2 + dy;
+          to = from;
+          for (let i = 0; i < list.length; i++) {
+            if (i === from) continue;
+            const c = rects[i].top + rects[i].height / 2;
+            if (i > from && mid > c) to = i;
+            if (i < from && mid < c && to === from) to = i;
+          }
+          const h = rects[from].height;
+          list.forEach((r, i) => {
+            if (i === from) return;
+            r.style.transform = (from < to && i > from && i <= to) ? `translateY(${-h}px)`
+              : (from > to && i >= to && i < from) ? `translateY(${h}px)` : "";
+          });
+        };
+        const up = () => {
+          handle.removeEventListener("pointermove", move);
+          handle.removeEventListener("pointerup", up);
+          handle.removeEventListener("pointercancel", up);
+          list.forEach(r => r.style.transform = "");
+          container.classList.remove("sorting");
+          row.classList.remove("dragging");
+          if (to !== from) { onMove(from, to); save(); }
+          render();
+        };
+        handle.addEventListener("pointermove", move);
+        handle.addEventListener("pointerup", up);
+        handle.addEventListener("pointercancel", up);
+      });
+    });
+  }
+  function dragHandle(label) {
+    const h = el("span", "drag");
+    h.setAttribute("aria-label", "Drag to reorder " + label);
+    h.setAttribute("role", "button");
+    h.append(svg("drag"));
+    return h;
+  }
+  const moveIn = (arr, from, to) => { const [x] = arr.splice(from, 1); arr.splice(to, 0, x); };
+
+  // ------------------------------------------------------------------ trips: dates, copy, share
+  const fmtDay = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { day: "numeric", month: "short" }); };
+  function daysUntil(day) {
+    const [y, m, d] = day.split("-").map(Number);
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    return Math.round((new Date(y, m - 1, d) - t) / 86400000);
+  }
+  function tripWhen(trip) {
+    if (!trip.start) return "";
+    const range = trip.end && trip.end !== trip.start ? `${fmtDay(trip.start)} – ${fmtDay(trip.end)}` : fmtDay(trip.start);
+    const n = daysUntil(trip.start), end = trip.end ? daysUntil(trip.end) : n;
+    const rel = n > 1 ? `in ${n} days` : n === 1 ? "tomorrow" : n === 0 ? "today" : end >= 0 ? "on now" : "done";
+    return `${range} · ${rel}`;
+  }
+  // Upcoming (soonest first), then trips without dates, then past trips.
+  function sortedTrips() {
+    const rank = t => !t.start ? 1 : (daysUntil(t.end || t.start) < 0 ? 2 : 0);
+    return [...(db.trips || [])].sort((a, b) => rank(a) - rank(b) || (a.start || "").localeCompare(b.start || "") || (a.order ?? 0) - (b.order ?? 0));
+  }
+  function nextTrip() {
+    return (db.trips || []).filter(t => t.start && daysUntil(t.end || t.start) >= 0)
+      .sort((a, b) => a.start.localeCompare(b.start))[0];
+  }
+
+  // Copy sections + items from Travel essentials or another trip into this one.
+  // Same-named sections are merged; items already present are skipped. Ticks are cleared.
+  function copySectionsInto(trip, sections) {
+    let added = 0;
+    for (const src of sections) {
+      let dst = trip.sections.find(s => s.name.toLowerCase() === src.name.toLowerCase());
+      if (!dst) { dst = { id: newId(), name: src.name, items: [] }; trip.sections.push(dst); }
+      for (const it of src.items) {
+        if (dst.items.some(x => x.title.toLowerCase() === it.title.toLowerCase())) continue;
+        dst.items.push({ id: newId(), title: it.title, checked: false, created: Date.now() });
+        added++;
+      }
+    }
+    return added;
+  }
+
+  function shareText(title, sections) {
+    const lines = [title];
+    for (const s of sections) {
+      if (!s.items.length) continue;
+      lines.push("", s.name);
+      for (const it of s.items) lines.push(`${it.checked ? "☑" : "☐"} ${it.title}`);
+    }
+    return lines.join("\n");
+  }
+  async function share(text) {
+    if (hasBridge("share")) { Android.share(text); return; }
+    try { if (navigator.share) { await navigator.share({ text }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(text); toast("Copied to clipboard"); } catch { toast("Couldn't share"); }
+  }
+
+  // ------------------------------------------------------------------ search
+  function renderSearch() {
+    const q = $("search-input").value.trim().toLowerCase();
+    const body = $("search-body"); body.innerHTML = "";
+    if (q.length < 2) { body.append(el("div", "empty", "Type at least two letters to search tasks, Poy, Travel essentials and trips.")); return; }
+    const hits = [];
+    const has = s => s && s.toLowerCase().includes(q);
+    for (const t of db.tasks) if (has(t.title)) hits.push({ icon: "checklist", h: t.title, s: "To-do · " + friendly(t.due) + (t.done ? " · done" : ""), go: () => go("todo") });
+    for (const g of db.poyGroups) {
+      for (const it of g.items) if (has(it.title)) hits.push({ icon: "car", h: it.title, s: g.name, go: () => go("poy") });
+      for (const sec of g.sections) {
+        if (has(sec.name)) hits.push({ icon: "car", h: sec.name, s: g.name + " · section", go: () => go("poy") });
+        for (const it of sec.items) if (has(it.title)) hits.push({ icon: "car", h: it.title, s: g.name + " · " + sec.name, go: () => go("poy") });
+      }
+    }
+    for (const sec of db.travel || []) {
+      if (has(sec.name)) hits.push({ icon: "flight", h: sec.name, s: "Travel essentials · section", go: () => go("travel") });
+      for (const it of sec.items) if (has(it.title)) hits.push({ icon: "flight", h: it.title, s: "Travel essentials · " + sec.name, go: () => go("travel") });
+    }
+    for (const trip of db.trips || []) {
+      const open = () => { currentTrip = trip.id; go("trip"); };
+      if (has(trip.name)) hits.push({ icon: "map", h: trip.name, s: "Trip" + (trip.start ? " · " + tripWhen(trip) : ""), go: open });
+      for (const sec of trip.sections) {
+        if (has(sec.name)) hits.push({ icon: "map", h: sec.name, s: trip.name + " · section", go: open });
+        for (const it of sec.items) if (has(it.title)) hits.push({ icon: "map", h: it.title, s: trip.name + " · " + sec.name, go: open });
+      }
+    }
+    for (const v of db.vehicles || []) {
+      const open = () => { db.currentVehicle = v.id; go("vehicles"); };
+      if (has(v.name)) hits.push({ icon: v.type === "bike" ? "bike" : "car", h: v.name, s: (v.type === "bike" ? "Bike" : "Car") + " · " + serviceInfo(v).text, go: open });
+      for (const d of v.docs || []) if (has(d.kind) || has(d.note)) hits.push({ icon: "doc", h: v.name + " " + d.kind, s: docInfo(d).text, go: open });
+    }
+    for (const l of db.licences || []) if (has(l.name)) hits.push({ icon: "badge", h: l.name, s: docInfo(l).text, go: () => go("vehicles") });
+    for (const w of db.workouts || []) {
+      const who = (db.people || []).find(p => p.id === w.personId);
+      const line = workoutLine(w);
+      if (has(line.h) || has(w.note)) hits.push({ icon: w.type === "walk" ? "walk" : "dumbbell", h: line.h, s: (who ? who.name + " · " : "") + friendly(w.date) + " · " + line.s,
+        go: () => { if (who) db.currentPerson = who.id; go("workouts"); } });
+    }
+    if (!hits.length) { body.append(el("div", "empty", "Nothing found for “" + q + "”.")); return; }
+    const card = el("div", "card");
+    for (const h of hits.slice(0, 100)) {
+      const r = el("button", "result sl"); r.type = "button";
+      const txt = el("span", "txt"); txt.append(el("span", "h", h.h), el("span", "s", h.s));
+      r.append(svg(h.icon), txt);
+      r.addEventListener("click", h.go);
+      card.append(r);
+    }
+    body.append(card);
+  }
+  $("search-input").addEventListener("input", renderSearch);
+
+
+  // ------------------------------------------------------------------ workout logger
+  // db.people = [{id, name}]   db.workouts = [{id, personId, type: "walk"|"strength", date,
+  //   walk: minutes, km, steps   strength: exercise, sets, reps, kg   note, created}]
+  let wForm = null;          // {type, entry|null} while the add / edit form is open
+  let wPersonEdit = false, wAddPerson = false, wRemoveArmed = false;
+
+  const people = () => (db.people ||= []);
+  const workouts = () => (db.workouts ||= []);
+  function currentPerson() {
+    const list = people();
+    let p = list.find(x => x.id === db.currentPerson);
+    if (!p && list.length) { p = list[0]; db.currentPerson = p.id; }
+    return p || null;
+  }
+  const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) && n > 0 ? n : 0; };
+  const round1 = n => Math.round(n * 10) / 10;
+  function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); }
+
+  function workoutLine(w) {
+    if (w.type === "walk") {
+      const bits = [];
+      if (w.km) bits.push(`${round1(w.km)} km`);
+      if (w.minutes) bits.push(`${w.minutes} min`);
+      if (w.steps) bits.push(`${Number(w.steps).toLocaleString()} steps`);
+      return { h: "Walk", s: bits.join(" · ") || "Walk" };
+    }
+    const bits = [];
+    if (w.sets && w.reps) bits.push(`${w.sets} × ${w.reps}`); else if (w.sets) bits.push(`${w.sets} sets`); else if (w.reps) bits.push(`${w.reps} reps`);
+    if (w.kg) bits.push(`${round1(w.kg)} kg`);
+    return { h: w.exercise || "Strength", s: bits.join(" · ") || "Strength" };
+  }
+
+  function renderWorkouts() {
+    const body = $("work-body"); body.innerHTML = "";
+    const person = currentPerson();
+
+    // People chips
+    const chips = el("div", "people");
+    for (const p of people()) {
+      const c = el("button", "chip sl" + (person && p.id === person.id ? " on" : ""), p.name); c.type = "button";
+      c.setAttribute("aria-pressed", !!(person && p.id === person.id));
+      c.addEventListener("click", () => { db.currentPerson = p.id; wForm = null; wPersonEdit = false; save(); render(); });
+      chips.append(c);
+    }
+    if (wAddPerson) {
+      chips.append(personInput(null));
+    } else {
+      const add = el("button", "chip sl"); add.type = "button";
+      add.append(svg("personAdd"), document.createTextNode("Person"));
+      add.setAttribute("aria-label", "Add a person");
+      add.addEventListener("click", () => { wAddPerson = true; wPersonEdit = false; wForm = null; render(); });
+      chips.append(add);
+    }
+    body.append(chips);
+
+    if (!person) {
+      if (!wAddPerson) body.append(el("div", "empty", "Add a person to start logging walks and strength training."));
+      focusInline();
+      return;
+    }
+
+    // Rename / remove the selected person
+    if (wPersonEdit) {
+      const p = el("div", "panel");
+      p.append(el("h3", null, "Edit " + person.name));
+      const row = el("div", "form-row"); row.append(personInput(person)); p.append(row);
+      const acts = el("div", "actions");
+      const rm = el("button", "btn " + (wRemoveArmed ? "danger" : "text") + " sl", wRemoveArmed ? "Tap again to remove " + person.name : "Remove person"); rm.type = "button";
+      rm.addEventListener("click", () => {
+        if (!wRemoveArmed) { wRemoveArmed = true; render(); setTimeout(() => { if (wRemoveArmed) { wRemoveArmed = false; render(); } }, 3000); return; }
+        const before = snapshot();
+        db.people = people().filter(x => x.id !== person.id);
+        db.workouts = workouts().filter(w => w.personId !== person.id);
+        db.currentPerson = null; wPersonEdit = false; wRemoveArmed = false; save(); render();
+        snackbar(person.name + " removed", before);
+      });
+      const done = el("button", "btn tonal sl", "Done"); done.type = "button";
+      done.addEventListener("click", () => { wPersonEdit = false; wRemoveArmed = false; render(); });
+      acts.append(rm, done); p.append(acts);
+      body.append(p);
+    }
+
+    // This week
+    const mine = workouts().filter(w => w.personId === person.id);
+    const wk = mine.filter(w => w.date >= weekStart());
+    const walks = wk.filter(w => w.type === "walk"), strength = wk.filter(w => w.type === "strength");
+    const km = walks.reduce((a, w) => a + (w.km || 0), 0), mins = walks.reduce((a, w) => a + (w.minutes || 0), 0);
+    const strDays = new Set(strength.map(w => w.date)).size, sets = strength.reduce((a, w) => a + (w.sets || 0), 0);
+    const sum = el("div", "week");
+    const tile = (icon, big, small, label) => {
+      const t = el("div", "stat");
+      const head = el("div", "stat-h"); head.append(svg(icon), el("span", null, label));
+      t.append(head, el("div", "stat-big", big), el("div", "stat-s", small));
+      return t;
+    };
+    sum.append(
+      tile("walk", km ? `${round1(km)} km` : `${mins} min`, `${walks.length} walk${walks.length === 1 ? "" : "s"}${km && mins ? " · " + mins + " min" : ""}`, "Walking this week"),
+      tile("dumbbell", `${strDays} day${strDays === 1 ? "" : "s"}`, `${strength.length} exercise${strength.length === 1 ? "" : "s"}${sets ? " · " + sets + " sets" : ""}`, "Strength this week"));
+    body.append(sum);
+
+    // Log buttons
+    const btns = el("div", "log-btns");
+    const bw = el("button", "btn tonal sl"); bw.type = "button"; bw.append(svg("walk"), document.createTextNode("Log walk"));
+    bw.addEventListener("click", () => { wForm = { type: "walk", entry: null }; wPersonEdit = false; render(); });
+    const bs = el("button", "btn tonal sl"); bs.type = "button"; bs.append(svg("dumbbell"), document.createTextNode("Log strength"));
+    bs.addEventListener("click", () => { wForm = { type: "strength", entry: null }; wPersonEdit = false; render(); });
+    btns.append(bw, bs);
+    body.append(btns);
+
+    if (wForm) body.append(workoutForm(person, wForm.type, wForm.entry));
+
+    // History, newest first
+    if (!mine.length) {
+      body.append(el("div", "empty", `No workouts for ${person.name} yet. Tap Log walk or Log strength.`));
+    } else {
+      const byDay = {};
+      [...mine].sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created).forEach(w => (byDay[w.date] ||= []).push(w));
+      let shown = 0;
+      for (const day of Object.keys(byDay)) {
+        if (shown >= 30) break; shown++;
+        const s = el("div", "sec"); s.append(el("h3", day === today() ? "" : "plain", friendly(day))); body.append(s);
+        const card = el("div", "card list");
+        for (const w of byDay[day]) {
+          const line = workoutLine(w);
+          const r = el("button", "row work sl"); r.type = "button";
+          r.setAttribute("aria-label", "Edit " + line.h + ", " + line.s);
+          const ic = el("span", "work-ic " + w.type); ic.append(svg(w.type === "walk" ? "walk" : "dumbbell"));
+          const txt = el("span", "t"); txt.append(el("div", "t1", line.h), el("div", "t2", line.s + (w.note ? " · " + w.note : "")));
+          r.append(ic, txt);
+          r.addEventListener("click", () => { wForm = { type: w.type, entry: w }; wPersonEdit = false; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+          card.append(r);
+        }
+        body.append(card);
+      }
+    }
+    focusInline();
+  }
+
+  // Inline box to add a person or rename one.
+  function personInput(p) {
+    const input = el("input", "inline-input person-input");
+    input.type = "text";
+    input.placeholder = p ? "Name" : "Name, e.g. Amma";
+    input.setAttribute("aria-label", p ? "Rename person" : "New person's name");
+    input.value = p ? p.name : "";
+    let finished = false;
+    const finish = commit => {
+      if (finished) return; finished = true;
+      const text = input.value.trim();
+      if (p) { if (commit && text) p.name = text; }
+      else {
+        wAddPerson = false;
+        if (commit && text) { const np = { id: newId(), name: text }; people().push(np); db.currentPerson = np.id; }
+      }
+      save(); render();
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") finish(false);
+    });
+    input.addEventListener("blur", () => finish(true));
+    return input;
+  }
+
+  // Add / edit form for one walk or strength entry.
+  function workoutForm(person, type, w) {
+    const p = el("form", "panel wform");
+    p.setAttribute("autocomplete", "off");
+    p.append(el("h3", null, (w ? "Edit " : "Log ") + (type === "walk" ? "walk" : "strength") + " · " + person.name));
+    const grid = el("div", "fields");
+    const field = (label, input) => { const f = el("label", "field"); f.append(el("span", null, label), input); grid.append(f); return input; };
+    const mk = (typ, val, attrs = {}) => { const i = el("input", "inline-input"); i.type = typ; i.value = val ?? ""; Object.assign(i, attrs); return i; };
+
+    const date = field("Date", mk("date", w ? w.date : today()));
+    let a, b, c, ex;
+    if (type === "walk") {
+      a = field("Minutes", mk("number", w && w.minutes ? w.minutes : "", { min: 0, step: 1, inputMode: "numeric", placeholder: "30" }));
+      b = field("Distance (km)", mk("number", w && w.km ? w.km : "", { min: 0, step: 0.1, inputMode: "decimal", placeholder: "2.5" }));
+      c = field("Steps", mk("number", w && w.steps ? w.steps : "", { min: 0, step: 1, inputMode: "numeric", placeholder: "optional" }));
+    } else {
+      ex = mk("text", w ? w.exercise : "", { placeholder: "e.g. Squats" });
+      const known = [...new Set(workouts().filter(x => x.type === "strength" && x.exercise).map(x => x.exercise))];
+      if (known.length) {
+        const dl = el("datalist"); dl.id = "exercise-list";
+        known.forEach(k => { const o = el("option"); o.value = k; dl.append(o); });
+        p.append(dl); ex.setAttribute("list", "exercise-list");
+      }
+      const exField = el("label", "field wide"); exField.append(el("span", null, "Exercise"), ex); grid.append(exField);
+      a = field("Sets", mk("number", w && w.sets ? w.sets : "", { min: 0, step: 1, inputMode: "numeric", placeholder: "3" }));
+      b = field("Reps", mk("number", w && w.reps ? w.reps : "", { min: 0, step: 1, inputMode: "numeric", placeholder: "10" }));
+      c = field("Weight (kg)", mk("number", w && w.kg ? w.kg : "", { min: 0, step: 0.5, inputMode: "decimal", placeholder: "optional" }));
+    }
+    const noteField = el("label", "field wide");
+    const note = mk("text", w ? w.note : "", { placeholder: "optional" });
+    noteField.append(el("span", null, "Note"), note); grid.append(noteField);
+    p.append(grid);
+
+    const err = el("p", "form-err"); p.append(err);
+    const acts = el("div", "actions");
+    if (w) {
+      const del = el("button", "btn text sl", "Delete"); del.type = "button";
+      del.addEventListener("click", () => {
+        const before = snapshot();
+        db.workouts = workouts().filter(x => x.id !== w.id); wForm = null; save(); render();
+        snackbar("Workout deleted", before);
+      });
+      acts.append(del);
+    }
+    const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button";
+    cancel.addEventListener("click", () => { wForm = null; render(); });
+    const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
+    acts.append(cancel, ok);
+    p.append(acts);
+
+    p.addEventListener("submit", e => {
+      e.preventDefault();
+      const entry = w || { id: newId(), personId: person.id, type, created: Date.now() };
+      entry.date = date.value || today();
+      entry.note = note.value.trim();
+      if (type === "walk") {
+        entry.minutes = Math.round(num(a.value)); entry.km = num(b.value); entry.steps = Math.round(num(c.value));
+        if (!entry.minutes && !entry.km && !entry.steps) { err.textContent = "Enter minutes, distance or steps."; return; }
+      } else {
+        entry.exercise = ex.value.trim(); entry.sets = Math.round(num(a.value)); entry.reps = Math.round(num(b.value)); entry.kg = num(c.value);
+        if (!entry.exercise) { err.textContent = "Enter the exercise name."; return; }
+      }
+      if (!w) workouts().push(entry);
+      wForm = null; save(); render();
+      toast(w ? "Workout updated" : "Workout logged");
+    });
+    setTimeout(() => (type === "walk" ? a : ex).focus(), 50);
+    return p;
+  }
+
+  $("work-edit").addEventListener("click", () => {
+    if (!currentPerson()) { wAddPerson = true; render(); return; }
+    wPersonEdit = !wPersonEdit; wRemoveArmed = false; wForm = null; render();
+  });
+
+  // ------------------------------------------------------------------ leaving edit mode
+  // Back closes whatever is being edited before it leaves the screen. The keyboard
+  // closing (first Back press on the phone) also ends editing.
+  function cancelEditing() {
+    const a = document.activeElement;
+    const editingNow = (a && (a.classList.contains("inline-input") || a.closest && a.closest(".wform")))
+      || taskAdd || taskEdit || addingTo || editing || sectionEdit || addingSection || tripEdit || tripAdd
+      || wForm || wPersonEdit || wAddPerson || copyOpen || (packOpen && !packBusy) || vehicleEditing();
+    if (!editingNow) return false;
+    if (a && a.blur) a.blur();
+    // Close anything still open (empty new rows, forms, panels) without saving.
+    setTimeout(() => {
+      taskAdd = taskEdit = addingTo = editing = sectionEdit = addingSection = tripEdit = null;
+      tripAdd = false; wForm = null; wPersonEdit = false; wAddPerson = false; copyOpen = false;
+      if (!packBusy) packOpen = false;
+      resetVehicleForms();
+      render();
+    }, 200);
+    return true;
+  }
+  let fullHeight = window.innerHeight;
+  window.addEventListener("resize", () => {
+    const h = window.innerHeight;
+    const a = document.activeElement;
+    if (h > fullHeight + 80 && a && a.classList && a.classList.contains("inline-input") && !a.closest(".wform")) a.blur();
+    fullHeight = Math.max(h, fullHeight * 0 + h);
+  });
+
+
+  // ------------------------------------------------------------------ AI
+  // Settings live in their own storage key, NOT in db, so backups / Save a copy / share
+  // never contain the API key.
+  const AI_KEY = "homedash.ai";
+  const PROVIDERS = {
+    claude: { label: "Claude", hint: "console.anthropic.com → API keys", def: "claude-opus-5-5" },
+    openai: { label: "OpenAI", hint: "platform.openai.com → API keys", def: "" },
+    gemini: { label: "Gemini", hint: "aistudio.google.com → Get API key", def: "gemini-2.5-flash" },
+    openrouter: { label: "OpenRouter", hint: "openrouter.ai → Keys", def: "" },
+  };
+  // Which provider a pasted key belongs to, from its prefix (null when unknown).
+  const keyProvider = k => /^sk-or-/.test(k) ? "openrouter" : /^sk-ant-/.test(k) ? "claude" : /^AIza/.test(k) ? "gemini" : /^sk-/.test(k) ? "openai" : null;
+  function aiLoad() {
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem(AI_KEY)) || {}; } catch {}
+    s.provider ||= "claude"; s.keys ||= {}; s.models ||= {}; s.lists ||= {};
+    // A key saved under the wrong provider moves to the right one.
+    for (const [prov, k] of Object.entries(s.keys)) {
+      const right = k && keyProvider(k);
+      if (right && right !== prov && !s.keys[right]) { s.keys[right] = k; delete s.keys[prov]; if (s.provider === prov) s.provider = right; }
+    }
+    return s;
+  }
+  let ai = aiLoad();
+  function aiSave() { try { localStorage.setItem(AI_KEY, JSON.stringify(ai)); } catch {} }
+  const aiKey = () => (ai.keys[ai.provider] || "").trim();
+  const aiModel = () => (ai.models[ai.provider] || PROVIDERS[ai.provider].def || "").trim();
+  const aiReady = () => !!(aiKey() && aiModel());
+  const maskKey = k => k ? k.slice(0, 4) + "…" + k.slice(-4) : "";
+
+  // HTTP: through the Android wrapper when it offers httpRequest (no browser limits there),
+  // otherwise plain fetch (PC preview).
+  const httpWaiting = {};
+  let httpSeq = 0;
+  window.homedashHttp = (id, status, text) => { const w = httpWaiting[id]; delete httpWaiting[id]; if (w) w({ status, text }); };
+  function http(method, url, headers, body) {
+    if (hasBridge("httpRequest")) {
+      return new Promise(res => {
+        const id = "h" + (++httpSeq);
+        httpWaiting[id] = res;
+        Android.httpRequest(id, method, url, JSON.stringify(headers), body || "");
+      });
+    }
+    return fetch(url, { method, headers, body: body || undefined })
+      .then(async r => ({ status: r.status, text: await r.text() }))
+      .catch(e => ({ status: 0, text: String(e && e.message || e) }));
+  }
+  function apiError(r) {
+    if (r.status === 0) return "No internet connection";
+    let msg = "";
+    try { const j = JSON.parse(r.text); msg = (j.error && (j.error.message || j.error.type)) || j.message || ""; } catch {}
+    if (r.status === 401 || r.status === 403) return "The API key was rejected" + (msg ? ": " + msg : "");
+    if (r.status === 429) return "Rate limit or no credit left" + (msg ? ": " + msg : "");
+    return (msg || "Request failed") + " (" + r.status + ")";
+  }
+
+  function providerRequest(system, user) {
+    const key = aiKey(), model = aiModel();
+    if (ai.provider === "claude") {
+      return {
+        url: "https://api.anthropic.com/v1/messages",
+        headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2026-10-21",
+          "anthropic-dangerous-direct-browser-access": "true" },
+        body: { model, max_tokens: 4000, system, messages: [{ role: "user", content: user }] },
+        read: j => {
+          if (j.stop_reason === "refusal") throw new Error("The AI declined this request");
+          return (j.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+        },
+      };
+    }
+    if (ai.provider === "openai" || ai.provider === "openrouter") {
+      const or = ai.provider === "openrouter";
+      return {
+        url: or ? "https://openrouter.ai/api/v1/chat/completions" : "https://api.openai.com/v1/chat/completions",
+        headers: { "content-type": "application/json", authorization: "Bearer " + key, ...(or ? { "X-Title": "HomeDash" } : {}) },
+        // OpenRouter models differ in JSON-mode support, so there the prompt alone asks for JSON.
+        body: { model, ...(or ? {} : { response_format: { type: "json_object" } }),
+          messages: [{ role: "system", content: system }, { role: "user", content: user }] },
+        read: j => ((j.choices || [])[0] || {}).message?.content || "",
+      };
+    }
+    return {
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { responseMimeType: "application/json" } },
+      read: j => (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || "").join(""),
+    };
+  }
+
+  // Ask for JSON and return the parsed object.
+  async function aiJson(system, user) {
+    if (!aiReady()) throw new Error("Set up AI in Settings first");
+    const p = providerRequest(system, user);
+    const r = await http("POST", p.url, p.headers, JSON.stringify(p.body));
+    if (r.status < 200 || r.status >= 300) throw new Error(apiError(r));
+    let text;
+    try { text = p.read(JSON.parse(r.text)); } catch (e) { throw new Error(e.message || "Unexpected reply"); }
+    const a = text.indexOf("{"), b = text.lastIndexOf("}");
+    if (a < 0 || b < a) throw new Error("The AI didn't return a usable answer");
+    try { return JSON.parse(text.slice(a, b + 1)); } catch { throw new Error("The AI didn't return a usable answer"); }
+  }
+
+  async function aiListModels() {
+    const key = aiKey();
+    let r, ids = [];
+    if (ai.provider === "claude") {
+      r = await http("GET", "https://api.anthropic.com/v1/models?limit=100", { "x-api-key": key, "anthropic-version": "2026-10-21", "anthropic-dangerous-direct-browser-access": "true" });
+      if (r.status === 200) ids = (JSON.parse(r.text).data || []).map(m => m.id);
+    } else if (ai.provider === "openai") {
+      r = await http("GET", "https://api.openai.com/v1/models", { authorization: "Bearer " + key });
+      if (r.status === 200) ids = (JSON.parse(r.text).data || []).map(m => m.id)
+        .filter(id => /^(gpt|o\d|chatgpt)/.test(id) && !/(audio|realtime|image|tts|transcribe|search|embedding|moderation)/.test(id)).sort().reverse();
+    } else if (ai.provider === "openrouter") {
+      // The model list is public, so check the key first to catch a wrong one early.
+      let kr = await http("GET", "https://openrouter.ai/api/v1/key", { authorization: "Bearer " + key });
+      if (kr.status === 404) kr = await http("GET", "https://openrouter.ai/api/v1/auth/key", { authorization: "Bearer " + key });
+      if (kr.status !== 200) throw new Error(apiError(kr));
+      r = await http("GET", "https://openrouter.ai/api/v1/models", { authorization: "Bearer " + key });
+      if (r.status === 200) ids = (JSON.parse(r.text).data || []).map(m => m.id).filter(id => !/:batch$/.test(id)).sort();
+    } else {
+      r = await http("GET", "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { "x-goog-api-key": key });
+      if (r.status === 200) ids = (JSON.parse(r.text).models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+        .map(m => m.name.replace(/^models\//, "")).filter(id => /^gemini/.test(id) && !/(image|tts|embedding|live|audio)/.test(id));
+    }
+    if (r.status !== 200) throw new Error(apiError(r));
+    return ids;
+  }
+
+  // ---------- settings panel
+  let aiStatus = "", aiShowKey = false, aiBusy = false;
+  function renderAiSettings(body) {
+    const p = el("div", "panel ai-panel");
+    p.append(el("h3", null, "AI"));
+    p.append(el("p", null, "Used by ✨ quick add on Home and Suggest packing list in trips. The key stays on this device and is left out of backups."));
+
+    const seg = el("div", "segmented");
+    for (const [k, v] of Object.entries(PROVIDERS)) {
+      const b = el("button", "sl", v.label); b.type = "button";
+      b.setAttribute("aria-pressed", ai.provider === k);
+      b.addEventListener("click", () => { ai.provider = k; aiSave(); aiStatus = ""; aiShowKey = false; render(); });
+      seg.append(b);
+    }
+    p.append(seg);
+
+    const grid = el("div", "fields");
+    // Key
+    const kf = el("label", "field wide"); kf.append(el("span", null, PROVIDERS[ai.provider].label + " API key · " + PROVIDERS[ai.provider].hint));
+    const kr = el("div", "key-row");
+    const ki = el("input", "inline-input"); ki.type = aiShowKey ? "text" : "password"; ki.autocomplete = "off"; ki.spellcheck = false;
+    ki.placeholder = aiKey() ? maskKey(aiKey()) + " (saved)" : "Paste your key";
+    ki.value = aiShowKey ? aiKey() : "";
+    ki.addEventListener("change", () => {
+      const v = ki.value.trim();
+      if (!v && !aiShowKey) return;
+      const right = v && keyProvider(v);
+      if (right && right !== ai.provider) {   // pasted under the wrong provider: switch for them
+        ai.provider = right; ai.keys[right] = v; aiSave();
+        aiStatus = "That's a " + PROVIDERS[right].label + " key, so " + PROVIDERS[right].label + " is now selected. Tap Load list"; render(); return;
+      }
+      ai.keys[ai.provider] = v; aiSave(); aiStatus = v ? "Key saved. Tap Load list" : "Key removed"; render();
+    });
+    const eye = el("button", "icon-btn sl"); eye.type = "button"; eye.setAttribute("aria-label", aiShowKey ? "Hide key" : "Show key");
+    eye.append(svg(aiShowKey ? "eyeOff" : "eye"));
+    eye.addEventListener("click", () => { aiShowKey = !aiShowKey; render(); });
+    kr.append(ki, eye); kf.append(kr); grid.append(kf);
+
+    // Model
+    const mf = el("label", "field wide"); mf.append(el("span", null, "Model"));
+    const mr = el("div", "key-row");
+    const list = ai.lists[ai.provider] || [];
+    const cur = aiModel();
+    const sel = el("select", "inline-input");
+    const opts = [...new Set([cur, ...list].filter(Boolean))];
+    // OpenRouter ids look like "company/model": group them by company, best-known first.
+    const groups = {};
+    for (const id of opts) (groups[id.includes("/") ? id.split("/")[0] : ""] ||= []).push(id);
+    const top = ["", "anthropic", "openai", "google", "meta-llama", "mistralai", "deepseek", "qwen"];
+    const names = Object.keys(groups).sort((a, b) => ((top.indexOf(a) + 1) || 99) - ((top.indexOf(b) + 1) || 99) || a.localeCompare(b));
+    for (const g of names) {
+      const parent = g ? el("optgroup") : sel; if (g) { parent.label = g; sel.append(parent); }
+      for (const id of groups[g]) { const o = el("option", null, g ? id.slice(g.length + 1) : id); o.value = id; parent.append(o); }
+    }
+    const oc = el("option", null, "Other…"); oc.value = "__custom"; sel.append(oc);
+    sel.value = cur || "__custom";
+    const custom = el("input", "inline-input"); custom.type = "text"; custom.placeholder = "Model name"; custom.value = "";
+    custom.hidden = sel.value !== "__custom";
+    sel.addEventListener("change", () => {
+      if (sel.value === "__custom") { custom.hidden = false; custom.focus(); return; }
+      ai.models[ai.provider] = sel.value; aiSave(); aiStatus = ""; render();
+    });
+    custom.addEventListener("change", () => { if (custom.value.trim()) { ai.models[ai.provider] = custom.value.trim(); aiSave(); render(); } });
+    const load = el("button", "btn tonal sl", "Load list"); load.type = "button"; load.disabled = !aiKey() || aiBusy;
+    load.addEventListener("click", async () => {
+      aiBusy = true; aiStatus = "Loading models…"; render();
+      try {
+        const ids = await aiListModels();
+        ai.lists[ai.provider] = ids;
+        if (!ai.models[ai.provider] && ids.length) {
+          const prefer = ["claude-opus-5-5", "anthropic/claude-opus-5.5", "anthropic/claude-sonnet-5.5", "gemini-2.5-flash"];
+          ai.models[ai.provider] = prefer.find(p => ids.includes(p)) || ids[0];
+        }
+        aiSave(); aiStatus = ids.length + " models found";
+      } catch (e) { aiStatus = e.message; }
+      aiBusy = false; render();
+    });
+    mr.append(sel, load); mf.append(mr, custom); grid.append(mf);
+    p.append(grid);
+
+    const acts = el("div", "actions");
+    const st = el("span", "ai-status", aiStatus); acts.append(st);
+    const test = el("button", "btn filled sl", aiBusy ? "Working…" : "Test"); test.type = "button"; test.disabled = !aiReady() || aiBusy;
+    test.addEventListener("click", async () => {
+      aiBusy = true; aiStatus = "Testing…"; render();
+      try {
+        const j = await aiJson('Reply with JSON only: {"ok": true, "hello": "<a 3-word greeting>"}', "Test");
+        aiStatus = "✓ Working" + (j.hello ? " · " + j.hello : "");
+      } catch (e) { aiStatus = "✕ " + e.message; }
+      aiBusy = false; render();
+    });
+    acts.append(test);
+    p.append(acts);
+    body.append(p);
+  }
+
+  // ---------- ✨ quick add (Home)
+  let qaBusy = false, qaText = "", qaMsg = "";
+  function renderQuickAdd() {
+    const box = $("quick-add"); box.innerHTML = "";
+    box.hidden = !aiReady();
+    if (!aiReady()) return;
+    const f = el("form", "qa" + (qaBusy ? " busy" : ""));
+    f.append(svg("sparkle"));
+    const i = el("input", "inline-input qa-input"); i.type = "text"; i.value = qaText; i.disabled = qaBusy;
+    i.placeholder = qaBusy ? "Thinking…" : "Tell HomeDash… e.g. pay EB bill on 5th monthly 9am";
+    i.setAttribute("aria-label", "Quick add with AI"); i.enterKeyHint = "send";
+    i.addEventListener("input", () => { qaText = i.value; });
+    const go = el("button", "icon-btn sl"); go.type = "submit"; go.setAttribute("aria-label", "Send"); go.append(svg("send")); go.disabled = qaBusy;
+    f.append(i, go);
+    f.addEventListener("submit", e => { e.preventDefault(); runQuickAdd(i.value.trim()); });
+    box.append(f);
+    if (qaMsg) box.append(el("p", "qa-msg", qaMsg));
+  }
+
+  function aiContext() {
+    return JSON.stringify({
+      poy_sections: { to: db.poyGroups[0].sections.map(s => s.name), from: db.poyGroups[1].sections.map(s => s.name) },
+      travel_sections: (db.travel || []).map(s => s.name),
+      trips: (db.trips || []).map(t => ({ name: t.name, start: t.start || "", end: t.end || "", sections: t.sections.map(s => s.name) })),
+      people: (db.people || []).map(p => p.name),
+      vehicles: (db.vehicles || []).map(v => ({ name: v.name, type: v.type, km: v.km || 0, documents: (v.docs || []).map(d => d.kind) })),
+      licences: (db.licences || []).map(l => l.name),
+    });
+  }
+
+  const QA_SYSTEM = (now) => `You turn a short note from the user into actions for their home dashboard app.
+Today is ${now}. Resolve relative dates ("tomorrow", "next Friday", "on the 5th") to YYYY-MM-DD on or after today.
+Reply with JSON only, shaped: {"actions": [...], "reply": "<one short sentence saying what you added>"}.
+Action types (use only these fields):
+- {"type":"task","title":str,"due":"YYYY-MM-DD","repeat":"none"|"daily"|"weekly"|"monthly","remind":"HH:MM" or ""}  (to-do; due defaults to today)
+- {"type":"poy","list":"to"|"from","section":str or "","items":[str]}  (Poy checklist: things to take TO Poy or bring back FROM Poy; section "" = main list)
+- {"type":"travel","section":str,"items":[str]}  (Travel essentials list)
+- {"type":"trip","name":str,"start":"YYYY-MM-DD" or "","end":"YYYY-MM-DD" or ""}  (create a trip or set its dates)
+- {"type":"trip_items","trip":str,"section":str,"items":[str]}  (add entries to a trip's section)
+- {"type":"walk","person":str,"date":"YYYY-MM-DD","minutes":num,"km":num,"steps":num}
+- {"type":"strength","person":str,"date":"YYYY-MM-DD","exercise":str,"sets":num,"reps":num,"kg":num}
+- {"type":"vehicle_doc","vehicle":str,"doc":"Insurance"|"PUC"|"RC"|"FASTag"|str,"expires":"YYYY-MM-DD"}  (vehicle is a vehicle name, or "car"/"bike"; for a driving licence use vehicle "" and doc "<whose> licence")
+- {"type":"vehicle_service","vehicle":str,"date":"YYYY-MM-DD","km":num,"note":str}  (a service was done)
+- {"type":"odometer","vehicle":str,"km":num}
+Use existing names from the context when they match (people, trips, sections, vehicles). If the note names no person for a workout and there is exactly one person, use them; otherwise use "Me".
+Keep titles short and in the user's words. If nothing fits, return {"actions":[],"reply":"<ask them to rephrase>"}.`;
+
+  async function runQuickAdd(text) {
+    if (!text || qaBusy) return;
+    qaBusy = true; qaMsg = ""; render();
+    try {
+      const now = new Date().toLocaleDateString("en-CA") + " (" + new Date().toLocaleDateString("en-US", { weekday: "long" }) + ")";
+      const j = await aiJson(QA_SYSTEM(now), "Context: " + aiContext() + "\n\nNote: " + text);
+      const before = snapshot();
+      const n = applyAiActions(Array.isArray(j.actions) ? j.actions : []);
+      if (n) { save(); qaText = ""; qaMsg = ""; qaBusy = false; render(); snackbar(String(j.reply || `Added ${n}`).slice(0, 120), before); return; }
+      qaMsg = String(j.reply || "Nothing to add. Try rephrasing.");
+    } catch (e) { qaMsg = e.message; }
+    qaBusy = false; render();
+  }
+
+  const isDay = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  const isTime = s => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+  const strs = a => (Array.isArray(a) ? a : []).map(x => String(x || "").trim()).filter(Boolean).slice(0, 60);
+  const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+
+  function addItems(list, items) {
+    let n = 0;
+    for (const t of items) {
+      if (list.some(x => same(x.title, t))) continue;
+      list.push({ id: newId(), title: t, checked: false, created: Date.now() }); n++;
+    }
+    return n;
+  }
+  function sectionIn(sections, name) {
+    let s = sections.find(x => same(x.name, name));
+    if (!s) { s = { id: newId(), name: String(name).trim().slice(0, 60), items: [] }; sections.push(s); }
+    return s;
+  }
+  function personNamed(name) {
+    name = String(name || "").trim() || "Me";
+    let p = people().find(x => same(x.name, name));
+    if (!p) { p = { id: newId(), name }; people().push(p); }
+    return p;
+  }
+
+  // Apply the AI's actions; every field is checked, anything malformed is skipped.
+  function applyAiActions(actions) {
+    let n = 0;
+    for (const a of actions.slice(0, 30)) {
+      if (!a || typeof a !== "object") continue;
+      if (a.type === "task" && String(a.title || "").trim()) {
+        db.tasks.push({ id: newId(), title: String(a.title).trim().slice(0, 200), due: isDay(a.due) ? a.due : today(), done: false,
+          created: Date.now(), repeat: REPEATS.includes(a.repeat) ? a.repeat : "none", remind: isTime(a.remind) ? a.remind : "" });
+        n++;
+      } else if (a.type === "poy") {
+        const g = db.poyGroups.find(x => x.key === (a.list === "from" ? "from" : "to"));
+        const target = String(a.section || "").trim() ? sectionIn(g.sections, a.section).items : g.items;
+        n += addItems(target, strs(a.items));
+      } else if (a.type === "travel" && String(a.section || "").trim()) {
+        db.travel ||= [];
+        n += addItems(sectionIn(db.travel, a.section).items, strs(a.items));
+      } else if (a.type === "trip" && String(a.name || "").trim()) {
+        let t = (db.trips || []).find(x => same(x.name, a.name));
+        if (!t) { t = { id: newId(), name: String(a.name).trim().slice(0, 80), done: false, created: Date.now(), sections: [] }; (db.trips ||= []).push(t); }
+        if (isDay(a.start)) t.start = a.start;
+        if (isDay(a.end)) t.end = a.end; else if (isDay(a.start) && !t.end) t.end = a.start;
+        if (t.start && t.end && t.end < t.start) t.end = t.start;
+        n++;
+      } else if (a.type === "trip_items" && String(a.trip || "").trim() && String(a.section || "").trim()) {
+        let t = (db.trips || []).find(x => same(x.name, a.trip));
+        if (!t) { t = { id: newId(), name: String(a.trip).trim().slice(0, 80), done: false, created: Date.now(), sections: [] }; (db.trips ||= []).push(t); }
+        n += addItems(sectionIn(t.sections, a.section).items, strs(a.items));
+      } else if (a.type === "vehicle_doc" && String(a.doc || "").trim() && isDay(a.expires)) {
+        const docName = String(a.doc).trim().slice(0, 40);
+        if (!String(a.vehicle || "").trim() && /licen[cs]e/i.test(docName)) {
+          let l = licences().find(x => same(x.name, docName));
+          if (!l) { l = { id: newId(), name: docName }; licences().push(l); }
+          l.expires = a.expires;
+        } else {
+          const v = vehicleNamed(a.vehicle); v.docs ||= [];
+          const kind = /^puc|pollution/i.test(docName) ? "PUC" : /^insur/i.test(docName) ? "Insurance" : /^(rc|registration)/i.test(docName) ? "RC" : /fastag/i.test(docName) ? "FASTag" : docName;
+          let d = v.docs.find(x => same(x.kind, kind));
+          if (!d) { d = { id: newId(), kind }; v.docs.push(d); }
+          d.expires = a.expires; db.currentVehicle = v.id;
+        }
+        n++;
+      } else if (a.type === "vehicle_service") {
+        const v = vehicleNamed(a.vehicle); const sv = v.service ||= {};
+        const date = isDay(a.date) ? a.date : today(), k = Math.round(num(a.km));
+        sv.lastDate = date; if (k) sv.lastKm = k;
+        sv.everyMonths ||= v.type === "bike" ? 4 : 6; sv.everyKm ||= v.type === "bike" ? 3000 : 10000;
+        if (k > (v.km || 0)) { v.km = k; v.kmDate = date; }
+        (v.history ||= []).push({ id: newId(), date, km: k || null, note: String(a.note || "").slice(0, 80) });
+        db.currentVehicle = v.id; n++;
+      } else if (a.type === "odometer" && num(a.km)) {
+        const v = vehicleNamed(a.vehicle); v.km = Math.round(num(a.km)); v.kmDate = today(); db.currentVehicle = v.id; n++;
+      } else if (a.type === "walk") {
+        const w = { id: newId(), personId: personNamed(a.person).id, type: "walk", date: isDay(a.date) ? a.date : today(), created: Date.now(),
+          minutes: Math.round(num(a.minutes)), km: num(a.km), steps: Math.round(num(a.steps)), note: "" };
+        if (w.minutes || w.km || w.steps) { workouts().push(w); db.currentPerson = w.personId; n++; }
+      } else if (a.type === "strength" && String(a.exercise || "").trim()) {
+        const w = { id: newId(), personId: personNamed(a.person).id, type: "strength", date: isDay(a.date) ? a.date : today(), created: Date.now(),
+          exercise: String(a.exercise).trim().slice(0, 60), sets: Math.round(num(a.sets)), reps: Math.round(num(a.reps)), kg: num(a.kg), note: "" };
+        workouts().push(w); db.currentPerson = w.personId; n++;
+      }
+    }
+    return n;
+  }
+
+  // ---------- Suggest packing list (trip page)
+  let packOpen = false, packBusy = false, packNote = "", packMsg = "";
+  function renderPackPanel(trip) {
+    const box = $("trip-ai"); box.innerHTML = "";
+    if (!packOpen) {
+      // Labelled shortcuts: copy lists in (same as the copy icon in the top bar) and AI suggestions.
+      const row = el("div", "trip-btns");
+      if (!copyOpen) {
+        const c = el("button", "btn tonal sl ai-btn"); c.type = "button";
+        c.append(svg("copy"), document.createTextNode("Copy lists"));
+        c.addEventListener("click", () => { copyOpen = true; render(); });
+        row.append(c);
+      }
+      if (aiReady()) {
+        const b = el("button", "btn tonal sl ai-btn"); b.type = "button";
+        b.append(svg("sparkle"), document.createTextNode("Suggest packing list"));
+        b.addEventListener("click", () => { packOpen = true; packMsg = ""; copyOpen = false; render(); });
+        row.append(b);
+      }
+      if (row.children.length) box.append(row);
+      return;
+    }
+    const p = el("form", "panel");
+    p.append(el("h3", null, "Suggest packing list"));
+    const row = el("div", "form-row");
+    const i = el("input", "inline-input"); i.type = "text"; i.value = packNote; i.disabled = packBusy;
+    i.placeholder = "Optional: who's going, weather, plans… e.g. 2 kids, hill station, rain";
+    i.setAttribute("aria-label", "Notes for the packing list");
+    i.addEventListener("input", () => { packNote = i.value; });
+    row.append(i); p.append(row);
+    if (packMsg) p.append(el("p", "form-err", packMsg));
+    const acts = el("div", "actions");
+    const c = el("button", "btn text sl", "Cancel"); c.type = "button"; c.disabled = packBusy;
+    c.addEventListener("click", () => { packOpen = false; packMsg = ""; render(); });
+    const ok = el("button", "btn filled sl", packBusy ? "Thinking…" : "Suggest"); ok.type = "submit"; ok.disabled = packBusy;
+    acts.append(c, ok); p.append(acts);
+    p.addEventListener("submit", async e => {
+      e.preventDefault(); if (packBusy) return;
+      packBusy = true; packMsg = ""; render();
+      try {
+        const info = { trip: trip.name, start: trip.start || "", end: trip.end || "", notes: packNote.trim(),
+          already_has: trip.sections.map(s => ({ section: s.name, items: s.items.map(x => x.title) })) };
+        const j = await aiJson(`You make practical packing lists for a family trip from India.
+Reply with JSON only: {"sections":[{"name":str,"items":[str]}]}.
+Use 3 to 7 short section names (e.g. Clothes, Toiletries, Medicines, Documents, Electronics, Kids, Snacks) and short item names.
+Fit the destination, season, length and notes. Skip items already listed. At most 15 items per section.`, JSON.stringify(info));
+        const secs = (Array.isArray(j.sections) ? j.sections : []).slice(0, 10)
+          .map(s => ({ name: String(s && s.name || "").trim().slice(0, 60), items: strs(s && s.items).slice(0, 20).map(t => ({ title: t })) }))
+          .filter(s => s.name && s.items.length);
+        if (!secs.length) throw new Error("No suggestions came back. Try again.");
+        const before = snapshot();
+        const added = copySectionsInto(trip, secs);
+        save(); packBusy = false; packOpen = false; packNote = ""; render();
+        snackbar(added ? `Added ${added} item${added === 1 ? "" : "s"}` : "Nothing new to add", before);
+        return;
+      } catch (err) { packMsg = err.message; }
+      packBusy = false; render();
+    });
+    box.append(p);
+    if (!packBusy) setTimeout(() => i.focus(), 50);
+  }
+
+
+  // ------------------------------------------------------------------ vehicles (car & bike)
+  // db.vehicles = [{id, type: "car"|"bike", name, km, kmDate,
+  //   service: {lastDate, lastKm, everyMonths, everyKm}, history: [{id, date, km, note}],
+  //   docs: [{id, kind, expires, remind, note}]}]
+  // db.licences = [{id, name, expires, remind}]      (driving licences are per person, not per vehicle)
+  const DOC_KINDS = { car: ["Insurance", "PUC", "RC", "FASTag"], bike: ["Insurance", "PUC", "RC"] };
+  const vehicles = () => (db.vehicles ||= []);
+  const licences = () => (db.licences ||= []);
+  let vAdd = false, vEdit = false, vRemoveArmed = false, vKmEdit = false, vSvcForm = null, vDocEdit = null, vDocAdd = null;
+
+  function currentVehicle() {
+    const list = vehicles();
+    let v = list.find(x => x.id === db.currentVehicle);
+    if (!v && list.length) { v = list[0]; db.currentVehicle = v.id; }
+    return v || null;
+  }
+  function addMonths(day, n) {
+    const [y, m, d] = day.split("-").map(Number);
+    const t = new Date(y, m - 1 + n, 1);
+    t.setDate(Math.min(d, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate()));
+    return iso(t);
+  }
+  const kmFmt = n => Math.round(n).toLocaleString("en-IN") + " km";
+  const fullDay = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
+  const inDays = n => n === 0 ? "today" : n === 1 ? "tomorrow" : n > 0 ? `in ${n} days` : n === -1 ? "yesterday" : `${-n} days ago`;
+  const docRemind = doc => doc.remind || (/^puc$/i.test(doc.kind) ? 7 : 15);
+
+  // Next service by date and/or km.
+  function serviceInfo(v) {
+    const s = v.service || {};
+    if (!s.lastDate && !(s.lastKm >= 0 && s.everyKm)) return { level: "none", text: "Not set up", sub: "Tap Serviced or Schedule to start tracking" };
+    const nextDate = s.lastDate && s.everyMonths ? addMonths(s.lastDate, s.everyMonths) : "";
+    const nextKm = s.lastKm >= 0 && s.everyKm ? s.lastKm + s.everyKm : 0;
+    const days = nextDate ? daysUntil(nextDate) : null;
+    const kmLeft = nextKm && v.km ? nextKm - v.km : null;
+    const bits = [];
+    if (nextDate) bits.push(days < 0 ? `${-days} days overdue` : inDays(days) + " · " + fmtDay(nextDate));
+    if (nextKm) bits.push(kmLeft == null ? "at " + kmFmt(nextKm) : kmLeft < 0 ? kmFmt(-kmLeft) + " overdue" : kmFmt(kmLeft) + " left");
+    const level = (days != null && days < 0) || (kmLeft != null && kmLeft < 0) ? "bad"
+      : (days != null && days <= 30) || (kmLeft != null && kmLeft <= 500) ? "soon" : "ok";
+    const every = [s.everyMonths ? `${s.everyMonths} month${s.everyMonths > 1 ? "s" : ""}` : "", s.everyKm ? kmFmt(s.everyKm) : ""].filter(Boolean).join(" or ");
+    const last = [s.lastDate ? fmtDay(s.lastDate) : "", s.lastKm >= 0 && s.lastKm !== "" && s.lastKm != null ? kmFmt(s.lastKm) : ""].filter(Boolean).join(" · ");
+    return { level, text: bits.join(" · ") || "Not set up", sub: (last ? "Last: " + last : "") + (every ? (last ? " · " : "") + "every " + every : ""), days, nextDate, nextKm };
+  }
+  function docInfo(doc) {
+    if (!doc.expires) return { level: "none", text: "No expiry date set" };
+    const d = daysUntil(doc.expires);
+    return { level: d < 0 ? "bad" : d <= 30 ? "soon" : "ok", days: d,
+      text: (d < 0 ? "Expired " : "Expires ") + fullDay(doc.expires) + " · " + inDays(d) };
+  }
+
+  // Everything due soon or overdue, across vehicles and licences (Home card + tile badge).
+  function vehicleAlerts() {
+    const out = [];
+    for (const v of vehicles()) {
+      const s = serviceInfo(v);
+      if (s.level === "bad" || s.level === "soon") out.push({ v, level: s.level, label: v.name + " service", text: s.text, sort: s.level === "bad" ? -1e6 : (s.days ?? 30) });
+      for (const doc of v.docs || []) {
+        const i = docInfo(doc);
+        if (i.level === "bad" || i.level === "soon") out.push({ v, level: i.level, label: v.name + " " + doc.kind, text: (i.days < 0 ? "expired " : "expires ") + inDays(i.days), sort: i.days });
+      }
+    }
+    for (const l of licences()) {
+      const i = docInfo(l);
+      if (i.level === "bad" || i.level === "soon") out.push({ v: null, level: i.level, label: l.name, text: (i.days < 0 ? "expired " : "expires ") + inDays(i.days), sort: i.days });
+    }
+    return out.sort((a, b) => a.sort - b.sort);
+  }
+  function renderVehicleAlerts() {
+    const box = $("veh-alerts"); box.innerHTML = "";
+    const list = vehicleAlerts();
+    if (!list.length) return;
+    const card = el("button", "veh-alert sl"); card.type = "button";
+    const head = el("div", "va-head"); head.append(svg("warning"), el("span", null, "Vehicles need attention"));
+    card.append(head);
+    for (const a of list.slice(0, 3)) {
+      const r = el("div", "va-row " + a.level);
+      r.append(svg(a.v ? (a.v.type === "bike" ? "bike" : "car") : "badge"), el("span", "grow", a.label), el("span", "va-when", a.text));
+      card.append(r);
+    }
+    if (list.length > 3) card.append(el("div", "va-more", `+${list.length - 3} more`));
+    card.addEventListener("click", () => { const a = list[0]; if (a.v) db.currentVehicle = a.v.id; go("vehicles"); });
+    box.append(card);
+  }
+
+  // Reminders for the phone: before a document lapses, on the day, and a week before service.
+  function vehicleReminders(now) {
+    const list = [];
+    const at9 = day => { const [y, m, d] = day.split("-").map(Number); return new Date(y, m - 1, d, 9, 0).getTime(); };
+    const dayMinus = (day, n) => { const [y, m, d] = day.split("-").map(Number); return iso(new Date(y, m - 1, d - n)); };
+    const docs = [...vehicles().flatMap(v => (v.docs || []).map(doc => ({ doc, name: v.name + " " + doc.kind }))), ...licences().map(l => ({ doc: l, name: l.name }))];
+    for (const { doc, name } of docs) {
+      if (!doc.expires) continue;
+      const before = docRemind(doc);
+      let at = at9(dayMinus(doc.expires, before)), left = before;
+      if (at <= now) {   // already inside the window: remind at the next 9 am instead (if before the expiry day)
+        const t = new Date(now); t.setHours(9, 0, 0, 0); if (t.getTime() <= now) t.setDate(t.getDate() + 1);
+        at = t.getTime(); left = daysUntil(iso(t)) >= 0 ? daysUntil(doc.expires) - daysUntil(iso(t)) : 0;
+      }
+      if (at < at9(doc.expires)) list.push({ id: 1500000000 + (doc.id * 3) % 600000000, at, title: `${name} expires in ${left} day${left === 1 ? "" : "s"} (${fmtDay(doc.expires)})` });
+      list.push({ id: 1500000000 + (doc.id * 3 + 1) % 600000000, at: at9(doc.expires), title: `${name} expires today` });
+    }
+    for (const v of vehicles()) {
+      const s = serviceInfo(v);
+      if (s.nextDate) list.push({ id: 1500000000 + (v.id * 3 + 2) % 600000000, at: at9(dayMinus(s.nextDate, 7)), title: `${v.name} service due ${fmtDay(s.nextDate)}` });
+    }
+    return list.filter(r => r.at > now);
+  }
+
+  // ---------- page
+  function renderVehicles() {
+    const body = $("veh-body"); body.innerHTML = "";
+    const v = currentVehicle();
+
+    const chips = el("div", "people");
+    for (const x of vehicles()) {
+      const c = el("button", "chip sl" + (v && x.id === v.id ? " on" : "")); c.type = "button";
+      c.append(svg(x.type === "bike" ? "bike" : "car"), document.createTextNode(x.name));
+      c.setAttribute("aria-pressed", !!(v && x.id === v.id));
+      c.addEventListener("click", () => { db.currentVehicle = x.id; resetVehicleForms(); save(); render(); });
+      chips.append(c);
+    }
+    if (!vAdd) {
+      const add = el("button", "chip sl"); add.type = "button";
+      add.append(svg("add"), document.createTextNode("Vehicle"));
+      add.addEventListener("click", () => { resetVehicleForms(); vAdd = true; render(); });
+      chips.append(add);
+    }
+    body.append(chips);
+
+    if (vAdd) body.append(vehicleForm(null));
+    else if (vEdit && v) body.append(vehicleForm(v));
+
+    if (!v && !vAdd) body.append(el("div", "empty", "Add your car or bike to track service and document expiry."));
+
+    if (v && !vEdit) {
+      // Odometer
+      const odo = el("div", "card list");
+      const r = el("div", "row veh-row");
+      const ic = el("span", "work-ic"); ic.append(svg("speed"));
+      if (vKmEdit) {
+        const i = el("input", "inline-input"); i.type = "number"; i.inputMode = "numeric"; i.min = 0; i.placeholder = "Odometer km"; i.value = v.km || "";
+        i.setAttribute("aria-label", "Odometer reading in km");
+        const ok = el("button", "btn filled sl", "Save"); ok.type = "button";
+        const commit = () => { const k = Math.round(num(i.value)); if (k) { v.km = k; v.kmDate = today(); } vKmEdit = false; save(); render(); };
+        i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); commit(); } if (e.key === "Escape") { vKmEdit = false; render(); } });
+        ok.addEventListener("click", commit);
+        r.append(ic, i, ok);
+        setTimeout(() => i.focus(), 50);
+      } else {
+        const t = el("span", "t"); t.append(el("div", "t1", v.km ? kmFmt(v.km) : "Odometer not set"), el("div", "t2", v.kmDate ? "Updated " + friendly(v.kmDate) : "Needed for km-based service"));
+        const b = el("button", "btn tonal sl", "Update km"); b.type = "button";
+        b.addEventListener("click", () => { resetVehicleForms(); vKmEdit = true; render(); });
+        r.append(ic, t, b);
+      }
+      odo.append(r);
+      body.append(odo);
+
+      // Service
+      const sh = el("div", "sec"); sh.append(el("h3", null, "Service")); body.append(sh);
+      const s = serviceInfo(v);
+      const sc = el("div", "card list");
+      const sr = el("div", "row veh-row");
+      const si = el("span", "work-ic " + s.level); si.append(svg("wrench"));
+      const st = el("span", "t"); st.append(el("div", "t1", s.level === "none" ? s.text : "Next service " + s.text), el("div", "t2", s.sub || ""));
+      sr.append(si, st);
+      sc.append(sr);
+      const sa = el("div", "actions");
+      const plan = el("button", "btn text sl", "Schedule"); plan.type = "button";
+      plan.addEventListener("click", () => { resetVehicleForms(); vSvcForm = "plan"; render(); });
+      const done = el("button", "btn tonal sl", "Serviced"); done.type = "button";
+      done.addEventListener("click", () => { resetVehicleForms(); vSvcForm = "done"; render(); });
+      sa.append(plan, done); sc.append(sa);
+      body.append(sc);
+      if (vSvcForm) body.append(serviceForm(v, vSvcForm));
+      const hist = (v.history || []).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+      if (hist.length) {
+        const hc = el("div", "card list hist");
+        for (const h of hist) {
+          const hr = el("div", "row veh-row small");
+          const ht = el("span", "t"); ht.append(el("div", "t1", fullDay(h.date) + (h.km ? " · " + kmFmt(h.km) : "")), ...(h.note ? [el("div", "t2", h.note)] : []));
+          const x = iconBtn("close", "Remove this service entry", "");
+          x.addEventListener("click", () => { const before = snapshot(); v.history = v.history.filter(y => y.id !== h.id); save(); render(); snackbar("Service entry removed", before); });
+          hr.append(ht, x); hc.append(hr);
+        }
+        body.append(hc);
+      }
+
+      // Documents
+      const dh = el("div", "sec"); dh.append(el("h3", null, "Documents")); body.append(dh);
+      body.append(docList(v.docs ||= [], DOC_KINDS[v.type] || DOC_KINDS.car, "v" + v.id));
+    }
+
+    // Licences (shared by all vehicles)
+    const lh = el("div", "sec"); lh.append(el("h3", null, "Driving licences")); body.append(lh);
+    body.append(docList(licences(), null, "lic"));
+    focusInline();
+  }
+
+  // A list of documents with expiry rows, inline editor and add chips.
+  function docList(list, kinds, key) {
+    const wrap = el("div");
+    const card = el("div", "card list");
+    for (const doc of list) {
+      if (vDocEdit === doc.id) { card.append(docForm(list, doc, !kinds)); continue; }
+      const i = docInfo(doc);
+      const r = el("button", "row veh-row sl"); r.type = "button";
+      const ic = el("span", "work-ic " + i.level); ic.append(svg(kinds ? "doc" : "badge"));
+      const t = el("span", "t"); t.append(el("div", "t1", doc.kind || doc.name), el("div", "t2", i.text + (doc.note ? " · " + doc.note : "")));
+      r.append(ic, t);
+      if (i.level === "bad" || i.level === "soon") r.append(el("span", "pill " + i.level, i.level === "bad" ? "Expired" : "Soon"));
+      r.setAttribute("aria-label", "Edit " + (doc.kind || doc.name));
+      r.addEventListener("click", () => { resetVehicleForms(); vDocEdit = doc.id; render(); });
+      card.append(r);
+    }
+    if (vDocAdd && vDocAdd.key === key) card.append(docForm(list, null, !kinds, vDocAdd.kind));
+    if (card.children.length) wrap.append(card);
+    const adds = el("div", "people add-docs");
+    const have = new Set(list.map(d => (d.kind || "").toLowerCase()));
+    for (const k of kinds || []) {
+      if (have.has(k.toLowerCase())) continue;
+      const c = el("button", "chip sl"); c.type = "button"; c.append(svg("add"), document.createTextNode(k));
+      c.addEventListener("click", () => { resetVehicleForms(); vDocAdd = { key, kind: k }; render(); });
+      adds.append(c);
+    }
+    const o = el("button", "chip sl"); o.type = "button"; o.append(svg("add"), document.createTextNode(kinds ? "Other" : "Licence"));
+    o.addEventListener("click", () => { resetVehicleForms(); vDocAdd = { key, kind: "" }; render(); });
+    adds.append(o);
+    wrap.append(adds);
+    return wrap;
+  }
+
+  function docForm(list, doc, isLicence, kind) {
+    const f = el("form", "panel wform vform"); f.setAttribute("autocomplete", "off");
+    const grid = el("div", "fields");
+    const field = (label, input, wide) => { const l = el("label", "field" + (wide ? " wide" : "")); l.append(el("span", null, label), input); grid.append(l); return input; };
+    const mk = (typ, val, attrs = {}) => { const i = el("input", "inline-input"); i.type = typ; i.value = val ?? ""; Object.assign(i, attrs); return i; };
+    const name = field(isLicence ? "Whose licence" : "Document", mk("text", doc ? (doc.kind || doc.name) : kind || "", { placeholder: isLicence ? "e.g. Aravi's licence" : "e.g. Insurance" }), true);
+    const exp = field("Expires on", mk("date", doc ? doc.expires : ""));
+    const rem = el("select", "inline-input");
+    for (const d of [7, 15, 30, 60]) { const o = el("option", null, d + " days before"); o.value = d; rem.append(o); }
+    rem.value = String(doc ? docRemind(doc) : (/^puc$/i.test(kind || "") ? 7 : 15));
+    field("Remind me", rem);
+    const note = field("Note", mk("text", doc ? doc.note : "", { placeholder: "optional, e.g. insurer or renewal place" }), true);
+    f.append(grid);
+    const err = el("p", "form-err"); f.append(err);
+    const acts = el("div", "actions");
+    if (doc) {
+      const del = el("button", "btn text sl", "Delete"); del.type = "button";
+      del.addEventListener("click", () => {
+        const before = snapshot(); const i = list.indexOf(doc); if (i >= 0) list.splice(i, 1);
+        vDocEdit = null; save(); render(); snackbar((doc.kind || doc.name) + " deleted", before);
+      });
+      acts.append(del);
+    }
+    const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button";
+    cancel.addEventListener("click", () => { vDocEdit = null; vDocAdd = null; render(); });
+    const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
+    acts.append(cancel, ok); f.append(acts);
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const n = name.value.trim();
+      if (!n) { err.textContent = isLicence ? "Enter whose licence it is." : "Enter the document name."; return; }
+      const d = doc || { id: newId() };
+      if (isLicence) d.name = n; else d.kind = n;
+      d.expires = exp.value || ""; d.remind = Number(rem.value); d.note = note.value.trim();
+      if (!doc) list.push(d);
+      vDocEdit = null; vDocAdd = null; save(); render(); toast("Saved");
+    });
+    setTimeout(() => (doc || kind ? exp : name).focus(), 50);
+    return f;
+  }
+
+  function serviceForm(v, mode) {
+    const s = v.service ||= {};
+    const f = el("form", "panel wform vform"); f.setAttribute("autocomplete", "off");
+    f.append(el("h3", null, mode === "done" ? "Log a service" : "Service schedule"));
+    const grid = el("div", "fields");
+    const field = (label, input, wide) => { const l = el("label", "field" + (wide ? " wide" : "")); l.append(el("span", null, label), input); grid.append(l); return input; };
+    const mk = (typ, val, attrs = {}) => { const i = el("input", "inline-input"); i.type = typ; i.value = val ?? ""; Object.assign(i, attrs); return i; };
+    const date = field(mode === "done" ? "Serviced on" : "Last service date", mk("date", mode === "done" ? today() : s.lastDate || ""));
+    const km = field(mode === "done" ? "Odometer at service" : "Last service km", mk("number", mode === "done" ? (v.km || "") : (s.lastKm ?? ""), { min: 0, inputMode: "numeric", placeholder: "km" }));
+    const months = field("Every (months)", mk("number", s.everyMonths || (v.type === "bike" ? 4 : 6), { min: 0, inputMode: "numeric" }));
+    const every = field("Every (km)", mk("number", s.everyKm || (v.type === "bike" ? 3000 : 10000), { min: 0, inputMode: "numeric", step: 500 }));
+    const note = mode === "done" ? field("Note", mk("text", "", { placeholder: "optional, e.g. oil change, ₹2,400" }), true) : null;
+    f.append(grid);
+    const acts = el("div", "actions");
+    const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button";
+    cancel.addEventListener("click", () => { vSvcForm = null; render(); });
+    const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
+    acts.append(cancel, ok); f.append(acts);
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const before = snapshot();
+      const k = Math.round(num(km.value));
+      s.lastDate = date.value || (mode === "done" ? today() : "");
+      s.lastKm = km.value === "" ? null : k;
+      s.everyMonths = Math.round(num(months.value)); s.everyKm = Math.round(num(every.value));
+      if (k && k > (v.km || 0)) { v.km = k; v.kmDate = s.lastDate || today(); }
+      if (mode === "done") (v.history ||= []).push({ id: newId(), date: s.lastDate, km: k || null, note: note.value.trim() });
+      vSvcForm = null; save(); render();
+      mode === "done" ? snackbar("Service logged", before) : toast("Schedule saved");
+    });
+    setTimeout(() => (mode === "done" ? km : date).focus(), 50);
+    return f;
+  }
+
+  function vehicleForm(v) {
+    const f = el("form", "panel wform vform"); f.setAttribute("autocomplete", "off");
+    f.append(el("h3", null, v ? "Edit " + v.name : "Add a vehicle"));
+    let type = v ? v.type : "car";
+    const seg = el("div", "segmented");
+    const segBtns = [];
+    for (const [k, label] of [["car", "Car"], ["bike", "Bike"]]) {
+      const b = el("button", "sl"); b.type = "button"; b.append(svg(k), document.createTextNode(label));
+      b.setAttribute("aria-pressed", type === k);
+      b.addEventListener("click", () => { type = k; segBtns.forEach(([kk, bb]) => bb.setAttribute("aria-pressed", kk === type)); });
+      segBtns.push([k, b]); seg.append(b);
+    }
+    f.append(seg);
+    const grid = el("div", "fields");
+    const field = (label, input, wide) => { const l = el("label", "field" + (wide ? " wide" : "")); l.append(el("span", null, label), input); grid.append(l); return input; };
+    const name = field("Name", Object.assign(el("input", "inline-input"), { type: "text", value: v ? v.name : "", placeholder: "e.g. Swift, Activa" }));
+    const km = field("Odometer (km)", Object.assign(el("input", "inline-input"), { type: "number", min: 0, inputMode: "numeric", value: v && v.km ? v.km : "", placeholder: "optional" }));
+    f.append(grid);
+    const err = el("p", "form-err"); f.append(err);
+    const acts = el("div", "actions");
+    if (v) {
+      const rm = el("button", "btn " + (vRemoveArmed ? "danger" : "text") + " sl", vRemoveArmed ? "Tap again to remove" : "Remove"); rm.type = "button";
+      rm.addEventListener("click", () => {
+        if (!vRemoveArmed) { vRemoveArmed = true; render(); setTimeout(() => { if (vRemoveArmed) { vRemoveArmed = false; render(); } }, 3000); return; }
+        const before = snapshot();
+        db.vehicles = vehicles().filter(x => x.id !== v.id); db.currentVehicle = null;
+        resetVehicleForms(); save(); render(); snackbar(v.name + " removed", before);
+      });
+      acts.append(rm);
+    }
+    const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button";
+    cancel.addEventListener("click", () => { resetVehicleForms(); render(); });
+    const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
+    acts.append(cancel, ok); f.append(acts);
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const n = name.value.trim();
+      if (!n) { err.textContent = "Enter a name."; return; }
+      const k = Math.round(num(km.value));
+      if (v) { v.name = n; v.type = type; if (k && k !== v.km) { v.km = k; v.kmDate = today(); } }
+      else {
+        const nv = { id: newId(), type, name: n, km: k || 0, kmDate: k ? today() : "", service: {}, history: [], docs: [] };
+        vehicles().push(nv); db.currentVehicle = nv.id;
+      }
+      resetVehicleForms(); save(); render();
+    });
+    setTimeout(() => name.focus(), 50);
+    return f;
+  }
+
+  function resetVehicleForms() { vAdd = false; vEdit = false; vRemoveArmed = false; vKmEdit = false; vSvcForm = null; vDocEdit = null; vDocAdd = null; }
+  const vehicleEditing = () => vAdd || vEdit || vKmEdit || !!vSvcForm || vDocEdit != null || !!vDocAdd;
+
+  $("veh-edit").addEventListener("click", () => {
+    const v = currentVehicle();
+    const wasEditing = vEdit;
+    resetVehicleForms();
+    if (!v) vAdd = true; else vEdit = !wasEditing;
+    render();
+  });
+
+  // ✨ quick add: find or create a vehicle by name (or by "car" / "bike").
+  function vehicleNamed(name) {
+    const n = String(name || "").trim();
+    const list = vehicles();
+    let v = list.find(x => same(x.name, n)) || (/^(car|bike)$/i.test(n) ? list.find(x => x.type === n.toLowerCase()) : null);
+    if (!v && list.length === 1 && !n) v = list[0];
+    if (!v) { v = { id: newId(), type: /bike|scooter|activa|splendor|pulsar|bullet|enfield|tvs|honda shine/i.test(n) ? "bike" : "car", name: n || "Car", km: 0, kmDate: "", service: {}, history: [], docs: [] }; list.push(v); }
+    return v;
+  }
+
+
+  // ------------------------------------------------------------------ cloud sync
+  // Data is encrypted on the device (AES-GCM, key derived from the sync code) and stored in
+  // Supabase table hd_sync, reachable only through the hd_get / hd_put / hd_delete functions.
+  // The row id is a SHA-256 of the code, so the server never sees the code or the lists.
+  // The publishable key below is meant to be public (it only allows calling those functions).
+  const SUPA_URL = "https://kuwuqcctqcldbwblbnfs.supabase.co";
+  const SUPA_KEY = "sb_publishable_fmU9yJOvlbguA4M2Z7_4MQ_oRtAux0E";
+  const SYNC_KEY = "homedash.sync";
+  const DEVICE_ONLY = ["keepAwake", "lastBackup", "lastBackupDay", "imported"];
+  let sync = (() => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch { return {}; } })();
+  const syncSave = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch {} };
+  let syncBusy = false, syncTimer = null, syncApplying = false, syncShowCode = false, syncJoin = false, syncArmed = null, syncMsg = "";
+
+  const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // no 0/O, 1/I/L
+  const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const fmtCode = c => normCode(c).replace(/(.{4})(?=.)/g, "$1-");
+  function newCode() {
+    const b = crypto.getRandomValues(new Uint8Array(20));
+    return [...b].map(x => CODE_CHARS[x % CODE_CHARS.length]).join("");
+  }
+  const enc = new TextEncoder();
+  const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  const b64 = bytes => { let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function codeId(code) { return hex(await crypto.subtle.digest("SHA-256", enc.encode("homedash-id:" + normCode(code)))); }
+  async function codeKey(code) {
+    const raw = await crypto.subtle.digest("SHA-256", enc.encode("homedash-key:" + normCode(code)));
+    return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+  }
+  async function encrypt(code, obj) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await codeKey(code), enc.encode(JSON.stringify(obj))));
+    const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+    return "v1:" + b64(out);
+  }
+  async function decrypt(code, text) {
+    const bytes = unb64(String(text).replace(/^v1:/, ""));
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, await codeKey(code), bytes.slice(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  async function rpc(fn, args) {
+    const r = await http("POST", `${SUPA_URL}/rest/v1/rpc/${fn}`, { "content-type": "application/json", apikey: SUPA_KEY }, JSON.stringify(args));
+    if (r.status === 0) throw new Error("offline");
+    if (r.status < 200 || r.status >= 300) { let m = ""; try { m = JSON.parse(r.text).message; } catch {} throw new Error(m || "Sync server error " + r.status); }
+    return r.text ? JSON.parse(r.text) : null;
+  }
+
+  // What goes to the cloud: everything except settings that belong to this device.
+  function syncPayload() { const o = { ...db }; DEVICE_ONLY.forEach(k => delete o[k]); return o; }
+
+  // Merge two copies (used when both changed, or when joining with data on both sides).
+  // Arrays of records are combined by id (or key); for records on both sides "mine" wins.
+  function mergeData(mine, theirs) {
+    const out = { ...theirs, ...mine };
+    for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+      const a = mine[k], b = theirs[k];
+      if (Array.isArray(a) && Array.isArray(b)) {
+        const idOf = x => x && typeof x === "object" ? (x.id ?? x.key) : undefined;
+        if (a.concat(b).every(x => idOf(x) !== undefined)) {
+          const seen = new Set(a.map(idOf));
+          out[k] = [...a, ...b.filter(x => !seen.has(idOf(x)))];
+        } else out[k] = a;
+      }
+    }
+    out.nextId = Math.max(mine.nextId || 1, theirs.nextId || 1);
+    return out;
+  }
+  // Ids must not clash between devices once sync is on: each device adds its own suffix.
+  function syncId() {
+    if (!sync.code) return db.nextId++;
+    sync.dev ||= 1 + Math.floor(Math.random() * 998); syncSave();
+    return (db.nextId++) * 1000 + sync.dev;
+  }
+
+  function applyRemote(data) {
+    const keep = {}; DEVICE_ONLY.forEach(k => { if (k in db) keep[k] = db[k]; });
+    db = { ...data, ...keep };
+    syncApplying = true; save(); syncApplying = false;
+    try { applyTheme(); } catch {}
+    render();
+  }
+
+  // Called from save(): remember there are changes and upload a moment later.
+  function syncChanged() {
+    if (!sync.code || syncApplying) return;
+    sync.dirty = true; syncSave();
+    clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 2500);
+  }
+
+  async function syncNow(manual) {
+    if (!sync.code || syncBusy) return;
+    syncBusy = true;
+    try {
+      const id = await codeId(sync.code);
+      const rows = await rpc("hd_get", { p_id: id });
+      const row = rows && rows[0];
+      if (!row) {   // cloud copy deleted (on another device): stop syncing here, keep the lists on this device
+        sync = { off: "The cloud copy was deleted, so sync is off on this device. Your lists here are kept." };
+        syncSave(); syncBusy = false; toast("Cloud copy was deleted. Sync is off here");
+        if (page === "settings") render();
+        return;
+      } else if (row.rev !== sync.rev) {
+        const remote = await decrypt(sync.code, row.data);
+        if (sync.dirty) {   // both changed: merge, then upload the merge
+          const merged = mergeData(syncPayload(), remote);
+          applyRemote(merged);
+          const rev = await rpc("hd_put", { p_id: id, p_data: await encrypt(sync.code, syncPayload()), p_base: row.rev });
+          if (rev > 0) { sync.rev = rev; sync.dirty = false; } else sync.rev = row.rev;
+        } else { applyRemote(remote); sync.rev = row.rev; }
+      } else if (sync.dirty) {
+        const rev = await rpc("hd_put", { p_id: id, p_data: await encrypt(sync.code, syncPayload()), p_base: sync.rev });
+        if (rev > 0) { sync.rev = rev; sync.dirty = false; }
+        else { syncBusy = false; sync.rev = sync.rev ?? 0; setTimeout(syncNow, 300); return; }   // someone saved in between: go round again
+      }
+      sync.last = Date.now(); sync.err = "";
+      if (manual) toast("Synced");
+    } catch (e) {
+      sync.err = e.message === "offline" ? "Waiting for internet" : /operation-specific|decrypt|OperationError/i.test(e.message + e.name) ? "Wrong sync code" : e.message;
+      if (manual) toast(sync.err);
+    }
+    syncSave(); syncBusy = false;
+    if (page === "settings") render();
+  }
+
+  async function syncTurnOn() {
+    syncBusy = true; syncMsg = "Setting up…"; render();
+    try {
+      sync = { code: newCode(), rev: 0, dirty: false, dev: 1 + Math.floor(Math.random() * 998) };
+      const rev = await rpc("hd_put", { p_id: await codeId(sync.code), p_data: await encrypt(sync.code, syncPayload()), p_base: 0 });
+      if (rev <= 0) throw new Error("Couldn't create the cloud copy. Try again.");
+      sync.rev = rev; sync.last = Date.now(); syncSave(); syncShowCode = true; syncMsg = "";
+      toast("Cloud sync is on");
+    } catch (e) { sync = {}; syncSave(); syncMsg = e.message === "offline" ? "No internet connection" : e.message; }
+    syncBusy = false; render();
+  }
+  async function syncJoinCode(code) {
+    const c = normCode(code);
+    if (c.length < 16) { syncMsg = "That code looks too short"; render(); return; }
+    syncBusy = true; syncMsg = "Connecting…"; render();
+    try {
+      const rows = await rpc("hd_get", { p_id: await codeId(c) });
+      if (!rows || !rows[0]) throw new Error("No data found for that code");
+      let remote;
+      try { remote = await decrypt(c, rows[0].data); } catch { throw new Error("That code doesn't match"); }
+      const before = snapshot();
+      try { localStorage.setItem("homedash.beforesync", before); } catch {}
+      sync = { code: c, rev: rows[0].rev, dirty: false, dev: 1 + Math.floor(Math.random() * 998) };
+      syncSave();
+      const hasLocal = (db.tasks || []).length + (db.trips || []).length + (db.vehicles || []).length + (db.workouts || []).length > 0;
+      applyRemote(hasLocal ? mergeData(remote, syncPayload()) : remote);
+      if (hasLocal) { sync.dirty = true; syncSave(); }
+      syncJoin = false; syncMsg = "";
+      toast(hasLocal ? "Connected. This device's lists were merged in" : "Connected. Lists downloaded");
+      if (hasLocal) syncNow();
+    } catch (e) { syncMsg = e.message === "offline" ? "No internet connection" : e.message; }
+    syncBusy = false; render();
+  }
+
+  function renderSyncSettings(body) {
+    const p = el("div", "panel sync-panel");
+    p.append(el("h3", null, "Cloud sync"));
+    if (!sync.code) {
+      p.append(el("p", null, "Keep your lists in the cloud so they survive an uninstall and show on your other devices (phone, iPad, PC). Everything is encrypted on this device before upload; only your sync code can open it."));
+      if (syncJoin) {
+        const row = el("div", "form-row");
+        const i = el("input", "inline-input"); i.type = "text"; i.placeholder = "XXXX-XXXX-XXXX-XXXX-XXXX"; i.autocomplete = "off"; i.spellcheck = false;
+        i.setAttribute("aria-label", "Sync code from your other device"); i.style.textTransform = "uppercase";
+        i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); syncJoinCode(i.value); } });
+        row.append(i); p.append(row);
+        setTimeout(() => i.focus(), 50);
+        const acts = el("div", "actions");
+        const c = el("button", "btn text sl", "Cancel"); c.type = "button"; c.addEventListener("click", () => { syncJoin = false; syncMsg = ""; render(); });
+        const ok = el("button", "btn filled sl", syncBusy ? "Connecting…" : "Connect"); ok.type = "button"; ok.disabled = syncBusy;
+        ok.addEventListener("click", () => syncJoinCode(i.value));
+        acts.append(c, ok); p.append(acts);
+      } else {
+        const acts = el("div", "actions");
+        const j = el("button", "btn tonal sl", "I have a code"); j.type = "button"; j.disabled = syncBusy;
+        j.addEventListener("click", () => { syncJoin = true; syncMsg = ""; render(); });
+        const on = el("button", "btn filled sl", syncBusy ? "Setting up…" : "Turn on sync"); on.type = "button"; on.disabled = syncBusy;
+        on.addEventListener("click", syncTurnOn);
+        acts.append(j, on); p.append(acts);
+      }
+      if (syncMsg) p.append(el("p", "form-err", syncMsg));
+      else if (sync.off) p.append(el("p", "form-err", sync.off));
+      body.append(p); return;
+    }
+    const status = sync.err ? "⚠ " + sync.err : syncBusy ? "Syncing…" : sync.dirty ? "Changes waiting to upload" :
+      sync.last ? "Synced " + new Date(sync.last).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "On";
+    p.append(el("p", "sync-status" + (sync.err ? " err" : ""), status));
+    const codeRow = el("div", "code-row");
+    codeRow.append(el("span", "code" + (syncShowCode ? "" : " masked"), syncShowCode ? fmtCode(sync.code) : "••••-••••-••••-••••-" + sync.code.slice(-4)));
+    const eye = el("button", "icon-btn sl"); eye.type = "button"; eye.setAttribute("aria-label", syncShowCode ? "Hide code" : "Show code"); eye.append(svg(syncShowCode ? "eyeOff" : "eye"));
+    eye.addEventListener("click", () => { syncShowCode = !syncShowCode; render(); });
+    const cp = el("button", "icon-btn sl"); cp.type = "button"; cp.setAttribute("aria-label", "Copy code"); cp.append(svg("copy"));
+    cp.addEventListener("click", async () => { try { await navigator.clipboard.writeText(fmtCode(sync.code)); toast("Code copied"); } catch { syncShowCode = true; render(); toast("Copy it from the screen"); } });
+    codeRow.append(eye, cp);
+    p.append(codeRow);
+    p.append(el("p", null, "On your other device: Settings → Cloud sync → I have a code. Keep the code private, since anyone with it can open your lists. Save it somewhere safe too; without it the cloud copy can't be opened."));
+    const acts = el("div", "actions");
+    const off = el("button", "btn " + (syncArmed === "off" ? "danger" : "text") + " sl", syncArmed === "off" ? "Tap again: stop on this device" : "Turn off"); off.type = "button";
+    off.addEventListener("click", () => {
+      if (syncArmed !== "off") { syncArmed = "off"; render(); setTimeout(() => { if (syncArmed === "off") { syncArmed = null; render(); } }, 3000); return; }
+      sync = {}; syncSave(); syncArmed = null; render(); toast("Sync off on this device. Your lists stay here and in the cloud");
+    });
+    const del = el("button", "btn " + (syncArmed === "del" ? "danger" : "text") + " sl", syncArmed === "del" ? "Tap again: delete cloud copy" : "Delete cloud copy"); del.type = "button";
+    del.addEventListener("click", async () => {
+      if (syncArmed !== "del") { syncArmed = "del"; render(); setTimeout(() => { if (syncArmed === "del") { syncArmed = null; render(); } }, 3000); return; }
+      syncArmed = null;
+      try { await rpc("hd_delete", { p_id: await codeId(sync.code) }); sync = {}; syncSave(); render(); toast("Cloud copy deleted. Lists on this device are kept"); }
+      catch (e) { toast(e.message === "offline" ? "No internet connection" : e.message); }
+    });
+    const now = el("button", "btn filled sl", "Sync now"); now.type = "button"; now.disabled = syncBusy;
+    now.addEventListener("click", () => syncNow(true));
+    acts.append(off, del, now); p.append(acts);
+    body.append(p);
+  }
+
+  // Check for changes from other devices when the app opens or comes back, and every minute while open.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
+  setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
+  setTimeout(() => syncNow(), 800);
+
+  // ------------------------------------------------------------------ home screen layout
+  const HOME_SECTIONS = [["quick", "✨ Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["lists", "Lists"], ["apps", "Apps button"]];
+  const HOME_TILES = [["todo", "To-do"], ["poy", "Poy"], ["travel", "Travel"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["workouts", "Workouts"]];
+  function homeLayout() {
+    const h = db.home ||= {};
+    const fix = (list, defs, offByDefault) => {
+      const known = new Set(defs.map(d => d[0]));
+      const out = (list || []).filter(x => x && known.has(x.k));
+      for (const [k] of defs) if (!out.some(x => x.k === k)) out.push({ k, on: !offByDefault.includes(k) });
+      return out;
+    };
+    h.sections = fix(h.sections, HOME_SECTIONS, hasBridge("apps") ? [] : ["apps"]);   // no Apps drawer on the website
+    h.tiles = fix(h.tiles, HOME_TILES, []);
+    return h;
+  }
+  function applyHomeLayout() {
+    const h = homeLayout(), pg = $("p-home");
+    for (const s of h.sections) {
+      const n = pg.querySelector(`[data-home="${s.k}"]`);
+      if (n) { pg.append(n); n.classList.toggle("home-off", !s.on); }
+    }
+    const nav = pg.querySelector(".tiles");
+    for (const t of h.tiles) {
+      const n = nav.querySelector(`[data-go="${t.k}"]`);
+      if (n) { nav.append(n); n.classList.toggle("home-off", !t.on); }
+    }
+  }
+  function renderHomeSettings(body) {
+    const h = homeLayout();
+    const p = el("div", "panel home-panel");
+    p.append(el("h3", null, "Home screen"));
+    p.append(el("p", null, "Drag ⋮⋮ to change the order. Tap the eye to show or hide."));
+    const block = (title, list, defs) => {
+      p.append(el("div", "home-sub", title));
+      const box = el("div", "list");
+      for (const item of list) {
+        const label = (defs.find(d => d[0] === item.k) || [, item.k])[1];
+        const r = el("div", "row home-row" + (item.on ? "" : " off"));
+        r.dataset.sort = "";
+        const eye = el("button", "icon-btn sl"); eye.type = "button";
+        eye.setAttribute("aria-label", (item.on ? "Hide " : "Show ") + label); eye.append(svg(item.on ? "eye" : "eyeOff"));
+        eye.addEventListener("click", () => { item.on = !item.on; save(); render(); });
+        r.append(eye, el("span", "t", label), dragHandle(label));
+        box.append(r);
+      }
+      sortable(box, (from, to) => moveIn(list, from, to));
+      p.append(box);
+    };
+    block("Sections", h.sections, HOME_SECTIONS);
+    block("List tiles", h.tiles, HOME_TILES);
+    const acts = el("div", "actions");
+    const reset = el("button", "btn text sl", "Reset to default"); reset.type = "button";
+    reset.addEventListener("click", () => { delete db.home; save(); render(); toast("Home screen reset"); });
+    acts.append(reset); p.append(acts);
+    body.append(p);
+  }
+
+  // ------------------------------------------------------------------ keep screen on
+  // On: the screen won't time out while HomeDash is showing. Off: the phone's normal
+  // screen timeout applies again. In the APK the Android wrapper sets FLAG_KEEP_SCREEN_ON;
+  // in a browser the Screen Wake Lock API does the same. The choice is remembered.
+  let wakeLock = null;
+  async function applyAwake() {
+    const on = !!db.keepAwake;
+    $("awake-btn").setAttribute("aria-pressed", on);
+    $("awake-btn").setAttribute("aria-label", on ? "Screen stays on. Tap to use normal timeout" : "Keep screen on");
+    $("awake-btn").title = on ? "Screen stays on (tap to turn off)" : "Keep screen on";
+    $("awake-note").hidden = !on;
+    try {
+      if (window.Android && Android.setKeepScreenOn) { Android.setKeepScreenOn(on); return; }
+      if (!("wakeLock" in navigator)) return;
+      if (on && !wakeLock && !document.hidden) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } else if (!on && wakeLock) {
+        await wakeLock.release(); wakeLock = null;
+      }
+    } catch {}
+  }
+  $("awake-btn").addEventListener("click", () => {
+    db.keepAwake = !db.keepAwake; save(); applyAwake();
+    $("snack-text").textContent = db.keepAwake ? "Screen will stay on" : "Normal screen timeout";
+    $("snack-undo").hidden = true;
+    $("snackbar").classList.add("on"); document.body.classList.add("snack-on");
+    clearTimeout(snackTimer); snackTimer = setTimeout(() => { hideSnack(); $("snack-undo").hidden = false; }, 2500);
+  });
+  // A browser drops the wake lock when the page is hidden; take it again on return.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) applyAwake(); });
+  applyAwake();
+
+  applyTheme();
+  autoBackup();
+  syncReminders();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { autoBackup(); } });
+
+  // A new day starts: refresh what "today" means.
+  setInterval(() => { if (today() !== shownDay) render(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+  render();
+})();
+</script>
+</body>
+</html>

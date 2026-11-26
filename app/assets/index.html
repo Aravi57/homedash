@@ -1,0 +1,1744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130b" media="(prefers-color-scheme: dark)">
+<title>Home</title>
+<style>
+  /* Material 3, CSS-only (no web components): every colour, type style, shape and motion value
+     is a --md-sys-* token. Scheme generated from a warm amber seed (#F2B84B); light and dark
+     follow the phone's system setting. Layout: compact window, single column on an 8dp grid. */
+  :root {
+    /* colour roles - light */
+    --md-sys-color-primary: #7c5800;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #ffdea8;
+    --md-sys-color-on-primary-container: #271900;
+    --md-sys-color-secondary: #6d5c3f;
+    --md-sys-color-secondary-container: #f7dfbb;
+    --md-sys-color-on-secondary-container: #261904;
+    --md-sys-color-tertiary: #4b6545;
+    --md-sys-color-error: #ba1a1a;
+    --md-sys-color-on-error: #ffffff;
+    --md-sys-color-error-container: #ffdad6;
+    --md-sys-color-on-error-container: #410002;
+    --md-sys-color-surface: #fff8f2;
+    --md-sys-color-surface-container-low: #faf2e7;
+    --md-sys-color-surface-container: #f4ece1;
+    --md-sys-color-surface-container-high: #eee6db;
+    --md-sys-color-surface-container-highest: #e9e1d6;
+    --md-sys-color-on-surface: #1f1b13;
+    --md-sys-color-on-surface-variant: #4e4639;
+    --md-sys-color-outline: #807667;
+    --md-sys-color-outline-variant: #d1c5b4;
+    --md-sys-color-inverse-surface: #353027;
+    --md-sys-color-inverse-on-surface: #f8efe3;
+    --md-sys-color-inverse-primary: #f3bf5b;
+    color-scheme: light;
+
+    /* type scale (Roboto is the Android system face) */
+    --md-ref-typeface: Roboto, "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --md-sys-typescale-display-small: 400 36px/44px var(--md-ref-typeface);
+    --md-sys-typescale-headline-small: 400 24px/32px var(--md-ref-typeface);
+    --md-sys-typescale-title-large: 400 22px/28px var(--md-ref-typeface);
+    --md-sys-typescale-title-medium: 500 16px/24px var(--md-ref-typeface);
+    --md-sys-typescale-body-large: 400 16px/24px var(--md-ref-typeface);
+    --md-sys-typescale-body-medium: 400 14px/20px var(--md-ref-typeface);
+    --md-sys-typescale-label-large: 500 14px/20px var(--md-ref-typeface);
+    --md-sys-typescale-label-medium: 500 12px/16px var(--md-ref-typeface);
+
+    /* shape */
+    --md-sys-shape-corner-extra-small: 4px;
+    --md-sys-shape-corner-small: 8px;
+    --md-sys-shape-corner-medium: 12px;
+    --md-sys-shape-corner-large: 16px;
+    --md-sys-shape-corner-extra-large: 28px;
+    --md-sys-shape-corner-full: 9999px;
+
+    /* motion */
+    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-duration-short4: 200ms;
+    --md-sys-motion-duration-medium2: 300ms;
+
+    /* state layers */
+    --state-hover: 8%;
+    --state-pressed: 10%;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --md-sys-color-primary: #f3bf5b;
+      --md-sys-color-on-primary: #422c00;
+      --md-sys-color-primary-container: #5f4100;
+      --md-sys-color-on-primary-container: #ffdea8;
+      --md-sys-color-secondary: #d9c4a0;
+      --md-sys-color-secondary-container: #554430;
+      --md-sys-color-on-secondary-container: #f7dfbb;
+      --md-sys-color-tertiary: #b1cfa9;
+      --md-sys-color-error: #ffb4ab;
+      --md-sys-color-on-error: #690005;
+      --md-sys-color-error-container: #93000a;
+      --md-sys-color-on-error-container: #ffdad6;
+      --md-sys-color-surface: #16130b;
+      --md-sys-color-surface-container-low: #1f1b13;
+      --md-sys-color-surface-container: #231f17;
+      --md-sys-color-surface-container-high: #2e2921;
+      --md-sys-color-surface-container-highest: #39342b;
+      --md-sys-color-on-surface: #eae1d4;
+      --md-sys-color-on-surface-variant: #d1c5b4;
+      --md-sys-color-outline: #9a8f80;
+      --md-sys-color-outline-variant: #4e4639;
+      --md-sys-color-inverse-surface: #eae1d4;
+      --md-sys-color-inverse-on-surface: #353027;
+      --md-sys-color-inverse-primary: #7c5800;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --md-sys-color-primary: #f3bf5b;
+      --md-sys-color-on-primary: #422c00;
+      --md-sys-color-primary-container: #5f4100;
+      --md-sys-color-on-primary-container: #ffdea8;
+      --md-sys-color-secondary: #d9c4a0;
+      --md-sys-color-secondary-container: #554430;
+      --md-sys-color-on-secondary-container: #f7dfbb;
+      --md-sys-color-tertiary: #b1cfa9;
+      --md-sys-color-error: #ffb4ab;
+      --md-sys-color-on-error: #690005;
+      --md-sys-color-error-container: #93000a;
+      --md-sys-color-on-error-container: #ffdad6;
+      --md-sys-color-surface: #16130b;
+      --md-sys-color-surface-container-low: #1f1b13;
+      --md-sys-color-surface-container: #231f17;
+      --md-sys-color-surface-container-high: #2e2921;
+      --md-sys-color-surface-container-highest: #39342b;
+      --md-sys-color-on-surface: #eae1d4;
+      --md-sys-color-on-surface-variant: #d1c5b4;
+      --md-sys-color-outline: #9a8f80;
+      --md-sys-color-outline-variant: #4e4639;
+      --md-sys-color-inverse-surface: #eae1d4;
+      --md-sys-color-inverse-on-surface: #353027;
+      --md-sys-color-inverse-primary: #7c5800;
+      color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-body-large); }
+  body { overscroll-behavior: none; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; padding: 0; }
+  :focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  svg.i { width: 24px; height: 24px; fill: currentColor; flex: none; display: block; }
+  h1, h2, h3 { margin: 0; font-weight: inherit; }
+
+  /* state layer (hover / press) shared by interactive surfaces */
+  .sl { position: relative; overflow: hidden; isolation: isolate; }
+  .sl::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0;
+    transition: opacity var(--md-sys-motion-duration-short4) linear; pointer-events: none; z-index: -1; }
+  @media (hover: hover) { .sl:hover::before { opacity: var(--state-hover); } }
+  .sl:active::before { opacity: var(--state-pressed); }
+
+  /* ---------- screens ---------- */
+  .page { display: none; flex-direction: column; min-height: 100vh;
+    padding: 0 max(16px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .page.on { display: flex; animation: enter var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate); }
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+
+  /* top app bar (small) */
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 64px;
+    margin: 0 -12px 4px; padding: env(safe-area-inset-top) 4px 0; background: var(--md-sys-color-surface); }
+  .bar h1 { flex: 1; min-width: 0; font: var(--md-sys-typescale-title-large); padding-left: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hint { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); margin: 0 4px 8px; }
+
+  /* ---------- home ---------- */
+  .hero { display: flex; align-items: flex-start; gap: 8px; padding: calc(24px + env(safe-area-inset-top)) 0 24px 4px; }
+  .hero-text { flex: 1; min-width: 0; }
+  /* M3 toggle icon button: outlined when off, filled when on */
+  .toggle-btn { flex: none; width: 48px; height: 48px; margin-top: -4px; display: grid; place-items: center;
+    border-radius: var(--md-sys-shape-corner-full); position: relative; isolation: isolate; color: var(--md-sys-color-on-surface-variant); }
+  .toggle-btn::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; z-index: -1;
+    border: 1px solid var(--md-sys-color-outline); }
+  .toggle-btn[aria-pressed="true"] { color: var(--md-sys-color-on-primary); }
+  .toggle-btn[aria-pressed="true"]::after { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); }
+  .awake-note { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font: var(--md-sys-typescale-label-medium);
+    color: var(--md-sys-color-primary); }
+  .awake-note svg.i { width: 16px; height: 16px; }
+  .greet { font: var(--md-sys-typescale-title-medium); color: var(--md-sys-color-on-surface-variant); }
+  .date { font: var(--md-sys-typescale-display-small); margin-top: 4px; text-wrap: balance; }
+
+  .card { background: var(--md-sys-color-surface-container-low); border-radius: var(--md-sys-shape-corner-large); padding: 8px 0; }
+  .card.today { background: var(--md-sys-color-surface-container); }
+  .card-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 4px 16px; }
+  .card-head h2 { font: var(--md-sys-typescale-title-large); }
+  .count { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); white-space: nowrap;
+    font-variant-numeric: tabular-nums; }
+  .empty { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); padding: 12px 16px 16px; }
+
+  .label { font: var(--md-sys-typescale-title-medium); color: var(--md-sys-color-on-surface-variant); margin: 24px 4px 8px; }
+  .nav-list { display: flex; flex-direction: column; gap: 2px; border-radius: var(--md-sys-shape-corner-large); overflow: hidden; }
+  .nav-item { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 8px 16px; text-align: left;
+    background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); }
+  .nav-item .lead { width: 40px; height: 40px; border-radius: var(--md-sys-shape-corner-full); display: grid; place-items: center;
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .nav-item .txt { flex: 1; min-width: 0; }
+  .nav-item .h { display: block; font: var(--md-sys-typescale-body-large); }
+  .nav-item .s { display: block; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .nav-item > svg { color: var(--md-sys-color-on-surface-variant); }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 24px;
+    border-radius: var(--md-sys-shape-corner-full); font: var(--md-sys-typescale-label-large); }
+  .btn svg.i { width: 18px; height: 18px; }
+  .btn.filled { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .btn.tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .btn.text { color: var(--md-sys-color-primary); padding: 0 12px; }
+  .btn.compact { padding: 0 16px 0 12px; }
+  .btn:disabled { opacity: .38; cursor: default; }
+  .apps-btn { width: 100%; margin-top: 24px; min-height: 56px; border-radius: var(--md-sys-shape-corner-large); }
+
+  /* icon buttons: 40dp visual, 48dp touch target */
+  .tools { display: flex; align-items: center; gap: 0; margin-left: auto; }
+  .icon-btn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--md-sys-shape-corner-full);
+    color: var(--md-sys-color-on-surface-variant); background: transparent; position: relative; }
+  .icon-btn::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; background: var(--ib-bg, transparent); z-index: -1; }
+  .icon-btn { isolation: isolate; }
+  .icon-btn.add { --ib-bg: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .icon-btn.remove.armed { --ib-bg: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
+  .icon-btn:disabled { opacity: .38; cursor: default; }
+  .icon-btn.wide { width: auto; padding: 0 16px 0 12px; gap: 6px; display: inline-flex; align-items: center;
+    font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-on-secondary-container); --ib-bg: var(--md-sys-color-secondary-container); }
+  .icon-btn.wide::after { inset: 4px 0; }
+  .icon-btn.wide svg.i { width: 18px; height: 18px; }
+  .back { color: var(--md-sys-color-on-surface); }
+
+  /* FAB (primary action on To-do and Travel) */
+  .fab { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; gap: 12px; height: 56px; min-width: 56px; padding: 0 16px;
+    border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container); font: var(--md-sys-typescale-label-large);
+    box-shadow: 0 3px 6px rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.3); }
+  .fab.extended { padding: 0 20px 0 16px; }
+
+  /* ---------- list rows (tasks and checklist items) ---------- */
+  .list > .row + .row { border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .row { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 56px; padding: 4px 16px 4px 4px; }
+  .tick { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--md-sys-shape-corner-full);
+    color: var(--md-sys-color-on-primary); cursor: pointer; }
+  .tick .box { width: 18px; height: 18px; border-radius: 2px; border: 2px solid var(--md-sys-color-on-surface-variant);
+    display: grid; place-items: center; transition: background var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard); }
+  .tick .box svg { width: 14px; height: 14px; fill: currentColor; opacity: 0; transform: scale(.4);
+    transition: opacity var(--md-sys-motion-duration-short4), transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate); }
+  .row.done .tick .box { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); }
+  .row.done .tick .box svg { opacity: 1; transform: none; }
+  .row .t { flex: 1; min-width: 0; }
+  .row .name { text-align: left; padding: 8px 0; cursor: text; }
+  .row .t1 { font: var(--md-sys-typescale-body-large); overflow-wrap: anywhere; }
+  .row .t2 { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .row .t2.late { color: var(--md-sys-color-error); }
+  .row.done .t1 { color: var(--md-sys-color-on-surface-variant); text-decoration: line-through; }
+  .row.editing { gap: 8px; }
+
+  /* outlined text field, inline */
+  .inline-input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; font: var(--md-sys-typescale-body-large);
+    color: var(--md-sys-color-on-surface); background: transparent; border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-extra-small); outline: none; caret-color: var(--md-sys-color-primary); }
+  .inline-input:focus { border: 2px solid var(--md-sys-color-primary); padding: 0 11px; }
+  .inline-input::placeholder { color: var(--md-sys-color-on-surface-variant); }
+  .sec-input { font: var(--md-sys-typescale-title-medium); flex: 1 1 200px; }
+
+  /* date chip (assist chip) in the task editor */
+  .date-btn { position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 8px;
+    border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-small);
+    font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-on-surface); white-space: nowrap; cursor: pointer; }
+  .date-btn svg.i { width: 18px; height: 18px; color: var(--md-sys-color-primary); }
+  .date-btn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; }
+
+  /* ---------- sections ---------- */
+  .sec { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 24px 0 8px; padding-left: 4px; }
+  .sec .sec-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1 1 150px; }
+  .sec h3, .sec-title { font: var(--md-sys-typescale-title-medium); color: var(--md-sys-color-primary); text-align: left; overflow-wrap: anywhere; }
+  .sec h3.late { color: var(--md-sys-color-error); }
+  .sec h3.plain { color: var(--md-sys-color-on-surface-variant); }
+  .sec-title { padding: 12px 0; }
+  .group .sec:first-child h3 { font: var(--md-sys-typescale-title-large); }
+  .group + .group { margin-top: 16px; }
+  .subs { margin: 0 0 0 12px; padding-left: 12px; border-left: 2px solid var(--md-sys-color-outline-variant); }
+  .sec.sub { margin-top: 16px; }
+  .sec.sub .sec-title { color: var(--md-sys-color-on-surface); }
+  .card.sub { background: var(--md-sys-color-surface-container-low); }
+  .show-done { margin: 16px 0 0; }
+
+  /* ---------- apps ---------- */
+  .search { width: 100%; height: 56px; padding: 0 20px; border-radius: var(--md-sys-shape-corner-full); border: 0;
+    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-body-large); }
+  .search::placeholder { color: var(--md-sys-color-on-surface-variant); }
+  .apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px; margin-top: 24px; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; border-radius: var(--md-sys-shape-corner-medium); }
+  .app img, .app .ph { width: 52px; height: 52px; border-radius: var(--md-sys-shape-corner-large); }
+  .app .ph { display: grid; place-items: center; background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container); font: var(--md-sys-typescale-title-large); }
+  .app span { font: var(--md-sys-typescale-label-medium); text-align: center; overflow-wrap: anywhere; }
+  .note { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); margin-top: 16px; }
+
+  /* hero actions (search, settings, keep-screen-on) */
+  .hero { flex-direction: column; align-items: stretch; gap: 0; padding-top: calc(8px + env(safe-area-inset-top)); }
+  .hero-actions { display: flex; justify-content: flex-end; margin: 0 -4px 4px 0; }
+  .hero .toggle-btn { margin-top: 0; }
+
+  /* extra chips in the task editor (repeat, time) */
+  .row.editing { flex-wrap: wrap; }
+  .row.editing > .inline-input { flex: 1 1 160px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; padding: 0 0 8px 52px; }
+  .chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px;
+    border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-small);
+    font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-on-surface); white-space: nowrap; cursor: pointer; }
+  .chip.on { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: transparent; }
+  .chip svg.i { width: 18px; height: 18px; }
+  .chip input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; }
+  .meta { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; }
+  .meta svg.i { width: 14px; height: 14px; }
+
+  /* overdue + next-trip on the dashboard */
+  .card-foot { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 16px; text-align: left;
+    border-top: 1px solid var(--md-sys-color-outline-variant); font: var(--md-sys-typescale-label-large); }
+  .card-foot.late { color: var(--md-sys-color-error); }
+  .card-foot svg.i { width: 20px; height: 20px; }
+  .card-foot .grow { flex: 1; }
+  .next-trip { display: flex; align-items: center; gap: 16px; width: 100%; margin-top: 16px; padding: 16px; text-align: left;
+    border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container); }
+  .next-trip .big { display: block; font: var(--md-sys-typescale-title-large); }
+  .next-trip .small { display: block; font: var(--md-sys-typescale-body-medium); opacity: .85; }
+  .next-trip .txt { flex: 1; min-width: 0; }
+
+  /* drag to reorder */
+  .drag { flex: none; width: 40px; height: 48px; display: grid; place-items: center; cursor: grab; touch-action: none;
+    color: var(--md-sys-color-on-surface-variant); margin-right: -12px; }
+  .dragging { position: relative; z-index: 3; background: var(--md-sys-color-surface-container-highest);
+    box-shadow: 0 6px 14px rgba(0,0,0,.25); border-radius: var(--md-sys-shape-corner-medium); }
+  .sorting > * { transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard); }
+  .sorting > .dragging { transition: none; }
+  .sec .drag { margin: 0 -4px 0 -12px; }
+
+  /* trip dates */
+  .trip-dates { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 4px 8px; }
+  .countdown { font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-primary); }
+
+  /* panels (copy-from chooser, restore list, settings) */
+  .panel { background: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-corner-large); padding: 8px 0; margin: 8px 0 16px; }
+  .panel h3 { font: var(--md-sys-typescale-title-medium); padding: 8px 16px; }
+  .panel .opt { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: left; }
+  .panel .opt .txt { flex: 1; min-width: 0; }
+  .panel .opt .h { display: block; font: var(--md-sys-typescale-body-large); }
+  .panel .opt .s { display: block; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .panel .opt.armed { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+  .panel .actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px; }
+  .panel p { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); margin: 0; padding: 0 16px 8px; }
+  .segmented { display: flex; margin: 8px 16px; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-full); overflow: hidden; }
+  .segmented button { flex: 1; min-height: 40px; font: var(--md-sys-typescale-label-large); }
+  .segmented button + button { border-left: 1px solid var(--md-sys-color-outline); }
+  .segmented button[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+  /* search results */
+  .result { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: left; }
+  .result .txt { flex: 1; min-width: 0; }
+  .result .h { display: block; font: var(--md-sys-typescale-body-large); overflow-wrap: anywhere; }
+  .result .s { display: block; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .bar .search { height: 48px; flex: 1; }
+
+  /* snackbar */
+  .snackbar { position: fixed; z-index: 20; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; min-height: 48px;
+    padding: 4px 8px 4px 16px; border-radius: var(--md-sys-shape-corner-extra-small);
+    background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);
+    font: var(--md-sys-typescale-body-medium); box-shadow: 0 3px 6px rgba(0,0,0,.3);
+    transform: translateY(150%); transition: transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate); }
+  .snackbar.on { transform: none; }
+  .snackbar span { flex: 1; }
+  .snackbar .btn.text { color: var(--md-sys-color-inverse-primary); }
+  body.snack-on .fab { transform: translateY(-64px); transition: transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard); }
+
+  /* ---------- compact density: a step smaller everywhere, touch targets stay 44px ---------- */
+  :root {
+    --md-sys-typescale-display-small: 400 30px/38px var(--md-ref-typeface);
+    --md-sys-typescale-headline-small: 400 22px/28px var(--md-ref-typeface);
+    --md-sys-typescale-title-large: 500 19px/26px var(--md-ref-typeface);
+    --md-sys-typescale-title-medium: 500 15px/22px var(--md-ref-typeface);
+    --md-sys-typescale-body-large: 400 15px/22px var(--md-ref-typeface);
+    --md-sys-typescale-body-medium: 400 13px/18px var(--md-ref-typeface);
+    --md-sys-typescale-label-large: 500 13px/18px var(--md-ref-typeface);
+    --md-sys-typescale-label-medium: 500 11px/16px var(--md-ref-typeface);
+  }
+  svg.i { width: 20px; height: 20px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .icon-btn::after { inset: 5px; }
+  .toggle-btn { width: 44px; height: 44px; }
+  .toggle-btn::after { inset: 5px; }
+  .tick { width: 44px; height: 44px; }
+  .tick .box { width: 16px; height: 16px; }
+  .tick .box svg { width: 12px; height: 12px; }
+  .row { min-height: 48px; padding: 2px 12px 2px 2px; }
+  .row .name { padding: 6px 0; }
+  .drag { width: 32px; height: 44px; }
+  .drag svg.i { width: 18px; height: 18px; }
+  .card { padding: 4px 0; border-radius: var(--md-sys-shape-corner-medium); }
+  .card-head { padding: 6px 6px 2px 14px; }
+  .empty { padding: 10px 14px 12px; }
+  .hero { padding-bottom: 16px; }
+  .hero-actions { margin-bottom: 0; }
+  .label { margin: 20px 4px 6px; }
+  .nav-item { min-height: 60px; gap: 14px; padding: 6px 14px; }
+  .nav-item .lead { width: 34px; height: 34px; }
+  .nav-item .lead svg.i { width: 18px; height: 18px; }
+  .apps-btn { min-height: 48px; margin-top: 20px; }
+  .bar { min-height: 56px; }
+  .sec { margin: 18px 0 6px; }
+  .sec-title { padding: 8px 0; }
+  .sec.sub { margin-top: 12px; }
+  .icon-btn.wide { font: var(--md-sys-typescale-label-large); padding: 0 12px 0 10px; }
+  .icon-btn.wide svg.i { width: 16px; height: 16px; }
+  .fab { height: 48px; min-width: 48px; padding: 0 14px; border-radius: var(--md-sys-shape-corner-medium); }
+  .fab.extended { padding: 0 16px 0 12px; }
+  .inline-input { height: 42px; padding: 0 10px; }
+  .inline-input:focus { padding: 0 9px; }
+  .chips { gap: 6px; padding: 0 0 8px 46px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { height: 30px; padding: 0 10px 0 6px; gap: 4px; flex: none; }
+  .chip svg.i { width: 16px; height: 16px; }
+  .chip.chip-icon { width: 30px; padding: 0; justify-content: center; }
+  .date-btn.chip { border-radius: var(--md-sys-shape-corner-small); }
+  .row.editing > .inline-input { flex: 1 1 0; min-width: 0; max-width: none; }
+  .row.editing > .chips { flex: 0 0 100%; }
+  .next-trip { padding: 12px 14px; margin-top: 12px; }
+  .card-foot { padding: 10px 14px; }
+  .search { height: 48px; }
+  .app img, .app .ph { width: 46px; height: 46px; }
+  .panel .opt, .result { min-height: 48px; }
+  .segmented button { min-height: 36px; }
+  .meta svg.i { width: 13px; height: 13px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Dashboard (home screen) -->
+<section class="page on" id="p-home" aria-label="Home">
+  <header class="hero">
+    <div class="hero-actions">
+      <button class="icon-btn sl" data-go="search" type="button" aria-label="Search" title="Search"><span data-icon="search"></span></button>
+      <button class="icon-btn sl" data-go="settings" type="button" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
+      <button class="toggle-btn sl" id="awake-btn" type="button" aria-pressed="false"
+        aria-label="Keep screen on" title="Keep screen on"><span data-icon="bulb"></span></button>
+    </div>
+    <div class="hero-text">
+      <div class="greet" id="greet"></div>
+      <h1 class="date" id="date"></h1>
+      <div class="awake-note" id="awake-note" hidden><span data-icon="bulb"></span>Screen stays on</div>
+    </div>
+  </header>
+  <div class="card today">
+    <div class="card-head">
+      <div class="sec-name"><h2>Today</h2><span class="count" id="today-count"></span></div>
+      <div class="tools" id="home-tools"></div>
+    </div>
+    <div class="list" id="today-list"></div>
+    <div id="today-foot"></div>
+  </div>
+  <div id="next-trip"></div>
+  <h2 class="label">Lists</h2>
+  <nav class="nav-list" aria-label="Lists">
+    <button class="nav-item sl" data-go="todo"><span class="lead" data-icon="checklist"></span>
+      <span class="txt"><span class="h">To-do list</span><span class="s" id="nav-todo"></span></span><span data-icon="chevron"></span></button>
+    <button class="nav-item sl" data-go="poy"><span class="lead" data-icon="car"></span>
+      <span class="txt"><span class="h">Poy checklists</span><span class="s" id="nav-poy"></span></span><span data-icon="chevron"></span></button>
+    <button class="nav-item sl" data-go="travel"><span class="lead" data-icon="flight"></span>
+      <span class="txt"><span class="h">Travel essentials</span><span class="s" id="nav-travel"></span></span><span data-icon="chevron"></span></button>
+    <button class="nav-item sl" data-go="trips"><span class="lead" data-icon="map"></span>
+      <span class="txt"><span class="h">Trip planner</span><span class="s" id="nav-trips"></span></span><span data-icon="chevron"></span></button>
+  </nav>
+  <button class="btn tonal apps-btn sl" data-go="apps"><span data-icon="apps"></span>Apps</button>
+</section>
+
+<!-- To-do list -->
+<section class="page" id="p-todo" aria-label="To-do list">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>To-do</h1>
+    <div class="tools" id="todo-tools"></div></header>
+  <p class="hint">Tap the box to tick · tap a task to edit its date, repeat or reminder · drag ⋮⋮ to reorder a day</p>
+  <div id="todo-body"></div>
+  <button class="fab sl" id="todo-fab" aria-label="Add a task"><span data-icon="add"></span></button>
+</section>
+
+<!-- Poy checklists -->
+<section class="page" id="p-poy" aria-label="Poy checklists">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Poy checklists</h1>
+    <div class="tools"><button class="icon-btn sl" id="poy-reset" type="button" aria-label="Uncheck everything in Poy" title="Uncheck everything"><span data-icon="uncheck"></span></button>
+    <button class="icon-btn sl" id="poy-share" type="button" aria-label="Share Poy lists" title="Share"><span data-icon="share"></span></button></div></header>
+  <p class="hint">Tap the box to tick · tap a name to rename · drag ⋮⋮ to reorder · Section adds a group inside To Poy or From Poy</p>
+  <div id="poy-body"></div>
+</section>
+
+<!-- Travel essentials -->
+<section class="page" id="p-travel" aria-label="Travel essentials">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Travel essentials</h1></header>
+  <p class="hint">Tap the box to tick · tap a name to rename · drag ⋮⋮ to reorder · ✕ removes a section</p>
+  <div id="travel-body"></div>
+  <button class="fab extended sl" id="travel-add-section" aria-label="Add a section"><span data-icon="folder"></span>Section</button>
+</section>
+
+<!-- Trip planner: list of trips -->
+<section class="page" id="p-trips" aria-label="Trip planner">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Trip planner</h1>
+    <div class="tools" id="trips-tools"></div></header>
+  <p class="hint">Tap a trip to open it · tap the box to tick · pencil to rename</p>
+  <div id="trips-body"></div>
+  <button class="fab extended sl" id="trips-fab" aria-label="Add a trip"><span data-icon="add"></span>Trip</button>
+</section>
+
+<!-- One trip: its own sections and entries -->
+<section class="page" id="p-trip" aria-label="Trip">
+  <header class="bar"><button class="icon-btn back sl" id="trip-back" aria-label="Back to trips"><span data-icon="back"></span></button><h1 id="trip-title">Trip</h1>
+    <div class="tools"><button class="icon-btn sl" id="trip-copy" type="button" aria-label="Copy lists into this trip" title="Copy lists"><span data-icon="copy"></span></button>
+    <button class="icon-btn sl" id="trip-share" type="button" aria-label="Share this trip" title="Share"><span data-icon="share"></span></button></div></header>
+  <div class="trip-dates" id="trip-dates"></div>
+  <div id="trip-copy-panel"></div>
+  <p class="hint">Tap the box to tick · tap a name to rename · drag ⋮⋮ to reorder · ✕ removes a section</p>
+  <div id="trip-body"></div>
+  <button class="fab extended sl" id="trip-add-section" aria-label="Add a section"><span data-icon="folder"></span>Section</button>
+</section>
+
+<!-- Settings -->
+<section class="page" id="p-settings" aria-label="Settings">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Settings</h1></header>
+  <div id="settings-body"></div>
+  <input type="file" id="restore-file" accept=".json,application/json" hidden>
+</section>
+
+<!-- Search -->
+<section class="page" id="p-search" aria-label="Search">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button>
+    <input class="search" id="search-input" type="search" placeholder="Search everything" aria-label="Search everything"></header>
+  <div id="search-body"></div>
+</section>
+
+<!-- Apps -->
+<section class="page" id="p-apps" aria-label="Apps">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Apps</h1></header>
+  <input class="search" id="app-search" type="search" placeholder="Search apps" aria-label="Search apps">
+  <div class="apps" id="apps"></div>
+  <p class="note" id="apps-note"></p>
+</section>
+
+<div class="snackbar" id="snackbar" role="status" aria-live="polite"><span id="snack-text"></span>
+  <button class="btn text sl" id="snack-undo" type="button">Undo</button></div>
+
+<script>
+(() => {
+  // ------------------------------------------------------------------ storage
+  // Everything lives on the device (localStorage inside the app). In the final APK the
+  // Android wrapper may also hand over tasks from the old native version once.
+  const KEY = "homedash.v1";
+  const blank = () => ({ tasks: [], lists: { to: [], from: [] }, nextId: 1 });
+  let db = load();
+  function load() {
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.tasks) return d; } catch {}
+    return blank();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} try { syncReminders(); } catch {} }
+  const newId = () => db.nextId++;
+
+  // One-time import from the old native app (only present inside the APK).
+  try {
+    if (window.Android && Android.legacyData && !db.imported) {
+      const old = JSON.parse(Android.legacyData() || "null");
+      if (old) {
+        for (const t of old.tasks || []) db.tasks.push({ id: newId(), title: t.title, due: t.due, done: !!t.done, created: t.created || Date.now() });
+        for (const i of old.items || []) (db.lists[i.list] ||= []).push({ id: newId(), title: i.title, checked: !!i.checked, created: i.created || Date.now() });
+      }
+      db.imported = true; save();
+    }
+  } catch {}
+
+  // Poy: two fixed groups (To Poy, From Poy), each with its own items and custom sections.
+  // Older versions stored them as db.lists {to, from} or as db.poy sections; keep every item.
+  try {
+    if (!db.poyGroups) {
+      const old = db.lists || {}, prev = db.poy || [];
+      const named = n => prev.find(x => x.name === n);
+      const extra = prev.filter(x => x.name !== "To Poy" && x.name !== "From Poy");
+      db.poyGroups = [
+        { key: "to", name: "To Poy", items: (named("To Poy") || {}).items || old.to || [], sections: extra },
+        { key: "from", name: "From Poy", items: (named("From Poy") || {}).items || old.from || [], sections: [] },
+      ];
+      delete db.lists; delete db.poy;
+      save();
+    }
+  } catch {}
+
+
+
+  // ------------------------------------------------------------------ dates
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => iso(new Date());
+  const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+  function friendly(day) {
+    const [y, m, d] = day.split("-").map(Number);
+    const a = new Date(y, m - 1, d), t = new Date(); t.setHours(0, 0, 0, 0);
+    const diff = Math.round((a - t) / 86400000);
+    if (diff === 0) return "Today";
+    if (diff === 1) return "Tomorrow";
+    if (diff === -1) return "Yesterday";
+    return a.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  }
+
+  // ------------------------------------------------------------------ helpers
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  // ------------------------------------------------------------------ icons (Material icons, 24px)
+  const ICON = {
+    add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+    back: "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
+    check: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+    delete: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+    close: "M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+    uncheck: "M1.79 12l5.58 5.59L5.96 19 .37 13.41 1.79 12zm.45-7.78L12.9 14.89l-1.28 1.28L7.44 12l-1.41 1.41L11.62 19l2.69-2.69 4.89 4.89 1.41-1.41L3.65 2.81 2.24 4.22zm14.9 9.27L23.62 7 22.2 5.59l-6.48 6.48 1.42 1.42zM17.96 7l-1.41-1.41-3.65 3.66 1.41 1.41L17.96 7z",
+    event: "M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z",
+    apps: "M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z",
+    checklist: "M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z",
+    car: "M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z",
+    flight: "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z",
+    folder: "M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z",
+    chevron: "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+    map: "M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z",
+    edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+    restore: "M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z",
+    repeat: "M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z",
+    alarm: "M22 5.72l-4.6-3.86-1.29 1.53 4.6 3.86L22 5.72zM7.88 3.39L6.6 1.86 2 5.71l1.29 1.53 4.59-3.85zM12.5 8H11v6l4.75 2.85.75-1.23-4-2.37V8zM12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 0-18zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z",
+    drag: "M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
+    search: "M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+    settings: "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z",
+    share: "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z",
+    copy: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+    bulb: "M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z",
+  };
+  function svg(name) {
+    const ns = "http://www.w3.org/2000/svg";
+    const e = document.createElementNS(ns, "svg");
+    e.setAttribute("viewBox", "0 0 24 24"); e.setAttribute("class", "i"); e.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(ns, "path"); path.setAttribute("d", ICON[name]); e.append(path);
+    return e;
+  }
+  document.querySelectorAll("[data-icon]").forEach(n => n.replaceWith(svg(n.dataset.icon)));
+  // M3 checkbox: 18dp box inside a 48dp touch target.
+  function tickBtn(checked, label) {
+    const b = el("button", "tick sl");
+    b.type = "button";
+    b.setAttribute("role", "checkbox");
+    b.setAttribute("aria-checked", checked);
+    if (label) b.setAttribute("aria-label", label);
+    const box = el("span", "box"); box.append(svg("check")); b.append(box);
+    return b;
+  }
+  function tickMark(checked) { const s = el("span", "tick"); const box = el("span", "box"); box.append(svg("check")); s.append(box); return s; }
+
+  // Undo snackbar for deletes.
+  let snackTimer = null, undoState = null;
+  function snackbar(text, before) {
+    undoState = before;
+    $("snack-text").textContent = text;
+    $("snackbar").classList.add("on"); document.body.classList.add("snack-on");
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(hideSnack, 5000);
+  }
+  function hideSnack() { $("snackbar").classList.remove("on"); document.body.classList.remove("snack-on"); undoState = null; }
+  $("snack-undo").addEventListener("click", () => {
+    if (undoState) { db = JSON.parse(undoState); save(); render(); }
+    hideSnack();
+  });
+  const snapshot = () => JSON.stringify(db);
+
+  // Task: the circle ticks it, tapping the name edits it in place.
+  let taskEdit = null, taskAdd = null;   // id being edited / where a new task is being typed ("home" | "todo")
+  function taskRow(t, showDate) {
+    const r = el("div", "row" + (t.done ? " done" : ""));
+    const box = tickBtn(t.done, (t.done ? "Untick " : "Tick ") + t.title);
+    box.addEventListener("click", () => completeTask(t));
+    const name = el("button", "t name");
+    name.type = "button";
+    name.setAttribute("aria-label", "Edit " + t.title);
+    name.append(el("div", "t1", t.title));
+    const meta = taskMeta(t);
+    if (showDate || meta.length) {
+      const late = !t.done && t.due < today();
+      const line = el("div", "t2" + (late ? " late" : ""));
+      if (showDate) line.append(document.createTextNode(friendly(t.due) + (late ? " · overdue" : "") + (meta.length ? " · " : "")));
+      line.append(...meta);
+      name.append(line);
+    }
+    name.addEventListener("click", () => { taskEdit = t.id; taskAdd = null; render(); });
+    r.dataset.sort = "";
+    r.append(box, name, dragHandle(t.title));
+    return r;
+  }
+
+  // Inline task entry: text box plus a 📅 button to change the day (defaults to today).
+  // Enter saves (and on a new task opens the next empty row); tapping away saves; empty text cancels.
+  function taskInputRow(t, place) {
+    let day = t ? t.due : today();
+    const r = el("div", "row editing");
+    r.append(tickMark(t && t.done));
+    const input = el("input", "inline-input");
+    input.type = "text";
+    input.placeholder = t ? "Task" : "New task";
+    input.setAttribute("aria-label", t ? "Edit task" : "New task");
+    input.enterKeyHint = t ? "done" : "next";
+    input.value = t ? t.title : "";
+    const dateBtn = el("label", "date-btn");
+    const dateText = el("span", null, friendly(day));
+    const picker = el("input");
+    picker.type = "date";
+    picker.value = day;
+    picker.setAttribute("aria-label", "Change date");
+    dateBtn.append(svg("event"), dateText, picker);
+    dateBtn.addEventListener("pointerdown", () => { keepOpen = true; });
+    dateBtn.addEventListener("click", () => { try { picker.showPicker(); } catch {} });
+    picker.addEventListener("change", () => {
+      if (picker.value) { day = picker.value; dateText.textContent = friendly(day); }
+      keepOpen = false; input.focus();
+    });
+    let finished = false, keepOpen = false;
+    // Repeat chip cycles None → Daily → Weekly → Monthly; time chip sets a reminder.
+    let repeat = (t && t.repeat) || "none", remind = (t && t.remind) || "";
+    const chips = el("div", "chips");
+    const rep = el("button", "chip sl" + (repeat !== "none" ? " on" : "")); rep.type = "button";
+    const repText = el("span", null, REPEAT_LABEL[repeat]);
+    rep.append(svg("repeat"), repText);
+    rep.setAttribute("aria-label", "Repeat: " + REPEAT_LABEL[repeat]);
+    rep.addEventListener("pointerdown", () => { keepOpen = true; });
+    rep.addEventListener("click", () => {
+      repeat = REPEATS[(REPEATS.indexOf(repeat) + 1) % REPEATS.length];
+      repText.textContent = REPEAT_LABEL[repeat]; rep.classList.toggle("on", repeat !== "none");
+      rep.setAttribute("aria-label", "Repeat: " + REPEAT_LABEL[repeat]);
+      keepOpen = false; input.focus();
+    });
+    const tm = el("label", "chip" + (remind ? " on" : ""));
+    const tmText = el("span", null, remind ? fmtTime(remind) : "Remind");
+    const tmPick = el("input"); tmPick.type = "time"; tmPick.value = remind; tmPick.setAttribute("aria-label", "Reminder time");
+    tm.append(svg("alarm"), tmText, tmPick);
+    tm.addEventListener("pointerdown", () => { keepOpen = true; });
+    tm.addEventListener("click", () => { try { tmPick.showPicker(); } catch {} });
+    tmPick.addEventListener("change", () => {
+      remind = tmPick.value || ""; tmText.textContent = remind ? fmtTime(remind) : "Remind";
+      tm.classList.toggle("on", !!remind); keepOpen = false; input.focus();
+    });
+    const clr = el("button", "chip sl", "No reminder"); clr.type = "button"; clr.hidden = !remind;
+    clr.addEventListener("pointerdown", () => { keepOpen = true; });
+    clr.addEventListener("click", () => { remind = ""; tmPick.value = ""; tmText.textContent = "Remind"; tm.classList.remove("on"); clr.hidden = true; keepOpen = false; input.focus(); });
+    tmPick.addEventListener("change", () => { clr.hidden = !remind; });
+    // Date, repeat and remind sit together on one line under the text box.
+    dateBtn.classList.add("chip");
+    clr.textContent = ""; clr.append(svg("close")); clr.classList.add("chip-icon");
+    clr.setAttribute("aria-label", "Remove reminder"); clr.title = "Remove reminder";
+    chips.append(dateBtn, rep, tm, clr);
+    const finish = keepAdding => {
+      if (finished) return;
+      finished = true;
+      const text = input.value.trim();
+      if (t) {
+        if (text) { t.title = text; t.due = day; t.repeat = repeat; t.remind = remind; }
+        taskEdit = null;
+      } else {
+        if (text) db.tasks.push({ id: newId(), title: text, due: day, done: false, created: Date.now(), repeat, remind });
+        taskAdd = keepAdding && text ? place : null;
+      }
+      save(); render();
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") { input.value = t ? t.title : ""; finish(false); }
+    });
+    // Leaving the row saves, unless focus moved to the date button inside it.
+    input.addEventListener("blur", () => setTimeout(() => {
+      if (!keepOpen && !r.contains(document.activeElement)) finish(false);
+    }, 150));
+    r.append(input, chips);
+    return r;
+  }
+
+  // Small icon tools shared by Today (home) and the To-do page.
+  function taskTools(container, scope, place, noAdd) {
+    container.innerHTML = "";
+    const ticked = scope().filter(t => t.done).length;
+    const add = iconBtn("add", "Add a task", "add");
+    add.addEventListener("click", () => { taskAdd = place; taskEdit = null; render(); });
+    const reset = iconBtn("uncheck", "Untick all", "");
+    reset.disabled = ticked === 0;
+    reset.addEventListener("click", () => { scope().forEach(t => t.done = false); save(); render(); });
+    const del = iconBtn("delete", "Delete ticked tasks", "del");
+    del.disabled = ticked === 0;
+    del.addEventListener("click", () => {
+      const before = snapshot();
+      const gone = new Set(scope().filter(t => t.done).map(t => t.id));
+      db.tasks = db.tasks.filter(t => !gone.has(t.id));
+      save(); render();
+      snackbar(`${gone.size} task${gone.size > 1 ? "s" : ""} deleted`, before);
+    });
+    container.append(...(noAdd ? [] : [add]), reset, del);
+  }
+
+  function focusInline() {
+    const i = document.querySelector(".page.on .inline-input");
+    if (i && document.activeElement !== i) { i.focus(); i.select(); }
+  }
+
+  // Poy item: the checkbox ticks it, tapping the name edits it in place.
+  function itemRow(list, it) {
+    const r = el("div", "row" + (it.checked ? " done" : ""));
+    const box = tickBtn(it.checked, (it.checked ? "Untick " : "Tick ") + it.title);
+    box.addEventListener("click", () => { it.checked = !it.checked; save(); render(); });
+    const name = el("button", "t name");
+    name.type = "button";
+    name.setAttribute("aria-label", "Edit " + it.title);
+    name.append(el("div", "t1", it.title));
+    name.addEventListener("click", () => { editing = it.id; addingTo = null; render(); });
+    r.dataset.sort = "";
+    r.append(box, name, dragHandle(it.title));
+    return r;
+  }
+
+  // ------------------------------------------------------------------ navigation
+  let page = "home";
+  function go(p) {
+    page = p;
+    addingTo = editing = taskEdit = taskAdd = sectionEdit = armedSection = addingSection = null;
+    tripEdit = null; tripAdd = false; restoreList = null; restoreArmed = null; copyOpen = false;
+    hideSnack();
+    document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
+    window.scrollTo(0, 0);
+    render();
+  }
+  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+  document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => go("home")));
+  // Called when Home is pressed while HomeDash is already open: show the dashboard.
+  window.homedashHome = () => {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (page !== "home") go("home");
+  };
+  // Called by the Android Back button: leave an open text box, else go up one screen. Returns true if handled.
+  window.homedashBack = () => {
+    if (document.activeElement && document.activeElement.classList.contains("inline-input")) { document.activeElement.blur(); return true; }
+    if (page === "trip") { go("trips"); return true; }
+    if (page !== "home") { go("home"); return true; }
+    return true;   // the home screen keeps Back
+  };
+
+  // ------------------------------------------------------------------ render
+  let shownDay = today();
+  function render() {
+    shownDay = today();
+    if (page === "home") renderHome();
+    if (page === "todo") renderTodo();
+    if (page === "poy") renderPoy();
+    if (page === "travel") renderTravel();
+    if (page === "trips") renderTrips();
+    if (page === "trip") renderTrip();
+    if (page === "settings") renderSettings();
+    if (page === "search") { renderSearch(); setTimeout(() => $("search-input").focus(), 50); }
+    if (page === "apps") renderApps();
+  }
+
+  function renderHome() {
+    const h = new Date().getHours();
+    $("greet").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    $("date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    const list = $("today-list"); list.innerHTML = "";
+    const todays = () => db.tasks.filter(t => t.due === today());
+    const tasks = todays().sort((a, b) => a.done - b.done || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
+    const done = tasks.filter(t => t.done).length;
+    $("today-count").textContent = tasks.length ? `${done} of ${tasks.length} done` : "";
+    taskTools($("home-tools"), todays, "home");
+    const open = db.tasks.filter(t => !t.done).length;
+    $("nav-todo").textContent = open ? `${open} open task${open > 1 ? "s" : ""}` : "All done";
+    const poyItems = db.poyGroups.flatMap(g => [g.items, ...g.sections.map(x => x.items)]).flat();
+    $("nav-poy").textContent = `To Poy · From Poy · ${poyItems.length} item${poyItems.length === 1 ? "" : "s"}`;
+    const tr = db.travel || [];
+    $("nav-travel").textContent = tr.length ? `${tr.length} section${tr.length > 1 ? "s" : ""}` : "No sections yet";
+    const trips = db.trips || [];
+    $("nav-trips").textContent = trips.length ? `${trips.length} trip${trips.length > 1 ? "s" : ""}` : "No trips yet";
+    if (!tasks.length && taskAdd !== "home") list.append(el("div", "empty", "Nothing planned for today. Tap + to add a task."));
+    tasks.forEach(t => list.append(taskEdit === t.id ? taskInputRow(t, "home") : taskRow(t, false)));
+    if (taskAdd === "home") list.append(taskInputRow(null, "home"));
+    sortable(list, (from, to) => { const arr = [...tasks]; moveIn(arr, from, to); arr.forEach((t, i) => t.order = i); });
+
+    // Overdue tasks from earlier days
+    const foot = $("today-foot"); foot.innerHTML = "";
+    const overdue = db.tasks.filter(t => !t.done && t.due < today()).length;
+    if (overdue) {
+      const b = el("button", "card-foot late sl"); b.type = "button";
+      b.append(svg("alarm"), el("span", "grow", `${overdue} overdue task${overdue > 1 ? "s" : ""}`), svg("chevron"));
+      b.addEventListener("click", () => go("todo"));
+      foot.append(b);
+    }
+    // Next trip
+    const nt = $("next-trip"); nt.innerHTML = "";
+    const trip = nextTrip();
+    if (trip) {
+      const b = el("button", "next-trip sl"); b.type = "button";
+      const txt = el("span", "txt");
+      const n = daysUntil(trip.start);
+      txt.append(el("span", "small", "Next trip"), el("span", "big", trip.name),
+        el("span", "small", tripWhen(trip)));
+      b.append(svg("map"), txt, el("span", "big", n > 0 ? String(n) : n === 0 ? "Today" : "Now"));
+      b.addEventListener("click", () => { currentTrip = trip.id; go("trip"); });
+      nt.append(b);
+    }
+    focusInline();
+  }
+
+  function renderTodo() {
+    const body = $("todo-body"); body.innerHTML = "";
+    const t0 = today();
+    taskTools($("todo-tools"), () => db.tasks, "todo", true);
+    const open = db.tasks.filter(t => !t.done), done = db.tasks.filter(t => t.done);
+    const row = (t, dates) => taskEdit === t.id ? taskInputRow(t, "todo") : taskRow(t, dates);
+    if (!db.tasks.length && taskAdd !== "todo") { body.append(el("div", "empty", "No tasks yet. Tap + to add your first one.")); return; }
+    const overdue = open.filter(t => t.due < t0).sort((a, b) => a.due.localeCompare(b.due));
+    const byDay = {};
+    open.filter(t => t.due >= t0).sort((a, b) => a.due.localeCompare(b.due) || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created)
+        .forEach(t => (byDay[t.due] ||= []).push(t));
+    if (taskAdd === "todo") byDay[t0] ||= [];
+    const days = Object.keys(byDay).sort();
+    const section = (title, tasks, cls, dates, withAdd) => {
+      const s = el("div", "sec"); s.append(el("h3", cls, title)); body.append(s);
+      const c = el("div", "card list");
+      tasks.forEach(t => c.append(row(t, dates)));
+      if (withAdd) c.append(taskInputRow(null, "todo"));
+      body.append(c);
+      sortable(c, (from, to) => { const arr = [...tasks]; moveIn(arr, from, to); arr.forEach((t, i) => t.order = i); });
+    };
+    if (overdue.length) section("Overdue", overdue, "late", true, false);
+    if (!byDay[t0]) { const s = el("div", "sec"); s.append(el("h3", "acc", "Today")); body.append(s); body.append(el("div", "empty", "Nothing for today")); }
+    for (const day of days) section(friendly(day), byDay[day], day === t0 ? "acc" : "", false, day === t0 && taskAdd === "todo");
+    if (done.length) {
+      const b = el("button", "btn text show-done sl", `${showDone ? "Hide" : "Show"} finished (${done.length})`);
+      b.addEventListener("click", () => { showDone = !showDone; render(); });
+      body.append(b);
+      if (showDone) { const c = el("div", "card list"); c.style.marginTop = "10px"; done.sort((a, b) => b.due.localeCompare(a.due)).forEach(t => c.append(row(t, true))); body.append(c); }
+    }
+    focusInline();
+  }
+  let showDone = false;
+
+  function iconBtn(icon, label, cls) {
+    const b = el("button", "icon-btn sl" + (cls ? " " + cls : ""));
+    b.append(svg(icon));
+    b.type = "button";
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    return b;
+  }
+
+  // ------------------------------------------------------------------ checklists
+  // A checklist is a list of items {id, title, checked}. Lists are addressed by key:
+  //   "pg:to" / "pg:from"  the fixed Poy groups' own items
+  //   "ps:<id>"            a custom section inside a Poy group
+  //   "travel:<id>"        a Travel essentials section
+  function sectionOf(key) {
+    const [kind, id] = key.split(":");
+    if (kind === "pg") return db.poyGroups.find(g => g.key === id);
+    if (kind === "ps") { for (const g of db.poyGroups) { const s = g.sections.find(x => String(x.id) === id); if (s) return s; } return null; }
+    if (kind === "travel") return (db.travel || []).find(s => String(s.id) === id);
+    if (kind === "tripsec") { for (const t of db.trips || []) { const s = t.sections.find(x => String(x.id) === id); if (s) return s; } return null; }
+    return null;
+  }
+  function listItems(key) { const s = sectionOf(key); return s ? s.items : []; }
+  function setListItems(key, items) { const s = sectionOf(key); if (s) s.items = items; }
+
+  // One checklist block: header (title, count, ＋ ✓ 🗑 and any extra tools) and its card.
+  function checklistSection(body, key, title, opts = {}) {
+    const items = listItems(key);
+    const checked = items.filter(i => i.checked).length;
+    const wrap = el("div", "secblock");
+    if (opts.dragLabel) wrap.dataset.sort = "";
+    const s = el("div", "sec" + (opts.sub ? " sub" : ""));
+    if (opts.dragLabel) s.append(dragHandle(opts.dragLabel));
+    const name = el("div", "sec-name");
+    name.append(opts.titleNode || el("h3", "acc", title));
+    name.append(el("span", "count", items.length ? `${checked} of ${items.length}` : ""));
+    s.append(name);
+
+    const tools = el("div", "tools");
+    const add = iconBtn("add", "Add to " + title, "add");
+    add.addEventListener("click", () => { addingTo = key; editing = null; addingSection = null; render(); });
+    const reset = iconBtn("uncheck", "Uncheck all in " + title, "");
+    reset.disabled = checked === 0;
+    reset.addEventListener("click", () => { items.forEach(i => i.checked = false); save(); render(); });
+    const del = iconBtn("delete", "Delete ticked items in " + title, "del");
+    del.disabled = checked === 0;
+    del.addEventListener("click", () => {
+      const before = snapshot(), n = items.filter(i => i.checked).length;
+      setListItems(key, items.filter(i => !i.checked)); save(); render();
+      snackbar(`${n} item${n > 1 ? "s" : ""} deleted`, before);
+    });
+    tools.append(add, reset, del, ...(opts.extraTools || []));
+    s.append(tools);
+    wrap.append(s);
+
+    const c = el("div", "card" + (opts.sub ? " sub" : ""));
+    const l = el("div", "list");
+    if (!items.length && addingTo !== key) l.append(el("div", "empty", opts.emptyText || "No items yet. Tap + to add one."));
+    items.forEach(it => l.append(editing === it.id ? inputRow(key, it) : itemRow(key, it)));
+    if (addingTo === key) l.append(inputRow(key, null));
+    c.append(l);
+    wrap.append(c);
+    body.append(wrap);
+    sortable(l, (from, to) => moveIn(items, from, to));
+    return wrap;
+  }
+
+  // ------------------------------------------------------------------ custom sections
+  // addingSection holds where a new section is being typed: "travel", "pg:to" or "pg:from".
+  let sectionEdit = null, addingSection = null, armedSection = null;
+
+  // Renders a list of custom sections (rename by tapping the name, ✕ to remove) plus the
+  // "new section" box when one is being added to this container.
+  function renderSectionList(outer, container, sections, prefix, sub) {
+    const body = el("div", "secs");
+    outer.append(body);
+    for (const sec of sections) {
+      const key = prefix + ":" + sec.id;
+      let titleNode;
+      if (sectionEdit === sec.id) {
+        titleNode = sectionInput(container, sections, prefix, sec);
+      } else {
+        titleNode = el("button", "sec-title", sec.name);
+        titleNode.type = "button";
+        titleNode.setAttribute("aria-label", "Rename section " + sec.name);
+        titleNode.addEventListener("click", () => { sectionEdit = sec.id; addingTo = editing = addingSection = null; render(); });
+      }
+      // ✕ removes the whole section: first tap turns it red, second tap deletes.
+      const x = iconBtn("close", "Delete section " + sec.name, "remove" + (armedSection === sec.id ? " armed" : ""));
+      x.addEventListener("click", () => {
+        if (armedSection !== sec.id) {
+          armedSection = sec.id; render();
+          setTimeout(() => { if (armedSection === sec.id) { armedSection = null; render(); } }, 3000);
+          return;
+        }
+        const before = snapshot();
+        const i = sections.findIndex(t => t.id === sec.id);
+        if (i >= 0) sections.splice(i, 1);
+        armedSection = null; save(); render();
+        snackbar(`Section “${sec.name}” removed`, before);
+      });
+      checklistSection(body, key, sec.name, { titleNode, extraTools: [x], sub, dragLabel: sec.name });
+    }
+    sortable(body, (from, to) => moveIn(sections, from, to));
+    if (addingSection === container) {
+      const s = el("div", "sec" + (sub ? " sub" : ""));
+      s.append(sectionInput(container, sections, prefix, null));
+      body.append(s);
+    }
+  }
+
+  // Poy: two fixed groups (To Poy, From Poy). Each has its own items and custom sections inside.
+  function renderPoy() {
+    const body = $("poy-body"); body.innerHTML = "";
+    for (const g of db.poyGroups) {
+      const container = "pg:" + g.key;
+      const addSec = el("button", "icon-btn wide sl");
+      addSec.append(svg("folder"), document.createTextNode("Section"));
+      addSec.type = "button";
+      addSec.setAttribute("aria-label", "Add a section inside " + g.name);
+      addSec.addEventListener("click", () => { addingSection = container; addingTo = editing = sectionEdit = null; render(); });
+      const group = el("div", "group");
+      checklistSection(group, container, g.name, {
+        extraTools: [addSec],
+        emptyText: g.sections.length ? "No loose items. Tap + to add one." : "No items yet. Tap + to add one, or Section to group them.",
+      });
+      const subs = el("div", "subs");
+      renderSectionList(subs, container, g.sections, "ps", true);
+      if (g.sections.length || addingSection === container) group.append(subs);
+      body.append(group);
+    }
+    focusInline();
+  }
+
+  // Travel essentials: sections the user creates.
+  function renderTravel() {
+    const body = $("travel-body"); body.innerHTML = "";
+    db.travel ||= [];
+    if (!db.travel.length && addingSection !== "travel") {
+      body.append(el("div", "empty", "No sections yet. Tap Section to create one, for example Clothes or Documents."));
+    }
+    renderSectionList(body, "travel", db.travel, "travel", false);
+    focusInline();
+  }
+
+  // ------------------------------------------------------------------ trip planner
+  // db.trips = [{id, name, done, created, sections: [{id, name, items}]}]
+  let tripEdit = null, tripAdd = false, currentTrip = null;
+  const tripById = id => (db.trips || []).find(t => t.id === id);
+
+  function renderTrips() {
+    db.trips ||= [];
+    const body = $("trips-body"); body.innerHTML = "";
+    const ticked = db.trips.filter(t => t.done).length;
+
+    // Header tools: untick all, delete ticked (with Undo). Adding is the Trip button.
+    const tools = $("trips-tools"); tools.innerHTML = "";
+    const reset = iconBtn("uncheck", "Untick all trips", "");
+    reset.disabled = ticked === 0;
+    reset.addEventListener("click", () => { db.trips.forEach(t => t.done = false); save(); render(); });
+    const del = iconBtn("delete", "Delete ticked trips", "del");
+    del.disabled = ticked === 0;
+    del.addEventListener("click", () => {
+      const before = snapshot();
+      db.trips = db.trips.filter(t => !t.done);
+      save(); render();
+      snackbar(`${ticked} trip${ticked > 1 ? "s" : ""} deleted`, before);
+    });
+    tools.append(reset, del);
+
+    if (!db.trips.length && !tripAdd) {
+      body.append(el("div", "empty", "No trips yet. Tap Trip to plan your first one, for example Ooty in May."));
+      return;
+    }
+    const card = el("div", "card list");
+    for (const trip of sortedTrips()) card.append(tripEdit === trip.id ? tripInputRow(trip) : tripRow(trip));
+    if (tripAdd) card.append(tripInputRow(null));
+    body.append(card);
+    focusInline();
+  }
+
+  function tripRow(trip) {
+    const r = el("div", "row" + (trip.done ? " done" : ""));
+    const box = tickBtn(trip.done, (trip.done ? "Untick " : "Tick ") + trip.name);
+    box.addEventListener("click", () => { trip.done = !trip.done; save(); render(); });
+    // Tapping the trip opens its own screen.
+    const open = el("button", "t name sl");
+    open.type = "button";
+    open.style.cursor = "pointer";
+    open.setAttribute("aria-label", "Open " + trip.name);
+    open.append(el("div", "t1", trip.name));
+    const items = trip.sections.reduce((n, s) => n + s.items.length, 0);
+    const when = tripWhen(trip);
+    const what = trip.sections.length
+      ? `${trip.sections.length} section${trip.sections.length > 1 ? "s" : ""} · ${items} item${items === 1 ? "" : "s"}`
+      : "No sections yet";
+    open.append(el("div", "t2", when ? when + " · " + what : what));
+    open.addEventListener("click", () => { currentTrip = trip.id; go("trip"); });
+    const edit = iconBtn("edit", "Rename " + trip.name, "");
+    edit.addEventListener("click", () => { tripEdit = trip.id; tripAdd = false; render(); });
+    r.append(box, open, edit);
+    return r;
+  }
+
+  // Inline box to name a new trip or rename one. Enter on a new trip opens it straight away.
+  function tripInputRow(trip) {
+    const r = el("div", "row editing");
+    r.append(tickMark(trip && trip.done));
+    const input = el("input", "inline-input");
+    input.type = "text";
+    input.placeholder = trip ? "Trip name" : "New trip, e.g. Ooty in May";
+    input.setAttribute("aria-label", trip ? "Rename trip" : "New trip name");
+    input.value = trip ? trip.name : "";
+    let finished = false;
+    const finish = (openIt) => {
+      if (finished) return;
+      finished = true;
+      const text = input.value.trim();
+      if (trip) { if (text) trip.name = text; tripEdit = null; save(); render(); return; }
+      tripAdd = false;
+      if (text) {
+        const t = { id: newId(), name: text, done: false, created: Date.now(), sections: [] };
+        db.trips.push(t); save();
+        if (openIt) { currentTrip = t.id; go("trip"); return; }
+      }
+      render();
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") { input.value = trip ? trip.name : ""; finish(false); }
+    });
+    input.addEventListener("blur", () => finish(false));
+    r.append(input);
+    return r;
+  }
+
+  function renderTrip() {
+    const trip = tripById(currentTrip);
+    if (!trip) { go("trips"); return; }
+    $("trip-title").textContent = trip.name;
+    renderTripDates(trip);
+    renderCopyPanel(trip);
+    const body = $("trip-body"); body.innerHTML = "";
+    const container = "trip:" + trip.id;
+    if (!trip.sections.length && addingSection !== container) {
+      body.append(el("div", "empty", "No sections yet. Tap Section to add one, for example Bookings, Places to visit or Packing."));
+    }
+    renderSectionList(body, container, trip.sections, "tripsec", false);
+    focusInline();
+  }
+
+  // Start / end date chips with a countdown.
+  function renderTripDates(trip) {
+    const box = $("trip-dates"); box.innerHTML = "";
+    const chip = (label, key) => {
+      const c = el("label", "chip" + (trip[key] ? " on" : ""));
+      const txt = el("span", null, trip[key] ? label + " " + fmtDay(trip[key]) : label);
+      const inp = el("input"); inp.type = "date"; inp.value = trip[key] || "";
+      inp.setAttribute("aria-label", label + " date");
+      inp.addEventListener("change", () => {
+        trip[key] = inp.value || "";
+        if (trip.start && trip.end && trip.end < trip.start) trip.end = trip.start;
+        if (key === "start" && trip.start && !trip.end) trip.end = trip.start;
+        save(); render();
+      });
+      c.addEventListener("click", () => { try { inp.showPicker(); } catch {} });
+      c.append(svg("event"), txt, inp);
+      return c;
+    };
+    box.append(chip("From", "start"), chip("To", "end"));
+    if (trip.start) box.append(el("span", "countdown", tripWhen(trip).split(" · ").pop()));
+  }
+
+  let copyOpen = false;
+  function renderCopyPanel(trip) {
+    const box = $("trip-copy-panel"); box.innerHTML = "";
+    if (!copyOpen) return;
+    const p = el("div", "panel");
+    p.append(el("h3", null, "Copy lists into this trip"));
+    p.append(el("p", null, "Sections with the same name are merged; items already there are skipped; ticks are cleared."));
+    const sources = [];
+    if ((db.travel || []).length) sources.push({ name: "Travel essentials", sections: db.travel });
+    for (const t of sortedTrips()) if (t.id !== trip.id && t.sections.length) sources.push({ name: t.name, sections: t.sections });
+    if (!sources.length) p.append(el("p", null, "Nothing to copy yet. Add sections in Travel essentials or another trip first."));
+    for (const src of sources) {
+      const o = el("button", "opt sl"); o.type = "button";
+      const n = src.sections.reduce((k, s) => k + s.items.length, 0);
+      const txt = el("span", "txt"); txt.append(el("span", "h", src.name), el("span", "s", `${src.sections.length} section${src.sections.length > 1 ? "s" : ""} · ${n} item${n === 1 ? "" : "s"}`));
+      o.append(svg("copy"), txt);
+      o.addEventListener("click", () => {
+        const before = snapshot();
+        const added = copySectionsInto(trip, src.sections);
+        copyOpen = false; save(); render();
+        snackbar(`Copied ${added} item${added === 1 ? "" : "s"} from ${src.name}`, before);
+      });
+      p.append(o);
+    }
+    const close = el("div", "actions");
+    const c = el("button", "btn text sl", "Close"); c.type = "button";
+    c.addEventListener("click", () => { copyOpen = false; render(); });
+    close.append(c); p.append(close);
+    box.append(p);
+  }
+  $("trip-copy").addEventListener("click", () => { copyOpen = !copyOpen; render(); });
+  $("trip-share").addEventListener("click", () => {
+    const trip = tripById(currentTrip); if (!trip) return;
+    share(shareText(trip.name + (trip.start ? " (" + tripWhen(trip).split(" · ")[0] + ")" : ""), trip.sections));
+  });
+  $("poy-share").addEventListener("click", () => {
+    const parts = db.poyGroups.flatMap(g => [{ name: g.name, items: g.items }, ...g.sections.map(x => ({ name: g.name + " · " + x.name, items: x.items }))]);
+    share(shareText("Poy checklists", parts));
+  });
+  $("poy-reset").addEventListener("click", () => {
+    const all = db.poyGroups.flatMap(g => [...g.items, ...g.sections.flatMap(x => x.items)]);
+    const n = all.filter(i => i.checked).length;
+    if (!n) { toast("Nothing is ticked in Poy"); return; }
+    const before = snapshot();
+    all.forEach(i => i.checked = false); save(); render();
+    snackbar(`Unticked ${n} item${n > 1 ? "s" : ""} in Poy`, before);
+  });
+
+  $("trips-fab").addEventListener("click", () => { tripAdd = true; tripEdit = null; render(); });
+  $("trip-add-section").addEventListener("click", () => {
+    addingSection = "trip:" + currentTrip; addingTo = editing = sectionEdit = null; render();
+  });
+  $("trip-back").addEventListener("click", () => go("trips"));
+
+  // Inline box for a new section name, or for renaming one.
+  function sectionInput(container, sections, prefix, sec) {
+    const input = el("input", "inline-input sec-input");
+    input.type = "text";
+    input.placeholder = sec ? "Section name" : "New section, e.g. Clothes";
+    input.setAttribute("aria-label", sec ? "Rename section" : "New section name");
+    input.value = sec ? sec.name : "";
+    let finished = false;
+    const finish = commit => {
+      if (finished) return;
+      finished = true;
+      const text = input.value.trim();
+      if (sec) {
+        if (commit && text) sec.name = text;
+        sectionEdit = null;
+      } else {
+        addingSection = null;
+        if (commit && text) {
+          const ns = { id: newId(), name: text, items: [] };
+          sections.push(ns);
+          addingTo = prefix + ":" + ns.id;   // go straight to adding its first item
+        }
+      }
+      save(); render();
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") finish(false);
+    });
+    input.addEventListener("blur", () => finish(true));
+    return input;
+  }
+  $("todo-fab").addEventListener("click", () => { taskAdd = "todo"; taskEdit = null; render(); });
+  $("travel-add-section").addEventListener("click", () => {
+    addingSection = "travel"; addingTo = editing = sectionEdit = null; render();
+  });
+
+  // Inline entry: type, press Enter (or tap away) to save. Empty text cancels.
+  let addingTo = null, editing = null;
+  function inputRow(list, it) {
+    const r = el("div", "row");
+    r.append(tickMark(it && it.checked));
+    const input = el("input", "inline-input");
+    input.type = "text";
+    input.placeholder = it ? "Item name" : "New item";
+    input.setAttribute("aria-label", it ? "Rename item" : "New item");
+    input.enterKeyHint = it ? "done" : "next";
+    input.value = it ? it.title : "";
+    let finished = false;
+    const finish = keepAdding => {
+      if (finished) return;
+      finished = true;
+      const text = input.value.trim();
+      if (it) {
+        if (text) it.title = text;
+        editing = null;
+      } else {
+        if (text) listItems(list).push({ id: newId(), title: text, checked: false, created: Date.now() });
+        addingTo = keepAdding && text ? list : null;   // Enter on a new item opens the next empty row
+      }
+      save(); render();
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") { input.value = ""; finish(false); }
+    });
+    input.addEventListener("blur", () => finish(false));
+    r.append(input);
+    return r;
+  }
+
+  // Apps come from the Android wrapper; in the PC preview a sample list is shown.
+  let appCache = null;
+  function apps() {
+    if (appCache) return appCache;
+    try { if (window.Android && Android.apps) return (appCache = JSON.parse(Android.apps())); } catch {}
+    return (appCache = ["Camera", "Chrome", "Clock", "Contacts", "Gallery", "Maps", "Messages", "Phone",
+      "Play Store", "Settings", "Spotify", "WhatsApp", "YouTube", "CarDash"].map(n => ({ label: n, pkg: "", preview: true })));
+  }
+  function renderApps() {
+    const q = $("app-search").value.trim().toLowerCase();
+    const grid = $("apps"); grid.innerHTML = "";
+    const list = apps().filter(a => !q || a.label.toLowerCase().includes(q));
+    for (const a of list) {
+      const b = el("button", "app"); b.type = "button";
+      if (a.icon) { const img = el("img"); img.alt = ""; img.src = a.icon; b.append(img); }
+      else b.append(el("div", "ph", a.label[0]));
+      b.append(el("span", null, a.label));
+      b.addEventListener("click", () => { if (window.Android && Android.launch && a.pkg) Android.launch(a.pkg, a.activity || ""); });
+      grid.append(b);
+    }
+    $("apps-note").textContent = window.Android ? "" : "Preview: sample apps. On the phone this shows every installed app, with icons.";
+  }
+  $("app-search").addEventListener("input", renderApps);
+
+
+  // ================================================================== batch 2 features
+
+  // ------------------------------------------------------------------ backup & restore
+  // A backup is the whole data set as JSON. On the phone it is written to
+  // Documents/HomeDash/homedash-YYYY-MM-DD.json (one per day, last 14 kept); one is made
+  // automatically the first time the app is opened each day. In a browser, "Back up now"
+  // downloads the file and Restore reads a file you pick.
+  const hasBridge = name => !!(window.Android && Android[name]);
+  function backupJson() { return JSON.stringify({ app: "HomeDash", format: 1, saved: Date.now(), data: db }); }
+  function backupNow(manual) {
+    const name = `homedash-${today()}.json`;
+    let ok = false, where = "";
+    if (hasBridge("writeBackup")) {
+      const r = String(Android.writeBackup(name, backupJson()) || "");
+      ok = r && !r.startsWith("ERROR");
+      where = ok ? r : r.replace(/^ERROR:?\s*/, "");
+    } else if (manual) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([backupJson()], { type: "application/json" }));
+      a.download = name; a.click(); URL.revokeObjectURL(a.href);
+      ok = true; where = "Downloads";
+    } else {
+      try { localStorage.setItem("homedash.autobackup", backupJson()); ok = true; where = "browser storage"; } catch {}
+    }
+    if (ok) { db.lastBackup = Date.now(); db.lastBackupDay = today(); save(); }
+    if (manual) toast(ok ? "Backup saved" : "Backup failed: " + where);
+    return ok;
+  }
+  function autoBackup() { if (db.lastBackupDay !== today()) backupNow(false); }
+
+  function restoreFrom(text) {
+    let parsed;
+    try { parsed = JSON.parse(text); } catch { toast("That file isn't a HomeDash backup"); return; }
+    const data = parsed && parsed.data;
+    if (!data || !Array.isArray(data.tasks)) { toast("That file isn't a HomeDash backup"); return; }
+    const before = snapshot();
+    db = data; save(); applyTheme(); go("home");
+    snackbar("Backup restored", before);
+  }
+
+  function toast(text) {
+    $("snack-text").textContent = text;
+    $("snack-undo").hidden = true;
+    $("snackbar").classList.add("on"); document.body.classList.add("snack-on");
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(() => { hideSnack(); $("snack-undo").hidden = false; }, 3000);
+  }
+
+  // ------------------------------------------------------------------ theme
+  function applyTheme() {
+    const t = db.theme || "system";
+    if (t === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    const dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+    if (hasBridge("setDarkBars")) Android.setDarkBars(dark);
+  }
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+  // ------------------------------------------------------------------ settings screen
+  let restoreList = null, restoreArmed = null;
+  function renderSettings() {
+    const body = $("settings-body"); body.innerHTML = "";
+
+    // Backup
+    const b = el("div", "panel");
+    b.append(el("h3", null, "Backup"));
+    b.append(el("p", null, db.lastBackup
+      ? "Last backup: " + new Date(db.lastBackup).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+      : "No backup yet."));
+    b.append(el("p", null, hasBridge("writeBackup")
+      ? "A backup is made automatically every day inside the app (last 14 kept). These are removed if HomeDash is uninstalled, so use Save a copy now and then to keep one in Documents or Google Drive."
+      : "Preview: Back up now downloads a file; Restore reads a file you pick."));
+    const acts = el("div", "actions");
+    const now = el("button", "btn filled sl", "Back up now"); now.type = "button";
+    now.addEventListener("click", () => { backupNow(true); render(); });
+    const rest = el("button", "btn tonal sl", "Restore…"); rest.type = "button";
+    rest.addEventListener("click", () => {
+      if (hasBridge("listBackups")) {
+        try { restoreList = JSON.parse(Android.listBackups() || "[]"); } catch { restoreList = []; }
+        restoreArmed = null; render();
+      } else $("restore-file").click();
+    });
+    acts.append(now, rest);
+    if (hasBridge("exportBackup")) {
+      const exp = el("button", "btn tonal sl", "Save a copy…"); exp.type = "button";
+      exp.addEventListener("click", () => Android.exportBackup(`homedash-${today()}.json`, backupJson()));
+      const imp = el("button", "btn tonal sl", "Restore from a file…"); imp.type = "button";
+      imp.addEventListener("click", () => Android.importBackup());
+      acts.append(exp, imp);
+    }
+    b.append(acts);
+    if (restoreList) {
+      if (!restoreList.length) b.append(el("p", null, "No backups found yet."));
+      for (const f of restoreList) {
+        const o = el("button", "opt sl" + (restoreArmed === f.name ? " armed" : "")); o.type = "button";
+        const txt = el("span", "txt");
+        txt.append(el("span", "h", restoreArmed === f.name ? "Tap again to restore (replaces current data)" : f.name.replace(/^homedash-|\.json$/g, "")));
+        txt.append(el("span", "s", new Date(f.modified).toLocaleString() + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB"));
+        o.append(svg("restore"), txt);
+        o.addEventListener("click", () => {
+          if (restoreArmed !== f.name) { restoreArmed = f.name; render(); return; }
+          restoreList = null; restoreArmed = null;
+          restoreFrom(Android.readBackup(f.name));
+        });
+        b.append(o);
+      }
+    }
+    body.append(b);
+
+    // Theme
+    const t = el("div", "panel");
+    t.append(el("h3", null, "Theme"));
+    const seg = el("div", "segmented");
+    for (const [k, label] of [["system", "System"], ["light", "Light"], ["dark", "Dark"]]) {
+      const btn = el("button", "sl", label); btn.type = "button";
+      btn.setAttribute("aria-pressed", (db.theme || "system") === k);
+      btn.addEventListener("click", () => { db.theme = k; save(); applyTheme(); render(); });
+      seg.append(btn);
+    }
+    t.append(seg);
+    body.append(t);
+  }
+  // Results from Android's file pickers.
+  window.homedashExported = ok => { if (ok) { db.lastBackup = Date.now(); save(); render(); } toast(ok ? "Copy saved" : "Couldn't save the copy"); };
+  window.homedashRestore = text => { if (text) restoreFrom(text); else toast("Couldn't read that file"); };
+  $("restore-file").addEventListener("change", e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    const r = new FileReader(); r.onload = () => restoreFrom(r.result); r.readAsText(f);
+  });
+
+  // ------------------------------------------------------------------ repeating tasks & reminders
+  const REPEATS = ["none", "daily", "weekly", "monthly"];
+  const REPEAT_LABEL = { none: "Repeat", daily: "Daily", weekly: "Weekly", monthly: "Monthly" };
+  function nextDue(day, rep) {
+    const [y, m, d] = day.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    if (rep === "daily") dt.setDate(dt.getDate() + 1);
+    if (rep === "weekly") dt.setDate(dt.getDate() + 7);
+    if (rep === "monthly") {
+      const target = new Date(y, m, 1);                         // first of next month
+      const last = new Date(y, m + 1, 0).getDate();             // days in next month
+      target.setDate(Math.min(d, last));
+      return iso(target);
+    }
+    return iso(dt);
+  }
+  // Ticking a repeating task schedules its next occurrence (once).
+  function completeTask(t) {
+    t.done = !t.done;
+    if (t.done && t.repeat && t.repeat !== "none" && !t.spawned) {
+      db.tasks.push({ id: newId(), title: t.title, due: nextDue(t.due, t.repeat), done: false, created: Date.now(),
+        repeat: t.repeat, remind: t.remind || "" });
+      t.spawned = true;
+    }
+    save(); render();
+  }
+  function taskMeta(t) {
+    const bits = [];
+    if (t.repeat && t.repeat !== "none") { const m = el("span", "meta"); m.append(svg("repeat"), document.createTextNode(REPEAT_LABEL[t.repeat])); bits.push(m); }
+    if (t.remind) { const m = el("span", "meta"); m.append(svg("alarm"), document.createTextNode(fmtTime(t.remind))); bits.push(m); }
+    return bits;
+  }
+  const fmtTime = hhmm => { const [h, m] = hhmm.split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0);
+    return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); };
+
+  // Give the phone the list of upcoming reminders (it shows them as notifications).
+  let reminderTimer = null;
+  function syncReminders() {
+    if (!hasBridge("setReminders")) return;
+    clearTimeout(reminderTimer);
+    reminderTimer = setTimeout(() => {
+      const now = Date.now();
+      const list = db.tasks.filter(t => !t.done && t.remind).map(t => {
+        const [y, m, d] = t.due.split("-").map(Number), [hh, mm] = t.remind.split(":").map(Number);
+        return { id: t.id, at: new Date(y, m - 1, d, hh, mm).getTime(), title: t.title };
+      }).filter(r => r.at > now);
+      Android.setReminders(JSON.stringify(list));
+    }, 300);
+  }
+
+  // ------------------------------------------------------------------ drag to reorder
+  // Drag a row by its handle (⋮⋮). Rows are the container's children marked data-sort.
+  function sortable(container, onMove) {
+    const rows = () => [...container.children].filter(c => c.dataset.sort != null);
+    rows().forEach(row => {
+      const handle = row.querySelector(":scope > .drag, :scope > .sec .drag, :scope > .row > .drag") || row.querySelector(".drag");
+      if (!handle) return;
+      handle.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        const list = rows(), from = list.indexOf(row);
+        const rects = list.map(r => r.getBoundingClientRect());
+        const startY = e.clientY;
+        let to = from;
+        handle.setPointerCapture(e.pointerId);
+        container.classList.add("sorting");
+        row.classList.add("dragging");
+        const move = ev => {
+          const dy = ev.clientY - startY;
+          row.style.transform = `translateY(${dy}px)`;
+          const mid = rects[from].top + rects[from].height / 2 + dy;
+          to = from;
+          for (let i = 0; i < list.length; i++) {
+            if (i === from) continue;
+            const c = rects[i].top + rects[i].height / 2;
+            if (i > from && mid > c) to = i;
+            if (i < from && mid < c && to === from) to = i;
+          }
+          const h = rects[from].height;
+          list.forEach((r, i) => {
+            if (i === from) return;
+            r.style.transform = (from < to && i > from && i <= to) ? `translateY(${-h}px)`
+              : (from > to && i >= to && i < from) ? `translateY(${h}px)` : "";
+          });
+        };
+        const up = () => {
+          handle.removeEventListener("pointermove", move);
+          handle.removeEventListener("pointerup", up);
+          handle.removeEventListener("pointercancel", up);
+          list.forEach(r => r.style.transform = "");
+          container.classList.remove("sorting");
+          row.classList.remove("dragging");
+          if (to !== from) { onMove(from, to); save(); }
+          render();
+        };
+        handle.addEventListener("pointermove", move);
+        handle.addEventListener("pointerup", up);
+        handle.addEventListener("pointercancel", up);
+      });
+    });
+  }
+  function dragHandle(label) {
+    const h = el("span", "drag");
+    h.setAttribute("aria-label", "Drag to reorder " + label);
+    h.setAttribute("role", "button");
+    h.append(svg("drag"));
+    return h;
+  }
+  const moveIn = (arr, from, to) => { const [x] = arr.splice(from, 1); arr.splice(to, 0, x); };
+
+  // ------------------------------------------------------------------ trips: dates, copy, share
+  const fmtDay = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { day: "numeric", month: "short" }); };
+  function daysUntil(day) {
+    const [y, m, d] = day.split("-").map(Number);
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    return Math.round((new Date(y, m - 1, d) - t) / 86400000);
+  }
+  function tripWhen(trip) {
+    if (!trip.start) return "";
+    const range = trip.end && trip.end !== trip.start ? `${fmtDay(trip.start)} – ${fmtDay(trip.end)}` : fmtDay(trip.start);
+    const n = daysUntil(trip.start), end = trip.end ? daysUntil(trip.end) : n;
+    const rel = n > 1 ? `in ${n} days` : n === 1 ? "tomorrow" : n === 0 ? "today" : end >= 0 ? "on now" : "done";
+    return `${range} · ${rel}`;
+  }
+  // Upcoming (soonest first), then trips without dates, then past trips.
+  function sortedTrips() {
+    const rank = t => !t.start ? 1 : (daysUntil(t.end || t.start) < 0 ? 2 : 0);
+    return [...(db.trips || [])].sort((a, b) => rank(a) - rank(b) || (a.start || "").localeCompare(b.start || "") || (a.order ?? 0) - (b.order ?? 0));
+  }
+  function nextTrip() {
+    return (db.trips || []).filter(t => t.start && daysUntil(t.end || t.start) >= 0)
+      .sort((a, b) => a.start.localeCompare(b.start))[0];
+  }
+
+  // Copy sections + items from Travel essentials or another trip into this one.
+  // Same-named sections are merged; items already present are skipped. Ticks are cleared.
+  function copySectionsInto(trip, sections) {
+    let added = 0;
+    for (const src of sections) {
+      let dst = trip.sections.find(s => s.name.toLowerCase() === src.name.toLowerCase());
+      if (!dst) { dst = { id: newId(), name: src.name, items: [] }; trip.sections.push(dst); }
+      for (const it of src.items) {
+        if (dst.items.some(x => x.title.toLowerCase() === it.title.toLowerCase())) continue;
+        dst.items.push({ id: newId(), title: it.title, checked: false, created: Date.now() });
+        added++;
+      }
+    }
+    return added;
+  }
+
+  function shareText(title, sections) {
+    const lines = [title];
+    for (const s of sections) {
+      if (!s.items.length) continue;
+      lines.push("", s.name);
+      for (const it of s.items) lines.push(`${it.checked ? "☑" : "☐"} ${it.title}`);
+    }
+    return lines.join("\n");
+  }
+  async function share(text) {
+    if (hasBridge("share")) { Android.share(text); return; }
+    try { if (navigator.share) { await navigator.share({ text }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(text); toast("Copied to clipboard"); } catch { toast("Couldn't share"); }
+  }
+
+  // ------------------------------------------------------------------ search
+  function renderSearch() {
+    const q = $("search-input").value.trim().toLowerCase();
+    const body = $("search-body"); body.innerHTML = "";
+    if (q.length < 2) { body.append(el("div", "empty", "Type at least two letters to search tasks, Poy, Travel essentials and trips.")); return; }
+    const hits = [];
+    const has = s => s && s.toLowerCase().includes(q);
+    for (const t of db.tasks) if (has(t.title)) hits.push({ icon: "checklist", h: t.title, s: "To-do · " + friendly(t.due) + (t.done ? " · done" : ""), go: () => go("todo") });
+    for (const g of db.poyGroups) {
+      for (const it of g.items) if (has(it.title)) hits.push({ icon: "car", h: it.title, s: g.name, go: () => go("poy") });
+      for (const sec of g.sections) {
+        if (has(sec.name)) hits.push({ icon: "car", h: sec.name, s: g.name + " · section", go: () => go("poy") });
+        for (const it of sec.items) if (has(it.title)) hits.push({ icon: "car", h: it.title, s: g.name + " · " + sec.name, go: () => go("poy") });
+      }
+    }
+    for (const sec of db.travel || []) {
+      if (has(sec.name)) hits.push({ icon: "flight", h: sec.name, s: "Travel essentials · section", go: () => go("travel") });
+      for (const it of sec.items) if (has(it.title)) hits.push({ icon: "flight", h: it.title, s: "Travel essentials · " + sec.name, go: () => go("travel") });
+    }
+    for (const trip of db.trips || []) {
+      const open = () => { currentTrip = trip.id; go("trip"); };
+      if (has(trip.name)) hits.push({ icon: "map", h: trip.name, s: "Trip" + (trip.start ? " · " + tripWhen(trip) : ""), go: open });
+      for (const sec of trip.sections) {
+        if (has(sec.name)) hits.push({ icon: "map", h: sec.name, s: trip.name + " · section", go: open });
+        for (const it of sec.items) if (has(it.title)) hits.push({ icon: "map", h: it.title, s: trip.name + " · " + sec.name, go: open });
+      }
+    }
+    if (!hits.length) { body.append(el("div", "empty", "Nothing found for “" + q + "”.")); return; }
+    const card = el("div", "card");
+    for (const h of hits.slice(0, 100)) {
+      const r = el("button", "result sl"); r.type = "button";
+      const txt = el("span", "txt"); txt.append(el("span", "h", h.h), el("span", "s", h.s));
+      r.append(svg(h.icon), txt);
+      r.addEventListener("click", h.go);
+      card.append(r);
+    }
+    body.append(card);
+  }
+  $("search-input").addEventListener("input", renderSearch);
+
+  // ------------------------------------------------------------------ keep screen on
+  // On: the screen won't time out while HomeDash is showing. Off: the phone's normal
+  // screen timeout applies again. In the APK the Android wrapper sets FLAG_KEEP_SCREEN_ON;
+  // in a browser the Screen Wake Lock API does the same. The choice is remembered.
+  let wakeLock = null;
+  async function applyAwake() {
+    const on = !!db.keepAwake;
+    $("awake-btn").setAttribute("aria-pressed", on);
+    $("awake-btn").setAttribute("aria-label", on ? "Screen stays on. Tap to use normal timeout" : "Keep screen on");
+    $("awake-btn").title = on ? "Screen stays on (tap to turn off)" : "Keep screen on";
+    $("awake-note").hidden = !on;
+    try {
+      if (window.Android && Android.setKeepScreenOn) { Android.setKeepScreenOn(on); return; }
+      if (!("wakeLock" in navigator)) return;
+      if (on && !wakeLock && !document.hidden) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } else if (!on && wakeLock) {
+        await wakeLock.release(); wakeLock = null;
+      }
+    } catch {}
+  }
+  $("awake-btn").addEventListener("click", () => {
+    db.keepAwake = !db.keepAwake; save(); applyAwake();
+    $("snack-text").textContent = db.keepAwake ? "Screen will stay on" : "Normal screen timeout";
+    $("snack-undo").hidden = true;
+    $("snackbar").classList.add("on"); document.body.classList.add("snack-on");
+    clearTimeout(snackTimer); snackTimer = setTimeout(() => { hideSnack(); $("snack-undo").hidden = false; }, 2500);
+  });
+  // A browser drops the wake lock when the page is hidden; take it again on return.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) applyAwake(); });
+  applyAwake();
+
+  applyTheme();
+  autoBackup();
+  syncReminders();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { autoBackup(); } });
+
+  // A new day starts: refresh what "today" means.
+  setInterval(() => { if (today() !== shownDay) render(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+  render();
+})();
+</script>
+</body>
+</html>
