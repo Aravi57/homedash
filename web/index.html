@@ -3116,6 +3116,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   }
 
   async function syncTurnOn() {
+    if (!(window.crypto && crypto.subtle)) { syncMsg = "Cloud sync needs an up-to-date Android System WebView (update it from the Play Store)"; render(); return; }
     syncBusy = true; syncMsg = "Setting up…"; render();
     try {
       sync = { code: newCode(), rev: 0, dirty: false, dev: 1 + Math.floor(Math.random() * 998) };
@@ -3127,6 +3128,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     syncBusy = false; render();
   }
   async function syncJoinCode(code) {
+    if (!(window.crypto && crypto.subtle)) { syncMsg = "Cloud sync needs an up-to-date Android System WebView (update it from the Play Store)"; render(); return; }
     const c = normCode(code);
     if (c.length < 16) { syncMsg = "That code looks too short"; render(); return; }
     syncBusy = true; syncMsg = "Connecting…"; render();

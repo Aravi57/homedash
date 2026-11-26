@@ -16,6 +16,7 @@ methods on a JavaScript interface named `Android` when it exists:
 | `share(text)` | Share a trip or Poy list (Android share sheet) |
 | `setDarkBars(boolean)` | Status / navigation bar colours when the in-app theme is Light or Dark |
 
+| `httpRequest(id, method, url, headersJson, body)` | AI and cloud sync over HTTPS, done natively; the reply comes back via `window.homedashHttp(id, status, text)`. Only an allow-list of hosts is permitted (AI providers and the Supabase project) |
 | `exportBackup(name, json)` / `importBackup()` | Save a copy / restore through Android's file picker (results come back via `window.homedashExported(ok)` / `window.homedashRestore(text)`) |
 
 Implemented in `app/src/com/aravi/homedash/DashboardActivity.java` and `Reminders.java`.
@@ -25,6 +26,8 @@ Implemented in `app/src/com/aravi/homedash/DashboardActivity.java` and `Reminder
 the old CarDash key is kept as `keystore-old-cardash.jks`), and keeps automatic backups in the app's
 own folder with "Save a copy" via the file picker for copies that survive an uninstall.
 Reminders are re-set each time the home screen starts (it starts at boot, being the launcher).
+
+**v2.4 (26 Nov 2026):** adds the INTERNET permission (its only permission) for AI quick add and cloud sync, through `httpRequest` with a host allow-list. Same key as v2.3.
 
 The wrapper must also:
 - Call `window.homedashBack()` when Back is pressed (the page handles it; Back never leaves the home screen).

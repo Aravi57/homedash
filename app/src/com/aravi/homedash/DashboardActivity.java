@@ -337,7 +337,52 @@ public class DashboardActivity extends Activity {
         public void setDarkBars(boolean dark) {
             runOnUiThread(() -> { darkOverride = dark; applySystemBarColors(); });
         }
+
+        /**
+         * HTTPS request for AI and cloud sync, done natively (no browser CORS limits). Runs in the
+         * background; the result goes to window.homedashHttp(id, status, text). status 0 = no
+         * connection or refused. Only the services HomeDash uses are allowed.
+         */
+        @JavascriptInterface
+        public void httpRequest(String id, String method, String url, String headersJson, String body) {
+            new Thread(() -> {
+                int status = 0;
+                String text;
+                java.net.HttpURLConnection c = null;
+                try {
+                    java.net.URL u = new java.net.URL(url);
+                    if (!"https".equals(u.getProtocol()) || !ALLOWED_HOSTS.contains(u.getHost()))
+                        throw new SecurityException("Host not allowed: " + u.getHost());
+                    c = (java.net.HttpURLConnection) u.openConnection();
+                    c.setConnectTimeout(20000);
+                    c.setReadTimeout(120000);
+                    c.setRequestMethod("POST".equals(method) ? "POST" : "GET");
+                    JSONObject h = new JSONObject(headersJson == null || headersJson.isEmpty() ? "{}" : headersJson);
+                    for (java.util.Iterator<String> it = h.keys(); it.hasNext(); ) { String k = it.next(); c.setRequestProperty(k, h.getString(k)); }
+                    if ("POST".equals(method) && body != null) {
+                        c.setDoOutput(true);
+                        try (OutputStream o = c.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
+                    }
+                    status = c.getResponseCode();
+                    InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
+                    ByteArrayOutputStream b = new ByteArrayOutputStream();
+                    if (in != null) try (InputStream r = in) { byte[] buf = new byte[8192]; int n; while ((n = r.read(buf)) > 0) b.write(buf, 0, n); }
+                    text = new String(b.toByteArray(), StandardCharsets.UTF_8);
+                } catch (Exception e) {
+                    status = 0;
+                    text = String.valueOf(e.getMessage());
+                } finally {
+                    if (c != null) c.disconnect();
+                }
+                final String js = "window.homedashHttp && window.homedashHttp(" + JSONObject.quote(id) + "," + status + "," + JSONObject.quote(text) + ")";
+                web.post(() -> web.evaluateJavascript(js, null));
+            }, "http").start();
+        }
     }
+
+    private static final java.util.Set<String> ALLOWED_HOSTS = new java.util.HashSet<>(Arrays.asList(
+            "api.anthropic.com", "api.openai.com", "generativelanguage.googleapis.com", "openrouter.ai",
+            "kuwuqcctqcldbwblbnfs.supabase.co"));
 
     // ------------------------------------------------------------------ backup folders
     // Automatic daily backups go to the app's own folder (no storage permission needed).

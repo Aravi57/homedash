@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.aravi.homedash"
-    android:versionCode="6"
-    android:versionName="2.3">
+    android:versionCode="7"
+    android:versionName="2.4">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="29" />
 
-    <!-- No permissions: no internet, no storage, no start-on-boot.
-         Backups use Android's own file picker; reminders are re-set whenever the home screen starts. -->
+    <!-- Only permission: internet, for AI quick add and cloud sync (to an allow-list of hosts).
+         No storage, no start-on-boot: backups use Android's own file picker; reminders are
+         re-set whenever the home screen starts. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:label="Home"
