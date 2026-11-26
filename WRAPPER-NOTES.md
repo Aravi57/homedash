@@ -29,6 +29,8 @@ Reminders are re-set each time the home screen starts (it starts at boot, being 
 
 **v2.4 (26 Nov 2026):** adds the INTERNET permission (its only permission) for AI quick add and cloud sync, through `httpRequest` with a host allow-list. Same key as v2.3.
 
+**v2.5 (26 Nov 2026):** adds RECORD_AUDIO (+ MODIFY_AUDIO_SETTINGS) for the ✨ mic. The WebChromeClient grants audio capture only to the app's own file: page, after Android's runtime prompt. `httpRequest` accepts a base64 body when the header `x-hd-body-base64: 1` is set (audio uploads).
+
 The wrapper must also:
 - Call `window.homedashBack()` when Back is pressed (the page handles it; Back never leaves the home screen).
 - Enable DOM storage (`localStorage` holds all data) and JavaScript.

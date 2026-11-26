@@ -69,7 +69,24 @@ public class DashboardActivity extends Activity {
                 return !url.startsWith("file:///android_asset/");   // stay inside the app
             }
         });
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            // The ✨ mic asks for audio: grant it to our own page once Android's mic permission is given.
+            @Override
+            public void onPermissionRequest(final android.webkit.PermissionRequest request) {
+                runOnUiThread(() -> {
+                    boolean wantsAudio = false;
+                    for (String r : request.getResources())
+                        if (android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) wantsAudio = true;
+                    if (!wantsAudio || !String.valueOf(request.getOrigin()).startsWith("file:")) { request.deny(); return; }
+                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    } else {
+                        pendingMic = request;
+                        requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                    }
+                });
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
@@ -358,10 +375,13 @@ public class DashboardActivity extends Activity {
                     c.setReadTimeout(120000);
                     c.setRequestMethod("POST".equals(method) ? "POST" : "GET");
                     JSONObject h = new JSONObject(headersJson == null || headersJson.isEmpty() ? "{}" : headersJson);
+                    boolean b64 = "1".equals(h.optString("x-hd-body-base64"));   // binary body (audio upload) sent as base64
+                    h.remove("x-hd-body-base64");
                     for (java.util.Iterator<String> it = h.keys(); it.hasNext(); ) { String k = it.next(); c.setRequestProperty(k, h.getString(k)); }
                     if ("POST".equals(method) && body != null) {
                         c.setDoOutput(true);
-                        try (OutputStream o = c.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
+                        byte[] bytes = b64 ? Base64.decode(body, Base64.DEFAULT) : body.getBytes(StandardCharsets.UTF_8);
+                        try (OutputStream o = c.getOutputStream()) { o.write(bytes); }
                     }
                     status = c.getResponseCode();
                     InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
@@ -395,7 +415,18 @@ public class DashboardActivity extends Activity {
 
     private File backupDir() { return privateBackupDir(); }
 
-    private static final int REQ_EXPORT = 11, REQ_IMPORT = 12;
+    private static final int REQ_EXPORT = 11, REQ_IMPORT = 12, REQ_MIC = 13;
+    private android.webkit.PermissionRequest pendingMic;
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQ_MIC || pendingMic == null) return;
+        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED)
+            pendingMic.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        else pendingMic.deny();
+        pendingMic = null;
+    }
     private String pendingExport;
 
     void startExport(String name, String json) {

@@ -467,6 +467,8 @@
   .work-ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
   .work-ic svg.i { width: 18px; height: 18px; }
+  .muscle-chips { margin: 4px 0 0; }
+  .muscle-chips .chip.on { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-color: transparent; }
   .work-ic.strength { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 
   /* ---------- AI ---------- */
@@ -477,6 +479,7 @@
   .qa .qa-input:focus { outline: none; box-shadow: none; }
   .qa.busy > svg.i { animation: qa-pulse 1s ease-in-out infinite alternate; }
   @keyframes qa-pulse { from { opacity: .35; } to { opacity: 1; } }
+  .mic-btn.on { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); animation: qa-pulse .8s ease-in-out infinite alternate; }
   .qa-msg { margin: -6px 12px 12px; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
   .key-row { display: flex; gap: 6px; align-items: center; }
   .key-row .inline-input { flex: 1; min-width: 0; }
@@ -767,6 +770,8 @@
     speed: "M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z",
     badge: "M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM9 12c.83 0 1.5.67 1.5 1.5S9.83 15 9 15s-1.5-.67-1.5-1.5S8.17 12 9 12zm3 6H6v-.75c0-1 2-1.5 3-1.5s3 .5 3 1.5V18zm1-9h-2V4h2v5zm5 7.5h-4V15h4v1.5zm0-3h-4V12h4v1.5z",
     warning: "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
+    mic: "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z",
+    stop: "M6 6h12v12H6z",
     walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
     dumbbell: "M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z",
     personAdd: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
@@ -1923,6 +1928,7 @@
   const round1 = n => Math.round(n * 10) / 10;
   function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); }
 
+  const MUSCLES = ["Chest", "Back", "Shoulders", "Biceps", "Triceps", "Legs", "Core"];
   function workoutLine(w) {
     if (w.type === "walk") {
       const bits = [];
@@ -1931,10 +1937,13 @@
       if (w.steps) bits.push(`${Number(w.steps).toLocaleString()} steps`);
       return { h: "Walk", s: bits.join(" · ") || "Walk" };
     }
+    // Strength: duration + muscle groups (older entries may still have exercise / sets / reps / kg).
     const bits = [];
-    if (w.sets && w.reps) bits.push(`${w.sets} × ${w.reps}`); else if (w.sets) bits.push(`${w.sets} sets`); else if (w.reps) bits.push(`${w.reps} reps`);
+    if (w.minutes) bits.push(`${w.minutes} min`);
+    if (w.sets && w.reps) bits.push(`${w.sets} × ${w.reps}`);
     if (w.kg) bits.push(`${round1(w.kg)} kg`);
-    return { h: w.exercise || "Strength", s: bits.join(" · ") || "Strength" };
+    const muscles = (w.muscles || []).join(", ");
+    return { h: muscles || w.exercise || "Strength", s: (muscles && w.exercise ? w.exercise + " · " : "") + (bits.join(" · ") || "Strength") };
   }
 
   function renderWorkouts() {
@@ -1992,7 +2001,8 @@
     const wk = mine.filter(w => w.date >= weekStart());
     const walks = wk.filter(w => w.type === "walk"), strength = wk.filter(w => w.type === "strength");
     const km = walks.reduce((a, w) => a + (w.km || 0), 0), mins = walks.reduce((a, w) => a + (w.minutes || 0), 0);
-    const strDays = new Set(strength.map(w => w.date)).size, sets = strength.reduce((a, w) => a + (w.sets || 0), 0);
+    const strDays = new Set(strength.map(w => w.date)).size, strMins = strength.reduce((a, w) => a + (w.minutes || 0), 0);
+    const worked = MUSCLES.filter(m => strength.some(w => (w.muscles || []).includes(m)));
     const sum = el("div", "week");
     const tile = (icon, big, small, label) => {
       const t = el("div", "stat");
@@ -2002,7 +2012,7 @@
     };
     sum.append(
       tile("walk", km ? `${round1(km)} km` : `${mins} min`, `${walks.length} walk${walks.length === 1 ? "" : "s"}${km && mins ? " · " + mins + " min" : ""}`, "Walking this week"),
-      tile("dumbbell", `${strDays} day${strDays === 1 ? "" : "s"}`, `${strength.length} exercise${strength.length === 1 ? "" : "s"}${sets ? " · " + sets + " sets" : ""}`, "Strength this week"));
+      tile("dumbbell", `${strDays} day${strDays === 1 ? "" : "s"}`, (strMins ? strMins + " min" : `${strength.length} session${strength.length === 1 ? "" : "s"}`) + (worked.length ? " · " + worked.join(", ") : ""), "Strength this week"));
     body.append(sum);
 
     // Log buttons
@@ -2079,23 +2089,24 @@
     const mk = (typ, val, attrs = {}) => { const i = el("input", "inline-input"); i.type = typ; i.value = val ?? ""; Object.assign(i, attrs); return i; };
 
     const date = field("Date", mk("date", w ? w.date : today()));
-    let a, b, c, ex;
+    let a, b, c, ex, picked;
     if (type === "walk") {
       a = field("Minutes", mk("number", w && w.minutes ? w.minutes : "", { min: 0, step: 1, inputMode: "numeric", placeholder: "30" }));
       b = field("Distance (km)", mk("number", w && w.km ? w.km : "", { min: 0, step: 0.1, inputMode: "decimal", placeholder: "2.5" }));
       c = field("Steps", mk("number", w && w.steps ? w.steps : "", { min: 0, step: 1, inputMode: "numeric", placeholder: "optional" }));
     } else {
-      ex = mk("text", w ? w.exercise : "", { placeholder: "e.g. Squats" });
-      const known = [...new Set(workouts().filter(x => x.type === "strength" && x.exercise).map(x => x.exercise))];
-      if (known.length) {
-        const dl = el("datalist"); dl.id = "exercise-list";
-        known.forEach(k => { const o = el("option"); o.value = k; dl.append(o); });
-        p.append(dl); ex.setAttribute("list", "exercise-list");
+      a = field("Duration (min)", mk("number", w && w.minutes ? w.minutes : "", { min: 0, step: 5, inputMode: "numeric", placeholder: "45" }));
+      // Muscle groups worked: tap to select (several allowed).
+      picked = new Set(w ? w.muscles || [] : []);
+      const mf = el("div", "field wide"); mf.append(el("span", null, "Muscles worked"));
+      const chips = el("div", "people muscle-chips");
+      for (const m of MUSCLES) {
+        const c = el("button", "chip sl" + (picked.has(m) ? " on" : ""), m); c.type = "button";
+        c.setAttribute("aria-pressed", picked.has(m));
+        c.addEventListener("click", () => { picked.has(m) ? picked.delete(m) : picked.add(m); c.classList.toggle("on", picked.has(m)); c.setAttribute("aria-pressed", picked.has(m)); });
+        chips.append(c);
       }
-      const exField = el("label", "field wide"); exField.append(el("span", null, "Exercise"), ex); grid.append(exField);
-      a = field("Sets", mk("number", w && w.sets ? w.sets : "", { min: 0, step: 1, inputMode: "numeric", placeholder: "3" }));
-      b = field("Reps", mk("number", w && w.reps ? w.reps : "", { min: 0, step: 1, inputMode: "numeric", placeholder: "10" }));
-      c = field("Weight (kg)", mk("number", w && w.kg ? w.kg : "", { min: 0, step: 0.5, inputMode: "decimal", placeholder: "optional" }));
+      mf.append(chips); grid.append(mf);
     }
     const noteField = el("label", "field wide");
     const note = mk("text", w ? w.note : "", { placeholder: "optional" });
@@ -2128,14 +2139,14 @@
         entry.minutes = Math.round(num(a.value)); entry.km = num(b.value); entry.steps = Math.round(num(c.value));
         if (!entry.minutes && !entry.km && !entry.steps) { err.textContent = "Enter minutes, distance or steps."; return; }
       } else {
-        entry.exercise = ex.value.trim(); entry.sets = Math.round(num(a.value)); entry.reps = Math.round(num(b.value)); entry.kg = num(c.value);
-        if (!entry.exercise) { err.textContent = "Enter the exercise name."; return; }
+        entry.minutes = Math.round(num(a.value)); entry.muscles = MUSCLES.filter(m => picked.has(m));
+        if (!entry.minutes && !entry.muscles.length) { err.textContent = "Enter the duration or pick the muscles worked."; return; }
       }
       if (!w) workouts().push(entry);
       wForm = null; save(); render();
       toast(w ? "Workout updated" : "Workout logged");
     });
-    setTimeout(() => (type === "walk" ? a : ex).focus(), 50);
+    setTimeout(() => a.focus(), 50);
     return p;
   }
 
@@ -2408,11 +2419,11 @@
     const f = el("form", "qa" + (qaBusy ? " busy" : ""));
     f.append(svg("sparkle"));
     const i = el("input", "inline-input qa-input"); i.type = "text"; i.value = qaText; i.disabled = qaBusy;
-    i.placeholder = qaBusy ? "Thinking…" : "Tell HomeDash… e.g. pay EB bill on 5th monthly 9am";
+    i.placeholder = qaBusy ? "Thinking…" : voice.state === "listen" ? "Listening…" : "Tell HomeDash… e.g. pay EB bill on 5th monthly 9am";
     i.setAttribute("aria-label", "Quick add with AI"); i.enterKeyHint = "send";
     i.addEventListener("input", () => { qaText = i.value; });
     const go = el("button", "icon-btn sl"); go.type = "submit"; go.setAttribute("aria-label", "Send"); go.append(svg("send")); go.disabled = qaBusy;
-    f.append(i, go);
+    f.append(i, ...voiceButton(i), go);
     f.addEventListener("submit", e => { e.preventDefault(); runQuickAdd(i.value.trim()); });
     box.append(f);
     if (qaMsg) box.append(el("p", "qa-msg", qaMsg));
@@ -2439,7 +2450,7 @@ Action types (use only these fields):
 - {"type":"trip","name":str,"start":"YYYY-MM-DD" or "","end":"YYYY-MM-DD" or ""}  (create a trip or set its dates)
 - {"type":"trip_items","trip":str,"section":str,"items":[str]}  (add entries to a trip's section)
 - {"type":"walk","person":str,"date":"YYYY-MM-DD","minutes":num,"km":num,"steps":num}
-- {"type":"strength","person":str,"date":"YYYY-MM-DD","exercise":str,"sets":num,"reps":num,"kg":num}
+- {"type":"strength","person":str,"date":"YYYY-MM-DD","minutes":num,"muscles":[one or more of "Chest","Back","Shoulders","Biceps","Triceps","Legs","Core"]}  (e.g. "leg day" = Legs, "abs" = Core, "push day" = Chest, Shoulders, Triceps, "pull day" = Back, Biceps)
 - {"type":"vehicle_doc","vehicle":str,"doc":"Insurance"|"PUC"|"RC"|"FASTag"|str,"expires":"YYYY-MM-DD"}  (vehicle is a vehicle name, or "car"/"bike"; for a driving licence use vehicle "" and doc "<whose> licence")
 - {"type":"vehicle_service","vehicle":str,"date":"YYYY-MM-DD","km":num,"note":str}  (a service was done)
 - {"type":"odometer","vehicle":str,"km":num}
@@ -2540,10 +2551,11 @@ Keep titles short and in the user's words. If nothing fits, return {"actions":[]
         const w = { id: newId(), personId: personNamed(a.person).id, type: "walk", date: isDay(a.date) ? a.date : today(), created: Date.now(),
           minutes: Math.round(num(a.minutes)), km: num(a.km), steps: Math.round(num(a.steps)), note: "" };
         if (w.minutes || w.km || w.steps) { workouts().push(w); db.currentPerson = w.personId; n++; }
-      } else if (a.type === "strength" && String(a.exercise || "").trim()) {
+      } else if (a.type === "strength") {
+        const muscles = MUSCLES.filter(m => (Array.isArray(a.muscles) ? a.muscles : []).some(x => same(x, m)));
         const w = { id: newId(), personId: personNamed(a.person).id, type: "strength", date: isDay(a.date) ? a.date : today(), created: Date.now(),
-          exercise: String(a.exercise).trim().slice(0, 60), sets: Math.round(num(a.sets)), reps: Math.round(num(a.reps)), kg: num(a.kg), note: "" };
-        workouts().push(w); db.currentPerson = w.personId; n++;
+          minutes: Math.round(num(a.minutes)), muscles, note: "" };
+        if (w.minutes || muscles.length) { workouts().push(w); db.currentPerson = w.personId; n++; }
       }
     }
     return n;
@@ -3271,6 +3283,156 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     reset.addEventListener("click", () => { delete db.home; save(); render(); toast("Home screen reset"); });
     acts.append(reset); p.append(acts);
     body.append(p);
+  }
+
+
+  // ------------------------------------------------------------------ voice for ✨ quick add
+  // Browsers with speech recognition (Chrome on PC, Safari on iPad) use it directly (free, live text).
+  // Elsewhere (the phone app) HomeDash records a short clip, converts it to 16 kHz WAV and has an
+  // AI key that can hear audio (OpenAI, Gemini or OpenRouter) write it out. Claude can't take audio.
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const useBrowserSpeech = () => !!SpeechRec && !hasBridge("httpRequest");
+  const canRecord = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const hearingKey = () => ["openai", "gemini", "openrouter"].find(p => (ai.keys[p] || "").trim()) || null;
+  const voiceAvailable = () => aiReady() && (useBrowserSpeech() || (canRecord() && !!hearingKey()));
+  let voice = { state: "idle" };   // idle | listen | busy
+  const MAX_SECONDS = 20;
+
+  function voiceButton(input) {
+    if (!voiceAvailable()) return [];
+    const b = el("button", "icon-btn sl mic-btn" + (voice.state === "listen" ? " on" : ""));
+    b.type = "button";
+    b.setAttribute("aria-label", voice.state === "listen" ? "Stop and send" : "Speak a command");
+    b.title = b.getAttribute("aria-label");
+    b.disabled = voice.state === "busy" || qaBusy;
+    b.append(svg(voice.state === "listen" ? "stop" : "mic"));
+    b.addEventListener("click", () => voice.state === "listen" ? stopVoice() : startVoice(input));
+    return [b];
+  }
+  function voiceSay(text) { qaMsg = text; render(); }
+
+  async function startVoice(input) {
+    if (voice.state !== "idle") return;
+    qaMsg = "";
+    if (useBrowserSpeech()) {
+      const rec = new SpeechRec();
+      rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      let finalText = "", failed = false;
+      rec.onresult = e => {
+        let t = ""; for (const r of e.results) t += r[0].transcript;
+        finalText = t; qaText = t; const i = document.querySelector(".qa-input"); if (i) i.value = t;
+      };
+      rec.onerror = e => {
+        failed = true;
+        voiceSay(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microphone blocked. Allow it for this site in the browser's settings." :
+          e.error === "no-speech" ? "Didn't hear anything. Tap the mic and speak." : "Voice didn't work (" + e.error + "). Try again or type.");
+      };
+      rec.onend = () => {
+        voice = { state: "idle" }; render();
+        if (!failed && finalText.trim()) runQuickAdd(finalText.trim());
+      };
+      voice = { state: "listen", rec };
+      try { rec.start(); } catch { voice = { state: "idle" }; }
+      render();
+      return;
+    }
+    // Record a clip.
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { voiceSay(hasBridge("httpRequest") ? "HomeDash needs microphone access. Allow it when Android asks (or in Settings → Apps → Home → Permissions)." : "Microphone blocked. Allow it for this site in the browser's settings."); return; }
+    const chunks = [];
+    const mr = new MediaRecorder(stream);
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      clearTimeout(voice.timer);
+      voice = { state: "busy" }; qaText = ""; qaMsg = "Writing out what you said…"; render();
+      try {
+        const wav = await toWav16k(new Blob(chunks, { type: mr.mimeType || "audio/webm" }));
+        if (wav.seconds < 0.6) throw new Error("Too short. Hold on a moment longer next time.");
+        const text = (await transcribe(wav.bytes)).trim();
+        voice = { state: "idle" };
+        if (!text) { voiceSay("Didn't catch that. Try again."); return; }
+        qaText = text; qaMsg = "";
+        render();
+        runQuickAdd(text);
+      } catch (e) { voice = { state: "idle" }; voiceSay(e.message || "Voice didn't work"); }
+    };
+    mr.start();
+    voice = { state: "listen", mr, timer: setTimeout(stopVoice, MAX_SECONDS * 1000) };
+    qaMsg = "Listening… tap ■ when you're done"; render();
+  }
+  function stopVoice() {
+    if (voice.state !== "listen") return;
+    if (voice.rec) { try { voice.rec.stop(); } catch {} return; }
+    if (voice.mr && voice.mr.state !== "inactive") voice.mr.stop();
+  }
+
+  // Any recording → mono 16 kHz 16-bit WAV (small, and every speech model accepts it).
+  async function toWav16k(blob) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+    try { ctx.close(); } catch {}
+    const rate = 16000, len = Math.max(1, Math.ceil(audio.duration * rate));
+    const off = new OfflineAudioContext(1, len, rate);
+    const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+    const pcm = (await off.startRendering()).getChannelData(0);
+    const out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, "RIFF"); out.setUint32(4, 36 + pcm.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
+    out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+    out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
+    str(36, "data"); out.setUint32(40, pcm.length * 2, true);
+    for (let i = 0; i < pcm.length; i++) { const v = Math.max(-1, Math.min(1, pcm[i])); out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+    return { bytes: new Uint8Array(out.buffer), seconds: audio.duration };
+  }
+
+  const HEAR_PROMPT = "Transcribe this short voice note exactly, in the words spoken. It's a command for a home dashboard app (tasks, dates, times, km, rupees, places, names). The speaker uses Indian English and may mix in Tamil words; write Tamil words in English letters. Reply with only the transcript.";
+  const bytesB64 = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+
+  async function transcribe(wavBytes) {
+    const order = [ai.provider, "openai", "gemini", "openrouter"].filter((p, i, a) => p !== "claude" && a.indexOf(p) === i && (ai.keys[p] || "").trim());
+    if (!order.length) throw new Error("Voice needs an OpenAI, Gemini or OpenRouter key in Settings → AI (Claude can't hear audio).");
+    const p = order[0], key = ai.keys[p].trim(), b64 = bytesB64(wavBytes);
+    if (p === "openai") {
+      for (const model of ["gpt-4o-mini-transcribe", "whisper-1"]) {
+        const boundary = "----hd" + Math.random().toString(16).slice(2);
+        const enc8 = s => new TextEncoder().encode(s);
+        const parts = [
+          enc8(`--${boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\n${model}\r\n`),
+          enc8(`--${boundary}\r\nContent-Disposition: form-data; name="prompt"\r\n\r\nHome dashboard command in Indian English, may include Tamil words.\r\n`),
+          enc8(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="voice.wav"\r\nContent-Type: audio/wav\r\n\r\n`),
+          wavBytes, enc8(`\r\n--${boundary}--\r\n`)];
+        const body = new Uint8Array(parts.reduce((n, x) => n + x.length, 0));
+        let o = 0; for (const x of parts) { body.set(x, o); o += x.length; }
+        const r = await httpBinary("https://api.openai.com/v1/audio/transcriptions",
+          { authorization: "Bearer " + key, "content-type": "multipart/form-data; boundary=" + boundary }, body);
+        if (r.status === 200) return JSON.parse(r.text).text || "";
+        if (!(r.status === 404 || r.status === 400) || model === "whisper-1") throw new Error(apiError(r));
+      }
+    }
+    if (p === "gemini") {
+      const r = await http("POST", "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        { "content-type": "application/json", "x-goog-api-key": key },
+        JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: "audio/wav", data: b64 } }, { text: HEAR_PROMPT }] }] }));
+      if (r.status !== 200) throw new Error(apiError(r));
+      return (((JSON.parse(r.text).candidates || [])[0] || {}).content?.parts || []).map(x => x.text || "").join("");
+    }
+    const r = await http("POST", "https://openrouter.ai/api/v1/chat/completions",
+      { "content-type": "application/json", authorization: "Bearer " + key, "X-Title": "HomeDash" },
+      JSON.stringify({ model: "google/gemini-2.5-flash", messages: [{ role: "user", content: [
+        { type: "text", text: HEAR_PROMPT }, { type: "input_audio", input_audio: { data: b64, format: "wav" } }] }] }));
+    if (r.status !== 200) throw new Error(apiError(r));
+    return ((JSON.parse(r.text).choices || [])[0] || {}).message?.content || "";
+  }
+
+  // Binary POST (audio upload): through the Android bridge as base64, or plain fetch.
+  function httpBinary(url, headers, bytes) {
+    if (hasBridge("httpRequest")) return http("POST", url, { ...headers, "x-hd-body-base64": "1" }, bytesB64(bytes));
+    return fetch(url, { method: "POST", headers, body: bytes })
+      .then(async r => ({ status: r.status, text: await r.text() }))
+      .catch(e => ({ status: 0, text: String(e && e.message || e) }));
   }
 
   // ------------------------------------------------------------------ keep screen on
