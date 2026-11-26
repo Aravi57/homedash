@@ -13,6 +13,7 @@ methods on a JavaScript interface named `Android` when it exists:
 | `writeBackup(name, json)` → path or `"ERROR: …"` | Daily / manual backup to Documents/HomeDash (falls back to the app's own folder until storage permission is granted); keeps 14 |
 | `listBackups()` / `readBackup(name)` | Restore screen |
 | `setReminders(json [{id, at, title}])` | Task reminders as exact alarms; saved so `Reminders` reschedules after reboot |
+| `testReminder()` | Settings → Test reminder: a sample reminder in 5 seconds |
 | `share(text)` | Share a trip or Poy list (Android share sheet) |
 | `setDarkBars(boolean)` | Status / navigation bar colours when the in-app theme is Light or Dark |
 
@@ -36,3 +37,5 @@ The wrapper must also:
 - Enable DOM storage (`localStorage` holds all data) and JavaScript.
 - Keep the package name `com.aravi.homedash` and the same signing key, so it installs as an update and can read the old `tasks.db`.
 - Re-apply keep-screen-on when the activity resumes (the page calls `setKeepScreenOn` again on `visibilitychange`).
+
+**v2.6 reminders:** the notification channel is `reminders_v2` (silent channel, vibrates, high importance); `Reminders` plays the phone's notification tone itself on the alarm stream for up to 6 s, because MIUI often mutes sideloaded apps' notification sounds.

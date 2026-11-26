@@ -314,6 +314,11 @@ public class DashboardActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void testReminder() {
+            Reminders.test(DashboardActivity.this);
+        }
+
+        @JavascriptInterface
         public void share(String text) {
             runOnUiThread(() -> {
                 Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
@@ -399,6 +404,7 @@ public class DashboardActivity extends Activity {
     private File backupDir() { return privateBackupDir(); }
 
     private static final int REQ_EXPORT = 11, REQ_IMPORT = 12;
+    private String pendingExport;
 
     void startExport(String name, String json) {
         pendingExport = json;

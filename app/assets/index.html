@@ -1114,7 +1114,7 @@
     $("today-count").textContent = tasks.length ? `${done} of ${tasks.length} done` : "";
     taskTools($("home-tools"), todays, "home");
     // Small count badges on the list tiles (empty when there is nothing to count).
-    const badge = (id, n) => { $(id).textContent = n ? String(n) : ""; $(id).hidden = !n; };
+    const badge = id => { $(id).textContent = ""; $(id).hidden = true; };   // no numbers on the tiles
     badge("nav-todo", db.tasks.filter(t => !t.done).length);
     badge("nav-poy", db.poyGroups.flatMap(g => [...g.items, ...g.sections.flatMap(x => x.items)]).filter(i => !i.checked).length);
     badge("nav-travel", (db.travel || []).length);
@@ -1751,6 +1751,16 @@
     t.append(seg);
     body.append(t);
 
+    if (hasBridge("testReminder")) {
+      const r = el("div", "panel");
+      r.append(el("h3", null, "Reminders"));
+      r.append(el("p", null, "Reminders ring at the phone's alarm volume and vibrate. Tap Test to hear one in 5 seconds."));
+      const acts = el("div", "actions");
+      const t = el("button", "btn tonal sl", "Test reminder"); t.type = "button";
+      t.addEventListener("click", () => { Android.testReminder(); toast("A test reminder will ring in 5 seconds"); });
+      acts.append(t); r.append(acts);
+      body.append(r);
+    }
     renderSyncSettings(body);
     renderHomeSettings(body);
     renderAiSettings(body);
