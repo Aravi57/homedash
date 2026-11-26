@@ -479,7 +479,6 @@
   .qa .qa-input:focus { outline: none; box-shadow: none; }
   .qa.busy > svg.i { animation: qa-pulse 1s ease-in-out infinite alternate; }
   @keyframes qa-pulse { from { opacity: .35; } to { opacity: 1; } }
-  .mic-btn.on { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); animation: qa-pulse .8s ease-in-out infinite alternate; }
   .qa-msg { margin: -6px 12px 12px; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
   .key-row { display: flex; gap: 6px; align-items: center; }
   .key-row .inline-input { flex: 1; min-width: 0; }
@@ -543,6 +542,53 @@
     .snackbar { left: 16px; right: 16px; max-width: 648px; margin: 0 auto; }
   }
 
+  /* ---------- form alignment ---------- */
+  .field .inline-input, .field select.inline-input { flex: none; }          /* keep full height inside labelled fields */
+  .segmented button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .segmented button svg.i { width: 18px; height: 18px; margin: 0 !important; }
+  .backup-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 16px 8px; }
+  .backup-acts > .btn { width: 100%; justify-content: center; margin: 0; }
+  .backup-acts > :first-child { grid-column: 1 / -1; }
+  .backup-acts > :last-child:nth-child(even) { grid-column: 1 / -1; }
+
+  /* ---------- meals ---------- */
+  .meal-tabs { margin: 4px 0 12px; }
+  .lv-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .lv { padding: 1px 7px; border-radius: 9px; font: var(--md-sys-typescale-label-medium); white-space: nowrap;
+    background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); }
+  .lv.high { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .lv.med { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  .lv-chips { display: flex; gap: 6px; }
+  .lv-chips .chip { flex: 1; justify-content: center; }
+  .lv-chips .chip.on, .add-dish.on { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-color: transparent; }
+  .add-dish { margin: 8px 0 4px; }
+  .meal-make .form-row .inline-input { height: 44px; }
+  .meal-make .actions { padding-top: 4px; }
+  .meal-make .btn svg.i { width: 18px; height: 18px; margin-right: 4px; }
+  .meal-note { margin: 4px 4px 8px; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .meal-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); }
+  .meal-table th, .meal-table td { padding: 8px 6px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+  .meal-table tr:last-child th, .meal-table tr:last-child td { border-bottom: 0; }
+  .meal-table thead th { font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-on-surface-variant); background: var(--md-sys-color-surface-container); }
+  .meal-table thead th:first-child, .meal-table tbody th { width: 46px; }
+  .meal-table tbody th { font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-primary); padding-left: 10px; }
+  .meal-table tr.today { background: var(--md-sys-color-primary-container); }
+  .meal-table tr.today th { color: var(--md-sys-color-on-primary-container); }
+  .meal-sel { width: 100%; border: 0; background: transparent; color: inherit; font: var(--md-sys-typescale-body-medium); padding: 0; appearance: none; -webkit-appearance: none;
+    white-space: normal; text-overflow: ellipsis; cursor: pointer; }
+  .meal-sel:focus-visible { outline: 2px solid var(--md-sys-color-primary); border-radius: 4px; }
+  .meal-table .lv-pills { margin-top: 3px; }
+  .meal-table .lv { font-size: 10px; padding: 0 5px; }
+  .meal-made { margin: 8px 4px; font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .meal-card { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 12px; padding: 12px 14px; text-align: left;
+    border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); }
+  .meal-card > svg.i { width: 22px; height: 22px; color: var(--md-sys-color-primary); flex: none; }
+  .meal-card .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .meal-card .small { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .meal-card .mrow { font: var(--md-sys-typescale-body-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meal-card .mrow b { display: inline-block; width: 52px; font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-primary); }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -576,6 +622,7 @@
   </div>
   <div id="next-trip" data-home="trip"></div>
   <div id="veh-alerts" data-home="vehicles"></div>
+  <div id="meal-today" data-home="meals"></div>
   <div data-home="lists">
   <h2 class="label">Lists</h2>
   <nav class="tiles" aria-label="Lists">
@@ -584,6 +631,7 @@
     <button class="tile sl" data-go="travel"><span class="tile-ic" data-icon="flight"></span><span class="tile-l">Travel</span><span class="badge" id="nav-travel"></span></button>
     <button class="tile sl" data-go="trips"><span class="tile-ic" data-icon="map"></span><span class="tile-l">Trips</span><span class="badge" id="nav-trips"></span></button>
     <button class="tile sl" data-go="vehicles"><span class="tile-ic" data-icon="car"></span><span class="tile-l">Vehicles</span><span class="badge" id="nav-vehicles"></span></button>
+    <button class="tile sl" data-go="meals"><span class="tile-ic" data-icon="meal"></span><span class="tile-l">Meals</span><span class="badge" id="nav-meals"></span></button>
     <button class="tile sl" data-go="workouts"><span class="tile-ic" data-icon="dumbbell"></span><span class="tile-l">Workouts</span><span class="badge" id="nav-workouts"></span></button>
   </nav>
   </div>
@@ -645,6 +693,13 @@
   <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Vehicles</h1>
     <div class="tools"><button class="icon-btn sl" id="veh-edit" type="button" aria-label="Edit vehicle" title="Edit vehicle"><span data-icon="edit"></span></button></div></header>
   <div id="veh-body"></div>
+</section>
+
+<!-- Meals -->
+<section class="page" id="p-meals" aria-label="Meals">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Meals</h1>
+    <div class="tools"><button class="icon-btn sl" id="meal-share" type="button" aria-label="Share the week plan" title="Share"><span data-icon="share"></span></button></div></header>
+  <div id="meal-body"></div>
 </section>
 
 <!-- Settings -->
@@ -770,8 +825,7 @@
     speed: "M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z",
     badge: "M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM9 12c.83 0 1.5.67 1.5 1.5S9.83 15 9 15s-1.5-.67-1.5-1.5S8.17 12 9 12zm3 6H6v-.75c0-1 2-1.5 3-1.5s3 .5 3 1.5V18zm1-9h-2V4h2v5zm5 7.5h-4V15h4v1.5zm0-3h-4V12h4v1.5z",
     warning: "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
-    mic: "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z",
-    stop: "M6 6h12v12H6z",
+    meal: "M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z",
     walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
     dumbbell: "M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z",
     personAdd: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
@@ -966,7 +1020,8 @@
   }
 
   function focusInline() {
-    const i = document.querySelector(".page.on .inline-input");
+    // The first editing box on screen gets focus. The ✨ quick add box never does; it focuses only when tapped.
+    const i = document.querySelector(".page.on .inline-input:not(.qa-input)");
     if (i && document.activeElement !== i) { i.focus(); i.select(); }
   }
 
@@ -994,6 +1049,7 @@
     wForm = null; wPersonEdit = false; wAddPerson = false; wRemoveArmed = false; resetVehicleForms();
     packOpen = false; packMsg = ""; qaMsg = ""; aiStatus = ""; aiShowKey = false;
     syncJoin = false; syncMsg = ""; syncShowCode = false; syncArmed = null;
+    mealEdit = null; mealAdd = null; mealMsg = "";
     hideSnack();
     document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
     window.scrollTo(0, 0);
@@ -1028,6 +1084,7 @@
     if (page === "search") { renderSearch(); setTimeout(() => $("search-input").focus(), 50); }
     if (page === "workouts") renderWorkouts();
     if (page === "vehicles") renderVehicles();
+    if (page === "meals") renderMeals();
     if (page === "apps") renderApps();
   }
 
@@ -1051,7 +1108,9 @@
     const wkStart = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); })();
     badge("nav-workouts", (db.workouts || []).filter(w => w.date >= wkStart).length);
     badge("nav-vehicles", vehicleAlerts().length);
+    badge("nav-meals", 0);   // no count for meals; keeps the badge hidden
     renderVehicleAlerts();
+    renderMealToday();
     if (!tasks.length && taskAdd !== "home") list.append(el("div", "empty", "Nothing planned for today. Tap + to add a task."));
     tasks.forEach(t => list.append(taskEdit === t.id ? taskInputRow(t, "home") : taskRow(t, false)));
     if (taskAdd === "home") list.append(taskInputRow(null, "home"));
@@ -1618,7 +1677,7 @@
     b.append(el("p", null, hasBridge("writeBackup")
       ? "A backup is made automatically every day inside the app (last 14 kept). These are removed if HomeDash is uninstalled, so use Save a copy now and then to keep one in Documents or Google Drive."
       : "In a browser: Back up now keeps a copy in this browser; Save a copy downloads a file; Restore from a file reads one back. Turn on Cloud sync to keep everything safe across devices."));
-    const acts = el("div", "actions");
+    const acts = el("div", "actions backup-acts");
     const now = el("button", "btn filled sl", "Back up now"); now.type = "button";
     now.addEventListener("click", () => {
       if (hasBridge("writeBackup")) backupNow(true);
@@ -1884,6 +1943,8 @@
         for (const it of sec.items) if (has(it.title)) hits.push({ icon: "map", h: it.title, s: trip.name + " · " + sec.name, go: open });
       }
     }
+    for (const [slot, label] of [["lunch", "Lunch"], ["dinner", "Dinner"]])
+      for (const d of ((db.meals || {})[slot] || [])) if (has(d.name)) hits.push({ icon: "meal", h: d.name, s: label + " dish", go: () => { mealTab = "menu"; go("meals"); } });
     for (const v of db.vehicles || []) {
       const open = () => { db.currentVehicle = v.id; go("vehicles"); };
       if (has(v.name)) hits.push({ icon: v.type === "bike" ? "bike" : "car", h: v.name, s: (v.type === "bike" ? "Bike" : "Car") + " · " + serviceInfo(v).text, go: open });
@@ -2162,7 +2223,7 @@
     const a = document.activeElement;
     const editingNow = (a && (a.classList.contains("inline-input") || a.closest && a.closest(".wform")))
       || taskAdd || taskEdit || addingTo || editing || sectionEdit || addingSection || tripEdit || tripAdd
-      || wForm || wPersonEdit || wAddPerson || copyOpen || (packOpen && !packBusy) || vehicleEditing();
+      || wForm || wPersonEdit || wAddPerson || copyOpen || (packOpen && !packBusy) || vehicleEditing() || mealEdit != null || mealAdd != null;
     if (!editingNow) return false;
     if (a && a.blur) a.blur();
     // Close anything still open (empty new rows, forms, panels) without saving.
@@ -2170,7 +2231,7 @@
       taskAdd = taskEdit = addingTo = editing = sectionEdit = addingSection = tripEdit = null;
       tripAdd = false; wForm = null; wPersonEdit = false; wAddPerson = false; copyOpen = false;
       if (!packBusy) packOpen = false;
-      resetVehicleForms();
+      resetVehicleForms(); mealEdit = null; mealAdd = null;
       render();
     }, 200);
     return true;
@@ -2419,11 +2480,11 @@
     const f = el("form", "qa" + (qaBusy ? " busy" : ""));
     f.append(svg("sparkle"));
     const i = el("input", "inline-input qa-input"); i.type = "text"; i.value = qaText; i.disabled = qaBusy;
-    i.placeholder = qaBusy ? "Thinking…" : voice.state === "listen" ? "Listening…" : "Tell HomeDash… e.g. pay EB bill on 5th monthly 9am";
+    i.placeholder = qaBusy ? "Thinking…" : "Tell HomeDash… e.g. pay EB bill on 5th monthly 9am";
     i.setAttribute("aria-label", "Quick add with AI"); i.enterKeyHint = "send";
     i.addEventListener("input", () => { qaText = i.value; });
     const go = el("button", "icon-btn sl"); go.type = "submit"; go.setAttribute("aria-label", "Send"); go.append(svg("send")); go.disabled = qaBusy;
-    f.append(i, ...voiceButton(i), go);
+    f.append(i, go);
     f.addEventListener("submit", e => { e.preventDefault(); runQuickAdd(i.value.trim()); });
     box.append(f);
     if (qaMsg) box.append(el("p", "qa-msg", qaMsg));
@@ -3229,8 +3290,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   setTimeout(() => syncNow(), 800);
 
   // ------------------------------------------------------------------ home screen layout
-  const HOME_SECTIONS = [["quick", "✨ Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["lists", "Lists"], ["apps", "Apps button"]];
-  const HOME_TILES = [["todo", "To-do"], ["poy", "Poy"], ["travel", "Travel"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["workouts", "Workouts"]];
+  const HOME_SECTIONS = [["quick", "✨ Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["meals", "Today's meals"], ["lists", "Lists"], ["apps", "Apps button"]];
+  const HOME_TILES = [["todo", "To-do"], ["poy", "Poy"], ["travel", "Travel"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["workouts", "Workouts"]];
   function homeLayout() {
     const h = db.home ||= {};
     const fix = (list, defs, offByDefault) => {
@@ -3286,154 +3347,248 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   }
 
 
-  // ------------------------------------------------------------------ voice for ✨ quick add
-  // Browsers with speech recognition (Chrome on PC, Safari on iPad) use it directly (free, live text).
-  // Elsewhere (the phone app) HomeDash records a short clip, converts it to 16 kHz WAV and has an
-  // AI key that can hear audio (OpenAI, Gemini or OpenRouter) write it out. Claude can't take audio.
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const useBrowserSpeech = () => !!SpeechRec && !hasBridge("httpRequest");
-  const canRecord = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-  const hearingKey = () => ["openai", "gemini", "openrouter"].find(p => (ai.keys[p] || "").trim()) || null;
-  const voiceAvailable = () => aiReady() && (useBrowserSpeech() || (canRecord() && !!hearingKey()));
-  let voice = { state: "idle" };   // idle | listen | busy
-  const MAX_SECONDS = 20;
 
-  function voiceButton(input) {
-    if (!voiceAvailable()) return [];
-    const b = el("button", "icon-btn sl mic-btn" + (voice.state === "listen" ? " on" : ""));
-    b.type = "button";
-    b.setAttribute("aria-label", voice.state === "listen" ? "Stop and send" : "Speak a command");
-    b.title = b.getAttribute("aria-label");
-    b.disabled = voice.state === "busy" || qaBusy;
-    b.append(svg(voice.state === "listen" ? "stop" : "mic"));
-    b.addEventListener("click", () => voice.state === "listen" ? stopVoice() : startVoice(input));
-    return [b];
+  // ------------------------------------------------------------------ meals
+  // db.meals = {lunch: [dish], dinner: [dish]}   dish = {id, name, protein, fiber, carbs}  (levels "low"|"med"|"high"|"")
+  // db.mealPlan = {made, by: "ai"|"shuffle", note, days: [{lunch: id, dinner: id}] × 7 (Mon…Sun)}
+  const NUTRIENTS = [["protein", "Protein"], ["fiber", "Fiber"], ["carbs", "Carbs"]];
+  const LEVELS = [["low", "Low"], ["med", "Med"], ["high", "High"]];
+  const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const MEAL_SLOTS = [["lunch", "Lunch"], ["dinner", "Dinner"]];
+  const meals = () => { db.meals ||= {}; db.meals.lunch ||= []; db.meals.dinner ||= []; return db.meals; };
+  let mealTab = null, mealEdit = null, mealAdd = null, mealBusy = false, mealMsg = "", mealPrefs = "";
+  const todayIdx = () => (new Date().getDay() + 6) % 7;
+  const dishById = (slot, id) => meals()[slot].find(d => d.id === id) || null;
+
+  function levelPills(d) {
+    const wrap = el("span", "lv-pills");
+    for (const [k, label] of NUTRIENTS) {
+      if (!d[k]) continue;
+      wrap.append(el("span", "lv " + d[k], label[0] + " " + LEVELS.find(l => l[0] === d[k])[1]));
+    }
+    return wrap;
   }
-  function voiceSay(text) { qaMsg = text; render(); }
 
-  async function startVoice(input) {
-    if (voice.state !== "idle") return;
-    qaMsg = "";
-    if (useBrowserSpeech()) {
-      const rec = new SpeechRec();
-      rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-      let finalText = "", failed = false;
-      rec.onresult = e => {
-        let t = ""; for (const r of e.results) t += r[0].transcript;
-        finalText = t; qaText = t; const i = document.querySelector(".qa-input"); if (i) i.value = t;
-      };
-      rec.onerror = e => {
-        failed = true;
-        voiceSay(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microphone blocked. Allow it for this site in the browser's settings." :
-          e.error === "no-speech" ? "Didn't hear anything. Tap the mic and speak." : "Voice didn't work (" + e.error + "). Try again or type.");
-      };
-      rec.onend = () => {
-        voice = { state: "idle" }; render();
-        if (!failed && finalText.trim()) runQuickAdd(finalText.trim());
-      };
-      voice = { state: "listen", rec };
-      try { rec.start(); } catch { voice = { state: "idle" }; }
-      render();
+  function renderMeals() {
+    const body = $("meal-body"); body.innerHTML = "";
+    const m = meals();
+    mealTab ||= db.mealPlan && db.mealPlan.days ? "plan" : "menu";
+    const seg = el("div", "segmented meal-tabs");
+    for (const [k, label] of [["plan", "Week plan"], ["menu", "My menu"]]) {
+      const b = el("button", "sl", label); b.type = "button"; b.setAttribute("aria-pressed", mealTab === k);
+      b.addEventListener("click", () => { mealTab = k; mealEdit = mealAdd = null; render(); });
+      seg.append(b);
+    }
+    body.append(seg);
+
+    if (mealTab === "menu") {
+      for (const [slot, label] of MEAL_SLOTS) {
+        const h = el("div", "sec"); h.append(el("h3", null, label + " dishes"), el("span", "count", String(m[slot].length))); body.append(h);
+        const card = el("div", "card list");
+        for (const d of m[slot]) {
+          if (mealEdit === d.id) { card.append(dishForm(slot, d)); continue; }
+          const r = el("button", "row veh-row sl"); r.type = "button"; r.setAttribute("aria-label", "Edit " + d.name);
+          const ic = el("span", "work-ic"); ic.append(svg("meal"));
+          const t = el("span", "t"); t.append(el("div", "t1", d.name));
+          const pills = levelPills(d); if (pills.children.length) t.append(pills); else t.append(el("div", "t2", "Tap to set protein, fiber and carbs"));
+          r.append(ic, t);
+          r.addEventListener("click", () => { mealEdit = d.id; mealAdd = null; render(); });
+          card.append(r);
+        }
+        if (mealAdd === slot) card.append(dishForm(slot, null));
+        if (card.children.length) body.append(card);
+        if (mealAdd !== slot) {
+          const add = el("button", "chip sl add-dish"); add.type = "button"; add.append(svg("add"), document.createTextNode(label + " dish"));
+          add.addEventListener("click", () => { mealAdd = slot; mealEdit = null; render(); });
+          body.append(add);
+        }
+      }
+      focusInline();
       return;
     }
-    // Record a clip.
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
-    catch (e) { voiceSay(hasBridge("httpRequest") ? "HomeDash needs microphone access. Allow it when Android asks (or in Settings → Apps → Home → Permissions)." : "Microphone blocked. Allow it for this site in the browser's settings."); return; }
-    const chunks = [];
-    const mr = new MediaRecorder(stream);
-    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-    mr.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop());
-      clearTimeout(voice.timer);
-      voice = { state: "busy" }; qaText = ""; qaMsg = "Writing out what you said…"; render();
-      try {
-        const wav = await toWav16k(new Blob(chunks, { type: mr.mimeType || "audio/webm" }));
-        if (wav.seconds < 0.6) throw new Error("Too short. Hold on a moment longer next time.");
-        const text = (await transcribe(wav.bytes)).trim();
-        voice = { state: "idle" };
-        if (!text) { voiceSay("Didn't catch that. Try again."); return; }
-        qaText = text; qaMsg = "";
-        render();
-        runQuickAdd(text);
-      } catch (e) { voice = { state: "idle" }; voiceSay(e.message || "Voice didn't work"); }
-    };
-    mr.start();
-    voice = { state: "listen", mr, timer: setTimeout(stopVoice, MAX_SECONDS * 1000) };
-    qaMsg = "Listening… tap ■ when you're done"; render();
-  }
-  function stopVoice() {
-    if (voice.state !== "listen") return;
-    if (voice.rec) { try { voice.rec.stop(); } catch {} return; }
-    if (voice.mr && voice.mr.state !== "inactive") voice.mr.stop();
-  }
 
-  // Any recording → mono 16 kHz 16-bit WAV (small, and every speech model accepts it).
-  async function toWav16k(blob) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new Ctx();
-    const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-    try { ctx.close(); } catch {}
-    const rate = 16000, len = Math.max(1, Math.ceil(audio.duration * rate));
-    const off = new OfflineAudioContext(1, len, rate);
-    const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
-    const pcm = (await off.startRendering()).getChannelData(0);
-    const out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
-    const str = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
-    str(0, "RIFF"); out.setUint32(4, 36 + pcm.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
-    out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
-    out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
-    str(36, "data"); out.setUint32(40, pcm.length * 2, true);
-    for (let i = 0; i < pcm.length; i++) { const v = Math.max(-1, Math.min(1, pcm[i])); out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
-    return { bytes: new Uint8Array(out.buffer), seconds: audio.duration };
-  }
+    // Week plan
+    const ready = m.lunch.length && m.dinner.length;
+    if (!ready) {
+      body.append(el("div", "empty", "Add at least one lunch and one dinner dish in My menu, then make a week plan here."));
+      const go2 = el("button", "btn tonal sl", "Open My menu"); go2.type = "button";
+      go2.addEventListener("click", () => { mealTab = "menu"; render(); });
+      body.append(go2);
+      return;
+    }
+    const p = el("div", "panel meal-make");
+    if (aiReady()) {
+      const row = el("div", "form-row");
+      const i = el("input", "inline-input qa-input"); i.type = "text"; i.value = mealPrefs; i.disabled = mealBusy;
+      i.placeholder = "Optional: e.g. more protein on gym days, light dinners";
+      i.setAttribute("aria-label", "Preferences for the week plan");
+      i.addEventListener("input", () => { mealPrefs = i.value; });
+      row.append(i); p.append(row);
+    }
+    const acts = el("div", "actions");
+    const sh = el("button", "btn tonal sl", "Shuffle"); sh.type = "button"; sh.disabled = mealBusy;
+    sh.title = "Mix your dishes at random (no AI)";
+    sh.addEventListener("click", () => { const before = snapshot(); db.mealPlan = shufflePlan(); save(); render(); snackbar("Week shuffled", before); });
+    acts.append(sh);
+    if (aiReady()) {
+      const ai2 = el("button", "btn filled sl"); ai2.type = "button"; ai2.disabled = mealBusy;
+      ai2.append(svg("sparkle"), document.createTextNode(mealBusy ? "Planning…" : "Plan with AI"));
+      ai2.addEventListener("click", aiMealPlan);
+      acts.append(ai2);
+    }
+    p.append(acts);
+    if (mealMsg) p.append(el("p", "form-err", mealMsg));
+    if (!aiReady()) p.append(el("p", null, "Set up AI in Settings to get a balanced plan; Shuffle works without it."));
+    body.append(p);
 
-  const HEAR_PROMPT = "Transcribe this short voice note exactly, in the words spoken. It's a command for a home dashboard app (tasks, dates, times, km, rupees, places, names). The speaker uses Indian English and may mix in Tamil words; write Tamil words in English letters. Reply with only the transcript.";
-  const bytesB64 = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
-
-  async function transcribe(wavBytes) {
-    const order = [ai.provider, "openai", "gemini", "openrouter"].filter((p, i, a) => p !== "claude" && a.indexOf(p) === i && (ai.keys[p] || "").trim());
-    if (!order.length) throw new Error("Voice needs an OpenAI, Gemini or OpenRouter key in Settings → AI (Claude can't hear audio).");
-    const p = order[0], key = ai.keys[p].trim(), b64 = bytesB64(wavBytes);
-    if (p === "openai") {
-      for (const model of ["gpt-4o-mini-transcribe", "whisper-1"]) {
-        const boundary = "----hd" + Math.random().toString(16).slice(2);
-        const enc8 = s => new TextEncoder().encode(s);
-        const parts = [
-          enc8(`--${boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\n${model}\r\n`),
-          enc8(`--${boundary}\r\nContent-Disposition: form-data; name="prompt"\r\n\r\nHome dashboard command in Indian English, may include Tamil words.\r\n`),
-          enc8(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="voice.wav"\r\nContent-Type: audio/wav\r\n\r\n`),
-          wavBytes, enc8(`\r\n--${boundary}--\r\n`)];
-        const body = new Uint8Array(parts.reduce((n, x) => n + x.length, 0));
-        let o = 0; for (const x of parts) { body.set(x, o); o += x.length; }
-        const r = await httpBinary("https://api.openai.com/v1/audio/transcriptions",
-          { authorization: "Bearer " + key, "content-type": "multipart/form-data; boundary=" + boundary }, body);
-        if (r.status === 200) return JSON.parse(r.text).text || "";
-        if (!(r.status === 404 || r.status === 400) || model === "whisper-1") throw new Error(apiError(r));
+    const plan = db.mealPlan;
+    if (!plan || !plan.days) { body.append(el("div", "empty", "No plan yet. Tap Shuffle or Plan with AI.")); return; }
+    if (plan.note) body.append(el("p", "meal-note", (plan.by === "ai" ? "✨ " : "") + plan.note));
+    const table = el("table", "meal-table");
+    const head = el("tr"); head.append(el("th", null, ""), el("th", null, "Lunch"), el("th", null, "Dinner"));
+    const thead = el("thead"); thead.append(head); table.append(thead);
+    const tb = el("tbody");
+    WEEKDAYS.forEach((day, idx) => {
+      const tr = el("tr", idx === todayIdx() ? "today" : "");
+      tr.append(el("th", null, day));
+      for (const [slot] of MEAL_SLOTS) {
+        const td = el("td");
+        const sel = el("select", "meal-sel");
+        sel.setAttribute("aria-label", day + " " + slot);
+        for (const d of meals()[slot]) { const o = el("option", null, d.name); o.value = d.id; sel.append(o); }
+        const cur = dishById(slot, plan.days[idx] && plan.days[idx][slot]);
+        if (!cur) { const o = el("option", null, "—"); o.value = ""; sel.prepend(o); }
+        sel.value = cur ? String(cur.id) : "";
+        sel.addEventListener("change", () => { plan.days[idx][slot] = Number(sel.value) || null; save(); render(); });
+        td.append(sel);
+        if (cur) { const pl = levelPills(cur); if (pl.children.length) td.append(pl); }
+        tr.append(td);
       }
-    }
-    if (p === "gemini") {
-      const r = await http("POST", "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-        { "content-type": "application/json", "x-goog-api-key": key },
-        JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: "audio/wav", data: b64 } }, { text: HEAR_PROMPT }] }] }));
-      if (r.status !== 200) throw new Error(apiError(r));
-      return (((JSON.parse(r.text).candidates || [])[0] || {}).content?.parts || []).map(x => x.text || "").join("");
-    }
-    const r = await http("POST", "https://openrouter.ai/api/v1/chat/completions",
-      { "content-type": "application/json", authorization: "Bearer " + key, "X-Title": "HomeDash" },
-      JSON.stringify({ model: "google/gemini-2.5-flash", messages: [{ role: "user", content: [
-        { type: "text", text: HEAR_PROMPT }, { type: "input_audio", input_audio: { data: b64, format: "wav" } }] }] }));
-    if (r.status !== 200) throw new Error(apiError(r));
-    return ((JSON.parse(r.text).choices || [])[0] || {}).message?.content || "";
+      tb.append(tr);
+    });
+    table.append(tb);
+    body.append(table);
+    body.append(el("p", "meal-made", "Made " + new Date(plan.made).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + (plan.by === "ai" ? " with AI" : " by shuffle") + " · tap a dish to change it"));
   }
 
-  // Binary POST (audio upload): through the Android bridge as base64, or plain fetch.
-  function httpBinary(url, headers, bytes) {
-    if (hasBridge("httpRequest")) return http("POST", url, { ...headers, "x-hd-body-base64": "1" }, bytesB64(bytes));
-    return fetch(url, { method: "POST", headers, body: bytes })
-      .then(async r => ({ status: r.status, text: await r.text() }))
-      .catch(e => ({ status: 0, text: String(e && e.message || e) }));
+  function dishForm(slot, d) {
+    const f = el("form", "panel wform vform"); f.setAttribute("autocomplete", "off");
+    const lv = { protein: d ? d.protein || "" : "", fiber: d ? d.fiber || "" : "", carbs: d ? d.carbs || "" : "" };
+    const grid = el("div", "fields");
+    const nf = el("label", "field wide"); nf.append(el("span", null, "Dish"));
+    const name = el("input", "inline-input"); name.type = "text"; name.value = d ? d.name : "";
+    name.placeholder = slot === "lunch" ? "e.g. Sambar rice + poriyal" : "e.g. Chapati + dal";
+    nf.append(name); grid.append(nf);
+    for (const [k, label] of NUTRIENTS) {
+      const fld = el("div", "field wide lv-field"); fld.append(el("span", null, label));
+      const chips = el("div", "lv-chips");
+      for (const [v, vl] of LEVELS) {
+        const c = el("button", "chip sl" + (lv[k] === v ? " on" : ""), vl); c.type = "button";
+        c.setAttribute("aria-pressed", lv[k] === v);
+        c.addEventListener("click", () => {
+          lv[k] = lv[k] === v ? "" : v;
+          chips.querySelectorAll(".chip").forEach((x, i) => { const on = LEVELS[i][0] === lv[k]; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+        });
+        chips.append(c);
+      }
+      fld.append(chips); grid.append(fld);
+    }
+    f.append(grid);
+    const err = el("p", "form-err"); f.append(err);
+    const acts = el("div", "actions");
+    if (d) {
+      const del = el("button", "btn text sl", "Delete"); del.type = "button";
+      del.addEventListener("click", () => {
+        const before = snapshot(); meals()[slot] = meals()[slot].filter(x => x.id !== d.id);
+        mealEdit = null; save(); render(); snackbar(d.name + " deleted", before);
+      });
+      acts.append(del);
+    }
+    const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button";
+    cancel.addEventListener("click", () => { mealEdit = mealAdd = null; render(); });
+    const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
+    acts.append(cancel, ok); f.append(acts);
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const n = name.value.trim();
+      if (!n) { err.textContent = "Enter the dish name."; return; }
+      if (meals()[slot].some(x => x !== d && same(x.name, n))) { err.textContent = "That dish is already in the list."; return; }
+      const dish = d || { id: newId() };
+      dish.name = n.slice(0, 80); Object.assign(dish, lv);
+      if (!d) meals()[slot].push(dish);
+      mealEdit = null; mealAdd = d ? null : slot;   // adding: keep the form open for the next dish
+      save(); render();
+    });
+    return f;
   }
+
+  // Random week: walk a shuffled list so dishes spread out and never repeat on consecutive days.
+  function shufflePlan() {
+    const pick = list => {
+      const out = []; let bag = [];
+      for (let i = 0; i < 7; i++) {
+        if (!bag.length) bag = [...list].sort(() => Math.random() - 0.5);
+        let k = bag.findIndex(x => !out.length || x.id !== out[out.length - 1].id || list.length === 1);
+        if (k < 0) k = 0;
+        out.push(bag.splice(k, 1)[0]);
+      }
+      return out;
+    };
+    const l = pick(meals().lunch), d = pick(meals().dinner);
+    return { made: Date.now(), by: "shuffle", note: "", days: WEEKDAYS.map((_, i) => ({ lunch: l[i].id, dinner: d[i].id })) };
+  }
+
+  async function aiMealPlan() {
+    if (mealBusy) return;
+    mealBusy = true; mealMsg = ""; render();
+    const menu = slot => meals()[slot].map(d => ({ name: d.name, protein: d.protein || "unknown", fiber: d.fiber || "unknown", carbs: d.carbs || "unknown" }));
+    try {
+      const j = await aiJson(`You plan a week of home meals (Monday to Sunday) from the user's own dishes.
+Use ONLY dishes from the given lists, spelled exactly as given: lunch from "lunch", dinner from "dinner".
+Each dish has protein, fiber and carbs levels (low / med / high / unknown). Balance each day so protein and fiber are not both low, and avoid two high-carb meals on the same day where the list allows. Spread dishes across the week: no dish on two days in a row and no dish more than twice in the week, when the list is long enough. Follow the user's preferences if given.
+Reply with JSON only: {"days":[{"day":"Mon","lunch":str,"dinner":str}, … 7 items Mon→Sun],"note":"<one short sentence about the balance>"}`,
+        JSON.stringify({ lunch: menu("lunch"), dinner: menu("dinner"), preferences: mealPrefs.trim() }));
+      const fallback = shufflePlan();
+      const find = (slot, n) => meals()[slot].find(d => same(d.name, n));
+      const days = WEEKDAYS.map((day, i) => {
+        const r = (Array.isArray(j.days) ? j.days : []).find(x => x && String(x.day).slice(0, 3).toLowerCase() === day.toLowerCase()) || (j.days || [])[i] || {};
+        const l = find("lunch", r.lunch), d = find("dinner", r.dinner);
+        return { lunch: l ? l.id : fallback.days[i].lunch, dinner: d ? d.id : fallback.days[i].dinner };
+      });
+      const before = snapshot();
+      db.mealPlan = { made: Date.now(), by: "ai", note: String(j.note || "").slice(0, 200), days };
+      save(); mealBusy = false; render(); snackbar("Week planned", before);
+      return;
+    } catch (e) { mealMsg = e.message; }
+    mealBusy = false; render();
+  }
+
+  // Home card: today's lunch and dinner from the plan.
+  function renderMealToday() {
+    const box = $("meal-today"); box.innerHTML = "";
+    const plan = db.mealPlan; if (!plan || !plan.days) return;
+    const day = plan.days[todayIdx()] || {};
+    const l = dishById("lunch", day.lunch), d = dishById("dinner", day.dinner);
+    if (!l && !d) return;
+    const b = el("button", "meal-card sl"); b.type = "button";
+    const t = el("span", "txt");
+    t.append(el("span", "small", "Today's meals"));
+    if (l) { const r = el("span", "mrow"); r.append(el("b", null, "Lunch"), document.createTextNode(l.name)); t.append(r); }
+    if (d) { const r = el("span", "mrow"); r.append(el("b", null, "Dinner"), document.createTextNode(d.name)); t.append(r); }
+    b.append(svg("meal"), t, svg("chevron"));
+    b.addEventListener("click", () => { mealTab = "plan"; go("meals"); });
+    box.append(b);
+  }
+
+  $("meal-share").addEventListener("click", () => {
+    const plan = db.mealPlan; if (!plan || !plan.days) { toast("Make a week plan first"); return; }
+    const lines = ["Meal plan"];
+    WEEKDAYS.forEach((day, i) => {
+      const l = dishById("lunch", plan.days[i].lunch), d = dishById("dinner", plan.days[i].dinner);
+      lines.push(`${day}: ${l ? l.name : "—"} / ${d ? d.name : "—"}`);
+    });
+    share(lines.join("\n"));
+  });
 
   // ------------------------------------------------------------------ keep screen on
   // On: the screen won't time out while HomeDash is showing. Off: the phone's normal
