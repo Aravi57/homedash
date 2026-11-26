@@ -557,6 +557,22 @@
   .lv { padding: 1px 7px; border-radius: 9px; font: var(--md-sys-typescale-label-medium); white-space: nowrap;
     background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); }
   .lv.high { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .lv.protein, .lv.fiber, .lv.carbs { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 6px; font-weight: 700; }
+  .lv.protein { background: #c2410c; color: #fff; }
+  .lv.fiber { background: #15803d; color: #fff; }
+  .lv.carbs { background: #a16207; color: #fff; }
+  .meal-groups { padding: 4px 0; }
+  .meal-group-head { display: flex; align-items: center; gap: 10px; padding: 8px 8px 2px 14px; font: var(--md-sys-typescale-title-medium); }
+  .meal-group-head .grow { flex: 1; }
+  .meal-group-head .count { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .meal-groups .list .row { padding-left: 44px; min-height: 44px; }
+  .meal-groups .list .row.editing { padding-left: 40px; }
+  .meal-empty { padding: 2px 14px 10px 44px; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .meal-groups .meal-group-head:not(:first-child) { border-top: 1px solid var(--md-sys-color-outline-variant); margin-top: 4px; }
+  .meal-line { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+  .meal-line + .meal-line { margin-top: 2px; }
+  .meal-line .lv { width: 16px; height: 16px; font-size: 10px; flex: none; border-radius: 4px; }
+  .meal-line .meal-sel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lv.med { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
   .lv-chips { display: flex; gap: 6px; }
   .lv-chips .chip { flex: 1; justify-content: center; }
@@ -578,8 +594,6 @@
   .meal-sel { width: 100%; border: 0; background: transparent; color: inherit; font: var(--md-sys-typescale-body-medium); padding: 0; appearance: none; -webkit-appearance: none;
     white-space: normal; text-overflow: ellipsis; cursor: pointer; }
   .meal-sel:focus-visible { outline: 2px solid var(--md-sys-color-primary); border-radius: 4px; }
-  .meal-table .lv-pills { margin-top: 3px; }
-  .meal-table .lv { font-size: 10px; padding: 0 5px; }
   .meal-made { margin: 8px 4px; font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
   .meal-card { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 12px; padding: 12px 14px; text-align: left;
     border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); }
@@ -1944,7 +1958,8 @@
       }
     }
     for (const [slot, label] of [["lunch", "Lunch"], ["dinner", "Dinner"]])
-      for (const d of ((db.meals || {})[slot] || [])) if (has(d.name)) hits.push({ icon: "meal", h: d.name, s: label + " dish", go: () => { mealTab = "menu"; go("meals"); } });
+      for (const [g, gl] of [["protein", "protein"], ["fiber", "fiber"], ["carbs", "carbs"]])
+        for (const d of (((db.meals || {})[slot] || {})[g] || [])) if (has(d.name)) hits.push({ icon: "meal", h: d.name, s: label + " · " + gl, go: () => { mealTab = "menu"; go("meals"); } });
     for (const v of db.vehicles || []) {
       const open = () => { db.currentVehicle = v.id; go("vehicles"); };
       if (has(v.name)) hits.push({ icon: v.type === "bike" ? "bike" : "car", h: v.name, s: (v.type === "bike" ? "Bike" : "Car") + " · " + serviceInfo(v).text, go: open });
@@ -3349,25 +3364,29 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
 
 
   // ------------------------------------------------------------------ meals
-  // db.meals = {lunch: [dish], dinner: [dish]}   dish = {id, name, protein, fiber, carbs}  (levels "low"|"med"|"high"|"")
-  // db.mealPlan = {made, by: "ai"|"shuffle", note, days: [{lunch: id, dinner: id}] × 7 (Mon…Sun)}
-  const NUTRIENTS = [["protein", "Protein"], ["fiber", "Fiber"], ["carbs", "Carbs"]];
-  const LEVELS = [["low", "Low"], ["med", "Med"], ["high", "High"]];
+  // db.meals = {lunch: {protein: [dish], fiber: [dish], carbs: [dish]}, dinner: {…same}}   dish = {id, name}
+  // db.mealPlan = {made, by: "ai"|"shuffle", note, days: [{lunch: {protein, fiber, carbs}, dinner: {…}}] × 7 (Mon…Sun)}
+  // Every meal in the plan is one protein + one fiber + one carbs dish.
+  const GROUPS = [["protein", "Protein", "P"], ["fiber", "Fiber", "F"], ["carbs", "Carbs", "C"]];
   const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const MEAL_SLOTS = [["lunch", "Lunch"], ["dinner", "Dinner"]];
-  const meals = () => { db.meals ||= {}; db.meals.lunch ||= []; db.meals.dinner ||= []; return db.meals; };
+  function meals() {
+    const m = db.meals ||= {};
+    for (const [slot] of MEAL_SLOTS) {
+      if (Array.isArray(m[slot])) {   // older format: one list with levels; file each dish under its strongest nutrient
+        const old = m[slot]; m[slot] = { protein: [], fiber: [], carbs: [] };
+        for (const d of old) { const g = ["protein", "fiber", "carbs"].find(k => d[k] === "high") || "protein"; m[slot][g].push({ id: d.id, name: d.name }); }
+      }
+      m[slot] ||= {}; for (const [g] of GROUPS) m[slot][g] ||= [];
+    }
+    if (db.mealPlan && db.mealPlan.days && db.mealPlan.days.some(d => d && typeof d.lunch !== "object")) delete db.mealPlan;   // old plan shape
+    return m;
+  }
   let mealTab = null, mealEdit = null, mealAdd = null, mealBusy = false, mealMsg = "", mealPrefs = "";
   const todayIdx = () => (new Date().getDay() + 6) % 7;
-  const dishById = (slot, id) => meals()[slot].find(d => d.id === id) || null;
-
-  function levelPills(d) {
-    const wrap = el("span", "lv-pills");
-    for (const [k, label] of NUTRIENTS) {
-      if (!d[k]) continue;
-      wrap.append(el("span", "lv " + d[k], label[0] + " " + LEVELS.find(l => l[0] === d[k])[1]));
-    }
-    return wrap;
-  }
+  const dish = (slot, g, id) => meals()[slot][g].find(d => d.id === id) || null;
+  const mealNames = (slot, picks) => GROUPS.map(([g]) => (dish(slot, g, picks && picks[g]) || {}).name).filter(Boolean);
+  const slotReady = slot => GROUPS.every(([g]) => meals()[slot][g].length);
 
   function renderMeals() {
     const body = $("meal-body"); body.innerHTML = "";
@@ -3383,34 +3402,32 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
 
     if (mealTab === "menu") {
       for (const [slot, label] of MEAL_SLOTS) {
-        const h = el("div", "sec"); h.append(el("h3", null, label + " dishes"), el("span", "count", String(m[slot].length))); body.append(h);
-        const card = el("div", "card list");
-        for (const d of m[slot]) {
-          if (mealEdit === d.id) { card.append(dishForm(slot, d)); continue; }
-          const r = el("button", "row veh-row sl"); r.type = "button"; r.setAttribute("aria-label", "Edit " + d.name);
-          const ic = el("span", "work-ic"); ic.append(svg("meal"));
-          const t = el("span", "t"); t.append(el("div", "t1", d.name));
-          const pills = levelPills(d); if (pills.children.length) t.append(pills); else t.append(el("div", "t2", "Tap to set protein, fiber and carbs"));
-          r.append(ic, t);
-          r.addEventListener("click", () => { mealEdit = d.id; mealAdd = null; render(); });
-          card.append(r);
+        const h = el("div", "sec"); h.append(el("h3", null, label)); body.append(h);
+        const card = el("div", "card meal-groups");
+        for (const [g, gl, letter] of GROUPS) {
+          const list = m[slot][g];
+          const gh = el("div", "meal-group-head");
+          gh.append(el("span", "lv " + g, letter), el("span", "grow", gl), el("span", "count", String(list.length)));
+          const add = iconBtn("add", `Add a ${gl.toLowerCase()} dish to ${label.toLowerCase()}`, "add");
+          add.addEventListener("click", () => { mealAdd = slot + ":" + g; mealEdit = null; render(); });
+          gh.append(add);
+          card.append(gh);
+          const rows = el("div", "list");
+          for (const d of list) rows.append(mealEdit === d.id ? dishInput(slot, g, d) : dishRow(slot, g, d));
+          if (mealAdd === slot + ":" + g) rows.append(dishInput(slot, g, null));
+          if (!list.length && mealAdd !== slot + ":" + g) rows.append(el("div", "meal-empty", `Tap + to add a ${gl.toLowerCase()} dish`));
+          card.append(rows);
         }
-        if (mealAdd === slot) card.append(dishForm(slot, null));
-        if (card.children.length) body.append(card);
-        if (mealAdd !== slot) {
-          const add = el("button", "chip sl add-dish"); add.type = "button"; add.append(svg("add"), document.createTextNode(label + " dish"));
-          add.addEventListener("click", () => { mealAdd = slot; mealEdit = null; render(); });
-          body.append(add);
-        }
+        body.append(card);
       }
       focusInline();
       return;
     }
 
     // Week plan
-    const ready = m.lunch.length && m.dinner.length;
-    if (!ready) {
-      body.append(el("div", "empty", "Add at least one lunch and one dinner dish in My menu, then make a week plan here."));
+    if (!slotReady("lunch") || !slotReady("dinner")) {
+      const missing = MEAL_SLOTS.flatMap(([slot, sl]) => GROUPS.filter(([g]) => !m[slot][g].length).map(([, gl]) => sl + " " + gl.toLowerCase()));
+      body.append(el("div", "empty", "Each meal needs one protein, one fiber and one carbs dish. Add at least one of each in My menu. Missing: " + missing.join(", ") + "."));
       const go2 = el("button", "btn tonal sl", "Open My menu"); go2.type = "button";
       go2.addEventListener("click", () => { mealTab = "menu"; render(); });
       body.append(go2);
@@ -3420,7 +3437,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     if (aiReady()) {
       const row = el("div", "form-row");
       const i = el("input", "inline-input qa-input"); i.type = "text"; i.value = mealPrefs; i.disabled = mealBusy;
-      i.placeholder = "Optional: e.g. more protein on gym days, light dinners";
+      i.placeholder = "Optional: e.g. fish on Fridays, light dinners";
       i.setAttribute("aria-label", "Preferences for the week plan");
       i.addEventListener("input", () => { mealPrefs = i.value; });
       row.append(i); p.append(row);
@@ -3431,14 +3448,14 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     sh.addEventListener("click", () => { const before = snapshot(); db.mealPlan = shufflePlan(); save(); render(); snackbar("Week shuffled", before); });
     acts.append(sh);
     if (aiReady()) {
-      const ai2 = el("button", "btn filled sl"); ai2.type = "button"; ai2.disabled = mealBusy;
-      ai2.append(svg("sparkle"), document.createTextNode(mealBusy ? "Planning…" : "Plan with AI"));
-      ai2.addEventListener("click", aiMealPlan);
-      acts.append(ai2);
+      const b2 = el("button", "btn filled sl"); b2.type = "button"; b2.disabled = mealBusy;
+      b2.append(svg("sparkle"), document.createTextNode(mealBusy ? "Planning…" : "Plan with AI"));
+      b2.addEventListener("click", aiMealPlan);
+      acts.append(b2);
     }
     p.append(acts);
     if (mealMsg) p.append(el("p", "form-err", mealMsg));
-    if (!aiReady()) p.append(el("p", null, "Set up AI in Settings to get a balanced plan; Shuffle works without it."));
+    if (!aiReady()) p.append(el("p", null, "Set up AI in Settings for a varied, balanced plan; Shuffle works without it."));
     body.append(p);
 
     const plan = db.mealPlan;
@@ -3453,15 +3470,20 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       tr.append(el("th", null, day));
       for (const [slot] of MEAL_SLOTS) {
         const td = el("td");
-        const sel = el("select", "meal-sel");
-        sel.setAttribute("aria-label", day + " " + slot);
-        for (const d of meals()[slot]) { const o = el("option", null, d.name); o.value = d.id; sel.append(o); }
-        const cur = dishById(slot, plan.days[idx] && plan.days[idx][slot]);
-        if (!cur) { const o = el("option", null, "—"); o.value = ""; sel.prepend(o); }
-        sel.value = cur ? String(cur.id) : "";
-        sel.addEventListener("change", () => { plan.days[idx][slot] = Number(sel.value) || null; save(); render(); });
-        td.append(sel);
-        if (cur) { const pl = levelPills(cur); if (pl.children.length) td.append(pl); }
+        const picks = plan.days[idx][slot] ||= {};
+        for (const [g, gl, letter] of GROUPS) {
+          const line = el("label", "meal-line");
+          line.append(el("span", "lv " + g, letter));
+          const sel = el("select", "meal-sel");
+          sel.setAttribute("aria-label", `${day} ${slot} ${gl}`);
+          const cur = dish(slot, g, picks[g]);
+          if (!cur) { const o = el("option", null, "—"); o.value = ""; sel.append(o); }
+          for (const d of meals()[slot][g]) { const o = el("option", null, d.name); o.value = d.id; sel.append(o); }
+          sel.value = cur ? String(cur.id) : "";
+          sel.addEventListener("change", () => { picks[g] = Number(sel.value) || null; save(); render(); });
+          line.append(sel);
+          td.append(line);
+        }
         tr.append(td);
       }
       tb.append(tr);
@@ -3471,90 +3493,92 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     body.append(el("p", "meal-made", "Made " + new Date(plan.made).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + (plan.by === "ai" ? " with AI" : " by shuffle") + " · tap a dish to change it"));
   }
 
-  function dishForm(slot, d) {
-    const f = el("form", "panel wform vform"); f.setAttribute("autocomplete", "off");
-    const lv = { protein: d ? d.protein || "" : "", fiber: d ? d.fiber || "" : "", carbs: d ? d.carbs || "" : "" };
-    const grid = el("div", "fields");
-    const nf = el("label", "field wide"); nf.append(el("span", null, "Dish"));
-    const name = el("input", "inline-input"); name.type = "text"; name.value = d ? d.name : "";
-    name.placeholder = slot === "lunch" ? "e.g. Sambar rice + poriyal" : "e.g. Chapati + dal";
-    nf.append(name); grid.append(nf);
-    for (const [k, label] of NUTRIENTS) {
-      const fld = el("div", "field wide lv-field"); fld.append(el("span", null, label));
-      const chips = el("div", "lv-chips");
-      for (const [v, vl] of LEVELS) {
-        const c = el("button", "chip sl" + (lv[k] === v ? " on" : ""), vl); c.type = "button";
-        c.setAttribute("aria-pressed", lv[k] === v);
-        c.addEventListener("click", () => {
-          lv[k] = lv[k] === v ? "" : v;
-          chips.querySelectorAll(".chip").forEach((x, i) => { const on = LEVELS[i][0] === lv[k]; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
-        });
-        chips.append(c);
-      }
-      fld.append(chips); grid.append(fld);
-    }
-    f.append(grid);
-    const err = el("p", "form-err"); f.append(err);
-    const acts = el("div", "actions");
-    if (d) {
-      const del = el("button", "btn text sl", "Delete"); del.type = "button";
-      del.addEventListener("click", () => {
-        const before = snapshot(); meals()[slot] = meals()[slot].filter(x => x.id !== d.id);
-        mealEdit = null; save(); render(); snackbar(d.name + " deleted", before);
-      });
-      acts.append(del);
-    }
-    const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button";
-    cancel.addEventListener("click", () => { mealEdit = mealAdd = null; render(); });
-    const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
-    acts.append(cancel, ok); f.append(acts);
-    f.addEventListener("submit", e => {
-      e.preventDefault();
-      const n = name.value.trim();
-      if (!n) { err.textContent = "Enter the dish name."; return; }
-      if (meals()[slot].some(x => x !== d && same(x.name, n))) { err.textContent = "That dish is already in the list."; return; }
-      const dish = d || { id: newId() };
-      dish.name = n.slice(0, 80); Object.assign(dish, lv);
-      if (!d) meals()[slot].push(dish);
-      mealEdit = null; mealAdd = d ? null : slot;   // adding: keep the form open for the next dish
-      save(); render();
+  function dishRow(slot, g, d) {
+    const r = el("div", "row");
+    const name = el("button", "t name"); name.type = "button"; name.setAttribute("aria-label", "Rename " + d.name);
+    name.append(el("div", "t1", d.name));
+    name.addEventListener("click", () => { mealEdit = d.id; mealAdd = null; render(); });
+    const del = iconBtn("delete", "Delete " + d.name, "del");
+    del.addEventListener("click", () => {
+      const before = snapshot(); meals()[slot][g] = meals()[slot][g].filter(x => x.id !== d.id);
+      save(); render(); snackbar(d.name + " deleted", before);
     });
-    return f;
+    r.append(name, del);
+    return r;
+  }
+  // Inline box to add or rename a dish. Enter saves (and opens the next empty box when adding).
+  function dishInput(slot, g, d) {
+    const r = el("div", "row editing");
+    const input = el("input", "inline-input"); input.type = "text"; input.value = d ? d.name : "";
+    input.placeholder = d ? "Dish" : { protein: "e.g. Chicken curry", fiber: "e.g. Beans poriyal", carbs: "e.g. Rice" }[g];
+    input.setAttribute("aria-label", d ? "Rename dish" : "New dish"); input.enterKeyHint = d ? "done" : "next";
+    let finished = false;
+    const finish = keepAdding => {
+      if (finished) return; finished = true;
+      const text = input.value.trim().slice(0, 80);
+      const list = meals()[slot][g];
+      if (d) { if (text) d.name = text; mealEdit = null; }
+      else {
+        if (text && !list.some(x => same(x.name, text))) list.push({ id: newId(), name: text });
+        mealAdd = keepAdding && text ? slot + ":" + g : null;
+      }
+      save(); render();
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") { input.value = d ? d.name : ""; finish(false); }
+    });
+    input.addEventListener("blur", () => finish(false));
+    r.append(input);
+    return r;
   }
 
-  // Random week: walk a shuffled list so dishes spread out and never repeat on consecutive days.
+  // Random week: for each meal and group, walk a shuffled list so dishes spread out and don't repeat on consecutive days.
+  function spread(list) {
+    const out = []; let bag = [];
+    for (let i = 0; i < 7; i++) {
+      if (!bag.length) bag = [...list].sort(() => Math.random() - 0.5);
+      let k = bag.findIndex(x => !out.length || list.length === 1 || x.id !== out[out.length - 1].id);
+      if (k < 0) k = 0;
+      out.push(bag.splice(k, 1)[0]);
+    }
+    return out;
+  }
   function shufflePlan() {
-    const pick = list => {
-      const out = []; let bag = [];
-      for (let i = 0; i < 7; i++) {
-        if (!bag.length) bag = [...list].sort(() => Math.random() - 0.5);
-        let k = bag.findIndex(x => !out.length || x.id !== out[out.length - 1].id || list.length === 1);
-        if (k < 0) k = 0;
-        out.push(bag.splice(k, 1)[0]);
-      }
-      return out;
-    };
-    const l = pick(meals().lunch), d = pick(meals().dinner);
-    return { made: Date.now(), by: "shuffle", note: "", days: WEEKDAYS.map((_, i) => ({ lunch: l[i].id, dinner: d[i].id })) };
+    const cols = {};
+    for (const [slot] of MEAL_SLOTS) for (const [g] of GROUPS) cols[slot + g] = spread(meals()[slot][g]);
+    return { made: Date.now(), by: "shuffle", note: "",
+      days: WEEKDAYS.map((_, i) => Object.fromEntries(MEAL_SLOTS.map(([slot]) => [slot, Object.fromEntries(GROUPS.map(([g]) => [g, cols[slot + g][i].id]))]))) };
   }
 
   async function aiMealPlan() {
     if (mealBusy) return;
     mealBusy = true; mealMsg = ""; render();
-    const menu = slot => meals()[slot].map(d => ({ name: d.name, protein: d.protein || "unknown", fiber: d.fiber || "unknown", carbs: d.carbs || "unknown" }));
+    const lists = Object.fromEntries(MEAL_SLOTS.map(([slot]) => [slot, Object.fromEntries(GROUPS.map(([g]) => [g, meals()[slot][g].map(d => d.name)]))]));
     try {
       const j = await aiJson(`You plan a week of home meals (Monday to Sunday) from the user's own dishes.
-Use ONLY dishes from the given lists, spelled exactly as given: lunch from "lunch", dinner from "dinner".
-Each dish has protein, fiber and carbs levels (low / med / high / unknown). Balance each day so protein and fiber are not both low, and avoid two high-carb meals on the same day where the list allows. Spread dishes across the week: no dish on two days in a row and no dish more than twice in the week, when the list is long enough. Follow the user's preferences if given.
-Reply with JSON only: {"days":[{"day":"Mon","lunch":str,"dinner":str}, … 7 items Mon→Sun],"note":"<one short sentence about the balance>"}`,
-        JSON.stringify({ lunch: menu("lunch"), dinner: menu("dinner"), preferences: mealPrefs.trim() }));
-      const fallback = shufflePlan();
-      const find = (slot, n) => meals()[slot].find(d => same(d.name, n));
+Every lunch is exactly one protein dish + one fiber dish + one carbs dish, chosen from the matching "lunch" lists; every dinner is the same from the "dinner" lists. Use only names from the lists, spelled exactly as given.
+Make the week varied: don't use the same dish on two days in a row, spread every dish across the week, and avoid having the same main protein at lunch and dinner on one day. Keep each meal a sensible combination. Follow the user's preferences if given.
+Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"carbs":str},"dinner":{"protein":str,"fiber":str,"carbs":str}}, … 7 items Mon→Sun],"note":"<one short sentence about the plan>"}`,
+        JSON.stringify({ ...lists, preferences: mealPrefs.trim() }));
+      const replaced = [];
       const days = WEEKDAYS.map((day, i) => {
         const r = (Array.isArray(j.days) ? j.days : []).find(x => x && String(x.day).slice(0, 3).toLowerCase() === day.toLowerCase()) || (j.days || [])[i] || {};
-        const l = find("lunch", r.lunch), d = find("dinner", r.dinner);
-        return { lunch: l ? l.id : fallback.days[i].lunch, dinner: d ? d.id : fallback.days[i].dinner };
+        return Object.fromEntries(MEAL_SLOTS.map(([slot]) => [slot, Object.fromEntries(GROUPS.map(([g]) => {
+          const n = r[slot] && r[slot][g];
+          const d = meals()[slot][g].find(x => same(x.name, n));
+          if (!d) replaced.push([i, slot, g]);   // not on the menu: filled in below
+          return [g, d ? d.id : null];
+        }))]));
       });
+      // Fill each gap with one of the user's dishes that isn't on the day before or after.
+      for (const [i, slot, g] of replaced) {
+        const near = [days[i - 1], days[i + 1]].filter(Boolean).map(x => x[slot][g]);
+        const list = meals()[slot][g];
+        const ok = list.filter(x => !near.includes(x.id));
+        const pool = ok.length ? ok : list;
+        days[i][slot][g] = pool[Math.floor(Math.random() * pool.length)].id;
+      }
       const before = snapshot();
       db.mealPlan = { made: Date.now(), by: "ai", note: String(j.note || "").slice(0, 200), days };
       save(); mealBusy = false; render(); snackbar("Week planned", before);
@@ -3567,14 +3591,15 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":str,"dinner":str}, … 7 ite
   function renderMealToday() {
     const box = $("meal-today"); box.innerHTML = "";
     const plan = db.mealPlan; if (!plan || !plan.days) return;
+    meals();
     const day = plan.days[todayIdx()] || {};
-    const l = dishById("lunch", day.lunch), d = dishById("dinner", day.dinner);
-    if (!l && !d) return;
+    const l = mealNames("lunch", day.lunch), d = mealNames("dinner", day.dinner);
+    if (!l.length && !d.length) return;
     const b = el("button", "meal-card sl"); b.type = "button";
     const t = el("span", "txt");
     t.append(el("span", "small", "Today's meals"));
-    if (l) { const r = el("span", "mrow"); r.append(el("b", null, "Lunch"), document.createTextNode(l.name)); t.append(r); }
-    if (d) { const r = el("span", "mrow"); r.append(el("b", null, "Dinner"), document.createTextNode(d.name)); t.append(r); }
+    if (l.length) { const r = el("span", "mrow"); r.append(el("b", null, "Lunch"), document.createTextNode(l.join(" · "))); t.append(r); }
+    if (d.length) { const r = el("span", "mrow"); r.append(el("b", null, "Dinner"), document.createTextNode(d.join(" · "))); t.append(r); }
     b.append(svg("meal"), t, svg("chevron"));
     b.addEventListener("click", () => { mealTab = "plan"; go("meals"); });
     box.append(b);
@@ -3584,8 +3609,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":str,"dinner":str}, … 7 ite
     const plan = db.mealPlan; if (!plan || !plan.days) { toast("Make a week plan first"); return; }
     const lines = ["Meal plan"];
     WEEKDAYS.forEach((day, i) => {
-      const l = dishById("lunch", plan.days[i].lunch), d = dishById("dinner", plan.days[i].dinner);
-      lines.push(`${day}: ${l ? l.name : "—"} / ${d ? d.name : "—"}`);
+      lines.push(`${day}`, `  Lunch: ${mealNames("lunch", plan.days[i].lunch).join(", ") || "—"}`, `  Dinner: ${mealNames("dinner", plan.days[i].dinner).join(", ") || "—"}`);
     });
     share(lines.join("\n"));
   });
