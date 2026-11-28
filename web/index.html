@@ -1417,6 +1417,47 @@
   .icon-btn.add { width: 40px; height: 40px; border-radius: 12px; }
   .icon-btn.add svg.i { width: 22px; height: 22px; }
   html.web .web-fab { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); box-shadow: none; border-radius: 10px; }
+  /* ---------- to-do days grid + drag dock ---------- */
+  .todo-days { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .dayblock > .sec { margin: 20px 0 8px; min-height: 32px; }
+  .dayblock > .card.empty { padding: 14px 16px; }
+  html.web #todo-body { columns: auto; }
+  @media (min-width: 900px) {
+    html.web .todo-days { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); column-gap: 24px; }
+  }
+  .row.drag-src { opacity: .35; }
+  .drag-float { position: fixed; z-index: 60; margin: 0; pointer-events: none; border-radius: 12px;
+    background: var(--md-sys-color-surface-container-high); box-shadow: 0 12px 32px rgba(0,0,0,.28), inset 0 0 0 1px var(--hd-line-strong); }
+  .dayblock.drop-on > .card { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+  .day-dock { position: fixed; z-index: 59; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    display: flex; gap: 4px; padding: 6px; border-radius: 16px; width: min(calc(100vw - 24px), 520px);
+    background: var(--md-sys-color-surface-container-high); box-shadow: 0 8px 28px rgba(0,0,0,.3), inset 0 0 0 1px var(--hd-line-strong);
+    transform: translate(-50%, 16px); opacity: 0; transition: transform 220ms var(--hd-ease), opacity 220ms var(--hd-ease); }
+  .day-dock.on { transform: translate(-50%, 0); opacity: 1; }
+  .dock-day { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 0;
+    border-radius: 10px; color: var(--md-sys-color-on-surface-variant); transition: background-color 120ms var(--hd-ease), color 120ms var(--hd-ease); }
+  .dock-day .dd-a { font: 500 12px/16px var(--md-ref-typeface); }
+  .dock-day .dd-b { font: 500 18px/24px var(--md-ref-typeface); color: var(--md-sys-color-on-surface); }
+  .dock-day.cur { box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
+  .dock-day.drop-on, .dayblock.drop-on { outline: none; }
+  .dock-day.drop-on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .dock-day.drop-on .dd-b { color: var(--md-sys-color-on-primary); }
+  @media (prefers-reduced-motion: reduce) { .day-dock { transition: none; } }
+
+  /* ---------- sections line up: grids instead of flowing columns ---------- */
+  .group > .subs { padding-left: 0; margin-left: 0; }
+  @media (min-width: 900px) {
+    html.web #poy-body > .group { margin: 0; }
+    html.web #poy-body > .group > .secblock:first-child > .sec { margin-top: 0; }
+    html.web .secs { columns: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); column-gap: 24px; align-items: start; }
+    html.web .secs > .secblock { display: block; }
+    html.web #poy-body .secs { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html.web .sec .tools { flex-direction: row-reverse; }
+  }
+  html.web #poy-body .group > .secblock > .sec { padding-left: 32px; }
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -2035,20 +2076,23 @@
         .forEach(t => (byDay[t.due] ||= []).push(t));
     if (taskAdd === "todo") byDay[t0] ||= [];
     const days = Object.keys(byDay).sort();
+    // Each day is one block (heading + list); blocks sit in a grid so every row of days lines up.
+    const grid = el("div", "todo-days"); body.append(grid);
+    const block = (title, cls, day) => {
+      const b = el("div", "dayblock"); if (day) b.dataset.day = day;
+      const s = el("div", "sec"); s.append(el("h3", cls, title)); b.append(s);
+      grid.append(b); return b;
+    };
     const section = (title, tasks, cls, dates, withAdd, day) => {
-      const s = el("div", "sec"); s.append(el("h3", cls, title)); body.append(s);
+      const b = block(title, cls, day);
       const c = el("div", "card list");
-      if (day) c.dataset.day = day;
       tasks.forEach(t => { const r = row(t, dates); if (taskEdit !== t.id) { r._task = t; taskDragHandle(r, t); } c.append(r); });
       if (withAdd) c.append(taskInputRow(null, "todo"));
-      body.append(c);
+      b.append(c);
     };
     if (overdue.length) section("Overdue", overdue, "late", true, false, null);
-    if (!byDay[t0]) { const s = el("div", "sec"); s.append(el("h3", "acc", "Today")); body.append(s); const e = el("div", "empty day-drop", "Nothing for today"); e.dataset.day = t0; body.append(e); }
+    if (!byDay[t0]) block("Today", "acc", t0).append(el("div", "card empty", "Nothing for today"));
     for (const day of days) section(friendly(day), byDay[day], day === t0 ? "acc" : "", false, day === t0 && taskAdd === "todo", day);
-    // Drop zone for tomorrow, shown only while a task is being dragged (when tomorrow has nothing yet)
-    const t1 = (([y, m, d]) => iso(new Date(y, m - 1, d + 1)))(t0.split("-").map(Number));
-    if (!byDay[t1]) { const z = el("div", "day-drop ghost"); z.dataset.day = t1; z.append(el("span", null, "Tomorrow")); body.insertBefore(z, body.querySelector(`.card.list[data-day]:not([data-day="${t0}"])`)?.previousElementSibling || null); }
     if (done.length) {
       const b = el("button", "btn text show-done sl", `${showDone ? "Hide" : "Show"} finished (${done.length})`);
       b.addEventListener("click", () => { showDone = !showDone; render(); });
@@ -5047,41 +5091,65 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }));
 
   // ------------------------------------------------------------------ to-do: drag a task to another day
-  // Grab a task by its handle and drop it on any day's list (or Today / Tomorrow when empty):
-  // its date changes to that day; dropping inside the same day just reorders.
+  // Pick a task up by its handle: it follows the finger, and a dock of the next seven days
+  // slides up at the bottom. Drop it on a day in the dock, or on any day's list (where a line
+  // shows the exact spot). Dropping inside the same day just reorders.
   function taskDragHandle(row, task) {
     const handle = row.querySelector(".drag"); if (!handle) return;
     handle.addEventListener("pointerdown", e => {
       e.preventDefault(); e.stopPropagation();
       const body = $("todo-body");
+      const rr = row.getBoundingClientRect();
+      const ox = e.clientX - rr.left, oy = e.clientY - rr.top;
+      // the floating copy
+      const ghost = row.cloneNode(true);
+      ghost.classList.add("drag-float");
+      Object.assign(ghost.style, { width: rr.width + "px", left: rr.left + "px", top: rr.top + "px" });
+      document.body.append(ghost);
+      row.classList.add("drag-src");
+      // the dock: Today, Tomorrow, then five more days
+      const t0 = today(), [y, m, d] = t0.split("-").map(Number);
+      const dock = el("div", "day-dock"); dock.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(y, m - 1, d + i), key = iso(dt);
+        const c = el("div", "dock-day" + (key === task.due ? " cur" : "")); c.dataset.day = key;
+        c.append(el("span", "dd-a", i === 0 ? "Today" : i === 1 ? "Tmrw" : dt.toLocaleDateString(undefined, { weekday: "short" })),
+                 el("span", "dd-b", String(dt.getDate())));
+        dock.append(c);
+      }
+      document.body.append(dock);
+      requestAnimationFrame(() => dock.classList.add("on"));
       body.classList.add("dragging-task");
-      const sx = e.clientX, sy = e.clientY + window.scrollY;
-      let lastX = e.clientX, lastY = e.clientY, target = null, index = 0, raf = 0, dragging = true;
       handle.setPointerCapture(e.pointerId);
-      row.classList.add("dragging-task-row");
-      const clear = () => body.querySelectorAll(".drop-on, .row.drop-before, .row.drop-after").forEach(x => x.classList.remove("drop-on", "drop-before", "drop-after"));
+      let lastX = e.clientX, lastY = e.clientY, target = null, index = 0, raf = 0, dragging = true;
+      const clear = () => document.querySelectorAll(".drop-on, .row.drop-before, .row.drop-after").forEach(x => x.classList.remove("drop-on", "drop-before", "drop-after"));
+      const inside = (r, pad) => lastX >= r.left - pad && lastX <= r.right + pad && lastY >= r.top - pad && lastY <= r.bottom + pad;
       const update = () => {
-        row.style.transform = `translate(${(lastX - sx) * 0.4}px, ${lastY + window.scrollY - sy}px)`;
+        ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
+        clear(); target = null; index = Infinity;
+        // 1) a day in the dock
+        for (const c of dock.children) if (inside(c.getBoundingClientRect(), 4)) { target = c; c.classList.add("drop-on"); return; }
+        // 2) a day's block on the page
         let best = null, bd = Infinity;
-        for (const z of body.querySelectorAll(".card.list[data-day], .day-drop")) {
-          if (!z.offsetParent) continue;
-          const r = z.getBoundingClientRect();
-          const cy = Math.max(r.top, Math.min(lastY, r.bottom)), cx = Math.max(r.left, Math.min(lastX, r.right));
-          const d = Math.hypot(lastX - cx, lastY - cy);
-          if (d < bd) { bd = d; best = z; }
+        for (const b of body.querySelectorAll(".dayblock[data-day]")) {
+          const r = b.getBoundingClientRect();
+          if (inside(r, 12)) { best = b; break; }
+          const dx = Math.max(r.left - lastX, 0, lastX - r.right), dy = Math.max(r.top - lastY, 0, lastY - r.bottom);
+          const dd = Math.hypot(dx, dy); if (dd < bd && dd < 40) { bd = dd; best = b; }
         }
-        clear(); target = bd < 90 ? best : null; index = 0;
-        if (!target) return;
-        const rows = [...target.querySelectorAll(":scope > .row")].filter(r => r !== row && r._task);
-        if (!rows.length) { target.classList.add("drop-on"); return; }
+        if (!best) return;
+        target = best; best.classList.add("drop-on");
+        const rows = [...best.querySelectorAll(".card.list > .row")].filter(r => r !== row && r._task);
         index = rows.length;
         for (let i = 0; i < rows.length; i++) { const r = rows[i].getBoundingClientRect(); if (lastY < r.top + r.height / 2) { index = i; break; } }
-        if (index < rows.length) rows[index].classList.add("drop-before"); else rows[rows.length - 1].classList.add("drop-after");
+        if (rows.length) { if (index < rows.length) rows[index].classList.add("drop-before"); else rows[rows.length - 1].classList.add("drop-after"); }
       };
       const tick = () => {
         if (!dragging) return;
-        const edge = 80, vh = window.innerHeight; let v = 0;
-        if (lastY < edge) v = -Math.ceil((edge - lastY) / 4); else if (lastY > vh - edge) v = Math.ceil((lastY - (vh - edge)) / 4);
+        const top = 72, bottom = dock.getBoundingClientRect().top - 8;
+        let v = 0;
+        if (lastY < top) v = -Math.ceil((top - lastY) / 4);
+        else if (lastY > bottom - 64 && lastY < bottom) v = Math.ceil((lastY - (bottom - 64)) / 4);
         if (v) { window.scrollBy(0, v); update(); }
         raf = requestAnimationFrame(tick);
       };
@@ -5090,9 +5158,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const up = () => {
         dragging = false; cancelAnimationFrame(raf);
         handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up);
-        row.style.transform = ""; row.classList.remove("dragging-task-row"); body.classList.remove("dragging-task");
         const t = target, at = index; clear();
-        if (!t) { render(); return; }
+        ghost.remove(); dock.remove(); row.classList.remove("drag-src"); body.classList.remove("dragging-task");
+        if (!t) return;
         const day = t.dataset.day, before = snapshot(), moved = day !== task.due;
         const others = db.tasks.filter(x => x !== task && !x.done && x.due === day)
           .sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
