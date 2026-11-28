@@ -1197,6 +1197,46 @@
   .sync-btn.err::before { content: ""; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%;
     background: var(--md-sys-color-error); opacity: 1; inset: 9px 9px auto auto; z-index: 1; }
 
+  /* ---------- trip page: minimal ---------- */
+  #p-trip .bar .icon-btn { width: 40px; height: 40px; }
+  #p-trip .bar .icon-btn svg.i { width: 21px; height: 21px; }
+  #trip-menu.on::after { background: var(--md-sys-color-secondary-container); }
+  html.web #trip-menu { display: none; }
+  .trip-dates { gap: 6px; margin: 0 0 6px; }
+  .trip-dates .chip, .trip-btns .chip { height: 30px; padding: 0 10px 0 8px; font: 500 13px/18px var(--md-ref-typeface); }
+  .trip-dates .chip svg.i, .trip-btns .chip svg.i { width: 16px; height: 16px; }
+  .trip-dates .countdown { font: 500 13px/18px var(--md-ref-typeface); }
+  .trip-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+  .trip-dates .trip-btns { margin: 0 0 0 8px; }
+  /* section headers read as headers: a tinted band; entries stay plain rows below */
+  #trip-body .secblock > .sec { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+    border-radius: 12px; padding: 2px 2px 2px 10px; margin: 16px 0 6px; min-height: 40px; }
+  #trip-body .secblock > .sec .sec-title { font: 600 15px/20px var(--md-ref-typeface); letter-spacing: .01em; color: var(--md-sys-color-on-secondary-container); }
+  #trip-body .secblock > .sec .count { color: var(--md-sys-color-on-secondary-container); opacity: .75; }
+  #trip-body .secblock > .card { background: transparent; padding: 0; }
+  #trip-body .row { min-height: 42px; }
+  #trip-body .row .t1 { font: 400 15px/20px var(--md-ref-typeface); }
+  #trip-body .tick { width: 38px; height: 38px; }
+  #trip-body .tick .box { width: 18px; height: 18px; }
+  #trip-body .sec .tools .icon-btn { width: 34px; height: 34px; }
+  #trip-body .sec .tools .icon-btn::after { inset: 3px; }
+  #trip-body .sec .tools .icon-btn svg.i { width: 18px; height: 18px; }
+  #trip-body .sec .icon-btn.fold { width: 30px; height: 30px; margin-left: -4px; }
+  #p-trip > .fab { height: 44px; border-radius: 14px; }
+  #p-trip > .fab.extended { padding: 0 14px 0 12px; gap: 8px; font: 500 13px/18px var(--md-ref-typeface); }
+  #p-trip > .fab svg.i { width: 20px; height: 20px; }
+
+  /* ---------- to-do: drag a task to another day ---------- */
+  .row.dragging-task-row { position: relative; z-index: 30; background: var(--md-sys-color-surface-container-high); box-shadow: 0 8px 24px rgba(0,0,0,.22); border-radius: 12px; pointer-events: none; }
+  .row.drop-before, .row.drop-after { position: relative; }
+  .row.drop-before::before, .row.drop-after::after { content: ""; position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 2px; background: var(--md-sys-color-primary); z-index: 2; }
+  .row.drop-before::before { top: -2px; }
+  .row.drop-after::after { bottom: -2px; }
+  .drop-on { outline: 2px dashed var(--md-sys-color-primary); outline-offset: 2px; border-radius: 12px; }
+  .day-drop.ghost { display: none; }
+  #todo-body.dragging-task .day-drop.ghost { display: block; margin: 12px 0; padding: 12px 16px; border-radius: 12px;
+    border: 1px dashed var(--md-sys-color-outline); color: var(--md-sys-color-on-surface-variant); font: 500 14px/20px var(--md-ref-typeface); }
+
   @media (prefers-reduced-motion: reduce) {
     .sync-btn.spin svg.i { animation: none; }
   }
@@ -1321,6 +1361,7 @@
 <section class="page" id="p-trip" aria-label="Trip">
   <header class="bar"><button class="icon-btn back sl" id="trip-back" aria-label="Back to trips"><span data-icon="back"></span></button><h1 id="trip-title">Trip</h1>
     <div class="tools"><button class="icon-btn sl" id="trip-copy" type="button" aria-label="Copy lists into this trip" title="Copy lists" hidden><span data-icon="copy"></span></button>
+    <button class="icon-btn sl" id="trip-menu" type="button" aria-label="Trip options" title="Trip options" aria-expanded="false"><span data-icon="tune"></span></button>
     <button class="icon-btn sl" id="trip-share" type="button" aria-label="Share this trip" title="Share"><span data-icon="share"></span></button></div></header>
   <div class="trip-dates" id="trip-dates"></div>
   <div id="trip-copy-panel"></div>
@@ -1490,6 +1531,7 @@
     expandMore: "M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z",
     expandLess: "M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z",
     sync: "M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z",
+    tune: "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z",
     walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
     dumbbell: "M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z",
     personAdd: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
@@ -1710,7 +1752,7 @@
   function go(p) {
     page = p;
     addingTo = editing = taskEdit = taskAdd = sectionEdit = armedSection = addingSection = null;
-    tripEdit = null; tripAdd = false; restoreList = null; restoreArmed = null; copyOpen = false; tripDatesOpen = false;
+    tripEdit = null; tripAdd = false; restoreList = null; restoreArmed = null; copyOpen = false; tripDatesOpen = false; tripMenuOpen = false;
     wForm = null; wPersonEdit = false; wAddPerson = false; wRemoveArmed = false; resetVehicleForms();
     packOpen = false; packMsg = ""; qaMsg = ""; aiStatus = ""; aiShowKey = false;
     syncJoin = false; syncMsg = ""; syncShowCode = false; syncArmed = null;
@@ -1830,17 +1872,20 @@
         .forEach(t => (byDay[t.due] ||= []).push(t));
     if (taskAdd === "todo") byDay[t0] ||= [];
     const days = Object.keys(byDay).sort();
-    const section = (title, tasks, cls, dates, withAdd) => {
+    const section = (title, tasks, cls, dates, withAdd, day) => {
       const s = el("div", "sec"); s.append(el("h3", cls, title)); body.append(s);
       const c = el("div", "card list");
-      tasks.forEach(t => c.append(row(t, dates)));
+      if (day) c.dataset.day = day;
+      tasks.forEach(t => { const r = row(t, dates); if (taskEdit !== t.id) { r._task = t; taskDragHandle(r, t); } c.append(r); });
       if (withAdd) c.append(taskInputRow(null, "todo"));
       body.append(c);
-      sortable(c, (from, to) => { const arr = [...tasks]; moveIn(arr, from, to); arr.forEach((t, i) => t.order = i); });
     };
-    if (overdue.length) section("Overdue", overdue, "late", true, false);
-    if (!byDay[t0]) { const s = el("div", "sec"); s.append(el("h3", "acc", "Today")); body.append(s); body.append(el("div", "empty", "Nothing for today")); }
-    for (const day of days) section(friendly(day), byDay[day], day === t0 ? "acc" : "", false, day === t0 && taskAdd === "todo");
+    if (overdue.length) section("Overdue", overdue, "late", true, false, null);
+    if (!byDay[t0]) { const s = el("div", "sec"); s.append(el("h3", "acc", "Today")); body.append(s); const e = el("div", "empty day-drop", "Nothing for today"); e.dataset.day = t0; body.append(e); }
+    for (const day of days) section(friendly(day), byDay[day], day === t0 ? "acc" : "", false, day === t0 && taskAdd === "todo", day);
+    // Drop zone for tomorrow, shown only while a task is being dragged (when tomorrow has nothing yet)
+    const t1 = (([y, m, d]) => iso(new Date(y, m - 1, d + 1)))(t0.split("-").map(Number));
+    if (!byDay[t1]) { const z = el("div", "day-drop ghost"); z.dataset.day = t1; z.append(el("span", null, "Tomorrow")); body.insertBefore(z, body.querySelector(`.card.list[data-day]:not([data-day="${t0}"])`)?.previousElementSibling || null); }
     if (done.length) {
       const b = el("button", "btn text show-done sl", `${showDone ? "Hide" : "Show"} finished (${done.length})`);
       b.addEventListener("click", () => { showDone = !showDone; render(); });
@@ -2161,18 +2206,19 @@
     box.append(f);
   }
 
-  let copyOpen = false;
+  let copyOpen = false, tripMenuOpen = false;
+  $("trip-menu").addEventListener("click", () => { tripMenuOpen = !tripMenuOpen; if (!tripMenuOpen) { copyOpen = false; } render(); });
   function renderCopyPanel(trip) {
     const box = $("trip-copy-panel"); box.innerHTML = "";
     if (!copyOpen) return;
     const p = el("div", "panel");
-    p.append(el("h3", null, "Copy lists into this trip"));
-    p.append(el("p", null, "Sections with the same name are merged; items already there are skipped; ticks are cleared."));
+    p.append(el("h3", null, "Import lists"));
+    p.append(el("p", null, "Same-named sections merge; duplicates skipped; ticks cleared."));
     const sources = [];
     if ((db.travel || []).length) sources.push({ name: "Travel essentials", sections: db.travel });
     for (const t of sortedTrips()) if (t.id !== trip.id && t.sections.length) sources.push({ name: t.name, sections: t.sections });
     if (!sources.length) {
-      p.append(el("p", null, "Nothing to copy yet: Travel essentials and your other trips have no sections. Add some there first (for example Clothes, Documents), then copy them into any trip."));
+      p.append(el("p", null, "Nothing to import yet. Add sections in Travel essentials or another trip first."));
       const go2 = el("button", "btn tonal sl", "Open Travel essentials"); go2.type = "button";
       go2.addEventListener("click", () => go("travel"));
       p.append(go2);
@@ -2191,10 +2237,10 @@
       p.append(o);
     }
     if (trip.sections.length) {
-      p.append(el("h3", "copy-out", "Copy this trip into Travel essentials"));
+      p.append(el("h3", "copy-out", "Save to Travel"));
       const n = trip.sections.reduce((k, x) => k + x.items.length, 0);
       const o = el("button", "opt sl"); o.type = "button";
-      const txt = el("span", "txt"); txt.append(el("span", "h", "Save to Travel essentials"), el("span", "s", `${trip.sections.length} section${trip.sections.length > 1 ? "s" : ""} · ${n} item${n === 1 ? "" : "s"} · reuse them on every trip`));
+      const txt = el("span", "txt"); txt.append(el("span", "h", "Travel essentials"), el("span", "s", `${trip.sections.length} section${trip.sections.length > 1 ? "s" : ""} · ${n} item${n === 1 ? "" : "s"}`));
       o.append(svg("flight"), txt);
       o.addEventListener("click", () => {
         const before = snapshot();
@@ -3421,26 +3467,27 @@ Keep titles short and in the user's words. If nothing fits, return {"actions":[]
   let packOpen = false, packBusy = false, packNote = "", packMsg = "";
   function renderPackPanel(trip) {
     const box = $("trip-ai"); box.innerHTML = "";
+    $("trip-menu").setAttribute("aria-expanded", tripMenuOpen);
+    $("trip-menu").classList.toggle("on", tripMenuOpen);
     if (!packOpen) {
-      // Labelled shortcuts: copy lists in (same as the copy icon in the top bar) and AI suggestions.
+      // Two short actions: on the web they sit on the date line; in the app they live behind the options button.
+      if (!WEB && !tripMenuOpen) return;
       const row = el("div", "trip-btns");
-      if (!copyOpen) {
-        const c = el("button", "btn tonal sl ai-btn"); c.type = "button";
-        c.append(svg("copy"), document.createTextNode("Copy lists"));
-        c.addEventListener("click", () => { copyOpen = true; render(); });
-        row.append(c);
-      }
+      const c = el("button", "chip sl" + (copyOpen ? " on" : "")); c.type = "button";
+      c.append(svg("copy"), document.createTextNode("Import lists"));
+      c.addEventListener("click", () => { copyOpen = !copyOpen; packOpen = false; tripMenuOpen = WEB ? tripMenuOpen : false; render(); });
+      row.append(c);
       if (aiReady()) {
-        const b = el("button", "btn tonal sl ai-btn"); b.type = "button";
-        b.append(svg("sparkle"), document.createTextNode("Suggest packing list"));
-        b.addEventListener("click", () => { packOpen = true; packMsg = ""; copyOpen = false; render(); });
+        const b = el("button", "chip sl"); b.type = "button";
+        b.append(svg("sparkle"), document.createTextNode("Packing ideas"));
+        b.addEventListener("click", () => { packOpen = true; packMsg = ""; copyOpen = false; tripMenuOpen = false; render(); });
         row.append(b);
       }
-      if (row.children.length) box.append(row);
+      if (WEB) $("trip-dates").append(row); else box.append(row);
       return;
     }
     const p = el("form", "panel");
-    p.append(el("h3", null, "Suggest packing list"));
+    p.append(el("h3", null, "Packing ideas"));
     const row = el("div", "form-row");
     const i = el("input", "inline-input"); i.type = "text"; i.value = packNote; i.disabled = packBusy;
     i.placeholder = "Optional: who's going, weather, plans… e.g. 2 kids, hill station, rain";
@@ -4835,6 +4882,67 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     }
     syncNow(true);
   }));
+
+  // ------------------------------------------------------------------ to-do: drag a task to another day
+  // Grab a task by its handle and drop it on any day's list (or Today / Tomorrow when empty):
+  // its date changes to that day; dropping inside the same day just reorders.
+  function taskDragHandle(row, task) {
+    const handle = row.querySelector(".drag"); if (!handle) return;
+    handle.addEventListener("pointerdown", e => {
+      e.preventDefault(); e.stopPropagation();
+      const body = $("todo-body");
+      body.classList.add("dragging-task");
+      const sx = e.clientX, sy = e.clientY + window.scrollY;
+      let lastX = e.clientX, lastY = e.clientY, target = null, index = 0, raf = 0, dragging = true;
+      handle.setPointerCapture(e.pointerId);
+      row.classList.add("dragging-task-row");
+      const clear = () => body.querySelectorAll(".drop-on, .row.drop-before, .row.drop-after").forEach(x => x.classList.remove("drop-on", "drop-before", "drop-after"));
+      const update = () => {
+        row.style.transform = `translate(${(lastX - sx) * 0.4}px, ${lastY + window.scrollY - sy}px)`;
+        let best = null, bd = Infinity;
+        for (const z of body.querySelectorAll(".card.list[data-day], .day-drop")) {
+          if (!z.offsetParent) continue;
+          const r = z.getBoundingClientRect();
+          const cy = Math.max(r.top, Math.min(lastY, r.bottom)), cx = Math.max(r.left, Math.min(lastX, r.right));
+          const d = Math.hypot(lastX - cx, lastY - cy);
+          if (d < bd) { bd = d; best = z; }
+        }
+        clear(); target = bd < 90 ? best : null; index = 0;
+        if (!target) return;
+        const rows = [...target.querySelectorAll(":scope > .row")].filter(r => r !== row && r._task);
+        if (!rows.length) { target.classList.add("drop-on"); return; }
+        index = rows.length;
+        for (let i = 0; i < rows.length; i++) { const r = rows[i].getBoundingClientRect(); if (lastY < r.top + r.height / 2) { index = i; break; } }
+        if (index < rows.length) rows[index].classList.add("drop-before"); else rows[rows.length - 1].classList.add("drop-after");
+      };
+      const tick = () => {
+        if (!dragging) return;
+        const edge = 80, vh = window.innerHeight; let v = 0;
+        if (lastY < edge) v = -Math.ceil((edge - lastY) / 4); else if (lastY > vh - edge) v = Math.ceil((lastY - (vh - edge)) / 4);
+        if (v) { window.scrollBy(0, v); update(); }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      const move = ev => { lastX = ev.clientX; lastY = ev.clientY; update(); };
+      const up = () => {
+        dragging = false; cancelAnimationFrame(raf);
+        handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up);
+        row.style.transform = ""; row.classList.remove("dragging-task-row"); body.classList.remove("dragging-task");
+        const t = target, at = index; clear();
+        if (!t) { render(); return; }
+        const day = t.dataset.day, before = snapshot(), moved = day !== task.due;
+        const others = db.tasks.filter(x => x !== task && !x.done && x.due === day)
+          .sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
+        others.splice(Math.min(at, others.length), 0, task);
+        task.due = day;
+        others.forEach((x, i) => x.order = i);
+        save(); render();
+        if (moved) snackbar(`Moved to ${friendly(day)}`, before);
+      };
+      handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
+      update();
+    });
+  }
 
   // ------------------------------------------------------------------ keep screen on
   // On: the screen won't time out while HomeDash is showing. Off: the phone's normal
