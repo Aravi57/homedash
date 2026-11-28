@@ -24,3 +24,21 @@ FIRST VIEWPORT: Home on a 360-390 px phone: top row of small icon actions, greet
 FORM: canon (the user took the category standard). seed:2cca4c4908b7e54e
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Web view (browser only): direction contract
+
+Scope: HomeDash when it runs in a browser (website on laptop, iPad and phone browsers). The Android app keeps the Material 3 contract above; the web layer only switches on when there is no Android bridge. Mode: Operate. User answers: dashboard home plus full module pages; show Today with overdue, week ahead, meals week table, trips, vehicles and must-do at once; avoid empty space, busy-ness, a stretched phone look, and slowness.
+
+THESIS: The household's week laid out like the morning kolam: a grid of dots where every commitment is a dot and finishing it draws the line through. It refuses the stretched phone column and the generic admin card grid.
+
+OWN-WORLD: Rice-flour white on slate at night (light variant: lime-washed courtyard grey with slate ink); turmeric marks today and the live action, kumkum red marks what is due or late, leaf green marks done. Catamaran (Tamil/Latin, self-hosted) for all type, light weight for the large date. Flat panels, dotted rules from the kolam lattice, round dots as the state mark: hollow open, filled done, red ring late.
+
+STORY: On a laptop or iPad the visitor sees today, the week, the meals and what is coming without scrolling, ticks a dot in place, and opens any module as a full page that uses the whole width.
+
+FIRST VIEWPORT: Laptop 1440: a top bar (HomeDash, module links, quick add when AI is set up, search, settings); three columns below: left the large date numeral and Today with overdue; middle the 7-day Week ahead dot grid (tasks, trip bars spanning their days, vehicle due dates); right the meals week table; under the middle and right columns, Next trip, Vehicles and Must-Do panels. iPad: two columns (Today | Week), meals and the panels below. Phone browser: one column, module links as a scrolling strip. Primary action: tick a dot; add with + in Today. Signature move: the Week ahead dot grid, where a done item's dot fills and a turmeric kolam stroke loops through the day's finished dots; a trip is one bar across its days.
+
+Raises kept from declined challengers: state by line form (solid done, dashed pending); guide words naming the span in view on every panel; length is duration (trip bars); the same record furniture everywhere.
+
+FORM: assigned grounded direction, candidate 3 of 7 (kolam dot grid). seed:8e9131cdd37ab385
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
