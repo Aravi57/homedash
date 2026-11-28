@@ -1500,6 +1500,27 @@
     html.web .web-top { gap: 12px; }
   }
 
+  /* ---------- web home: parts can be hidden; the grid closes the gaps ---------- */
+  .wt-qa.home-off + .wt-tools { margin-left: auto; }
+  .wh-side:not(:has(> :not(.home-off))) { display: none; }
+  .wh-row:not(:has(> :not(.home-off):not(.wh-side), > .wh-side > :not(.home-off))) { display: none; }
+  .wh-row:has(> .wmeals.home-off) { grid-template-columns: minmax(0, 1fr); }
+  .wh-row:has(> .wmeals.home-off) > .wh-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+  .wh-row:not(:has(> .wh-side > :not(.home-off))) { grid-template-columns: minmax(0, 1fr); }
+  .wh-left:not(:has(> :not(.home-off))) { display: none; }
+  .wh:not(:has(> .wh-left > :not(.home-off))) { grid-template-columns: minmax(0, 1fr); }
+  .wh-main:not(:has(> :not(.home-off):not(.wh-row), > .wh-row > :not(.home-off):not(.wh-side), > .wh-row > .wh-side > :not(.home-off))) { display: none; }
+
+  /* ---------- trips list on the web: one card per trip in a grid (no split card) ---------- */
+  html.web #trips-body { columns: auto; }
+  @media (min-width: 720px) {
+    html.web #trips-body > .card.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px;
+      background: transparent; box-shadow: none; padding: 0; border-radius: 0; }
+    html.web #trips-body > .card.list > .row { background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line);
+      border-radius: 14px; min-height: 68px; padding: 4px 8px 4px 4px; }
+    html.web #trips-body > .card.list > .row.editing { grid-column: 1 / -1; }
+  }
+
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -4384,6 +4405,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     return h;
   }
   function applyHomeLayout() {
+    if (WEB) { applyWebHomeLayout(); return; }
     const h = homeLayout(), pg = $("p-home");
     for (const s of h.sections) {
       const n = pg.querySelector(`[data-home="${s.k}"]`);
@@ -4396,9 +4418,10 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     }
   }
   function renderHomeSettings(body) {
+    if (WEB) renderWebHomeSettings(body);
     const h = homeLayout();
     const p = el("div", "panel home-panel");
-    p.append(el("h3", null, "Home screen"));
+    p.append(el("h3", null, WEB ? "Home screen · phone app" : "Home screen"));
     p.append(el("p", null, "Drag ⋮⋮ to change the order. Tap the eye to show or hide."));
     const block = (title, list, defs) => {
       p.append(el("div", "home-sub", title));
@@ -4762,9 +4785,13 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const mealsBox = el("section", "wpanel wmeals"); mealsBox.id = "web-meals";
     const veh = el("section", "wpanel wveh"); veh.id = "web-vehicles";
     const hero = pg.querySelector(".hero");
-    left.append(hero, pg.querySelector(".card.today"));
+    const todayCard = pg.querySelector(".card.today");
+    left.append(hero, todayCard);
+    hero.dataset.web = "date"; todayCard.dataset.web = "today";
+    week.dataset.web = "week"; mealsBox.dataset.web = "meals"; veh.dataset.web = "vehicles";
     const trips = el("section", "wpanel wtrips"); trips.id = "web-trips";
     const must = el("section", "wpanel wmust"); must.id = "web-mustdo";
+    trips.dataset.web = "trips"; must.dataset.web = "mustdo"; $("web-qa").dataset.web = "quick";
     left.append(must);
     side.append(trips, veh);
     row.append(mealsBox, side);
@@ -4782,7 +4809,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     });
     const dark = matchMedia("(prefers-color-scheme: dark)");
     const tint = () => document.querySelectorAll('meta[name="theme-color"]').forEach(m =>
-      m.setAttribute("content", (m.media || "").includes("dark") ? "#1b1f23" : "#e6e6e1"));
+      m.setAttribute("content", (m.media || "").includes("dark") ? "#141413" : "#f5f4f1"));
     tint(); dark.addEventListener("change", tint);
   }
   function webChrome() {
@@ -5272,6 +5299,68 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     };
     row.addEventListener("pointerup", end);
     row.addEventListener("pointercancel", end);
+  }
+
+  // ------------------------------------------------------------------ web view home layout
+  // The browser dashboard has its own layout, separate from the phone's Home screen:
+  // show or hide each part, and order the parts inside their area.
+  const WEB_HOME = [
+    ["top", "Top bar", [["quick", "Quick add box"]]],
+    ["left", "Left column", [["date", "Date"], ["today", "Today"], ["mustdo", "Must-Do"]]],
+    ["main", "Main area", [["week", "Week ahead"], ["meals", "Meals, with Trips and Vehicles beside it"]]],
+    ["side", "Beside Meals", [["trips", "Trips"], ["vehicles", "Vehicles"]]],
+  ];
+  function webHomeLayout() {
+    const h = db.homeWeb ||= {};
+    for (const [area, , defs] of WEB_HOME) {
+      const known = new Set(defs.map(d => d[0]));
+      const out = (h[area] || []).filter(x => x && known.has(x.k));
+      for (const [k] of defs) if (!out.some(x => x.k === k)) out.push({ k, on: true });
+      h[area] = out;
+    }
+    return h;
+  }
+  function applyWebHomeLayout() {
+    const h = webHomeLayout(), pg = $("p-home");
+    const node = k => k === "quick" ? $("web-qa") : pg.querySelector(`[data-web="${k}"]`);
+    for (const [area] of WEB_HOME) {
+      for (const item of h[area]) {
+        const n = node(item.k); if (!n) continue;
+        n.classList.toggle("home-off", !item.on);
+        // order inside the area ("meals" moves its whole row, so Trips and Vehicles travel with it)
+        const mover = item.k === "meals" ? n.closest(".wh-row") : n;
+        if (area !== "top" && mover && mover.parentElement) mover.parentElement.append(mover);
+      }
+    }
+  }
+  function renderWebHomeSettings(body) {
+    const h = webHomeLayout();
+    const p = el("div", "panel home-panel");
+    p.append(el("h3", null, "Home screen · web view"));
+    p.append(el("p", null, "For this website on the iPad and PC. The phone app keeps its own layout below."));
+    for (const [area, title, defs] of WEB_HOME) {
+      p.append(el("div", "home-sub", title));
+      const box = el("div", "list");
+      const list = h[area];
+      for (const item of list) {
+        const label = (defs.find(d => d[0] === item.k) || [, item.k])[1];
+        const r = el("div", "row home-row" + (item.on ? "" : " off"));
+        r.dataset.sort = "";
+        const eye = el("button", "icon-btn sl"); eye.type = "button";
+        eye.setAttribute("aria-label", (item.on ? "Hide " : "Show ") + label); eye.append(svg(item.on ? "eye" : "eyeOff"));
+        eye.addEventListener("click", () => { item.on = !item.on; save(); render(); });
+        r.append(eye, el("span", "t", label));
+        if (list.length > 1) r.append(dragHandle(label));
+        box.append(r);
+      }
+      if (list.length > 1) sortable(box, (from, to) => moveIn(list, from, to));
+      p.append(box);
+    }
+    const acts = el("div", "actions");
+    const reset = el("button", "btn text sl", "Reset web layout"); reset.type = "button";
+    reset.addEventListener("click", () => { delete db.homeWeb; save(); render(); toast("Web home reset"); });
+    acts.append(reset); p.append(acts);
+    body.append(p);
   }
 
   // ------------------------------------------------------------------ keep screen on
