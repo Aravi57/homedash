@@ -275,7 +275,7 @@
   .sec-title { padding: 12px 0; }
   .group .sec:first-child h3 { font: var(--md-sys-typescale-title-large); }
   .group + .group { margin-top: 16px; }
-  .subs { margin: 0 0 0 12px; padding-left: 12px; border-left: 2px solid var(--md-sys-color-outline-variant); }
+  .subs { margin: 0 0 0 8px; padding-left: 8px; }
   .sec.sub { margin-top: 16px; }
   .sec.sub .sec-title { color: var(--md-sys-color-on-surface); }
   .card.sub { background: var(--md-sys-color-surface-container-low); }
@@ -643,6 +643,236 @@
   .copy-out { margin-top: 12px; }
   .group .sec:first-child h3 { font: 600 17px/22px var(--md-ref-typeface); }
 
+  /* =====================================================================
+     HomeDash v3: Material 3, executed at the finish of Google Tasks / Keep and
+     Todoist. One type scale, flat tonal surfaces, round task checks, square
+     checklist checks, consistent controls. This layer is last on purpose.
+     ===================================================================== */
+  :root {
+    --hd-radius-card: 16px;
+    --hd-radius-ctl: 12px;
+    --hd-row: 48px;
+    --hd-gutter: 16px;
+    --hd-ease: cubic-bezier(.2, 0, 0, 1);          /* M3 emphasized: exponential ease-out */
+    --hd-shadow-2: 0 1px 2px rgba(0,0,0,.18), 0 2px 6px 2px rgba(0,0,0,.10);
+    --hd-shadow-3: 0 4px 8px 3px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.20);
+  }
+  body { font: var(--md-sys-typescale-body-medium); -webkit-font-smoothing: antialiased; }
+
+  /* Browser surfaces carry the design too */
+  ::selection { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  input, textarea, select { caret-color: var(--md-sys-color-primary); accent-color: var(--md-sys-color-primary); }
+  :focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; border-radius: 8px; }
+  html { scrollbar-width: thin; scrollbar-color: var(--md-sys-color-outline-variant) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--md-sys-color-outline-variant); border-radius: 4px; }
+  .stat-big, .countdown, .meal-table, .next-trip .when, .count, .row .t2 { font-variant-numeric: tabular-nums; }
+  a { color: var(--md-sys-color-primary); text-underline-offset: 3px; }
+
+  /* Page frame */
+  .page { padding-left: var(--hd-gutter); padding-right: var(--hd-gutter); }
+
+  /* Top app bar (small) */
+  .bar { min-height: 56px; gap: 4px; margin: 0 calc(-1 * var(--hd-gutter)); padding: 0 8px; background: var(--md-sys-color-surface); }
+  .bar h1 { font: 400 22px/28px var(--md-ref-typeface); letter-spacing: 0; padding-left: 4px; }
+  .bar .icon-btn, .hero .icon-btn, .hero .toggle-btn { width: 40px; height: 40px; }
+  .bar .icon-btn::after, .hero .icon-btn::after { inset: 0; }
+  .bar .icon-btn svg.i, .hero .icon-btn svg.i, .hero .toggle-btn svg.i { width: 22px; height: 22px; }
+  .bar .search { height: 44px; border-radius: 22px; border: 0; background: var(--md-sys-color-surface-container-high); padding: 0 16px; font: var(--md-sys-typescale-body-large); }
+
+  /* Home hero: greeting + date as a title, not a display headline */
+  .hero { padding: calc(8px + env(safe-area-inset-top)) 0 12px; }
+  .hero-actions { gap: 4px; margin: 0 -8px 8px 0; }
+  .greet { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .hero .date { font: 400 26px/32px var(--md-ref-typeface); letter-spacing: 0; margin-top: 2px; }
+  .awake-note { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-primary); margin-top: 6px; }
+
+  /* Quick add: an M3 search-style field */
+  .qa { height: 52px; margin: 0 0 12px; padding: 0 4px 0 16px; gap: 12px; border-radius: 26px; background: var(--md-sys-color-surface-container-high); }
+  .qa > svg.i { width: 22px; height: 22px; }
+  .qa .qa-input { height: 52px; font: var(--md-sys-typescale-body-large); color: var(--md-sys-color-on-surface); }
+  .qa .qa-input::placeholder { color: var(--md-sys-color-on-surface-variant); }
+  .qa .icon-btn { width: 44px; height: 44px; }
+  .qa-msg { margin: -4px 16px 12px; }
+
+  /* Cards: one surface, one radius */
+  .card { background: var(--md-sys-color-surface-container-low); border-radius: var(--hd-radius-card); padding: 4px 0; }
+  .card-head { min-height: 52px; padding: 6px 8px 0 16px; }
+  .card-head h2 { font: 500 18px/24px var(--md-ref-typeface); }
+  .card-head .count, .sec .count { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .empty { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); padding: 8px 16px 14px; }
+  .card-foot { padding: 12px 16px; font: var(--md-sys-typescale-label-large); border-top: 1px solid var(--md-sys-color-outline-variant); }
+
+  /* Rows: flat, 48 px, no dividers (Tasks / Todoist) */
+  .list > .row + .row { border-top: 0; }
+  .row { min-height: var(--hd-row); padding: 0 8px 0 0; gap: 2px; }
+  .row .name { padding: 10px 0; }
+  .row .t1 { font: var(--md-sys-typescale-body-large); line-height: 22px; }
+  .row .t2 { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); margin-top: 1px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+  .row .t2 .meta { display: inline-flex; align-items: center; gap: 3px; }
+  .row .t2 .meta svg.i { width: 14px; height: 14px; }
+  .row .t2.late, .row .t2.late .meta { color: var(--md-sys-color-error); }
+  .row.done .t1 { color: var(--md-sys-color-on-surface-variant); text-decoration: line-through; text-decoration-color: var(--md-sys-color-outline); }
+  .row .drag { opacity: .55; }
+  .row:hover .drag { opacity: 1; }
+
+  /* Checkboxes: square for checklist items, round for tasks; one authored moment on tick */
+  .tick { width: 44px; height: 44px; }
+  .tick .box { width: 20px; height: 20px; border-radius: 4px; border: 2px solid var(--md-sys-color-on-surface-variant);
+    display: grid; place-items: center; transition: background-color .2s var(--hd-ease), border-color .2s var(--hd-ease), transform .3s var(--hd-ease); }
+  .tick .box svg { width: 16px; height: 16px; fill: var(--md-sys-color-on-primary); transition: opacity .15s var(--hd-ease), transform .3s var(--hd-ease); }
+  .row.task .tick .box { border-radius: 50%; }
+  .row.done .tick .box { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); transform: scale(1); }
+  .row.done .tick .box svg { opacity: 1; transform: none; }
+  .tick:active .box { transform: scale(.86); }
+  .row.task.done .tick .box { background: var(--md-sys-color-primary); }
+
+  /* Section headers */
+  .sec { margin: 20px 0 6px; padding-left: 4px; min-height: 40px; }
+  .sec h3, .sec-title { font: 500 16px/22px var(--md-ref-typeface); color: var(--md-sys-color-on-surface); }
+  .group .sec:first-child h3 { font: 500 18px/24px var(--md-ref-typeface); color: var(--md-sys-color-primary); }
+  .sec.sub .sec-title { font: 500 15px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface); }
+  .sec h3.plain { color: var(--md-sys-color-on-surface-variant); }
+  .sec .tools .icon-btn, .card-head .tools .icon-btn { width: 36px; height: 36px; }
+  .sec .tools .icon-btn::after, .card-head .tools .icon-btn::after { inset: 2px; }
+  .sec .tools .icon-btn svg.i, .card-head .tools .icon-btn svg.i { width: 20px; height: 20px; }
+  .subs .card.sub { background: var(--md-sys-color-surface-container); }
+
+  /* Icon buttons */
+  .icon-btn { color: var(--md-sys-color-on-surface-variant); transition: background-color .15s var(--hd-ease); }
+  .icon-btn:hover:not(:disabled)::after { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--ib-bg, transparent)); }
+  .icon-btn.add { color: var(--md-sys-color-on-primary); }
+  .icon-btn.del:not(:disabled) { color: var(--md-sys-color-error); }
+
+  /* Buttons */
+  .btn { min-height: 40px; padding: 0 20px; border-radius: 20px; font: var(--md-sys-typescale-label-large); }
+  .btn.text { padding: 0 12px; }
+  .btn.filled { box-shadow: none; }
+  .btn.filled:hover { box-shadow: var(--hd-shadow-2); }
+  .actions { gap: 8px; padding: 8px 12px 12px; }
+
+  /* Chips: M3 assist/filter chips */
+  .chip { height: 32px; padding: 0 12px 0 8px; gap: 6px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline-variant);
+    background: transparent; color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-label-large); }
+  .chip svg.i { width: 18px; height: 18px; color: var(--md-sys-color-primary); }
+  .chip.on, .chip[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: transparent; }
+  .chip.chip-icon { width: 32px; padding: 0; justify-content: center; }
+
+  /* Inputs: outlined text fields */
+  .inline-input { height: 44px; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; background: transparent; padding: 0 12px; font: var(--md-sys-typescale-body-large); }
+  .inline-input:focus { border: 2px solid var(--md-sys-color-primary); padding: 0 11px; outline: none; }
+  .inline-input::placeholder { color: var(--md-sys-color-on-surface-variant); opacity: .8; }
+  .row.editing > .inline-input { height: 40px; }
+  .field > span, .fields .field span { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+
+  /* Panels (inline forms, settings groups) */
+  .panel { background: var(--md-sys-color-surface-container); border-radius: var(--hd-radius-card); padding: 8px 0 4px; margin: 8px 0 12px; }
+  .panel h3 { font: 500 16px/22px var(--md-ref-typeface); padding: 8px 16px 4px; }
+  .panel p { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); padding: 0 16px 8px; }
+  .fields { gap: 12px; padding: 4px 16px 4px; }
+
+  /* Segmented buttons */
+  .segmented { border-radius: 20px; border: 1px solid var(--md-sys-color-outline); overflow: hidden; }
+  .segmented button { min-height: 40px; font: var(--md-sys-typescale-label-large); }
+  .segmented button[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+  /* FAB: extended, primary container, real elevation */
+  .fab { height: 56px; border-radius: 16px; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+    box-shadow: var(--hd-shadow-3); font: var(--md-sys-typescale-label-large); }
+  .fab.extended { padding: 0 20px 0 16px; gap: 12px; }
+  .fab svg.i { width: 24px; height: 24px; }
+
+  /* Home summary cards: next trip, vehicle alerts, meals, must-do share one anatomy */
+  .next-trip, .veh-alert, .meal-card { border-radius: var(--hd-radius-card); margin-top: 12px; padding: 14px 16px; gap: 14px; }
+  .next-trip { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  .next-trip > svg.i, .meal-card > svg.i { width: 24px; height: 24px; flex: none; }
+  .next-trip .big { font: 500 18px/24px var(--md-ref-typeface); }
+  .next-trip .small { font: var(--md-sys-typescale-body-medium); opacity: .85; }
+  .next-trip .when { font: 500 14px/20px var(--md-ref-typeface); padding: 6px 12px; border-radius: 16px; background: color-mix(in srgb, var(--md-sys-color-on-primary-container) 10%, transparent); white-space: nowrap; }
+  .veh-alert { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+  .va-head { font: 500 16px/22px var(--md-ref-typeface); margin-bottom: 4px; }
+  .va-row { font: var(--md-sys-typescale-body-medium); padding: 4px 0; }
+  .meal-card { background: var(--md-sys-color-surface-container-low); }
+  .meal-card > svg.i { color: var(--md-sys-color-primary); }
+  .meal-card .txt > .small:first-child { font: 500 16px/22px var(--md-ref-typeface); color: var(--md-sys-color-on-surface); margin-bottom: 2px; }
+  .meal-card .mrow { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface); }
+  .meal-card .mrow b { color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-label-large); }
+
+  /* List tiles */
+  .label { font: 500 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); margin: 20px 4px 8px; }
+  /* Tiles: 4-column grid, icon above a short label (Android app-grid rhythm) */
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
+  .tile { flex-direction: column; justify-content: flex-start; align-items: center; gap: 6px; min-height: 0; padding: 10px 2px 8px;
+    border-radius: var(--hd-radius-ctl); background: transparent; transition: background-color .15s var(--hd-ease); }
+  .tile:hover, .tile:focus-visible { background: var(--md-sys-color-surface-container-low); }
+  .tile-ic, .tile > svg.i { width: 48px; height: 48px; padding: 12px; border-radius: 16px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .tile-l { font: 500 12px/16px var(--md-ref-typeface); color: var(--md-sys-color-on-surface); text-align: center; max-width: 100%; }
+  .apps-btn { min-height: 48px; border-radius: 24px; }
+
+  /* Workouts / vehicles / meals specifics on the same system */
+  .work-ic { width: 36px; height: 36px; border-radius: 50%; }
+  .stat { border-radius: var(--hd-radius-card); background: var(--md-sys-color-surface-container-low); }
+  .stat-big { font: 400 24px/32px var(--md-ref-typeface); }
+  .people .chip, .add-docs .chip, .muscle-chips .chip { height: 32px; }
+  .meal-table { border-radius: var(--hd-radius-card); }
+  .meal-table th, .meal-table td { border-bottom-color: var(--md-sys-color-outline-variant); }
+  .opt { border-radius: var(--hd-radius-ctl); }
+
+  /* Snackbar */
+  .snackbar { border-radius: 4px; box-shadow: var(--hd-shadow-3); min-height: 48px; }
+
+  /* ---------- v3 finish-review fixes ---------- */
+  :root { --md-sys-typescale-title-emph: 500 18px/24px var(--md-ref-typeface); }
+  /* one type scale */
+  .hero .date { font: var(--md-sys-typescale-headline-small); }
+  .card-head h2, .group .sec:first-child h3, .next-trip .big { font: var(--md-sys-typescale-title-emph); }
+  .sec.sub .sec-title { font: var(--md-sys-typescale-title-medium); }
+  .greet { margin-top: 2px; }
+  /* today in primary */
+  .sec h3.acc { color: var(--md-sys-color-primary); }
+  .row .t2.today, .row .t2.today .meta { color: var(--md-sys-color-primary); }
+  /* the trip card no longer outranks Today */
+  .next-trip { background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); }
+  .next-trip > svg.i { color: var(--md-sys-color-primary); }
+  .next-trip .small { color: var(--md-sys-color-on-surface-variant); opacity: 1; }
+  .next-trip .when { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  /* touch targets 44px, visuals stay 36px; empty sections show only + */
+  .sec .tools .icon-btn, .card-head .tools .icon-btn { width: 44px; height: 44px; }
+  .sec .tools .icon-btn::after, .card-head .tools .icon-btn::after { inset: 4px; }
+  .bar .icon-btn, .hero .icon-btn, .hero .toggle-btn { width: 44px; height: 44px; }
+  .bar .icon-btn::after, .hero .icon-btn::after { inset: 2px; }
+  .sec .tools .icon-btn:disabled, .card-head .tools .icon-btn:disabled { display: none; }
+  /* delete is neutral at rest; red only when a section's ✕ is armed */
+  .icon-btn.del:not(:disabled) { color: var(--md-sys-color-on-surface-variant); }
+  .bar .icon-btn.del:disabled { display: none; }
+  /* keep-awake matches its sibling icons */
+  .hero .toggle-btn { border: 0; background: transparent; color: var(--md-sys-color-on-surface-variant); border-radius: 50%; }
+  .hero .toggle-btn[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .hero .toggle-btn::after { border: 0; background: transparent; inset: 2px; }
+  .hero .toggle-btn[aria-pressed="true"]::after { background: var(--md-sys-color-secondary-container); border: 0; }
+  /* one left edge */
+  .card .row { padding-left: 4px; }
+  .label { margin-left: 0; }
+  .group > .sec:not(.sub) { padding-left: 16px; }
+  .sec { padding-left: 16px; }
+  .sec.sub { padding-left: 8px; }
+  /* drag handles appear on hover/focus only on Home's Today list */
+  #today-list .row .drag { opacity: 0; }
+  #today-list .row:hover .drag, #today-list .row:focus-within .drag { opacity: .55; }
+  /* row state layer */
+  .row { border-radius: 12px; transition: background-color .15s var(--hd-ease); }
+  .row:not(.editing):hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent); }
+  /* wide screens: tiles keep their size */
+  @media (min-width: 600px) { .tiles { grid-template-columns: repeat(4, 96px); justify-content: start; margin-left: -10px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row { transition: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tick .box, .tick .box svg, .tile, .icon-btn { transition: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -660,8 +890,8 @@
         aria-label="Keep screen on" title="Keep screen on"><span data-icon="bulb"></span></button>
     </div>
     <div class="hero-text">
-      <div class="greet" id="greet"></div>
       <h1 class="date" id="date"></h1>
+      <div class="greet" id="greet"></div>
       <div class="awake-note" id="awake-note" hidden><span data-icon="bulb"></span>Screen stays on</div>
     </div>
   </header>
@@ -682,7 +912,7 @@
   <h2 class="label">Lists</h2>
   <nav class="tiles" aria-label="Lists">
     <button class="tile sl" data-go="todo"><span class="tile-ic" data-icon="checklist"></span><span class="tile-l">To-do</span><span class="badge" id="nav-todo"></span></button>
-    <button class="tile sl" data-go="poy"><span class="tile-ic" data-icon="car"></span><span class="tile-l">Poy</span><span class="badge" id="nav-poy"></span></button>
+    <button class="tile sl" data-go="poy"><span class="tile-ic" data-icon="swap"></span><span class="tile-l">Poy</span><span class="badge" id="nav-poy"></span></button>
     <button class="tile sl" data-go="travel"><span class="tile-ic" data-icon="flight"></span><span class="tile-l">Travel</span><span class="badge" id="nav-travel"></span></button>
     <button class="tile sl" data-go="trips"><span class="tile-ic" data-icon="map"></span><span class="tile-l">Trips</span><span class="badge" id="nav-trips"></span></button>
     <button class="tile sl" data-go="vehicles"><span class="tile-ic" data-icon="car"></span><span class="tile-l">Vehicles</span><span class="badge" id="nav-vehicles"></span></button>
@@ -705,7 +935,7 @@
 <!-- Poy checklists -->
 <section class="page" id="p-poy" aria-label="Poy checklists">
   <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Poy checklists</h1>
-    <div class="tools"><button class="icon-btn sl" id="poy-reset" type="button" aria-label="Uncheck everything in Poy" title="Uncheck everything"><span data-icon="uncheck"></span></button>
+    <div class="tools"><button class="icon-btn sl" id="poy-reset" type="button" aria-label="Uncheck everything in Poy" title="Uncheck everything" hidden><span data-icon="uncheck"></span></button>
     <button class="icon-btn sl" id="poy-share" type="button" aria-label="Share Poy lists" title="Share"><span data-icon="share"></span></button></div></header>
   <div id="poy-body"></div>
 </section>
@@ -728,7 +958,7 @@
 <!-- One trip: its own sections and entries -->
 <section class="page" id="p-trip" aria-label="Trip">
   <header class="bar"><button class="icon-btn back sl" id="trip-back" aria-label="Back to trips"><span data-icon="back"></span></button><h1 id="trip-title">Trip</h1>
-    <div class="tools"><button class="icon-btn sl" id="trip-copy" type="button" aria-label="Copy lists into this trip" title="Copy lists"><span data-icon="copy"></span></button>
+    <div class="tools"><button class="icon-btn sl" id="trip-copy" type="button" aria-label="Copy lists into this trip" title="Copy lists" hidden><span data-icon="copy"></span></button>
     <button class="icon-btn sl" id="trip-share" type="button" aria-label="Share this trip" title="Share"><span data-icon="share"></span></button></div></header>
   <div class="trip-dates" id="trip-dates"></div>
   <div id="trip-copy-panel"></div>
@@ -889,6 +1119,7 @@
     badge: "M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM9 12c.83 0 1.5.67 1.5 1.5S9.83 15 9 15s-1.5-.67-1.5-1.5S8.17 12 9 12zm3 6H6v-.75c0-1 2-1.5 3-1.5s3 .5 3 1.5V18zm1-9h-2V4h2v5zm5 7.5h-4V15h4v1.5zm0-3h-4V12h4v1.5z",
     warning: "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
     meal: "M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z",
+    swap: "M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z",
     star: "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
     folderAdd: "M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z",
     walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
@@ -936,7 +1167,7 @@
   // Task: the circle ticks it, tapping the name edits it in place.
   let taskEdit = null, taskAdd = null;   // id being edited / where a new task is being typed ("home" | "todo")
   function taskRow(t, showDate) {
-    const r = el("div", "row" + (t.done ? " done" : ""));
+    const r = el("div", "row task" + (t.done ? " done" : ""));
     const box = tickBtn(t.done, (t.done ? "Untick " : "Tick ") + t.title);
     box.addEventListener("click", () => completeTask(t));
     const name = el("button", "t name");
@@ -946,7 +1177,7 @@
     const meta = taskMeta(t);
     if (showDate || meta.length) {
       const late = !t.done && t.due < today();
-      const line = el("div", "t2" + (late ? " late" : ""));
+      const line = el("div", "t2" + (late ? " late" : !t.done && t.due === today() ? " today" : ""));
       if (showDate) line.append(document.createTextNode(friendly(t.due) + (late ? " · overdue" : "") + (meta.length ? " · " : "")));
       line.append(...meta);
       name.append(line);
@@ -961,7 +1192,7 @@
   // Enter saves (and on a new task opens the next empty row); tapping away saves; empty text cancels.
   function taskInputRow(t, place) {
     let day = t ? t.due : today();
-    const r = el("div", "row editing");
+    const r = el("div", "row editing task");
     r.append(tickMark(t && t.done));
     const input = el("input", "inline-input");
     input.type = "text";
@@ -1199,9 +1430,8 @@
       const b = el("button", "next-trip sl"); b.type = "button";
       const txt = el("span", "txt");
       const n = daysUntil(trip.start);
-      txt.append(el("span", "small", "Next trip"), el("span", "big", trip.name),
-        el("span", "small", tripWhen(trip)));
-      b.append(svg("map"), txt, el("span", "big", n > 0 ? String(n) : n === 0 ? "Today" : "Now"));
+      txt.append(el("span", "big", trip.name), el("span", "small", "Next trip · " + tripWhen(trip).split(" · ")[0]));
+      b.append(svg("map"), txt, el("span", "when", n > 1 ? `${n} days` : n === 1 ? "Tomorrow" : n === 0 ? "Today" : "Now"));
       b.addEventListener("click", () => { currentTrip = trip.id; go("trip"); });
       nt.append(b);
     }
@@ -2263,7 +2493,7 @@
       let shown = 0;
       for (const day of Object.keys(byDay)) {
         if (shown >= 30) break; shown++;
-        const s = el("div", "sec"); s.append(el("h3", day === today() ? "" : "plain", friendly(day))); body.append(s);
+        const s = el("div", "sec"); s.append(el("h3", day === today() ? "acc" : "plain", friendly(day))); body.append(s);
         const card = el("div", "card list");
         for (const w of byDay[day]) {
           const line = workoutLine(w);
@@ -2547,7 +2777,7 @@
   function renderAiSettings(body) {
     const p = el("div", "panel ai-panel");
     p.append(el("h3", null, "AI"));
-    p.append(el("p", null, "Used by ✨ quick add on Home and Suggest packing list in trips. The key stays on this device and is left out of backups."));
+    p.append(el("p", null, "Used by Quick add on Home and Suggest packing list in trips. The key stays on this device and is left out of backups."));
 
     const seg = el("div", "segmented");
     for (const [k, v] of Object.entries(PROVIDERS)) {
@@ -3457,7 +3687,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   setTimeout(() => syncNow(), 800);
 
   // ------------------------------------------------------------------ home screen layout
-  const HOME_SECTIONS = [["quick", "✨ Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["meals", "Today's meals"], ["mustdo", "Must-Do"], ["lists", "Lists"], ["apps", "Apps button"]];
+  const HOME_SECTIONS = [["quick", "Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["meals", "Today's meals"], ["mustdo", "Must-Do"], ["lists", "Lists"], ["apps", "Apps button"]];
   const HOME_TILES = [["todo", "To-do"], ["poy", "Poy"], ["travel", "Travel"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["workouts", "Workouts"]];
   function homeLayout() {
     const h = db.home ||= {};
@@ -3612,7 +3842,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
 
     const plan = db.mealPlan;
     if (!plan || !plan.days) { body.append(el("div", "empty", "No plan yet. Tap Shuffle or Plan with AI.")); return; }
-    if (plan.note) body.append(el("p", "meal-note", (plan.by === "ai" ? "✨ " : "") + plan.note));
+    if (plan.note) body.append(el("p", "meal-note", plan.note));
     const table = el("table", "meal-table");
     const head = el("tr"); head.append(el("th", null, ""), el("th", null, "Lunch"), el("th", null, "Dinner"));
     const thead = el("thead"); thead.append(head); table.append(thead);
