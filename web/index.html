@@ -1529,6 +1529,12 @@
     background: var(--md-sys-color-surface-container-high); box-shadow: 0 12px 32px rgba(0,0,0,.3), inset 0 0 0 1px var(--hd-line-strong); transform: scale(1.02); }
   .secblock.drag-src2d { opacity: .4; }
   body.dragging-sec, body.dragging-sec * { -webkit-user-select: none; user-select: none; cursor: grabbing; }
+  /* ---------- touch: long-press a card to move it ---------- */
+  @media (pointer: coarse) {
+    .row, .secblock, .secblock > .sec, .dayblock { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .row.editing, .row.editing * { -webkit-user-select: text; user-select: text; }
+  }
+  .lp-held { transition: none !important; }
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -2896,74 +2902,138 @@
   // Drag a row by its handle (⋮⋮). Rows are the container's children marked data-sort.
   function sortable(container, onMove) {
     const rows = () => [...container.children].filter(c => c.dataset.sort != null);
+    const web2d = WEB && container.classList.contains("secs");
     rows().forEach(row => {
       const handle = row.querySelector(":scope > .drag, :scope > .sec .drag, :scope > .row > .drag") || row.querySelector(".drag");
       if (!handle) return;
-      handle.addEventListener("pointerdown", e => {
-        e.preventDefault();
-        if (WEB && container.classList.contains("secs")) { dragSection2D(e, row, handle); return; }
-        // Sections fold to their header while one is dragged, so a short drag covers the whole list.
-        const folding = row.classList.contains("secblock");
-        if (folding) {
-          const before = row.getBoundingClientRect().top;
-          container.classList.add("folding");
-          window.scrollBy(0, row.getBoundingClientRect().top - before);   // keep the grabbed header under the finger
-        }
-        const list = rows(), from = list.indexOf(row);
-        const sy0 = window.scrollY;
-        const tops = list.map(r => { const b = r.getBoundingClientRect(); return { top: b.top + sy0, h: b.height }; });
-        const startY = e.clientY + sy0;
-        let lastY = e.clientY, to = from, dragging = true, raf = 0;
-        handle.setPointerCapture(e.pointerId);
-        container.classList.add("sorting");
-        row.classList.add("dragging");
-        const update = () => {
-          const dy = lastY + window.scrollY - startY;
-          row.style.transform = `translateY(${dy}px)`;
-          const mid = tops[from].top + tops[from].h / 2 + dy;
-          to = from;
-          for (let i = 0; i < list.length; i++) {
-            if (i === from) continue;
-            const c = tops[i].top + tops[i].h / 2;
-            if (i > from && mid > c) to = i;
-            if (i < from && mid < c && to === from) to = i;
-          }
-          const h = tops[from].h + 8;
-          list.forEach((r, i) => {
-            if (i === from) return;
-            r.style.transform = (from < to && i > from && i <= to) ? `translateY(${-h}px)`
-              : (from > to && i >= to && i < from) ? `translateY(${h}px)` : "";
-          });
-        };
-        // Near the top or bottom edge the page scrolls by itself, faster the closer the finger is.
-        const tick = () => {
-          if (!dragging) return;
-          const edge = 80, vh = window.innerHeight;
-          let v = 0;
-          if (lastY < edge) v = -Math.ceil((edge - lastY) / 4);
-          else if (lastY > vh - edge) v = Math.ceil((lastY - (vh - edge)) / 4);
-          if (v) { window.scrollBy(0, v); update(); }
-          raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
-        const move = ev => { lastY = ev.clientY; update(); };
-        const up = () => {
-          dragging = false; cancelAnimationFrame(raf);
-          handle.removeEventListener("pointermove", move);
-          handle.removeEventListener("pointerup", up);
-          handle.removeEventListener("pointercancel", up);
-          list.forEach(r => r.style.transform = "");
-          container.classList.remove("sorting", "folding");
-          row.classList.remove("dragging");
-          if (to !== from) { onMove(from, to); save(); }
-          render();
-        };
-        handle.addEventListener("pointermove", move);
-        handle.addEventListener("pointerup", up);
-        handle.addEventListener("pointercancel", up);
-      });
+      bindDrag(handle, row, (x, y) => web2d ? sectionDrag(row, x, y) : listDrag(container, row, rows, onMove, x, y));
     });
   }
+
+  // ------------------------------------------------------------------ drag input
+  // The ⠿ handle starts a drag at once (finger, mouse or pen). On touch screens a long press
+  // anywhere on a card picks it up too; from then on that finger moves the card, not the page.
+  // A quick flick still scrolls and a quick sideways swipe still opens Delete.
+  let dragLock = false;
+  function bindDrag(handle, area, start) {
+    if (handle) handle.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || dragLock) return;
+      e.preventDefault(); e.stopPropagation();
+      const pid = e.pointerId, x0 = e.clientX, y0 = e.clientY;
+      let d = null;
+      try { handle.setPointerCapture(pid); } catch {}
+      const mv = ev => {
+        if (ev.pointerId !== pid) return;
+        if (!d) {
+          if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+          d = start(x0, y0); if (!d) { done(); return; }
+          dragLock = true; closeSwipe();
+        }
+        ev.preventDefault(); d.move(ev.clientX, ev.clientY);
+      };
+      const done = ev => {
+        if (ev && ev.pointerId !== pid) return;
+        window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", done); window.removeEventListener("pointercancel", done);
+        if (d) { dragLock = false; d.end(!!ev && ev.type === "pointercancel"); d = null; }
+      };
+      window.addEventListener("pointermove", mv, { passive: false });
+      window.addEventListener("pointerup", done); window.addEventListener("pointercancel", done);
+    });
+    if (area) longPress(area, start);
+  }
+  function longPress(area, start) {
+    area.addEventListener("touchstart", e => {
+      if (e._lp || dragLock || e.touches.length !== 1) return;
+      if (e.target.closest(".drag, input, textarea, select, .swipe-del, .editing")) return;
+      e._lp = true;                                  // the innermost card under the finger wins
+      const t = e.touches[0], x0 = t.clientX, y0 = t.clientY;
+      let x = x0, y = y0, d = null;
+      const tm = ev => {
+        const q = ev.touches[0]; if (!q) return;
+        x = q.clientX; y = q.clientY;
+        if (d) { if (ev.cancelable) ev.preventDefault(); d.move(x, y); return; }
+        if (Math.hypot(x - x0, y - y0) > 10) cleanup();   // moved before the hold: a scroll or a swipe
+      };
+      const te = ev => {
+        if (d) { if (ev.cancelable) ev.preventDefault(); const dd = d; d = null; dragLock = false; area.classList.remove("lp-held"); dd.end(ev.type === "touchcancel"); }
+        cleanup();
+      };
+      const cm = ev => { if (d || timer) ev.preventDefault(); };
+      let timer = setTimeout(() => {
+        timer = 0;
+        if (dragLock) { cleanup(); return; }
+        d = start(x, y); if (!d) { cleanup(); return; }
+        dragLock = true; closeSwipe(); area.classList.add("lp-held");
+        try { navigator.vibrate && navigator.vibrate(12); } catch {}
+      }, 380);
+      function cleanup() {
+        if (timer) { clearTimeout(timer); timer = 0; }
+        area.removeEventListener("touchmove", tm); area.removeEventListener("touchend", te);
+        area.removeEventListener("touchcancel", te); area.removeEventListener("contextmenu", cm);
+      }
+      area.addEventListener("touchmove", tm, { passive: false });
+      area.addEventListener("touchend", te); area.addEventListener("touchcancel", te);
+      area.addEventListener("contextmenu", cm);
+    }, { passive: true });
+  }
+
+  // One list, vertically: the row follows the finger and the others make room.
+  // Sections (in the app) fold to their header while one is dragged, so a short drag covers the whole list.
+  function listDrag(container, row, rowsFn, onMove, x0, y0) {
+    const list = rowsFn(), from = list.indexOf(row); if (from < 0) return null;
+    if (row.classList.contains("secblock")) {
+      const before = row.getBoundingClientRect().top;
+      container.classList.add("folding");
+      window.scrollBy(0, row.getBoundingClientRect().top - before);   // keep the grabbed header under the finger
+    }
+    const sy0 = window.scrollY;
+    const tops = list.map(r => { const b = r.getBoundingClientRect(); return { top: b.top + sy0, h: b.height }; });
+    const startY = y0 + sy0;
+    let lastY = y0, to = from, dragging = true, raf = 0;
+    container.classList.add("sorting");
+    row.classList.add("dragging");
+    const update = () => {
+      const dy = lastY + window.scrollY - startY;
+      row.style.transform = `translateY(${dy}px)`;
+      const mid = tops[from].top + tops[from].h / 2 + dy;
+      to = from;
+      for (let i = 0; i < list.length; i++) {
+        if (i === from) continue;
+        const c = tops[i].top + tops[i].h / 2;
+        if (i > from && mid > c) to = i;
+        if (i < from && mid < c && to === from) to = i;
+      }
+      const h = tops[from].h + 8;
+      list.forEach((r, i) => {
+        if (i === from) return;
+        r.style.transform = (from < to && i > from && i <= to) ? `translateY(${-h}px)`
+          : (from > to && i >= to && i < from) ? `translateY(${h}px)` : "";
+      });
+    };
+    const tick = () => {
+      if (!dragging) return;
+      const edge = 80, vh = window.innerHeight;
+      let v = 0;
+      if (lastY < edge) v = -Math.ceil((edge - lastY) / 4);
+      else if (lastY > vh - edge) v = Math.ceil((lastY - (vh - edge)) / 4);
+      if (v) { window.scrollBy(0, v); update(); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    update();
+    return {
+      move(x, y) { lastY = y; update(); },
+      end(cancelled) {
+        dragging = false; cancelAnimationFrame(raf);
+        list.forEach(r => r.style.transform = "");
+        container.classList.remove("sorting", "folding");
+        row.classList.remove("dragging");
+        if (!cancelled && to !== from) { onMove(from, to); save(); }
+        render();
+      },
+    };
+  }
+
   function dragHandle(label) {
     const h = el("span", "drag");
     h.setAttribute("aria-label", "Drag to reorder " + label);
@@ -5068,31 +5138,23 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
 
   // Web view: drag a section anywhere — across columns, up, down, or into the other Poy group.
   // Sections fold to their headers while dragging; a line shows where it will land.
-  function dragSection2D(e, row, handle) {
-    // Web view: drag a section anywhere. Nothing folds or jumps: the section lifts once the finger
-    // (or mouse) has moved a few pixels, a copy of its header follows the finger, the original stays
-    // faded in place, and a line shows where it will land. Tracked on the window so no browser loses it.
-    const pg = row.closest(".page"), pid = e.pointerId;
+  // Web view: a section moves anywhere. Nothing folds or jumps: a copy of its header follows the
+  // finger, the original stays faded in place, and a line shows where it will land.
+  function sectionDrag(row, x0, y0) {
+    const pg = row.closest(".page");
     const hdr = row.querySelector(":scope > .sec") || row;
-    const x0 = e.clientX, y0 = e.clientY;
-    let lastX = x0, lastY = y0, target = null, after = false, raf = 0, lifted = false, ghost = null, ox = 0, oy = 0;
-    try { handle.setPointerCapture(pid); } catch {}
+    const hr = hdr.getBoundingClientRect();
+    const ox = Math.max(8, Math.min(x0 - hr.left, hr.width - 8)), oy = Math.max(8, Math.min(y0 - hr.top, hr.height - 8));
+    const ghost = hdr.cloneNode(true);
+    ghost.classList.add("drag-float", "sec-float"); ghost.classList.remove("swiped", "swipe-row");
+    ghost.style.removeProperty("--sx");
+    ghost.querySelector(".swipe-del")?.remove();
+    Object.assign(ghost.style, { width: hr.width + "px", left: (x0 - ox) + "px", top: (y0 - oy) + "px" });
+    document.body.append(ghost);
+    row.classList.add("drag-src2d"); document.body.classList.add("dragging-sec");
+    let lastX = x0, lastY = y0, target = null, after = false, raf = 0, dragging = true;
     const clearMarks = () => pg.querySelectorAll(".drop-before, .drop-after, .drop-into").forEach(x => x.classList.remove("drop-before", "drop-after", "drop-into"));
-    const lift = () => {
-      lifted = true;
-      const hr = hdr.getBoundingClientRect();
-      ox = x0 - hr.left; oy = y0 - hr.top;
-      ghost = hdr.cloneNode(true);
-      ghost.classList.add("drag-float", "sec-float"); ghost.classList.remove("swiped", "swipe-row");
-      ghost.style.removeProperty("--sx");
-      ghost.querySelector(".swipe-del")?.remove();
-      Object.assign(ghost.style, { width: hr.width + "px", left: hr.left + "px", top: hr.top + "px" });
-      document.body.append(ghost);
-      row.classList.add("drag-src2d"); document.body.classList.add("dragging-sec");
-      raf = requestAnimationFrame(tick);
-    };
     const update = () => {
-      if (!lifted) return;
       ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
       let best = null, bd = Infinity;
       for (const c of pg.querySelectorAll(".secs > .secblock, .group > .secblock")) {
@@ -5111,7 +5173,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       target.classList.add(after ? "drop-after" : "drop-before");
     };
     const tick = () => {
-      if (!lifted) return;
+      if (!dragging) return;
       const edge = 72, vh = window.innerHeight;
       let v = 0;
       if (lastY < edge) v = -Math.ceil((edge - lastY) / 5);
@@ -5119,48 +5181,38 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       if (v) { window.scrollBy(0, v); update(); }
       raf = requestAnimationFrame(tick);
     };
-    const move = ev => {
-      if (ev.pointerId !== pid) return;
-      lastX = ev.clientX; lastY = ev.clientY;
-      if (!lifted && Math.hypot(lastX - x0, lastY - y0) < 6) return;
-      if (!lifted) lift();
-      ev.preventDefault();
-      update();
-    };
-    const stop = ev => {
-      if (ev.pointerId !== pid) return;
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", stop);
-      window.removeEventListener("pointercancel", stop);
-      if (!lifted) return;                       // a tap on the handle: nothing to do
-      lifted = false; cancelAnimationFrame(raf);
-      ghost.remove(); row.classList.remove("drag-src2d"); document.body.classList.remove("dragging-sec");
-      const t = ev.type === "pointercancel" ? null : target; clearMarks();
-      if (t) {
-        const idOf = x => x.dataset.key.split(":")[1];
-        const src = row.parentElement._arr, id = idOf(row);
-        const si = src ? src.findIndex(x => String(x.id) === id) : -1;
-        if (si >= 0) {
-          const before = snapshot();
-          const [item] = src.splice(si, 1);
-          if (t._into) t._into.push(item);
-          else {
-            const dst = t.parentElement._arr;
-            const ti = dst.findIndex(x => String(x.id) === idOf(t));
-            if (ti < 0) { src.splice(si, 0, item); render(); return; }
-            dst.splice(after ? ti + 1 : ti, 0, item);
+    raf = requestAnimationFrame(tick);
+    update();
+    return {
+      move(x, y) { lastX = x; lastY = y; update(); },
+      end(cancelled) {
+        dragging = false; cancelAnimationFrame(raf);
+        ghost.remove(); row.classList.remove("drag-src2d"); document.body.classList.remove("dragging-sec");
+        const t = cancelled ? null : target; clearMarks();
+        if (t) {
+          const idOf = x => x.dataset.key.split(":")[1];
+          const src = row.parentElement._arr, id = idOf(row);
+          const si = src ? src.findIndex(x => String(x.id) === id) : -1;
+          if (si >= 0) {
+            const before = snapshot();
+            const [item] = src.splice(si, 1);
+            if (t._into) t._into.push(item);
+            else {
+              const dst = t.parentElement._arr;
+              const ti = dst.findIndex(x => String(x.id) === idOf(t));
+              if (ti < 0) { src.splice(si, 0, item); render(); return; }
+              dst.splice(after ? ti + 1 : ti, 0, item);
+            }
+            save(); render();
+            if (t._into || t.parentElement._arr !== src) snackbar(`Moved “${item.name}”`, before);
+            return;
           }
-          save(); render();
-          if (t._into || t.parentElement._arr !== src) snackbar(`Moved “${item.name}”`, before);
-          return;
         }
-      }
-      render();
+        render();
+      },
     };
-    window.addEventListener("pointermove", move, { passive: false });
-    window.addEventListener("pointerup", stop);
-    window.addEventListener("pointercancel", stop);
   }
+
 
 
   // ------------------------------------------------------------------ sync button (Home, every view)
@@ -5194,73 +5246,69 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // slides up at the bottom. Drop it on a day in the dock, or on any day's list (where a line
   // shows the exact spot). Dropping inside the same day just reorders.
   function taskDragHandle(row, task) {
-    const handle = row.querySelector(".drag"); if (!handle) return;
-    handle.addEventListener("pointerdown", e => {
-      e.preventDefault(); e.stopPropagation();
-      const body = $("todo-body");
-      const rr = row.getBoundingClientRect();
-      const ox = e.clientX - rr.left, oy = e.clientY - rr.top;
-      // the floating copy
-      const ghost = row.cloneNode(true);
-      ghost.classList.add("drag-float"); ghost.classList.remove("swipe-row", "swiped", "drag-src");
-      ghost.querySelector(".swipe-del")?.remove();
-      Object.assign(ghost.style, { width: rr.width + "px", left: rr.left + "px", top: rr.top + "px" });
-      document.body.append(ghost);
-      row.classList.add("drag-src");
-      // the dock: Today, Tomorrow, then five more days
-      const t0 = today(), [y, m, d] = t0.split("-").map(Number);
-      const dock = el("div", "day-dock"); dock.setAttribute("aria-hidden", "true");
-      for (let i = 0; i < 7; i++) {
-        const dt = new Date(y, m - 1, d + i), key = iso(dt);
-        const c = el("div", "dock-day" + (key === task.due ? " cur" : "")); c.dataset.day = key;
-        c.append(el("span", "dd-a", i === 0 ? "Today" : i === 1 ? "Tmrw" : dt.toLocaleDateString(undefined, { weekday: "short" })),
-                 el("span", "dd-b", String(dt.getDate())));
-        dock.append(c);
+    bindDrag(row.querySelector(".drag"), row, (x, y) => taskDrag(row, task, x, y));
+  }
+  function taskDrag(row, task, x0, y0) {
+    const body = $("todo-body");
+    const rr = row.getBoundingClientRect();
+    const ox = Math.max(8, Math.min(x0 - rr.left, rr.width - 8)), oy = Math.max(8, Math.min(y0 - rr.top, rr.height - 8));
+    // the floating copy
+    const ghost = row.cloneNode(true);
+    ghost.classList.add("drag-float"); ghost.classList.remove("swipe-row", "swiped", "drag-src");
+    ghost.querySelector(".swipe-del")?.remove();
+    Object.assign(ghost.style, { width: rr.width + "px", left: (x0 - ox) + "px", top: (y0 - oy) + "px" });
+    document.body.append(ghost);
+    row.classList.add("drag-src");
+    // the dock: Today, Tomorrow, then five more days
+    const t0 = today(), [y, m, d] = t0.split("-").map(Number);
+    const dock = el("div", "day-dock"); dock.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 7; i++) {
+      const dt = new Date(y, m - 1, d + i), key = iso(dt);
+      const c = el("div", "dock-day" + (key === task.due ? " cur" : "")); c.dataset.day = key;
+      c.append(el("span", "dd-a", i === 0 ? "Today" : i === 1 ? "Tmrw" : dt.toLocaleDateString(undefined, { weekday: "short" })),
+               el("span", "dd-b", String(dt.getDate())));
+      dock.append(c);
+    }
+    document.body.append(dock);
+    requestAnimationFrame(() => dock.classList.add("on"));
+    body.classList.add("dragging-task");
+    let lastX = x0, lastY = y0, target = null, index = 0, raf = 0, dragging = true;
+    const clear = () => document.querySelectorAll(".drop-on, .row.drop-before, .row.drop-after").forEach(x => x.classList.remove("drop-on", "drop-before", "drop-after"));
+    const inside = (r, pad) => lastX >= r.left - pad && lastX <= r.right + pad && lastY >= r.top - pad && lastY <= r.bottom + pad;
+    const update = () => {
+      ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
+      clear(); target = null; index = Infinity;
+      for (const c of dock.children) if (inside(c.getBoundingClientRect(), 4)) { target = c; c.classList.add("drop-on"); return; }
+      let best = null, bd = Infinity;
+      for (const b of body.querySelectorAll(".dayblock[data-day]")) {
+        const r = b.getBoundingClientRect();
+        if (inside(r, 12)) { best = b; break; }
+        const dx = Math.max(r.left - lastX, 0, lastX - r.right), dy = Math.max(r.top - lastY, 0, lastY - r.bottom);
+        const dd = Math.hypot(dx, dy); if (dd < bd && dd < 40) { bd = dd; best = b; }
       }
-      document.body.append(dock);
-      requestAnimationFrame(() => dock.classList.add("on"));
-      body.classList.add("dragging-task");
-      const pid = e.pointerId;
-      try { handle.setPointerCapture(pid); } catch {}
-      let lastX = e.clientX, lastY = e.clientY, target = null, index = 0, raf = 0, dragging = true;
-      const clear = () => document.querySelectorAll(".drop-on, .row.drop-before, .row.drop-after").forEach(x => x.classList.remove("drop-on", "drop-before", "drop-after"));
-      const inside = (r, pad) => lastX >= r.left - pad && lastX <= r.right + pad && lastY >= r.top - pad && lastY <= r.bottom + pad;
-      const update = () => {
-        ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
-        clear(); target = null; index = Infinity;
-        // 1) a day in the dock
-        for (const c of dock.children) if (inside(c.getBoundingClientRect(), 4)) { target = c; c.classList.add("drop-on"); return; }
-        // 2) a day's block on the page
-        let best = null, bd = Infinity;
-        for (const b of body.querySelectorAll(".dayblock[data-day]")) {
-          const r = b.getBoundingClientRect();
-          if (inside(r, 12)) { best = b; break; }
-          const dx = Math.max(r.left - lastX, 0, lastX - r.right), dy = Math.max(r.top - lastY, 0, lastY - r.bottom);
-          const dd = Math.hypot(dx, dy); if (dd < bd && dd < 40) { bd = dd; best = b; }
-        }
-        if (!best) return;
-        target = best; best.classList.add("drop-on");
-        const rows = [...best.querySelectorAll(".card.list > .row")].filter(r => r !== row && r._task);
-        index = rows.length;
-        for (let i = 0; i < rows.length; i++) { const r = rows[i].getBoundingClientRect(); if (lastY < r.top + r.height / 2) { index = i; break; } }
-        if (rows.length) { if (index < rows.length) rows[index].classList.add("drop-before"); else rows[rows.length - 1].classList.add("drop-after"); }
-      };
-      const tick = () => {
-        if (!dragging) return;
-        const top = 72, bottom = dock.getBoundingClientRect().top - 8;
-        let v = 0;
-        if (lastY < top) v = -Math.ceil((top - lastY) / 4);
-        else if (lastY > bottom - 64 && lastY < bottom) v = Math.ceil((lastY - (bottom - 64)) / 4);
-        if (v) { window.scrollBy(0, v); update(); }
-        raf = requestAnimationFrame(tick);
-      };
+      if (!best) return;
+      target = best; best.classList.add("drop-on");
+      const rows = [...best.querySelectorAll(".card.list > .row")].filter(r => r !== row && r._task);
+      index = rows.length;
+      for (let i = 0; i < rows.length; i++) { const r = rows[i].getBoundingClientRect(); if (lastY < r.top + r.height / 2) { index = i; break; } }
+      if (rows.length) { if (index < rows.length) rows[index].classList.add("drop-before"); else rows[rows.length - 1].classList.add("drop-after"); }
+    };
+    const tick = () => {
+      if (!dragging) return;
+      const top = 72, bottom = dock.getBoundingClientRect().top - 8;
+      let v = 0;
+      if (lastY < top) v = -Math.ceil((top - lastY) / 4);
+      else if (lastY > bottom - 64 && lastY < bottom) v = Math.ceil((lastY - (bottom - 64)) / 4);
+      if (v) { window.scrollBy(0, v); update(); }
       raf = requestAnimationFrame(tick);
-      const move = ev => { if (ev.pointerId !== pid) return; ev.preventDefault(); lastX = ev.clientX; lastY = ev.clientY; update(); };
-      const up = ev => {
-        if (ev.pointerId !== pid) return;
+    };
+    raf = requestAnimationFrame(tick);
+    update();
+    return {
+      move(x, y) { lastX = x; lastY = y; update(); },
+      end(cancelled) {
         dragging = false; cancelAnimationFrame(raf);
-        window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
-        const t = ev.type === "pointercancel" ? null : target, at = index; clear();
+        const t = cancelled ? null : target, at = index; clear();
         ghost.remove(); dock.remove(); row.classList.remove("drag-src"); body.classList.remove("dragging-task");
         if (!t) return;
         const day = t.dataset.day, before = snapshot(), moved = day !== task.due;
@@ -5271,11 +5319,10 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         others.forEach((x, i) => x.order = i);
         save(); render();
         if (moved) snackbar(`Moved to ${friendly(day)}`, before);
-      };
-      window.addEventListener("pointermove", move, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
-      update();
-    });
+      },
+    };
   }
+
 
   // ------------------------------------------------------------------ swipe to delete
   // Rows carry no delete button. Swipe a row left (finger, pen or mouse) to reveal Delete; tap it to
@@ -5301,13 +5348,14 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     });
     let sx = 0, sy = 0, dx = 0, base = 0, pid = null, active = false, decided = false, horiz = false;
     row.addEventListener("pointerdown", e => {
-      if (e.button !== 0 || e.target.closest(".drag, .swipe-del, input, select, textarea")) return;
+      if (e.button !== 0 || dragLock || e.target.closest(".drag, .swipe-del, input, select, textarea")) return;
       sx = e.clientX; sy = e.clientY; dx = 0; pid = e.pointerId;
       active = true; decided = false; horiz = false;
       base = row.classList.contains("swiped") ? -SWIPE_W : 0;
     });
     row.addEventListener("pointermove", e => {
       if (!active || e.pointerId !== pid) return;
+      if (dragLock) { active = false; row.classList.remove("swiping"); row.style.setProperty("--sx", "0px"); return; }
       const mx = e.clientX - sx, my = e.clientY - sy;
       if (!decided) {
         if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
