@@ -1523,6 +1523,10 @@
 
   /* ---------- touch: drag handles own the gesture (iPad / phones) ---------- */
   .drag, html.web .drag, html.web [role="button"].drag { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  /* ---------- section drag: floating header under the finger ---------- */
+  .sec-float { position: fixed; z-index: 60; margin: 0 !important; pointer-events: none; border-radius: 12px; cursor: grabbing;
+    background: var(--md-sys-color-surface-container-high); box-shadow: 0 12px 32px rgba(0,0,0,.3), inset 0 0 0 1px var(--hd-line-strong); transform: scale(1.02); }
+  .secblock.drag-src2d > .sec { opacity: .35; }
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -5063,16 +5067,25 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // Sections fold to their headers while dragging; a line shows where it will land.
   function dragSection2D(e, row, handle) {
     const pg = row.closest(".page");
+    // A floating copy of the header stays exactly under the finger, wherever the folded list moves.
+    const hdr = row.querySelector(":scope > .sec") || row;
+    const hr = hdr.getBoundingClientRect();
+    const ox = e.clientX - hr.left, oy = e.clientY - hr.top;
+    const ghost = hdr.cloneNode(true);
+    ghost.classList.add("drag-float", "sec-float"); ghost.classList.remove("swiped");
+    ghost.style.removeProperty("--sx");
+    Object.assign(ghost.style, { width: hr.width + "px", left: hr.left + "px", top: hr.top + "px" });
+    document.body.append(ghost);
     const top0 = row.getBoundingClientRect().top;
     pg.classList.add("folding");
     window.scrollBy(0, row.getBoundingClientRect().top - top0);
     const sx = e.clientX, sy = e.clientY + window.scrollY;
     let lastX = e.clientX, lastY = e.clientY, target = null, after = false, raf = 0, dragging = true;
     handle.setPointerCapture(e.pointerId);
-    row.classList.add("dragging2d");
+    row.classList.add("drag-src2d");
     const clearMarks = () => pg.querySelectorAll(".drop-before, .drop-after, .drop-into").forEach(x => x.classList.remove("drop-before", "drop-after", "drop-into"));
     const update = () => {
-      row.style.transform = `translate(${lastX - sx}px, ${lastY + window.scrollY - sy}px)`;
+      ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
       let best = null, bd = Infinity;
       for (const c of pg.querySelectorAll(".secs > .secblock, .group > .secblock")) {
         if (c === row) continue;
@@ -5105,7 +5118,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", up);
       handle.removeEventListener("pointercancel", up);
-      row.style.transform = ""; row.classList.remove("dragging2d"); pg.classList.remove("folding");
+      ghost.remove(); row.classList.remove("drag-src2d"); pg.classList.remove("folding");
       const t = target; clearMarks();
       if (t) {
         const idOf = x => x.dataset.key.split(":")[1];
