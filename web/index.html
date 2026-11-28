@@ -603,6 +603,46 @@
   .meal-card .mrow { font: var(--md-sys-typescale-body-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meal-card .mrow b { display: inline-block; width: 52px; font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-primary); }
 
+  /* ---------- compact headers & icons ---------- */
+  /* Top bar */
+  .bar { min-height: 52px; gap: 2px; }
+  .bar h1 { font: 600 18px/24px var(--md-ref-typeface); letter-spacing: 0; }
+  .bar .icon-btn { width: 40px; height: 40px; }
+  .bar .icon-btn::after { inset: 4px; }
+  .bar .icon-btn svg.i { width: 22px; height: 22px; }
+  .hero .date { font-size: 28px; line-height: 34px; }
+  .hero .icon-btn, .hero .toggle-btn { width: 40px; height: 40px; }
+  .hero .icon-btn svg.i, .hero .toggle-btn svg.i { width: 22px; height: 22px; }
+  /* Section header: name, count and the tools on one row */
+  .sec { flex-wrap: nowrap; align-items: center; gap: 4px; margin: 16px 0 4px; min-height: 36px; }
+  .sec .sec-name { flex: 1 1 auto; min-width: 0; align-items: baseline; gap: 6px; }
+  .sec h3, .sec-title { font: 600 15px/20px var(--md-ref-typeface); }
+  .sec .sec-title { padding: 6px 0; }
+  .sec .count { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
+  .sec .tools, .card-head .tools { flex: none; gap: 0; }
+  .sec .tools .icon-btn, .card-head .tools .icon-btn { width: 34px; height: 34px; }
+  .sec .tools .icon-btn::after, .card-head .tools .icon-btn::after { inset: 3px; }
+  .sec .tools .icon-btn svg.i, .card-head .tools .icon-btn svg.i { width: 19px; height: 19px; }
+  .sec .drag { margin: 0 -2px 0 -10px; }
+  .sec .sec-input { height: 36px; font: 600 15px/20px var(--md-ref-typeface); }
+  .card-head h2 { font: 600 17px/22px var(--md-ref-typeface); }
+  .card-head { padding: 6px 6px 2px 14px; min-height: 44px; }
+  .panel h3, .sec h3.plain { font-size: 15px; }
+  /* Section folding while one is dragged */
+  .secs.folding > .secblock > .card, .secs.folding > .secblock > .subs { display: none; }
+  .secs.folding > .secblock { margin-bottom: 2px; }
+  .secs.folding > .secblock > .sec { background: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-corner-medium); padding-right: 6px; margin: 4px 0; }
+  .secs.sorting .secblock { transition: transform .12s ease; }
+  .secs.sorting .secblock.dragging { transition: none; position: relative; z-index: 3; }
+  /* FABs */
+  .fab { height: 44px; }
+  .fab svg.i { width: 20px; height: 20px; }
+  /* Trip dates form */
+  .trip-date-form { margin: 0 0 8px; }
+  .trip-dates .chip svg.i { width: 18px; height: 18px; }
+  .copy-out { margin-top: 12px; }
+  .group .sec:first-child h3 { font: 600 17px/22px var(--md-ref-typeface); }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -637,6 +677,7 @@
   <div id="next-trip" data-home="trip"></div>
   <div id="veh-alerts" data-home="vehicles"></div>
   <div id="meal-today" data-home="meals"></div>
+  <div id="mustdo-home" data-home="mustdo"></div>
   <div data-home="lists">
   <h2 class="label">Lists</h2>
   <nav class="tiles" aria-label="Lists">
@@ -646,6 +687,7 @@
     <button class="tile sl" data-go="trips"><span class="tile-ic" data-icon="map"></span><span class="tile-l">Trips</span><span class="badge" id="nav-trips"></span></button>
     <button class="tile sl" data-go="vehicles"><span class="tile-ic" data-icon="car"></span><span class="tile-l">Vehicles</span><span class="badge" id="nav-vehicles"></span></button>
     <button class="tile sl" data-go="meals"><span class="tile-ic" data-icon="meal"></span><span class="tile-l">Meals</span><span class="badge" id="nav-meals"></span></button>
+    <button class="tile sl" data-go="mustdo"><span class="tile-ic" data-icon="star"></span><span class="tile-l">Must-Do</span><span class="badge" id="nav-mustdo"></span></button>
     <button class="tile sl" data-go="workouts"><span class="tile-ic" data-icon="dumbbell"></span><span class="tile-l">Workouts</span><span class="badge" id="nav-workouts"></span></button>
   </nav>
   </div>
@@ -714,6 +756,13 @@
   <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Meals</h1>
     <div class="tools"><button class="icon-btn sl" id="meal-share" type="button" aria-label="Share the week plan" title="Share"><span data-icon="share"></span></button></div></header>
   <div id="meal-body"></div>
+</section>
+
+<!-- Must-Do -->
+<section class="page" id="p-mustdo" aria-label="Must-Do">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Must-Do</h1></header>
+  <div id="mustdo-body"></div>
+  <button class="fab extended sl" id="mustdo-add-section" aria-label="Add a section"><span data-icon="folder"></span>Section</button>
 </section>
 
 <!-- Settings -->
@@ -840,6 +889,8 @@
     badge: "M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM9 12c.83 0 1.5.67 1.5 1.5S9.83 15 9 15s-1.5-.67-1.5-1.5S8.17 12 9 12zm3 6H6v-.75c0-1 2-1.5 3-1.5s3 .5 3 1.5V18zm1-9h-2V4h2v5zm5 7.5h-4V15h4v1.5zm0-3h-4V12h4v1.5z",
     warning: "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
     meal: "M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z",
+    star: "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
+    folderAdd: "M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z",
     walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
     dumbbell: "M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z",
     personAdd: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
@@ -1059,7 +1110,7 @@
   function go(p) {
     page = p;
     addingTo = editing = taskEdit = taskAdd = sectionEdit = armedSection = addingSection = null;
-    tripEdit = null; tripAdd = false; restoreList = null; restoreArmed = null; copyOpen = false;
+    tripEdit = null; tripAdd = false; restoreList = null; restoreArmed = null; copyOpen = false; tripDatesOpen = false;
     wForm = null; wPersonEdit = false; wAddPerson = false; wRemoveArmed = false; resetVehicleForms();
     packOpen = false; packMsg = ""; qaMsg = ""; aiStatus = ""; aiShowKey = false;
     syncJoin = false; syncMsg = ""; syncShowCode = false; syncArmed = null;
@@ -1099,6 +1150,7 @@
     if (page === "workouts") renderWorkouts();
     if (page === "vehicles") renderVehicles();
     if (page === "meals") renderMeals();
+    if (page === "mustdo") renderMustdo();
     if (page === "apps") renderApps();
   }
 
@@ -1122,9 +1174,10 @@
     const wkStart = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); })();
     badge("nav-workouts", (db.workouts || []).filter(w => w.date >= wkStart).length);
     badge("nav-vehicles", vehicleAlerts().length);
-    badge("nav-meals", 0);   // no count for meals; keeps the badge hidden
+    badge("nav-meals", 0); badge("nav-mustdo", 0);   // no count for meals; keeps the badge hidden
     renderVehicleAlerts();
     renderMealToday();
+    renderMustdoHome();
     if (!tasks.length && taskAdd !== "home") list.append(el("div", "empty", "Nothing planned for today. Tap + to add a task."));
     tasks.forEach(t => list.append(taskEdit === t.id ? taskInputRow(t, "home") : taskRow(t, false)));
     if (taskAdd === "home") list.append(taskInputRow(null, "home"));
@@ -1209,6 +1262,8 @@
     if (kind === "pg") return db.poyGroups.find(g => g.key === id);
     if (kind === "ps") { for (const g of db.poyGroups) { const s = g.sections.find(x => String(x.id) === id); if (s) return s; } return null; }
     if (kind === "travel") return (db.travel || []).find(s => String(s.id) === id);
+    if (kind === "mustdo") return mustdo();
+    if (kind === "mustsec") return (mustdo().sections || []).find(s => String(s.id) === id);
     if (kind === "tripsec") { for (const t of db.trips || []) { const s = t.sections.find(x => String(x.id) === id); if (s) return s; } return null; }
     return null;
   }
@@ -1306,15 +1361,12 @@
     const body = $("poy-body"); body.innerHTML = "";
     for (const g of db.poyGroups) {
       const container = "pg:" + g.key;
-      const addSec = el("button", "icon-btn wide sl");
-      addSec.append(svg("folder"), document.createTextNode("Section"));
-      addSec.type = "button";
-      addSec.setAttribute("aria-label", "Add a section inside " + g.name);
+      const addSec = iconBtn("folderAdd", "Add a section inside " + g.name, "");
       addSec.addEventListener("click", () => { addingSection = container; addingTo = editing = sectionEdit = null; render(); });
       const group = el("div", "group");
       checklistSection(group, container, g.name, {
         extraTools: [addSec],
-        emptyText: g.sections.length ? "No loose items. Tap + to add one." : "No items yet. Tap + to add one, or Section to group them.",
+        emptyText: g.sections.length ? "No loose items. Tap + to add one." : "No items yet. Tap + to add one, or the folder button to group them into sections.",
       });
       const subs = el("div", "subs");
       renderSectionList(subs, container, g.sections, "ps", true);
@@ -1413,7 +1465,7 @@
       if (text) {
         const t = { id: newId(), name: text, done: false, created: Date.now(), sections: [] };
         db.trips.push(t); save();
-        if (openIt) { currentTrip = t.id; go("trip"); return; }
+        if (openIt) { currentTrip = t.id; go("trip"); tripDatesOpen = true; render(); return; }
       }
       render();
     };
@@ -1443,25 +1495,45 @@
   }
 
   // Start / end date chips with a countdown.
+  let tripDatesOpen = false;
   function renderTripDates(trip) {
     const box = $("trip-dates"); box.innerHTML = "";
-    const chip = (label, key) => {
-      const c = el("label", "chip" + (trip[key] ? " on" : ""));
-      const txt = el("span", null, trip[key] ? label + " " + fmtDay(trip[key]) : label);
-      const inp = el("input"); inp.type = "date"; inp.value = trip[key] || "";
-      inp.setAttribute("aria-label", label + " date");
-      inp.addEventListener("change", () => {
-        trip[key] = inp.value || "";
-        if (trip.start && trip.end && trip.end < trip.start) trip.end = trip.start;
-        if (key === "start" && trip.start && !trip.end) trip.end = trip.start;
-        save(); render();
-      });
-      c.addEventListener("click", () => { try { inp.showPicker(); } catch {} });
-      c.append(svg("event"), txt, inp);
-      return c;
-    };
-    box.append(chip("From", "start"), chip("To", "end"));
-    if (trip.start) box.append(el("span", "countdown", tripWhen(trip).split(" · ").pop()));
+    if (!tripDatesOpen) {
+      const c = el("button", "chip sl" + (trip.start ? " on" : "")); c.type = "button";
+      c.append(svg("event"), el("span", null, trip.start ? tripWhen(trip).split(" · ")[0] : "Set trip dates"));
+      c.setAttribute("aria-label", trip.start ? "Change trip dates" : "Set trip dates");
+      c.addEventListener("click", () => { tripDatesOpen = true; copyOpen = false; render(); });
+      box.append(c);
+      if (trip.start) box.append(el("span", "countdown", tripWhen(trip).split(" · ").pop()));
+      return;
+    }
+    const f = el("form", "panel trip-date-form"); f.setAttribute("autocomplete", "off");
+    f.append(el("h3", null, "Trip dates"));
+    const grid = el("div", "fields");
+    const mk = (label, val) => { const l = el("label", "field"); const i = el("input", "inline-input"); i.type = "date"; i.value = val || ""; l.append(el("span", null, label), i); grid.append(l); return i; };
+    const from = mk("From", trip.start), to = mk("To", trip.end);
+    from.addEventListener("change", () => { if (from.value && (!to.value || to.value < from.value)) to.value = from.value; to.min = from.value; });
+    if (from.value) to.min = from.value;
+    f.append(grid);
+    const err = el("p", "form-err"); f.append(err);
+    const acts = el("div", "actions");
+    if (trip.start) {
+      const clr = el("button", "btn text sl", "Clear"); clr.type = "button";
+      clr.addEventListener("click", () => { trip.start = trip.end = ""; tripDatesOpen = false; save(); render(); });
+      acts.append(clr);
+    }
+    const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button";
+    cancel.addEventListener("click", () => { tripDatesOpen = false; render(); });
+    const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
+    acts.append(cancel, ok); f.append(acts);
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!from.value) { err.textContent = "Pick the start date."; return; }
+      if (!to.value) { err.textContent = "Pick the end date."; return; }
+      if (to.value < from.value) { err.textContent = "The end date is before the start date."; return; }
+      trip.start = from.value; trip.end = to.value; tripDatesOpen = false; save(); render();
+    });
+    box.append(f);
   }
 
   let copyOpen = false;
@@ -1490,6 +1562,21 @@
         const added = copySectionsInto(trip, src.sections);
         copyOpen = false; save(); render();
         snackbar(`Copied ${added} item${added === 1 ? "" : "s"} from ${src.name}`, before);
+      });
+      p.append(o);
+    }
+    if (trip.sections.length) {
+      p.append(el("h3", "copy-out", "Copy this trip into Travel essentials"));
+      const n = trip.sections.reduce((k, x) => k + x.items.length, 0);
+      const o = el("button", "opt sl"); o.type = "button";
+      const txt = el("span", "txt"); txt.append(el("span", "h", "Save to Travel essentials"), el("span", "s", `${trip.sections.length} section${trip.sections.length > 1 ? "s" : ""} · ${n} item${n === 1 ? "" : "s"} · reuse them on every trip`));
+      o.append(svg("flight"), txt);
+      o.addEventListener("click", () => {
+        const before = snapshot();
+        db.travel ||= [];
+        const added = copySectionsInto({ sections: db.travel }, trip.sections);
+        copyOpen = false; save(); render();
+        snackbar(added ? `Copied ${added} item${added === 1 ? "" : "s"} to Travel essentials` : "Travel essentials already has all of these", before);
       });
       p.append(o);
     }
@@ -1556,6 +1643,37 @@
     return input;
   }
   $("todo-fab").addEventListener("click", () => { taskAdd = "todo"; taskEdit = null; render(); });
+  // ------------------------------------------------------------------ Must-Do
+  // db.mustdo = {items: [...], sections: [{id, name, items}]}: a main list plus optional sections.
+  function mustdo() { const m = db.mustdo ||= {}; m.items ||= []; m.sections ||= []; return m; }
+  function renderMustdo() {
+    const body = $("mustdo-body"); body.innerHTML = "";
+    const m = mustdo();
+    checklistSection(body, "mustdo:main", "Must-Do", {
+      emptyText: m.sections.length ? "Nothing loose here. Tap + to add one." : "Nothing yet. Tap + to add something you must do, or Section (below) to group them.",
+    });
+    renderSectionList(body, "mustdo", m.sections, "mustsec", false);
+    focusInline();
+  }
+  // Home card: the first few open Must-Do items.
+  function renderMustdoHome() {
+    const box = $("mustdo-home"); box.innerHTML = "";
+    const m = mustdo();
+    const open = [...m.items, ...m.sections.flatMap(x => x.items)].filter(i => !i.checked);
+    if (!open.length) return;
+    const b = el("button", "meal-card sl"); b.type = "button";
+    const t = el("span", "txt");
+    t.append(el("span", "small", "Must-Do"));
+    for (const it of open.slice(0, 3)) t.append(el("span", "mrow", "• " + it.title));
+    if (open.length > 3) t.append(el("span", "small", `+${open.length - 3} more`));
+    b.append(svg("star"), t, svg("chevron"));
+    b.addEventListener("click", () => go("mustdo"));
+    box.append(b);
+  }
+  $("mustdo-add-section").addEventListener("click", () => {
+    addingSection = "mustdo"; addingTo = editing = sectionEdit = null; render();
+  });
+
   $("travel-add-section").addEventListener("click", () => {
     addingSection = "travel"; addingTo = editing = sectionEdit = null; render();
   });
@@ -1835,37 +1953,58 @@
       if (!handle) return;
       handle.addEventListener("pointerdown", e => {
         e.preventDefault();
+        // Sections fold to their header while one is dragged, so a short drag covers the whole list.
+        const folding = row.classList.contains("secblock");
+        if (folding) {
+          const before = row.getBoundingClientRect().top;
+          container.classList.add("folding");
+          window.scrollBy(0, row.getBoundingClientRect().top - before);   // keep the grabbed header under the finger
+        }
         const list = rows(), from = list.indexOf(row);
-        const rects = list.map(r => r.getBoundingClientRect());
-        const startY = e.clientY;
-        let to = from;
+        const sy0 = window.scrollY;
+        const tops = list.map(r => { const b = r.getBoundingClientRect(); return { top: b.top + sy0, h: b.height }; });
+        const startY = e.clientY + sy0;
+        let lastY = e.clientY, to = from, dragging = true, raf = 0;
         handle.setPointerCapture(e.pointerId);
         container.classList.add("sorting");
         row.classList.add("dragging");
-        const move = ev => {
-          const dy = ev.clientY - startY;
+        const update = () => {
+          const dy = lastY + window.scrollY - startY;
           row.style.transform = `translateY(${dy}px)`;
-          const mid = rects[from].top + rects[from].height / 2 + dy;
+          const mid = tops[from].top + tops[from].h / 2 + dy;
           to = from;
           for (let i = 0; i < list.length; i++) {
             if (i === from) continue;
-            const c = rects[i].top + rects[i].height / 2;
+            const c = tops[i].top + tops[i].h / 2;
             if (i > from && mid > c) to = i;
             if (i < from && mid < c && to === from) to = i;
           }
-          const h = rects[from].height;
+          const h = tops[from].h + 8;
           list.forEach((r, i) => {
             if (i === from) return;
             r.style.transform = (from < to && i > from && i <= to) ? `translateY(${-h}px)`
               : (from > to && i >= to && i < from) ? `translateY(${h}px)` : "";
           });
         };
+        // Near the top or bottom edge the page scrolls by itself, faster the closer the finger is.
+        const tick = () => {
+          if (!dragging) return;
+          const edge = 80, vh = window.innerHeight;
+          let v = 0;
+          if (lastY < edge) v = -Math.ceil((edge - lastY) / 4);
+          else if (lastY > vh - edge) v = Math.ceil((lastY - (vh - edge)) / 4);
+          if (v) { window.scrollBy(0, v); update(); }
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        const move = ev => { lastY = ev.clientY; update(); };
         const up = () => {
+          dragging = false; cancelAnimationFrame(raf);
           handle.removeEventListener("pointermove", move);
           handle.removeEventListener("pointerup", up);
           handle.removeEventListener("pointercancel", up);
           list.forEach(r => r.style.transform = "");
-          container.classList.remove("sorting");
+          container.classList.remove("sorting", "folding");
           row.classList.remove("dragging");
           if (to !== from) { onMove(from, to); save(); }
           render();
@@ -1911,6 +2050,7 @@
 
   // Copy sections + items from Travel essentials or another trip into this one.
   // Same-named sections are merged; items already present are skipped. Ticks are cleared.
+  // `trip` is anything with a .sections array (a trip, or {sections: db.travel}).
   function copySectionsInto(trip, sections) {
     let added = 0;
     for (const src of sections) {
@@ -1970,6 +2110,8 @@
     for (const [slot, label] of [["lunch", "Lunch"], ["dinner", "Dinner"]])
       for (const [g, gl] of [["protein", "protein"], ["fiber", "fiber"], ["carbs", "carbs"]])
         for (const d of (((db.meals || {})[slot] || {})[g] || [])) if (has(d.name)) hits.push({ icon: "meal", h: d.name, s: label + " · " + gl, go: () => { mealTab = "menu"; go("meals"); } });
+    if (db.mustdo) for (const [items, where] of [[db.mustdo.items || [], "Must-Do"], ...(db.mustdo.sections || []).map(x => [x.items, "Must-Do · " + x.name])])
+      for (const it of items) if (has(it.title)) hits.push({ icon: "star", h: it.title, s: where, go: () => go("mustdo") });
     for (const v of db.vehicles || []) {
       const open = () => { db.currentVehicle = v.id; go("vehicles"); };
       if (has(v.name)) hits.push({ icon: v.type === "bike" ? "bike" : "car", h: v.name, s: (v.type === "bike" ? "Bike" : "Car") + " · " + serviceInfo(v).text, go: open });
@@ -2248,7 +2390,7 @@
     const a = document.activeElement;
     const editingNow = (a && (a.classList.contains("inline-input") || a.closest && a.closest(".wform")))
       || taskAdd || taskEdit || addingTo || editing || sectionEdit || addingSection || tripEdit || tripAdd
-      || wForm || wPersonEdit || wAddPerson || copyOpen || (packOpen && !packBusy) || vehicleEditing() || mealEdit != null || mealAdd != null;
+      || wForm || wPersonEdit || wAddPerson || copyOpen || (packOpen && !packBusy) || vehicleEditing() || mealEdit != null || mealAdd != null || tripDatesOpen;
     if (!editingNow) return false;
     if (a && a.blur) a.blur();
     // Close anything still open (empty new rows, forms, panels) without saving.
@@ -2256,7 +2398,7 @@
       taskAdd = taskEdit = addingTo = editing = sectionEdit = addingSection = tripEdit = null;
       tripAdd = false; wForm = null; wPersonEdit = false; wAddPerson = false; copyOpen = false;
       if (!packBusy) packOpen = false;
-      resetVehicleForms(); mealEdit = null; mealAdd = null;
+      resetVehicleForms(); mealEdit = null; mealAdd = null; tripDatesOpen = false;
       render();
     }, 200);
     return true;
@@ -3315,8 +3457,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   setTimeout(() => syncNow(), 800);
 
   // ------------------------------------------------------------------ home screen layout
-  const HOME_SECTIONS = [["quick", "✨ Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["meals", "Today's meals"], ["lists", "Lists"], ["apps", "Apps button"]];
-  const HOME_TILES = [["todo", "To-do"], ["poy", "Poy"], ["travel", "Travel"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["workouts", "Workouts"]];
+  const HOME_SECTIONS = [["quick", "✨ Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["meals", "Today's meals"], ["mustdo", "Must-Do"], ["lists", "Lists"], ["apps", "Apps button"]];
+  const HOME_TILES = [["todo", "To-do"], ["poy", "Poy"], ["travel", "Travel"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["workouts", "Workouts"]];
   function homeLayout() {
     const h = db.home ||= {};
     const fix = (list, defs, offByDefault) => {
