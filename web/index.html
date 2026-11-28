@@ -1169,6 +1169,26 @@
   /* the parked Undo bar is out of reach until it shows */
   html.web .snackbar:not(.on) { visibility: hidden; transition: transform .3s, visibility 0s .3s; }
 
+  /* ---------- section folding + free drag ---------- */
+  .secblock.collapsed > .card, .group.collapsed > .subs { display: none; }
+  .secblock.collapsed > .sec { opacity: .92; }
+  .sec .icon-btn.fold { width: 36px; height: 36px; margin-left: -8px; color: var(--md-sys-color-on-surface-variant); flex: none; }
+  .sec .icon-btn.fold svg.i { width: 22px; height: 22px; }
+  .fold-all { margin-left: auto; }
+  .fold-all svg.i { width: 20px; height: 20px; }
+  .bar .fold-all + .tools { margin-left: 0; }
+  .page.folding .secblock > .card { display: none; }
+  .page.folding .secblock > .sec { background: var(--md-sys-color-surface-container); border-radius: 14px; padding-right: 6px; margin: 4px 0; }
+  .secblock.dragging2d { position: relative; z-index: 30; pointer-events: none; }
+  .secblock.dragging2d > .sec { background: var(--md-sys-color-surface-container-high); box-shadow: 0 8px 24px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.14); cursor: grabbing; }
+  .secblock.drop-before, .secblock.drop-after { position: relative; }
+  .secblock.drop-before::before, .secblock.drop-after::after { content: ""; position: absolute; left: 4px; right: 4px; height: 3px; border-radius: 2px;
+    background: var(--md-sys-color-primary); }
+  .secblock.drop-before::before { top: -4px; }
+  .secblock.drop-after::after { bottom: -4px; }
+  .secblock.drop-into > .sec { outline: 2px dashed var(--md-sys-color-primary); outline-offset: 2px; border-radius: 14px; }
+  html.web .sec .drag { cursor: grab; }
+
   @media (prefers-reduced-motion: reduce) {
     .wweek.draw .wk-kolam path { animation: none; }
     .wk-dot::before { transition: none; }
@@ -1453,6 +1473,8 @@
     swap: "M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z",
     star: "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
     folderAdd: "M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z",
+    expandMore: "M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z",
+    expandLess: "M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z",
     walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
     dumbbell: "M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z",
     personAdd: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
@@ -1845,9 +1867,17 @@
     const items = listItems(key);
     const checked = items.filter(i => i.checked).length;
     const wrap = el("div", "secblock");
+    wrap.dataset.key = key;
     if (opts.dragLabel) wrap.dataset.sort = "";
     const s = el("div", "sec" + (opts.sub ? " sub" : ""));
     if (opts.dragLabel) s.append(dragHandle(opts.dragLabel));
+    // collapse / expand this section (remembered on this device)
+    const folded = isFolded(key);
+    if (folded) wrap.classList.add("collapsed");
+    const fold = iconBtn(folded ? "expandMore" : "expandLess", (folded ? "Expand " : "Collapse ") + title, "fold");
+    fold.setAttribute("aria-expanded", !folded);
+    fold.addEventListener("click", () => { setFolded([key], !isFolded(key)); render(); });
+    s.append(fold);
     const name = el("div", "sec-name");
     name.append(opts.titleNode || el("h3", "acc", title));
     name.append(el("span", "count", items.length ? `${checked} of ${items.length}` : ""));
@@ -1878,6 +1908,7 @@
     c.append(l);
     wrap.append(c);
     body.append(wrap);
+    if (folded && key.startsWith("pg:")) body.classList.add("collapsed");   // a Poy group folds with its sections
     sortable(l, (from, to) => moveIn(items, from, to));
     return wrap;
   }
@@ -1890,6 +1921,7 @@
   // "new section" box when one is being added to this container.
   function renderSectionList(outer, container, sections, prefix, sub) {
     const body = el("div", "secs");
+    body._arr = sections;
     outer.append(body);
     for (const sec of sections) {
       const key = prefix + ":" + sec.id;
@@ -1935,15 +1967,17 @@
       const addSec = iconBtn("folderAdd", "Add a section inside " + g.name, "");
       addSec.addEventListener("click", () => { addingSection = container; addingTo = editing = sectionEdit = null; render(); });
       const group = el("div", "group");
-      checklistSection(group, container, g.name, {
+      const main = checklistSection(group, container, g.name, {
         extraTools: [addSec],
         emptyText: g.sections.length ? "No loose items. Tap + to add one." : "No items yet. Tap + to add one, or the folder button to group them into sections.",
       });
+      main._into = g.sections;   // dropping a dragged section here moves it into this group
       const subs = el("div", "subs");
       renderSectionList(subs, container, g.sections, "ps", true);
       if (g.sections.length || addingSection === container) group.append(subs);
       body.append(group);
     }
+    foldAllTool("poy");
     focusInline();
   }
 
@@ -1956,6 +1990,7 @@
       body.append(el("div", "empty", "No sections yet. Tap Section to create one, for example Clothes or Documents."));
     }
     renderSectionList(body, "travel", db.travel, "travel", false);
+    foldAllTool("travel");
     focusInline();
   }
 
@@ -2064,6 +2099,7 @@
       body.append(el("div", "empty", "No sections yet. Tap Section to add one, for example Bookings, Places to visit or Packing."));
     }
     renderSectionList(body, container, trip.sections, "tripsec", false);
+    foldAllTool("trip");
     focusInline();
   }
 
@@ -2227,6 +2263,7 @@
       emptyText: m.sections.length ? "Nothing loose here. Tap + to add one." : "Nothing yet. Tap + to add something you must do, or Section (below) to group them.",
     });
     renderSectionList(body, "mustdo", m.sections, "mustsec", false);
+    foldAllTool("mustdo");
     focusInline();
   }
   // Home card: the first few open Must-Do items.
@@ -2527,6 +2564,7 @@
       if (!handle) return;
       handle.addEventListener("pointerdown", e => {
         e.preventDefault();
+        if (WEB && container.classList.contains("secs")) { dragSection2D(e, row, handle); return; }
         // Sections fold to their header while one is dragged, so a short drag covers the whole list.
         const folding = row.classList.contains("secblock");
         if (folding) {
@@ -4653,6 +4691,108 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     clearTimeout(kolamTimer);
     kolamTimer = setTimeout(() => document.querySelectorAll("#web-week .wk-items").forEach(drawKolam), 120);
   });
+
+  // ------------------------------------------------------------------ section folding + free drag
+  const FOLD_KEY = "homedash.folded";
+  const foldedSet = () => { try { return new Set(JSON.parse(localStorage.getItem(FOLD_KEY)) || []); } catch { return new Set(); } };
+  const isFolded = key => foldedSet().has(key);
+  function setFolded(keys, on) {
+    const f = foldedSet();
+    keys.forEach(k => on ? f.add(k) : f.delete(k));
+    try { localStorage.setItem(FOLD_KEY, JSON.stringify([...f])); } catch {}
+  }
+  // One button in the page header: collapse every section, or expand them all again.
+  function foldAllTool(pageId) {
+    const pg = $("p-" + pageId), bar = pg && pg.querySelector(".bar"); if (!bar) return;
+    let b = bar.querySelector(".fold-all");
+    if (!b) {
+      b = el("button", "btn text sl fold-all"); b.type = "button";
+      const tools = bar.querySelector(".tools");
+      tools ? bar.insertBefore(b, tools) : bar.append(b);
+    }
+    const keys = [...pg.querySelectorAll(".secblock[data-key]")].map(x => x.dataset.key);
+    b.hidden = keys.length < 2;
+    const all = keys.length && keys.every(isFolded);
+    b.textContent = "";
+    b.append(svg(all ? "expandMore" : "expandLess"), document.createTextNode(all ? "Expand all" : "Collapse all"));
+    b.setAttribute("aria-label", all ? "Expand all sections" : "Collapse all sections");
+    b.onclick = () => { setFolded(keys, !all); render(); };
+  }
+
+  // Web view: drag a section anywhere — across columns, up, down, or into the other Poy group.
+  // Sections fold to their headers while dragging; a line shows where it will land.
+  function dragSection2D(e, row, handle) {
+    const pg = row.closest(".page");
+    const top0 = row.getBoundingClientRect().top;
+    pg.classList.add("folding");
+    window.scrollBy(0, row.getBoundingClientRect().top - top0);
+    const sx = e.clientX, sy = e.clientY + window.scrollY;
+    let lastX = e.clientX, lastY = e.clientY, target = null, after = false, raf = 0, dragging = true;
+    handle.setPointerCapture(e.pointerId);
+    row.classList.add("dragging2d");
+    const clearMarks = () => pg.querySelectorAll(".drop-before, .drop-after, .drop-into").forEach(x => x.classList.remove("drop-before", "drop-after", "drop-into"));
+    const update = () => {
+      row.style.transform = `translate(${lastX - sx}px, ${lastY + window.scrollY - sy}px)`;
+      let best = null, bd = Infinity;
+      for (const c of pg.querySelectorAll(".secs > .secblock, .group > .secblock")) {
+        if (c === row) continue;
+        const r = c.getBoundingClientRect();
+        const cx = Math.max(r.left, Math.min(lastX, r.right)), cy = Math.max(r.top, Math.min(lastY, r.bottom));
+        const d = Math.hypot(lastX - cx, lastY - cy);
+        if (d < bd) { bd = d; best = c; }
+      }
+      clearMarks();
+      target = bd <= 140 ? best : null;
+      if (!target) return;
+      if (target._into) { target.classList.add("drop-into"); return; }
+      const r = target.getBoundingClientRect();
+      after = lastY > r.top + r.height / 2;
+      target.classList.add(after ? "drop-after" : "drop-before");
+    };
+    const tick = () => {
+      if (!dragging) return;
+      const edge = 80, vh = window.innerHeight;
+      let v = 0;
+      if (lastY < edge) v = -Math.ceil((edge - lastY) / 4);
+      else if (lastY > vh - edge) v = Math.ceil((lastY - (vh - edge)) / 4);
+      if (v) { window.scrollBy(0, v); update(); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const move = ev => { lastX = ev.clientX; lastY = ev.clientY; update(); };
+    const up = () => {
+      dragging = false; cancelAnimationFrame(raf);
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      handle.removeEventListener("pointercancel", up);
+      row.style.transform = ""; row.classList.remove("dragging2d"); pg.classList.remove("folding");
+      const t = target; clearMarks();
+      if (t) {
+        const idOf = x => x.dataset.key.split(":")[1];
+        const src = row.parentElement._arr, id = idOf(row);
+        const si = src ? src.findIndex(x => String(x.id) === id) : -1;
+        if (si >= 0) {
+          const before = snapshot();
+          const [item] = src.splice(si, 1);
+          if (t._into) t._into.push(item);
+          else {
+            const dst = t.parentElement._arr;
+            let ti = dst.findIndex(x => String(x.id) === idOf(t));
+            if (ti < 0) { src.splice(si, 0, item); render(); return; }
+            dst.splice(after ? ti + 1 : ti, 0, item);
+          }
+          save(); render();
+          if (t._into || t.parentElement._arr !== src) snackbar(`Moved “${item.name}”`, before);
+          return;
+        }
+      }
+      render();
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+    handle.addEventListener("pointercancel", up);
+    update();
+  }
 
   // ------------------------------------------------------------------ keep screen on
   // On: the screen won't time out while HomeDash is showing. Off: the phone's normal
