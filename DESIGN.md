@@ -24,6 +24,27 @@ colors:
   inverse-surface: "#353027"
   inverse-on-surface: "#f8efe3"
   inverse-primary: "#f3bf5b"
+  # Web view (browser only, html.web): Kolam world, light scheme. Dark values live in the sidecar.
+  web-surface: "#e6e6e1"
+  web-surface-container-low: "#f1f1ed"
+  web-surface-container: "#f6f6f3"
+  web-surface-container-high: "#dcdcd6"
+  web-on-surface: "#1f262c"
+  web-on-surface-variant: "#545b61"
+  web-outline: "#8b8276"
+  web-outline-variant: "#c8c9c3"
+  web-primary: "#8f6100"
+  web-on-primary: "#ffffff"
+  web-primary-container: "#f3d18a"
+  web-on-primary-container: "#2a1d00"
+  web-secondary-container: "#ded5c6"
+  web-on-secondary-container: "#2a251f"
+  web-error: "#b3261e"
+  web-error-container: "#f6d6d0"
+  web-on-error-container: "#410e0b"
+  web-kolam-line: "#a06b00"
+  web-kolam-done: "#2f6b44"
+  web-kolam-dot: "rgba(31, 38, 44, .14)"
 typography:
   headline-small:
     fontFamily: "Roboto, \"Google Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
@@ -72,12 +93,95 @@ typography:
     fontSize: "12px"
     fontWeight: 500
     lineHeight: "16px"
+  web-display:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "46px"
+    fontWeight: 300
+    lineHeight: "50px"
+    letterSpacing: "-0.025em"
+  web-page-title:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "30px"
+    fontWeight: 600
+    lineHeight: "38px"
+    letterSpacing: "-0.015em"
+  web-section-group:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "21px"
+    fontWeight: 600
+    lineHeight: "26px"
+  web-panel-title:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "20px"
+    fontWeight: 600
+    lineHeight: "26px"
+  web-brand:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "19px"
+    fontWeight: 700
+    lineHeight: "24px"
+    letterSpacing: "-0.01em"
+  web-section:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "17px"
+    fontWeight: 600
+    lineHeight: "22px"
+  web-name:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "16px"
+    fontWeight: 600
+    lineHeight: "22px"
+  web-body-large:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: "22px"
+  web-body:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: "21px"
+  web-nav:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "15px"
+    fontWeight: 500
+    lineHeight: "20px"
+  web-body-small:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: "20px"
+  web-label:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "14px"
+    fontWeight: 500
+    lineHeight: "20px"
+  web-trip-bar:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+    lineHeight: "24px"
+  web-guide:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "13px"
+    fontWeight: 500
+    lineHeight: "18px"
+    letterSpacing: "0.04em"
+  web-column-head:
+    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: "18px"
+    letterSpacing: "0.04em"
 rounded:
   extra-small: "4px"
   small: "8px"
   medium: "12px"
   large: "16px"
   full: "9999px"
+  web-panel: "18px"
+  web-nav-pill: "18px"
+  web-trip-bar: "14px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -86,6 +190,10 @@ spacing:
   section: "20px"
   target: "44px"
   row: "48px"
+  web-bar-x: "24px"
+  web-page-x: "28px"
+  web-grid-gap: "22px"
+  web-lattice: "17px"
 components:
   top-app-bar:
     backgroundColor: "{colors.surface}"
@@ -255,9 +363,93 @@ components:
     rounded: "{rounded.extra-small}"
     height: "48px"
     padding: "4px 8px 4px 16px"
+  # Web view (browser only): Kolam components
+  web-top-bar:
+    backgroundColor: "{colors.web-surface}"
+    textColor: "{colors.web-on-surface}"
+    padding: "10px 24px"
+  web-brand:
+    textColor: "{colors.web-on-surface}"
+    typography: "{typography.web-brand}"
+  web-nav-link:
+    textColor: "{colors.web-on-surface-variant}"
+    typography: "{typography.web-nav}"
+    rounded: "{rounded.web-nav-pill}"
+    padding: "7px 13px"
+  web-nav-link-active:
+    backgroundColor: "{colors.web-on-surface}"
+    textColor: "{colors.web-surface}"
+  web-hero-date:
+    textColor: "{colors.web-on-surface}"
+    typography: "{typography.web-display}"
+  web-page-title:
+    textColor: "{colors.web-on-surface}"
+    typography: "{typography.web-page-title}"
+  web-panel:
+    backgroundColor: "{colors.web-surface-container-low}"
+    rounded: "{rounded.web-panel}"
+    padding: "16px 18px 18px"
+  web-panel-title:
+    textColor: "{colors.web-on-surface}"
+    typography: "{typography.web-panel-title}"
+  web-guide:
+    textColor: "{colors.web-on-surface-variant}"
+    typography: "{typography.web-guide}"
+  web-week-day-head:
+    textColor: "{colors.web-on-surface-variant}"
+    typography: "{typography.web-column-head}"
+  web-week-day-head-today:
+    textColor: "{colors.web-primary}"
+  web-week-dot:
+    rounded: "{rounded.full}"
+    size: "12px"
+  web-week-dot-done:
+    backgroundColor: "{colors.web-kolam-done}"
+  web-week-label:
+    textColor: "{colors.web-on-surface}"
+    typography: "{typography.web-body}"
+  web-week-label-due:
+    textColor: "{colors.web-error}"
+  web-trip-bar:
+    backgroundColor: "{colors.web-surface-container-low}"
+    textColor: "{colors.web-primary}"
+    typography: "{typography.web-trip-bar}"
+    rounded: "{rounded.web-trip-bar}"
+    height: "28px"
+    padding: "0 12px"
+  web-meals-table:
+    textColor: "{colors.web-on-surface}"
+    typography: "{typography.web-body}"
+    padding: "8px 8px"
+  web-record-row:
+    textColor: "{colors.web-on-surface}"
+    padding: "8px 0"
+  web-record-icon:
+    backgroundColor: "{colors.web-secondary-container}"
+    textColor: "{colors.web-on-secondary-container}"
+    rounded: "{rounded.full}"
+    size: "34px"
+  web-record-name:
+    typography: "{typography.web-name}"
+  web-record-meta:
+    textColor: "{colors.web-on-surface-variant}"
+    typography: "{typography.web-body-small}"
+  web-record-meta-soon:
+    textColor: "{colors.web-primary}"
+  web-record-meta-bad:
+    textColor: "{colors.web-error}"
+  web-header-action:
+    backgroundColor: "{colors.web-secondary-container}"
+    textColor: "{colors.web-on-secondary-container}"
+    typography: "{typography.web-label}"
+    rounded: "{rounded.full}"
+    height: "40px"
+    padding: "0 20px"
 ---
 
 # Design System: HomeDash
+
+> **Scope.** HomeDash has two scoped worlds. Sections 1 to 8 below govern the Android app (Material 3, "The Finished Checklist"). The browser view, which switches on only when there is no Android bridge (`html.web`), has its own world in the final section, **Web view (browser): Kolam**; where the two disagree (web font, display-size date, dotted rules, all-round checkboxes), the web section wins in the browser and the app sections win in the app.
 
 ## Overview
 
@@ -451,3 +643,127 @@ Inverse-surface with inverse-on-surface body-medium, extra-small (4px) corners, 
 - **Don't** load web fonts or icon fonts; Roboto comes from the system and icons are inline Material SVG paths.
 - **Don't** colour delete red at rest; red is for armed deletes, late items and the vehicle alert.
 - **Don't** let a summary card outrank the Today card with a stronger fill; only the vehicle alert uses a container colour, because it is a warning.
+
+## Web view (browser): Kolam
+
+Applies only under `html.web` (a browser with no Android bridge: laptop, iPad and phone browsers). It re-points the same `--md-sys-color-*` roles to the Kolam palette and adds three kolam tokens (`--kolam-dot`, `--kolam-line`, `--kolam-done`), so shared app components restyle without forking. Tokens are the `web-*` keys in the frontmatter (light scheme); dark values are in the sidecar.
+
+### Overview
+
+**Creative North Star: "The Morning Kolam"**
+
+The household's week laid out like the morning kolam: a lattice of dots where every commitment is a dot, finishing it fills the dot leaf green, and a turmeric line loops through the day's finished dots. It refuses both the stretched phone column and the generic admin card grid: on a laptop the visitor sees today, the week, the meals and what is coming at once, and every module opens as a full-width page.
+
+Material is flat: lime-washed courtyard grey with slate ink by day, rice-flour white on slate by night. Panels are one tone lighter than the page and separate from each other by gap alone; inside them, dotted rules (the kolam lattice drawn as a line) divide rows, days and table lines. Colour is state: turmeric marks today and the live action, kumkum red marks what is due or late, leaf green marks done.
+
+Type is Catamaran throughout, self-hosted (latin and latin-ext variable woff2 from `web/fonts/`, `font-display: swap`), with the large date set light at 300 and everything that labels at 600.
+
+**Key Characteristics:**
+- Kolam palette on the shared Material roles; light "courtyard" and dark "slate" schemes.
+- The Week ahead as a dot grid on a 17px dot lattice; done dots threaded by a turmeric loop.
+- Round dots as the only state mark: hollow open, filled leaf-green done, red ring due, dashed turmeric trip.
+- Every panel head carries guide words naming the span in view.
+- Dotted 1px rules divide rows, days and table lines; panels themselves have no border.
+- Catamaran self-hosted; a 46px light date is the one display moment.
+- Whole-width pages; header actions replace floating buttons from 900px.
+
+### Colors
+
+Slate ink and lime-wash neutrals with three state hues: turmeric, kumkum and leaf.
+
+- **Turmeric Ink** (web-primary): turmeric as text: today's day header, trip-bar labels, today's meals-row day, "soon" meta, links like "+3 more", the outlined section `+`, hover text. Dark scheme #e9ae3b.
+- **Turmeric Stroke** (web-kolam-line): turmeric as line: the kolam loop, the today day-ring, the trip-bar outline, the dashed trip dot, and (at 16%) the today row wash in the meals table. Dark scheme equals the dark primary.
+- **Leaf Green** (web-kolam-done): the filled done dot. Also exposed as `--md-sys-color-tertiary`.
+- **Kumkum Red** (web-error): the due ring on vehicle and licence dates, due labels, overdue meta, the "Overdue" divider in Today.
+- **Lattice Dot** (web-kolam-dot): the 1.4px dot lattice behind the Week ahead (14% slate by day, 16% rice-white by night).
+- **Lime-wash Courtyard** (web-surface): page and the sticky top bar (at 92% with a 10px blur). **Rice Flour Panel** (web-surface-container-low): every Home panel and the Today card. **Slate Ink** (web-on-surface): text, the open-dot stroke, and the active nav pill fill. **Weathered Slate** (web-on-surface-variant): guide words, day and column heads, meta, nav links at rest. **Dotted Rule** (web-outline-variant): every dotted divider. **Clay Wash** (web-secondary-container): record icons and header action buttons.
+
+**The Turmeric Split Rule.** Turmeric text always uses the primary token (darker by day, for contrast); turmeric strokes use `--kolam-line`. Never set text in `--kolam-line`.
+
+**The Three Hues Rule.** Turmeric is today and the live action, kumkum is due or late, leaf is done. No other hue carries meaning, and none is used for decoration.
+
+### Typography
+
+**Display Font:** Catamaran, weight 300 (with system-ui, -apple-system, "Segoe UI", Roboto, sans-serif)
+**Body Font:** Catamaran (same stack)
+
+**Character:** One Tamil/Latin humanist sans across the whole browser view: a light, tightly tracked numeral-led date for the day, solid 600 for every title, and plain 400 for reading.
+
+- **Display** (300, 46px/50px, -0.025em; 34px/40px at 720px and below): the Home date only.
+- **Page title** (600, 30px/38px, -0.015em; 24px/30px at 720px and below): module page titles.
+- **Section group / Panel title** (600, 21px/26px and 20px/26px): a group's first section, panel titles and the Today card title.
+- **Brand** (700, 19px/24px, -0.01em): "HomeDash" in the top bar.
+- **Section** (600, 17px/22px): section headers on module pages.
+- **Name** (600, 16px/22px): vehicle, licence and trip names in record rows.
+- **Body large** (400, 16px/22px): list row titles. **Body** (400, 15px/21px; week labels at 19px line, clamped to two lines): week labels, meals table, empty states. **Body small** (400, 14px/20px): row and record meta.
+- **Nav** (500, 15px/20px): module links. **Label** (500, 14px/20px): buttons, "+N more".
+- **Guide** (500, 13px/18px, 0.04em, uppercase) and **Column head** (600, same): guide words, the Today count; day heads, meal column heads, the "Overdue" divider.
+
+**The Guide Words Rule.** Every Home panel head pairs its title (left) with guide words (right, baseline-aligned) that name the span in view: "Sat 28 Nov – Fri 4 Dec", "Mon – Sun", "2 coming up", "3 open", "all in order". Guide words state the span or state, never a slogan.
+
+### Layout
+
+Whole-width pages with a 28px side gutter (24px in the top bar), 22px gaps on the Home grid, and safe-area insets honoured.
+
+- **Home at 1200px and wider:** two tracks, a 300–360px left column (date, Today with overdue, Must-Do) and a fluid main column. In the main column, the Week ahead runs full width over a row of Meals (1.5fr) beside Trips and Vehicles (at least 280px).
+- **1199px and below:** the week becomes an agenda, one day per row (92px head column, 74px at 720px), the trip lane is hidden and trips appear as dashed-dot rows on their days.
+- **1100px and below:** Home stacks to one column; the date spans the top, Today sits beside Must-Do; module links move to their own horizontally scrolling row in the top bar.
+- **900px and wider:** module pages go multi-column (two 440px columns for To-do, Trips, Vehicles, Workouts and Settings; three 320px section columns elsewhere; Poy as a two-column grid; meal groups in three columns), and the floating add buttons become header actions.
+- **720px and below:** one column, 16px gutters, quick-add drops to its own full-width row, the back button returns.
+
+**The Whole Width Rule.** In the browser no page is a centred phone column; module pages fill the width with columns that avoid breaking a section across them.
+
+### Elevation & Depth
+
+Flat. Panels and the page differ by one tonal step; nothing on the page casts a shadow except the shared snackbar (app Level 3). The sticky top bar is the one translucent surface (surface at 92%, 10px backdrop blur, a dotted bottom rule). Today's day column is marked by a 2px inset turmeric ring, not a lift.
+
+### Shapes
+
+Panels have 18px corners; nav links are 18px pills; trip bars are 14px-radius pills with a 2px turmeric outline; the today day ring has 12px corners; record icons are 34px circles. Rows lose their corners (square, no hover fill) and divide with 1px dotted rules. Every checkbox in the browser is round.
+
+**The Dot Is The State Rule.** A 12px round dot with a 2px stroke carries every item's state: hollow slate is open, filled leaf green is done, a kumkum ring is a due date, a dashed turmeric ring is a trip day. In the browser the app's square checklist box gives way to the dot.
+
+### Components
+
+#### Top bar
+Sticky, translucent surface, dotted bottom rule: brand, the module links (an on-surface pill marks the current page, `aria-current`), the quick-add field (44px, hidden when AI is not set up), then search and settings icon buttons.
+
+#### Panels
+Rice-flour surface, 18px corners, 16px 18px 18px padding, a head of panel title plus guide words with 12px below. A title that leads to a module is a button that turns turmeric on hover. Empty states are one plain sentence that opens the module.
+
+#### Week ahead (signature)
+Seven day columns separated by dotted vertical rules over the dot lattice; today carries the inset ring and a turmeric "Today" head. Each task is a 24px-wide dot button (role checkbox) beside a two-line label; ticking fills the dot. After render, each day's finished dots are looped and threaded by a 1.6px turmeric stroke (an SVG path from the rendered row positions, redrawn on resize). On first load the thread draws in over 1.1s (`cubic-bezier(.16, 1, .3, 1)`); dots press to 80%; reduced-motion removes both.
+
+**The Week-as-Kolam Rule.** The Week ahead is a dot grid, never a calendar of cards: hollow open, filled leaf-green done, kumkum ring due, dashed turmeric trip, and a turmeric loop threading the finished dots of each day.
+
+**The Length Is Duration Rule.** A trip is one bar spanning exactly the days it covers in the trip lane above the grid; its length is its duration. Where the lane is hidden (below 1200px), the trip repeats as a dashed dot on each of its days.
+
+#### Meals table
+Fixed layout, a 52px day column, Lunch and Dinner columns, dotted row rules, uppercase column heads; today's row is washed in 16% turmeric with its day in turmeric ink. Missing meals read "—".
+
+#### Record rows (Trips, Vehicles, Must-Do)
+**The Same Furniture Rule.** Every Home panel lists records the same way: a full-width button row, 8px vertical padding, dotted rule between rows, a 34px clay-wash circle icon, a 600 name over 400 meta lines (turmeric when soon, kumkum when due or expired). Must-Do reuses the week's dot rows (38px minimum) so it ticks in place; more than six items collapse to "+N more".
+
+#### Header actions
+**The Header Actions Rule.** At 900px and wider, a page's floating add button is replaced by a tonal pill in the page bar (an 18px icon and the action's label); below 900px the FAB returns. Section `+` buttons become a 2px turmeric outline ring, and on fine pointers the other section tools stay hidden until the section is hovered or focused.
+
+#### Interaction floor
+**The Fine Pointer Rule.** Hover styles (nav pill tint, turmeric label and name hover, revealing section tools) apply only under `(hover: hover) and (pointer: fine)`. The browser also gets the mobile-native floor: no tap highlight, no text-size adjust, `touch-action: manipulation` and no text selection on buttons, 16px inputs so phones do not zoom. Pages switch instantly (no fade).
+
+### Do's and Don'ts
+
+#### Do:
+- **Do** scope every web-only rule under `html.web` and restyle through the shared `--md-sys-color-*` roles plus the three kolam tokens, so the app is untouched.
+- **Do** mark state with the dot: hollow open, leaf-green done, kumkum ring due, dashed turmeric trip.
+- **Do** give every Home panel a title and guide words naming the span or state in view.
+- **Do** set turmeric text in the primary token and turmeric strokes in `--kolam-line`.
+- **Do** draw a trip as one bar across its days, and fall back to a dashed dot per day when the lane is hidden.
+- **Do** reuse the record-row furniture (34px circle icon, 600 name, meta lines, dotted rule) for any new Home panel.
+- **Do** gate hover styles behind a fine pointer and give reduced-motion a still week.
+
+#### Don't:
+- **Don't** render the web view as a centred phone column or as a grid of generic admin cards.
+- **Don't** put borders or shadows on panels; separate them by tone and gap, and divide inside them with dotted rules.
+- **Don't** set text in `--kolam-line`; it is a stroke colour.
+- **Don't** use a colour outside turmeric, kumkum and leaf to mean state.
+- **Don't** float add buttons over a page at 900px and wider; put the action in the page bar.

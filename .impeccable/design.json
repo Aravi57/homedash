@@ -1,61 +1,615 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T21:30:00Z",
+  "generatedAt": "2026-11-28T16:20:45.825Z",
   "title": "Design System: HomeDash",
   "extensions": {
     "colorMeta": {
-      "primary": { "role": "primary", "displayName": "Harvest Amber", "canonical": "#7c5800", "dark": "#f3bf5b", "tonalRamp": ["#271900", "#422c00", "#5f4100", "#7c5800", "#9b7000", "#c08c18", "#f3bf5b", "#ffdea8"] },
-      "on-primary": { "role": "primary", "displayName": "On Harvest Amber", "canonical": "#ffffff", "dark": "#422c00" },
-      "primary-container": { "role": "primary", "displayName": "Pale Marigold", "canonical": "#ffdea8", "dark": "#5f4100", "tonalRamp": ["#271900", "#422c00", "#5f4100", "#7c5800", "#c08c18", "#f3bf5b", "#ffdea8", "#ffefd6"] },
-      "on-primary-container": { "role": "primary", "displayName": "Deep Umber", "canonical": "#271900", "dark": "#ffdea8" },
-      "secondary-container": { "role": "secondary", "displayName": "Wheat Cream", "canonical": "#f7dfbb", "dark": "#554430", "tonalRamp": ["#261904", "#3c2e15", "#554430", "#6d5c3f", "#8a7556", "#bca986", "#d9c4a0", "#f7dfbb"] },
-      "on-secondary-container": { "role": "secondary", "displayName": "On Wheat Cream", "canonical": "#261904", "dark": "#f7dfbb" },
-      "error": { "role": "error", "displayName": "Signal Red", "canonical": "#ba1a1a", "dark": "#ffb4ab", "tonalRamp": ["#410002", "#690005", "#93000a", "#ba1a1a", "#de3730", "#ff897d", "#ffb4ab", "#ffdad6"] },
-      "on-error": { "role": "error", "displayName": "On Signal Red", "canonical": "#ffffff", "dark": "#690005" },
-      "error-container": { "role": "error", "displayName": "Blush Alert", "canonical": "#ffdad6", "dark": "#93000a" },
-      "on-error-container": { "role": "error", "displayName": "On Blush Alert", "canonical": "#410002", "dark": "#ffdad6" },
-      "surface": { "role": "neutral", "displayName": "Warm Paper", "canonical": "#fff8f2", "dark": "#16130b", "tonalRamp": ["#16130b", "#1f1b13", "#231f17", "#2e2921", "#39342b", "#e9e1d6", "#f4ece1", "#fff8f2"] },
-      "surface-container-low": { "role": "neutral", "displayName": "Parchment", "canonical": "#faf2e7", "dark": "#1f1b13" },
-      "surface-container": { "role": "neutral", "displayName": "Linen", "canonical": "#f4ece1", "dark": "#231f17" },
-      "surface-container-high": { "role": "neutral", "displayName": "Sandstone", "canonical": "#eee6db", "dark": "#2e2921" },
-      "surface-container-highest": { "role": "neutral", "displayName": "Clay", "canonical": "#e9e1d6", "dark": "#39342b" },
-      "on-surface": { "role": "neutral", "displayName": "Umber Ink", "canonical": "#1f1b13", "dark": "#eae1d4" },
-      "on-surface-variant": { "role": "neutral", "displayName": "Bark", "canonical": "#4e4639", "dark": "#d1c5b4" },
-      "outline": { "role": "neutral", "displayName": "Driftwood", "canonical": "#807667", "dark": "#9a8f80" },
-      "outline-variant": { "role": "neutral", "displayName": "Dune", "canonical": "#d1c5b4", "dark": "#4e4639" },
-      "inverse-surface": { "role": "neutral", "displayName": "Dark Roast", "canonical": "#353027", "dark": "#eae1d4" },
-      "inverse-on-surface": { "role": "neutral", "displayName": "Cream", "canonical": "#f8efe3", "dark": "#353027" },
-      "inverse-primary": { "role": "primary", "displayName": "Snackbar Amber", "canonical": "#f3bf5b", "dark": "#7c5800" }
+      "primary": {
+        "role": "primary",
+        "displayName": "Harvest Amber",
+        "canonical": "#7c5800",
+        "dark": "#f3bf5b",
+        "tonalRamp": [
+          "#271900",
+          "#422c00",
+          "#5f4100",
+          "#7c5800",
+          "#9b7000",
+          "#c08c18",
+          "#f3bf5b",
+          "#ffdea8"
+        ]
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "On Harvest Amber",
+        "canonical": "#ffffff",
+        "dark": "#422c00"
+      },
+      "primary-container": {
+        "role": "primary",
+        "displayName": "Pale Marigold",
+        "canonical": "#ffdea8",
+        "dark": "#5f4100",
+        "tonalRamp": [
+          "#271900",
+          "#422c00",
+          "#5f4100",
+          "#7c5800",
+          "#c08c18",
+          "#f3bf5b",
+          "#ffdea8",
+          "#ffefd6"
+        ]
+      },
+      "on-primary-container": {
+        "role": "primary",
+        "displayName": "Deep Umber",
+        "canonical": "#271900",
+        "dark": "#ffdea8"
+      },
+      "secondary-container": {
+        "role": "secondary",
+        "displayName": "Wheat Cream",
+        "canonical": "#f7dfbb",
+        "dark": "#554430",
+        "tonalRamp": [
+          "#261904",
+          "#3c2e15",
+          "#554430",
+          "#6d5c3f",
+          "#8a7556",
+          "#bca986",
+          "#d9c4a0",
+          "#f7dfbb"
+        ]
+      },
+      "on-secondary-container": {
+        "role": "secondary",
+        "displayName": "On Wheat Cream",
+        "canonical": "#261904",
+        "dark": "#f7dfbb"
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Signal Red",
+        "canonical": "#ba1a1a",
+        "dark": "#ffb4ab",
+        "tonalRamp": [
+          "#410002",
+          "#690005",
+          "#93000a",
+          "#ba1a1a",
+          "#de3730",
+          "#ff897d",
+          "#ffb4ab",
+          "#ffdad6"
+        ]
+      },
+      "on-error": {
+        "role": "error",
+        "displayName": "On Signal Red",
+        "canonical": "#ffffff",
+        "dark": "#690005"
+      },
+      "error-container": {
+        "role": "error",
+        "displayName": "Blush Alert",
+        "canonical": "#ffdad6",
+        "dark": "#93000a"
+      },
+      "on-error-container": {
+        "role": "error",
+        "displayName": "On Blush Alert",
+        "canonical": "#410002",
+        "dark": "#ffdad6"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#fff8f2",
+        "dark": "#16130b",
+        "tonalRamp": [
+          "#16130b",
+          "#1f1b13",
+          "#231f17",
+          "#2e2921",
+          "#39342b",
+          "#e9e1d6",
+          "#f4ece1",
+          "#fff8f2"
+        ]
+      },
+      "surface-container-low": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "canonical": "#faf2e7",
+        "dark": "#1f1b13"
+      },
+      "surface-container": {
+        "role": "neutral",
+        "displayName": "Linen",
+        "canonical": "#f4ece1",
+        "dark": "#231f17"
+      },
+      "surface-container-high": {
+        "role": "neutral",
+        "displayName": "Sandstone",
+        "canonical": "#eee6db",
+        "dark": "#2e2921"
+      },
+      "surface-container-highest": {
+        "role": "neutral",
+        "displayName": "Clay",
+        "canonical": "#e9e1d6",
+        "dark": "#39342b"
+      },
+      "on-surface": {
+        "role": "neutral",
+        "displayName": "Umber Ink",
+        "canonical": "#1f1b13",
+        "dark": "#eae1d4"
+      },
+      "on-surface-variant": {
+        "role": "neutral",
+        "displayName": "Bark",
+        "canonical": "#4e4639",
+        "dark": "#d1c5b4"
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Driftwood",
+        "canonical": "#807667",
+        "dark": "#9a8f80"
+      },
+      "outline-variant": {
+        "role": "neutral",
+        "displayName": "Dune",
+        "canonical": "#d1c5b4",
+        "dark": "#4e4639"
+      },
+      "inverse-surface": {
+        "role": "neutral",
+        "displayName": "Dark Roast",
+        "canonical": "#353027",
+        "dark": "#eae1d4"
+      },
+      "inverse-on-surface": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#f8efe3",
+        "dark": "#353027"
+      },
+      "inverse-primary": {
+        "role": "primary",
+        "displayName": "Snackbar Amber",
+        "canonical": "#f3bf5b",
+        "dark": "#7c5800"
+      },
+      "web-surface": {
+        "role": "neutral",
+        "scope": "web",
+        "displayName": "Lime-wash Courtyard",
+        "canonical": "#e6e6e1",
+        "dark": "#1b1f23",
+        "tonalRamp": [
+          "#1b1f23",
+          "#22272c",
+          "#282e33",
+          "#30363c",
+          "#8b8f8a",
+          "#c8c9c3",
+          "#dcdcd6",
+          "#e6e6e1"
+        ]
+      },
+      "web-surface-container-low": {
+        "role": "neutral",
+        "scope": "web",
+        "displayName": "Rice Flour Panel",
+        "canonical": "#f1f1ed",
+        "dark": "#22272c"
+      },
+      "web-surface-container": {
+        "role": "neutral",
+        "scope": "web",
+        "displayName": "Rice Flour Bright",
+        "canonical": "#f6f6f3",
+        "dark": "#282e33"
+      },
+      "web-surface-container-high": {
+        "role": "neutral",
+        "scope": "web",
+        "displayName": "Courtyard Shade",
+        "canonical": "#dcdcd6",
+        "dark": "#30363c"
+      },
+      "web-on-surface": {
+        "role": "neutral",
+        "scope": "web",
+        "displayName": "Slate Ink",
+        "canonical": "#1f262c",
+        "dark": "#f2ede4"
+      },
+      "web-on-surface-variant": {
+        "role": "neutral",
+        "scope": "web",
+        "displayName": "Weathered Slate",
+        "canonical": "#545b61",
+        "dark": "#b3b9bf"
+      },
+      "web-outline": {
+        "role": "neutral",
+        "scope": "web",
+        "displayName": "Laterite Grey",
+        "canonical": "#8b8276",
+        "dark": "#7a7166"
+      },
+      "web-outline-variant": {
+        "role": "neutral",
+        "scope": "web",
+        "displayName": "Dotted Rule",
+        "canonical": "#c8c9c3",
+        "dark": "#3d444b"
+      },
+      "web-primary": {
+        "role": "primary",
+        "scope": "web",
+        "displayName": "Turmeric Ink",
+        "canonical": "#8f6100",
+        "dark": "#e9ae3b",
+        "tonalRamp": [
+          "#2a1d00",
+          "#4d3b12",
+          "#6b4800",
+          "#8f6100",
+          "#a06b00",
+          "#e9ae3b",
+          "#f3d18a",
+          "#ffe2a8"
+        ]
+      },
+      "web-on-primary": {
+        "role": "primary",
+        "scope": "web",
+        "displayName": "On Turmeric",
+        "canonical": "#ffffff",
+        "dark": "#2a1d00"
+      },
+      "web-primary-container": {
+        "role": "primary",
+        "scope": "web",
+        "displayName": "Turmeric Wash",
+        "canonical": "#f3d18a",
+        "dark": "#4d3b12"
+      },
+      "web-on-primary-container": {
+        "role": "primary",
+        "scope": "web",
+        "displayName": "On Turmeric Wash",
+        "canonical": "#2a1d00",
+        "dark": "#ffe2a8"
+      },
+      "web-secondary-container": {
+        "role": "secondary",
+        "scope": "web",
+        "displayName": "Clay Wash",
+        "canonical": "#ded5c6",
+        "dark": "#3b352d"
+      },
+      "web-on-secondary-container": {
+        "role": "secondary",
+        "scope": "web",
+        "displayName": "On Clay Wash",
+        "canonical": "#2a251f",
+        "dark": "#efe6d8"
+      },
+      "web-error": {
+        "role": "error",
+        "scope": "web",
+        "displayName": "Kumkum Red",
+        "canonical": "#b3261e",
+        "dark": "#ff8a78",
+        "tonalRamp": [
+          "#410e0b",
+          "#5c1a14",
+          "#8c1d17",
+          "#b3261e",
+          "#d9483c",
+          "#ff8a78",
+          "#ffb4a8",
+          "#f6d6d0"
+        ]
+      },
+      "web-error-container": {
+        "role": "error",
+        "scope": "web",
+        "displayName": "Kumkum Blush",
+        "canonical": "#f6d6d0",
+        "dark": "#5c1a14"
+      },
+      "web-on-error-container": {
+        "role": "error",
+        "scope": "web",
+        "displayName": "On Kumkum Blush",
+        "canonical": "#410e0b",
+        "dark": "#ffd9d3"
+      },
+      "web-kolam-line": {
+        "role": "primary",
+        "scope": "web",
+        "displayName": "Turmeric Stroke",
+        "canonical": "#a06b00",
+        "dark": "#e9ae3b"
+      },
+      "web-kolam-done": {
+        "role": "tertiary",
+        "scope": "web",
+        "displayName": "Leaf Green",
+        "canonical": "#2f6b44",
+        "dark": "#7cc493",
+        "tonalRamp": [
+          "#0f2a19",
+          "#1a4229",
+          "#245636",
+          "#2f6b44",
+          "#4a8a5f",
+          "#7cc493",
+          "#a6dcb6",
+          "#d2f0db"
+        ]
+      },
+      "web-kolam-dot": {
+        "role": "neutral",
+        "scope": "web",
+        "displayName": "Lattice Dot",
+        "canonical": "rgba(31, 38, 44, .14)",
+        "dark": "rgba(242, 237, 228, .16)"
+      }
     },
     "typographyMeta": {
-      "headline-small": { "displayName": "Headline small", "purpose": "The Home date; the largest text in the app." },
-      "title-large": { "displayName": "Title large", "purpose": "Top app bar title on module screens." },
-      "title-emph": { "displayName": "Title emph", "purpose": "Card titles, a group's first heading, the next-trip destination." },
-      "title-section": { "displayName": "Title section", "purpose": "Section headers, panel headings, summary-card headings." },
-      "title-medium": { "displayName": "Title medium", "purpose": "Sub-section titles." },
-      "body-large": { "displayName": "Body large", "purpose": "Row text, inputs, quick-add and search." },
-      "body-medium": { "displayName": "Body medium", "purpose": "Page default; row meta, greeting, empty states, snackbar." },
-      "label-large": { "displayName": "Label large", "purpose": "Buttons, chips, segmented buttons, FAB, the Lists label." },
-      "label-medium": { "displayName": "Label medium", "purpose": "Counts, field labels, tile labels." }
+      "headline-small": {
+        "displayName": "Headline small",
+        "purpose": "The Home date; the largest text in the app."
+      },
+      "title-large": {
+        "displayName": "Title large",
+        "purpose": "Top app bar title on module screens."
+      },
+      "title-emph": {
+        "displayName": "Title emph",
+        "purpose": "Card titles, a group's first heading, the next-trip destination."
+      },
+      "title-section": {
+        "displayName": "Title section",
+        "purpose": "Section headers, panel headings, summary-card headings."
+      },
+      "title-medium": {
+        "displayName": "Title medium",
+        "purpose": "Sub-section titles."
+      },
+      "body-large": {
+        "displayName": "Body large",
+        "purpose": "Row text, inputs, quick-add and search."
+      },
+      "body-medium": {
+        "displayName": "Body medium",
+        "purpose": "Page default; row meta, greeting, empty states, snackbar."
+      },
+      "label-large": {
+        "displayName": "Label large",
+        "purpose": "Buttons, chips, segmented buttons, FAB, the Lists label."
+      },
+      "label-medium": {
+        "displayName": "Label medium",
+        "purpose": "Counts, field labels, tile labels."
+      },
+      "web-display": {
+        "scope": "web",
+        "displayName": "Web display",
+        "purpose": "The Home date only; 34px/40px at 720px and below."
+      },
+      "web-page-title": {
+        "scope": "web",
+        "displayName": "Web page title",
+        "purpose": "Module page titles; 24px/30px at 720px and below."
+      },
+      "web-section-group": {
+        "scope": "web",
+        "displayName": "Web section group",
+        "purpose": "A group's first section header."
+      },
+      "web-panel-title": {
+        "scope": "web",
+        "displayName": "Web panel title",
+        "purpose": "Home panel titles and the Today card title."
+      },
+      "web-brand": {
+        "scope": "web",
+        "displayName": "Web brand",
+        "purpose": "HomeDash wordmark in the top bar."
+      },
+      "web-section": {
+        "scope": "web",
+        "displayName": "Web section",
+        "purpose": "Section headers on module pages."
+      },
+      "web-name": {
+        "scope": "web",
+        "displayName": "Web name",
+        "purpose": "Record names in Trips and Vehicles rows."
+      },
+      "web-body-large": {
+        "scope": "web",
+        "displayName": "Web body large",
+        "purpose": "List row titles."
+      },
+      "web-body": {
+        "scope": "web",
+        "displayName": "Web body",
+        "purpose": "Week labels (19px line, two-line clamp), meals table, empty states."
+      },
+      "web-nav": {
+        "scope": "web",
+        "displayName": "Web nav",
+        "purpose": "Module links in the top bar."
+      },
+      "web-body-small": {
+        "scope": "web",
+        "displayName": "Web body small",
+        "purpose": "Row and record meta lines."
+      },
+      "web-label": {
+        "scope": "web",
+        "displayName": "Web label",
+        "purpose": "Header action buttons, '+N more'."
+      },
+      "web-trip-bar": {
+        "scope": "web",
+        "displayName": "Web trip bar",
+        "purpose": "Trip names inside trip bars."
+      },
+      "web-guide": {
+        "scope": "web",
+        "displayName": "Web guide",
+        "purpose": "Guide words on every panel head, the Today count; uppercase."
+      },
+      "web-column-head": {
+        "scope": "web",
+        "displayName": "Web column head",
+        "purpose": "Week day heads, meals column heads, the Overdue divider; uppercase."
+      }
     },
     "shadows": [
-      { "name": "level-2", "value": "0 1px 2px rgba(0,0,0,.18), 0 2px 6px 2px rgba(0,0,0,.10)", "purpose": "Filled button on hover only." },
-      { "name": "level-3", "value": "0 4px 8px 3px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.20)", "purpose": "Extended FAB and snackbar: the only things that float." }
+      {
+        "name": "level-2",
+        "value": "0 1px 2px rgba(0,0,0,.18), 0 2px 6px 2px rgba(0,0,0,.10)",
+        "purpose": "Filled button on hover only."
+      },
+      {
+        "name": "level-3",
+        "value": "0 4px 8px 3px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.20)",
+        "purpose": "Extended FAB and snackbar: the only things that float."
+      },
+      {
+        "name": "web-today-ring",
+        "scope": "web",
+        "value": "inset 0 0 0 2px var(--kolam-line)",
+        "purpose": "Marks today's column in the Week ahead; a ring, not a lift. Web panels otherwise cast no shadow."
+      }
     ],
     "motion": [
-      { "name": "easing-standard", "value": "cubic-bezier(0.2, 0, 0, 1)", "purpose": "State changes: checkbox fill, icon-button and tile hover, row hover, FAB lift." },
-      { "name": "easing-emphasized-decelerate", "value": "cubic-bezier(0.05, 0.7, 0.1, 1)", "purpose": "Arrivals: page enter, snackbar slide-in." },
-      { "name": "duration-short4", "value": "200ms", "purpose": "State-layer fades, checkbox fill." },
-      { "name": "duration-medium2", "value": "300ms", "purpose": "Page enter, snackbar, check-mark scale, checkbox press." },
-      { "name": "tick-moment", "value": "box scale .86 on press; fill 200ms; check opacity 150ms + scale .4 to 1 over 300ms", "purpose": "The single authored motion moment." },
-      { "name": "page-enter", "value": "opacity 0 + translateY(8px) to rest, 300ms emphasized-decelerate", "purpose": "Screen change." },
-      { "name": "state-layer", "value": "currentColor at 8% hover (hover devices only), 10% pressed", "purpose": "Shared hover/press feedback." },
-      { "name": "reduced-motion", "value": "all animations and transitions removed", "purpose": "prefers-reduced-motion: reduce." }
+      {
+        "name": "easing-standard",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "State changes: checkbox fill, icon-button and tile hover, row hover, FAB lift."
+      },
+      {
+        "name": "easing-emphasized-decelerate",
+        "value": "cubic-bezier(0.05, 0.7, 0.1, 1)",
+        "purpose": "Arrivals: page enter, snackbar slide-in."
+      },
+      {
+        "name": "duration-short4",
+        "value": "200ms",
+        "purpose": "State-layer fades, checkbox fill."
+      },
+      {
+        "name": "duration-medium2",
+        "value": "300ms",
+        "purpose": "Page enter, snackbar, check-mark scale, checkbox press."
+      },
+      {
+        "name": "tick-moment",
+        "value": "box scale .86 on press; fill 200ms; check opacity 150ms + scale .4 to 1 over 300ms",
+        "purpose": "The single authored motion moment."
+      },
+      {
+        "name": "page-enter",
+        "value": "opacity 0 + translateY(8px) to rest, 300ms emphasized-decelerate",
+        "purpose": "Screen change."
+      },
+      {
+        "name": "state-layer",
+        "value": "currentColor at 8% hover (hover devices only), 10% pressed",
+        "purpose": "Shared hover/press feedback."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animations and transitions removed",
+        "purpose": "prefers-reduced-motion: reduce."
+      },
+      {
+        "name": "web-kolam-draw",
+        "scope": "web",
+        "value": "stroke-dashoffset 1 to 0 over 1.1s cubic-bezier(.16, 1, .3, 1), first render only",
+        "purpose": "The turmeric thread drawing through finished dots."
+      },
+      {
+        "name": "web-dot",
+        "scope": "web",
+        "value": "fill 200ms and press scale .8 over 300ms (--hd-ease)",
+        "purpose": "Ticking a week or Must-Do dot."
+      },
+      {
+        "name": "web-page-switch",
+        "scope": "web",
+        "value": "none: pages switch instantly",
+        "purpose": "No fade from blank in the browser."
+      },
+      {
+        "name": "web-reduced-motion",
+        "scope": "web",
+        "value": "kolam draw and dot transitions removed",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
     ],
     "breakpoints": [
-      { "name": "tiles-wide", "value": "600px", "purpose": "Tile grid switches from 4 equal columns to fixed 96px columns." },
-      { "name": "centred-column", "value": "760px", "purpose": "Page becomes a centred 680px column; FAB and snackbar follow it." }
-    ]
+      {
+        "name": "tiles-wide",
+        "value": "600px",
+        "purpose": "Tile grid switches from 4 equal columns to fixed 96px columns."
+      },
+      {
+        "name": "centred-column",
+        "value": "760px",
+        "purpose": "Page becomes a centred 680px column; FAB and snackbar follow it."
+      },
+      {
+        "name": "web-phone",
+        "scope": "web",
+        "value": "720px",
+        "purpose": "At and below: one column, 16px gutters, quick-add on its own row, back button returns."
+      },
+      {
+        "name": "web-header-actions",
+        "scope": "web",
+        "value": "900px",
+        "purpose": "At and above: module pages go multi-column; FABs become header actions."
+      },
+      {
+        "name": "web-stack",
+        "scope": "web",
+        "value": "1100px",
+        "purpose": "At and below: Home stacks; module links get their own scrolling row."
+      },
+      {
+        "name": "web-agenda",
+        "scope": "web",
+        "value": "1199px",
+        "purpose": "At and below: the week reads as an agenda, one day per row; trip lane hidden."
+      },
+      {
+        "name": "web-hover",
+        "scope": "web",
+        "value": "(hover: hover) and (pointer: fine)",
+        "purpose": "Only media where hover styles apply."
+      }
+    ],
+    "scopes": {
+      "app": "Android app (Material 3, The Finished Checklist). Unscoped tokens, components and rules.",
+      "web": "Browser view under html.web (Kolam, The Morning Kolam). Tokens, components and rules keyed or tagged web."
+    }
   },
   "components": [
     {
@@ -137,6 +691,42 @@
       "description": "First-tap delete confirmation: inverse surface, 4px corners, inverse-primary Undo.",
       "html": "<div class=\"ds-snack\"><span>Task deleted</span><button class=\"ds-snack-btn\">Undo</button></div>",
       "css": ".ds-snack { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 8px 4px 16px; border-radius: 4px; background: var(--md-sys-color-inverse-surface, #353027); color: var(--md-sys-color-inverse-on-surface, #f8efe3); font: 400 14px/20px Roboto, system-ui, sans-serif; box-shadow: 0 4px 8px 3px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.20); max-width: 360px; } .ds-snack span { flex: 1; } .ds-snack-btn { min-height: 40px; padding: 0 12px; border: 0; border-radius: 9999px; background: transparent; color: var(--md-sys-color-inverse-primary, #f3bf5b); font: 500 14px/20px Roboto, system-ui, sans-serif; cursor: pointer; } .ds-snack-btn:hover { background: color-mix(in srgb, var(--md-sys-color-inverse-primary, #f3bf5b) 8%, transparent); } .ds-snack-btn:focus-visible { outline: 2px solid var(--md-sys-color-inverse-primary, #f3bf5b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Web: Week ahead dot grid",
+      "kind": "custom",
+      "scope": "web",
+      "refersTo": "web-week-dot",
+      "description": "The signature: day columns of dots on the kolam lattice; done dots fill leaf green and a turmeric loop threads them; trip bar spans its days.",
+      "html": "<section class=\"ds-wk\"><div class=\"ds-wh\"><h2>Week ahead</h2><span class=\"ds-g\">Sat 28 Nov – Mon 30 Nov</span></div><div class=\"ds-lane\"><button class=\"ds-trip\" style=\"grid-column:2 / 4\">Poy</button></div><div class=\"ds-grid\"><div class=\"ds-day ds-today\"><div class=\"ds-dh\">Today</div><div class=\"ds-items\"><div class=\"ds-it ds-done\"><button class=\"ds-dot\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Untick Pay bill\"></button><span class=\"ds-lab\">Pay bill</span></div><div class=\"ds-it ds-done\"><button class=\"ds-dot\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Untick Call plumber\"></button><span class=\"ds-lab\">Call plumber</span></div><div class=\"ds-it\"><button class=\"ds-dot\" role=\"checkbox\" aria-checked=\"false\" aria-label=\"Tick Buy rice\"></button><span class=\"ds-lab\">Buy rice</span></div><svg class=\"ds-kolam\" viewBox=\"0 0 30 102\" aria-hidden=\"true\"><path d=\"M 1 17 a 11 11 0 1 0 22 0 a 11 11 0 1 0 -22 0 M 12 28 C 0 37, 0 34, 12 40 M 1 51 a 11 11 0 1 0 22 0 a 11 11 0 1 0 -22 0\"/></svg></div></div><div class=\"ds-day\"><div class=\"ds-dh\">Sun 29</div><div class=\"ds-items\"><div class=\"ds-it ds-due\"><span class=\"ds-dot ds-ring\"></span><span class=\"ds-lab\">Car insurance</span></div></div></div><div class=\"ds-day\"><div class=\"ds-dh\">Mon 30</div><div class=\"ds-items\"><div class=\"ds-it\"><button class=\"ds-dot\" role=\"checkbox\" aria-checked=\"false\" aria-label=\"Tick Pack bags\"></button><span class=\"ds-lab\">Pack bags</span></div></div></div></div></section>",
+      "css": ".ds-wk { font-family: Catamaran, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; max-width: 560px; padding: 16px 18px 18px; border-radius: 18px; color: #1f262c; background-color: #f1f1ed; background-image: radial-gradient(circle, rgba(31,38,44,.14) 1.4px, transparent 1.6px); background-size: 17px 17px; background-position: 8px 60px; } .ds-wh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; } .ds-wh h2 { margin: 0; font: 600 20px/26px Catamaran, system-ui, sans-serif; } .ds-g { font: 500 13px/18px Catamaran, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #545b61; white-space: nowrap; } .ds-lane, .ds-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; } .ds-lane { margin-bottom: 8px; } .ds-trip { height: 28px; border-radius: 14px; border: 2px solid #a06b00; color: #8f6100; background: #f1f1ed; font: 600 14px/24px Catamaran, system-ui, sans-serif; padding: 0 12px; text-align: left; cursor: pointer; } .ds-day { padding: 8px 6px 10px; border-left: 1px dotted #c8c9c3; } .ds-day:first-child { border-left: 0; } .ds-today { border-radius: 12px; border-left-color: transparent; box-shadow: inset 0 0 0 2px #a06b00; } .ds-dh { font: 600 13px/18px Catamaran, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #545b61; padding: 0 6px 6px; } .ds-today .ds-dh { color: #8f6100; } .ds-items { position: relative; } .ds-it { display: flex; align-items: flex-start; gap: 6px; min-height: 34px; position: relative; z-index: 1; } .ds-dot { flex: none; width: 24px; height: 34px; display: grid; place-items: center; border: 0; background: none; padding: 0; cursor: pointer; } .ds-dot::before { content: ''; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #1f262c; box-sizing: content-box; transition: background-color .2s cubic-bezier(.2,0,0,1), transform .3s cubic-bezier(.2,0,0,1); } .ds-dot:hover::before { border-color: #8f6100; } .ds-dot:active::before { transform: scale(.8); } .ds-dot:focus-visible { outline: 2px solid #8f6100; outline-offset: 2px; border-radius: 50%; } .ds-done .ds-dot::before { background: #2f6b44; border-color: #2f6b44; } .ds-ring::before { border-color: #b3261e; } .ds-lab { flex: 1; min-width: 0; padding-top: 7px; font: 400 15px/19px Catamaran, system-ui, sans-serif; } .ds-done .ds-lab { color: #545b61; text-decoration: line-through; text-decoration-color: #8b8276; } .ds-due .ds-lab { color: #b3261e; font-weight: 500; } .ds-kolam { position: absolute; left: 0; top: 0; width: 30px; height: 102px; overflow: visible; pointer-events: none; z-index: 0; } .ds-kolam path { fill: none; stroke: #a06b00; stroke-width: 1.6; stroke-linecap: round; } @media (prefers-reduced-motion: reduce) { .ds-dot::before { transition: none; } }"
+    },
+    {
+      "name": "Web: Panel with guide words",
+      "kind": "card",
+      "scope": "web",
+      "refersTo": "web-panel",
+      "description": "Every Home panel: rice-flour surface, 18px corners, title left and uppercase guide words right naming the span in view; records in shared furniture.",
+      "html": "<section class=\"ds-wp\"><div class=\"ds-wph\"><button class=\"ds-wpt\">Vehicles</button><span class=\"ds-wpg\">1 needs attention</span></div><button class=\"ds-wv\"><span class=\"ds-wvi\"><svg viewBox=\"0 0 24 24\"><path d=\"M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z\"/></svg></span><span class=\"ds-wvt\"><span class=\"ds-wvn\">Swift</span><span class=\"ds-wvm ds-bad\">Service overdue by 4 days</span><span class=\"ds-wvm\">Insurance · expires in 42 days</span></span></button><button class=\"ds-wv\"><span class=\"ds-wvi\"><svg viewBox=\"0 0 24 24\"><path d=\"M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z\"/></svg></span><span class=\"ds-wvt\"><span class=\"ds-wvn\">Poy</span><span class=\"ds-wvm ds-soon\">Sat 5 Dec · in 7 days</span></span></button></section>",
+      "css": ".ds-wp { font-family: Catamaran, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; max-width: 360px; padding: 16px 18px 18px; border-radius: 18px; background: #f1f1ed; color: #1f262c; } .ds-wph { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; } .ds-wpt { border: 0; background: none; padding: 0; cursor: pointer; font: 600 20px/26px Catamaran, system-ui, sans-serif; color: #1f262c; } .ds-wpt:hover { color: #8f6100; } .ds-wpt:focus-visible, .ds-wv:focus-visible { outline: 2px solid #8f6100; outline-offset: 2px; } .ds-wpg { font: 500 13px/18px Catamaran, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #545b61; white-space: nowrap; } .ds-wv { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 8px 0; border: 0; border-top: 1px dotted #c8c9c3; background: none; cursor: pointer; color: inherit; } .ds-wph + .ds-wv { border-top: 0; } .ds-wvi { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #ded5c6; color: #2a251f; } .ds-wvi svg { width: 19px; height: 19px; fill: currentColor; } .ds-wvt { display: flex; flex-direction: column; min-width: 0; } .ds-wvn { font: 600 16px/22px Catamaran, system-ui, sans-serif; } .ds-wv:hover .ds-wvn { color: #8f6100; } .ds-wvm { font: 400 14px/20px Catamaran, system-ui, sans-serif; color: #545b61; } .ds-bad { color: #b3261e; font-weight: 500; } .ds-soon { color: #8f6100; font-weight: 500; }"
+    },
+    {
+      "name": "Web: Meals week table",
+      "kind": "custom",
+      "scope": "web",
+      "refersTo": "web-meals-table",
+      "description": "Mon–Sun lunch and dinner with dotted row rules; today's row washed in 16% turmeric.",
+      "html": "<table class=\"ds-wm\"><thead><tr><th></th><th>Lunch</th><th>Dinner</th></tr></thead><tbody><tr><th>Fri</th><td>Sambar rice</td><td>Chapati · Kurma</td></tr><tr class=\"ds-t\"><th>Sat</th><td>Curd rice</td><td>Dosa</td></tr><tr><th>Sun</th><td>Biryani</td><td>—</td></tr></tbody></table>",
+      "css": ".ds-wm { font-family: Catamaran, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; width: 100%; max-width: 420px; border-collapse: collapse; table-layout: fixed; font: 400 15px/21px Catamaran, system-ui, sans-serif; color: #1f262c; background: #f1f1ed; } .ds-wm th, .ds-wm td { padding: 8px; text-align: left; vertical-align: top; border-bottom: 1px dotted #c8c9c3; } .ds-wm thead th { font: 600 13px/18px Catamaran, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #545b61; } .ds-wm thead th:first-child, .ds-wm tbody th { width: 52px; } .ds-wm tbody th { font: 600 14px/21px Catamaran, system-ui, sans-serif; color: #545b61; } .ds-wm tr.ds-t th, .ds-wm tr.ds-t td { background: color-mix(in srgb, #a06b00 16%, transparent); } .ds-wm tr.ds-t th { color: #8f6100; } .ds-wm tr:last-child th, .ds-wm tr:last-child td { border-bottom: 0; }"
+    },
+    {
+      "name": "Web: Top bar with module links",
+      "kind": "nav",
+      "scope": "web",
+      "refersTo": "web-top-bar",
+      "description": "Sticky translucent bar: brand, module link pills (current page filled slate), header icon tools; hover only on fine pointers.",
+      "html": "<header class=\"ds-wt\"><span class=\"ds-wtb\">HomeDash</span><nav class=\"ds-wtn\"><button class=\"ds-on\" aria-current=\"page\">Home</button><button>To-do</button><button>Trips</button><button>Meals</button></nav><button class=\"ds-wta\"><svg viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg>Trip</button></header>",
+      "css": ".ds-wt { font-family: Catamaran, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; gap: 20px; padding: 10px 24px; background: color-mix(in srgb, #e6e6e1 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px dotted #c8c9c3; } .ds-wtb { font: 700 19px/24px Catamaran, system-ui, sans-serif; letter-spacing: -.01em; color: #1f262c; } .ds-wtn { display: flex; gap: 2px; } .ds-wtn button { border: 0; background: none; cursor: pointer; padding: 7px 13px; border-radius: 18px; font: 500 15px/20px Catamaran, system-ui, sans-serif; color: #545b61; } .ds-wtn button.ds-on { background: #1f262c; color: #e6e6e1; } .ds-wtn button:active { transform: scale(.97); } .ds-wtn button:focus-visible, .ds-wta:focus-visible { outline: 2px solid #8f6100; outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-wtn button:not(.ds-on):hover { background: #dcdcd6; color: #1f262c; } } .ds-wta { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 20px; border: 0; border-radius: 9999px; background: #ded5c6; color: #2a251f; font: 500 14px/20px Catamaran, system-ui, sans-serif; cursor: pointer; } .ds-wta svg { width: 18px; height: 18px; fill: currentColor; } .ds-wta:hover { background: color-mix(in srgb, #2a251f 8%, #ded5c6); }"
     }
   ],
   "narrative": {
@@ -152,16 +742,116 @@
       "Roboto system type on one scale; no display-size text in the app."
     ],
     "rules": [
-      { "name": "The Primary-Means-Today Rule", "body": "Primary amber on a meta line or section header means \"due today\"; error red means \"late\". No other row text is coloured.", "section": "colors" },
-      { "name": "The Tonal Step Rule", "body": "Surfaces separate by tone alone: surface, then surface-container-low for cards, surface-container for the Today card and panels, surface-container-high for fields. Never add a border to tell two surfaces apart.", "section": "colors" },
-      { "name": "The Quiet Delete Rule", "body": "Delete icons sit in on-surface-variant at rest. Red appears only when a delete is armed (the first tap of a two-tap section delete).", "section": "colors" },
-      { "name": "The One Scale Rule", "body": "Every text style is one of the nine steps above; no ad-hoc sizes, no added letter-spacing on UI text, no uppercase. (The sync code, a machine string, is the one monospace exception.)", "section": "typography" },
-      { "name": "The Title, Not Display Rule", "body": "Nothing on any screen exceeds headline-small (24px). The Home date is a title for the day, not a poster.", "section": "typography" },
-      { "name": "The One Left Edge Rule", "body": "Card heads and section headers start at 16px; rows inside cards indent 4px so the 44px checkbox target puts row text on a shared line beneath them. Sub-sections indent 8px.", "section": "layout" },
-      { "name": "The 44 Target Rule", "body": "Every tappable icon is a 44px target even when its visual is 36px (section and card tools) or 40px (app bar, hero). Checkboxes are 44px targets around a 20px box.", "section": "layout" },
-      { "name": "The Only-Floaters-Cast Rule", "body": "A shadow means \"this sits above the page and moves independently\". If it scrolls with the content, it is flat.", "section": "elevation" },
-      { "name": "The Two Checkbox Rule", "body": "A round checkbox is a task (it has a date, repeat or reminder); a square checkbox is a checklist item. The shape tells you which kind of list you are in.", "section": "shapes" },
-      { "name": "The One Tick Moment Rule", "body": "The checkbox is the only authored motion: the box presses to 86% scale, fills primary over 200ms, and the check scales in from 40% over 300ms. Nothing else on a row animates.", "section": "components" }
+      {
+        "name": "The Primary-Means-Today Rule",
+        "body": "Primary amber on a meta line or section header means \"due today\"; error red means \"late\". No other row text is coloured.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tonal Step Rule",
+        "body": "Surfaces separate by tone alone: surface, then surface-container-low for cards, surface-container for the Today card and panels, surface-container-high for fields. Never add a border to tell two surfaces apart.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Delete Rule",
+        "body": "Delete icons sit in on-surface-variant at rest. Red appears only when a delete is armed (the first tap of a two-tap section delete).",
+        "section": "colors"
+      },
+      {
+        "name": "The One Scale Rule",
+        "body": "Every text style is one of the nine steps above; no ad-hoc sizes, no added letter-spacing on UI text, no uppercase. (The sync code, a machine string, is the one monospace exception.)",
+        "section": "typography"
+      },
+      {
+        "name": "The Title, Not Display Rule",
+        "body": "Nothing on any screen exceeds headline-small (24px). The Home date is a title for the day, not a poster.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Left Edge Rule",
+        "body": "Card heads and section headers start at 16px; rows inside cards indent 4px so the 44px checkbox target puts row text on a shared line beneath them. Sub-sections indent 8px.",
+        "section": "layout"
+      },
+      {
+        "name": "The 44 Target Rule",
+        "body": "Every tappable icon is a 44px target even when its visual is 36px (section and card tools) or 40px (app bar, hero). Checkboxes are 44px targets around a 20px box.",
+        "section": "layout"
+      },
+      {
+        "name": "The Only-Floaters-Cast Rule",
+        "body": "A shadow means \"this sits above the page and moves independently\". If it scrolls with the content, it is flat.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two Checkbox Rule",
+        "body": "A round checkbox is a task (it has a date, repeat or reminder); a square checkbox is a checklist item. The shape tells you which kind of list you are in.",
+        "section": "shapes"
+      },
+      {
+        "name": "The One Tick Moment Rule",
+        "body": "The checkbox is the only authored motion: the box presses to 86% scale, fills primary over 200ms, and the check scales in from 40% over 300ms. Nothing else on a row animates.",
+        "section": "components"
+      },
+      {
+        "name": "The Turmeric Split Rule",
+        "body": "Turmeric text always uses the primary token (darker by day, for contrast); turmeric strokes use `--kolam-line`. Never set text in `--kolam-line`.",
+        "section": "colors",
+        "scope": "web"
+      },
+      {
+        "name": "The Three Hues Rule",
+        "body": "Turmeric is today and the live action, kumkum is due or late, leaf is done. No other hue carries meaning, and none is used for decoration.",
+        "section": "colors",
+        "scope": "web"
+      },
+      {
+        "name": "The Guide Words Rule",
+        "body": "Every Home panel head pairs its title (left) with guide words (right, baseline-aligned) that name the span in view: \"Sat 28 Nov – Fri 4 Dec\", \"Mon – Sun\", \"2 coming up\", \"3 open\", \"all in order\". Guide words state the span or state, never a slogan.",
+        "section": "typography",
+        "scope": "web"
+      },
+      {
+        "name": "The Whole Width Rule",
+        "body": "In the browser no page is a centred phone column; module pages fill the width with columns that avoid breaking a section across them.",
+        "section": "layout",
+        "scope": "web"
+      },
+      {
+        "name": "The Dot Is The State Rule",
+        "body": "A 12px round dot with a 2px stroke carries every item's state: hollow slate is open, filled leaf green is done, a kumkum ring is a due date, a dashed turmeric ring is a trip day. In the browser the app's square checklist box gives way to the dot.",
+        "section": "shapes",
+        "scope": "web"
+      },
+      {
+        "name": "The Week-as-Kolam Rule",
+        "body": "The Week ahead is a dot grid, never a calendar of cards: hollow open, filled leaf-green done, kumkum ring due, dashed turmeric trip, and a turmeric loop threading the finished dots of each day.",
+        "section": "components",
+        "scope": "web"
+      },
+      {
+        "name": "The Length Is Duration Rule",
+        "body": "A trip is one bar spanning exactly the days it covers in the trip lane above the grid; its length is its duration. Where the lane is hidden (below 1200px), the trip repeats as a dashed dot on each of its days.",
+        "section": "components",
+        "scope": "web"
+      },
+      {
+        "name": "The Same Furniture Rule",
+        "body": "Every Home panel lists records the same way: a full-width button row, 8px vertical padding, dotted rule between rows, a 34px clay-wash circle icon, a 600 name over 400 meta lines (turmeric when soon, kumkum when due or expired). Must-Do reuses the week's dot rows (38px minimum) so it ticks in place; more than six items collapse to \"+N more\".",
+        "section": "components",
+        "scope": "web"
+      },
+      {
+        "name": "The Header Actions Rule",
+        "body": "At 900px and wider, a page's floating add button is replaced by a tonal pill in the page bar (an 18px icon and the action's label); below 900px the FAB returns. Section `+` buttons become a 2px turmeric outline ring, and on fine pointers the other section tools stay hidden until the section is hovered or focused.",
+        "section": "components",
+        "scope": "web"
+      },
+      {
+        "name": "The Fine Pointer Rule",
+        "body": "Hover styles (nav pill tint, turmeric label and name hover, revealing section tools) apply only under `(hover: hover) and (pointer: fine)`. The browser also gets the mobile-native floor: no tap highlight, no text-size adjust, `touch-action: manipulation` and no text selection on buttons, 16px inputs so phones do not zoom. Pages switch instantly (no fade).",
+        "section": "components",
+        "scope": "web"
+      }
     ],
     "dos": [
       "Do take every colour, type style and corner from the `--md-sys-*` tokens, and give every new screen both the light and dark scheme for free by using roles, never raw hex.",
@@ -179,6 +869,35 @@
       "Don't load web fonts or icon fonts; Roboto comes from the system and icons are inline Material SVG paths.",
       "Don't colour delete red at rest; red is for armed deletes, late items and the vehicle alert.",
       "Don't let a summary card outrank the Today card with a stronger fill; only the vehicle alert uses a container colour, because it is a warning."
-    ]
+    ],
+    "web": {
+      "northStar": "The Morning Kolam",
+      "overview": "The household's week laid out like the morning kolam: a lattice of dots where every commitment is a dot, finishing it fills the dot leaf green, and a turmeric line loops through the day's finished dots. It refuses both the stretched phone column and the generic admin card grid: on a laptop the visitor sees today, the week, the meals and what is coming at once, and every module opens as a full-width page.\n\nMaterial is flat: lime-washed courtyard grey with slate ink by day, rice-flour white on slate by night. Panels are one tone lighter than the page and separate from each other by gap alone; inside them, dotted rules (the kolam lattice drawn as a line) divide rows, days and table lines. Colour is state: turmeric marks today and the live action, kumkum red marks what is due or late, leaf green marks done.\n\nType is Catamaran throughout, self-hosted (latin and latin-ext variable woff2 from `web/fonts/`, `font-display: swap`), with the large date set light at 300 and everything that labels at 600.",
+      "keyCharacteristics": [
+        "Kolam palette on the shared Material roles; light \"courtyard\" and dark \"slate\" schemes.",
+        "The Week ahead as a dot grid on a 17px dot lattice; done dots threaded by a turmeric loop.",
+        "Round dots as the only state mark: hollow open, filled leaf-green done, red ring due, dashed turmeric trip.",
+        "Every panel head carries guide words naming the span in view.",
+        "Dotted 1px rules divide rows, days and table lines; panels themselves have no border.",
+        "Catamaran self-hosted; a 46px light date is the one display moment.",
+        "Whole-width pages; header actions replace floating buttons from 900px."
+      ],
+      "dos": [
+        "Do scope every web-only rule under `html.web` and restyle through the shared `--md-sys-color-*` roles plus the three kolam tokens, so the app is untouched.",
+        "Do mark state with the dot: hollow open, leaf-green done, kumkum ring due, dashed turmeric trip.",
+        "Do give every Home panel a title and guide words naming the span or state in view.",
+        "Do set turmeric text in the primary token and turmeric strokes in `--kolam-line`.",
+        "Do draw a trip as one bar across its days, and fall back to a dashed dot per day when the lane is hidden.",
+        "Do reuse the record-row furniture (34px circle icon, 600 name, meta lines, dotted rule) for any new Home panel.",
+        "Do gate hover styles behind a fine pointer and give reduced-motion a still week."
+      ],
+      "donts": [
+        "Don't render the web view as a centred phone column or as a grid of generic admin cards.",
+        "Don't put borders or shadows on panels; separate them by tone and gap, and divide inside them with dotted rules.",
+        "Don't set text in `--kolam-line`; it is a stroke colour.",
+        "Don't use a colour outside turmeric, kumkum and leaf to mean state.",
+        "Don't float add buttons over a page at 900px and wider; put the action in the page bar."
+      ]
+    }
   }
 }
