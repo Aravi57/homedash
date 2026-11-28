@@ -1090,13 +1090,13 @@
   }
 
   /* iPad portrait and smaller laptops: Today beside Must-Do, the week full width */
-  @media (max-width: 1100px) {
+  @media (max-width: 999px) {
     .wh { grid-template-columns: minmax(0, 1fr); }
     .wh-left { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
     .wh-left .hero { grid-column: 1 / -1; }
   }
   /* Narrower than a laptop: module links get their own scrolling row */
-  @media (max-width: 1100px) {
+  @media (max-width: 999px) {
     html.web .web-top { flex-wrap: wrap; gap: 6px 12px; }
     .wt-nav { order: 3; flex: 1 0 100%; margin: 0 -24px; padding: 0 20px; }
     .wt-qa { order: 2; margin-left: auto; }
@@ -1458,6 +1458,48 @@
     html.web .sec .tools { flex-direction: row-reverse; }
   }
   html.web #poy-body .group > .secblock > .sec { padding-left: 32px; }
+  /* ---------- swipe to delete ---------- */
+  .swipe-row { position: relative; overflow: hidden; touch-action: pan-y; }
+  .swipe-row > :not(.swipe-del) { transform: translateX(var(--sx, 0px)); transition: transform 220ms var(--hd-ease); }
+  .swipe-row.swiping > :not(.swipe-del) { transition: none; }
+  .swipe-row.swiping { user-select: none; -webkit-user-select: none; }
+  .swipe-del { position: absolute; z-index: 2; top: 4px; bottom: 4px; right: 4px; width: 88px; display: flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 10px; background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); font: 500 14px/20px var(--md-ref-typeface); cursor: pointer;
+    transform: translateX(calc(96px + var(--sx, 0px))); transition: transform 220ms var(--hd-ease); }
+  .swipe-row.swiping > .swipe-del { transition: none; }
+  .swipe-del svg.i { width: 18px; height: 18px; }
+  .swipe-del:focus-visible { outline: 2px solid var(--md-sys-color-on-surface); outline-offset: 2px; }
+  .secblock > .sec.swipe-row { border-radius: 12px; }
+  @media (prefers-reduced-motion: reduce) { .swipe-row > *, .swipe-del { transition: none; } }
+
+  /* ---------- meals: group columns, compact tabs, plan panel ---------- */
+  .meal-group + .meal-group > .meal-group-head { border-top: 1px solid var(--hd-line); margin-top: 4px; }
+  .meal-auto { margin: 0 0 8px; color: var(--hd-muted); font: 400 14px/20px var(--md-ref-typeface); }
+  .meal-make .actions { justify-content: flex-start; }
+  html.web .meal-tabs { max-width: 320px; margin-left: 0; }
+  @media (min-width: 900px) {
+    html.web #meal-body .meal-groups { padding: 8px 4px; }
+    html.web #meal-body .meal-group + .meal-group > .meal-group-head { border-top: 0; margin-top: 0; }
+    html.web #meal-body .meal-group + .meal-group { box-shadow: -1px 0 0 var(--hd-line); }
+  }
+
+  .meal-group-head .icon-btn.add { width: 32px; height: 32px; border-radius: 8px; --ib-bg: transparent; background: transparent; color: var(--md-sys-color-on-surface-variant); box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
+  .meal-group-head .icon-btn.add svg.i { width: 18px; height: 18px; }
+  /* ---------- settings: model picker and Load list on one line ---------- */
+  .key-row { display: flex; align-items: center; gap: 8px; }
+  .key-row { width: 100%; min-width: 0; }
+  .key-row > select, .key-row > input, .field .key-row > .inline-input { flex: 1 1 0; width: auto; min-width: 0; height: 44px; margin: 0; }
+  .key-row > .btn, .key-row > .icon-btn { flex: none; height: 44px; margin: 0; }
+
+  /* ---------- iPad landscape (1000–1199): the full dashboard, a little tighter ---------- */
+  @media (min-width: 1000px) and (max-width: 1199px) {
+    .wh { grid-template-columns: minmax(260px, 300px) minmax(0, 1fr); gap: 20px; }
+    .wh-row { grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr); gap: 20px; }
+    html.web .hero .date { font-size: 36px; line-height: 40px; }
+    .wt-nav button { padding: 6px 10px; }
+    html.web .web-top { gap: 12px; }
+  }
+
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -1800,7 +1842,20 @@
     name.addEventListener("click", () => { taskEdit = t.id; taskAdd = null; render(); });
     r.dataset.sort = "";
     r.append(box, name, dragHandle(t.title));
+    swipeDelete(r, "Delete " + t.title, () => deleteTask(t));
     return r;
+  }
+  // Delete a task. A repeating task goes as a whole series, including the next occurrence ticking created.
+  function deleteTask(t) {
+    const series = t.repeat && t.repeat !== "none";
+    const before = snapshot();
+    const sid = t.series || t.id;
+    const inSeries = x => x.id === t.id || (series &&
+      (x.series === sid || x.id === sid || (!x.series && x.title === t.title && x.repeat === t.repeat)));
+    const n = db.tasks.filter(inSeries).length;
+    db.tasks = db.tasks.filter(x => !inSeries(x));
+    taskEdit = null; save(); render();
+    snackbar(series ? "Repeating task deleted" + (n > 1 ? ` (${n})` : "") : "Task deleted", before);
   }
 
   // Inline task entry: text box plus a 📅 button to change the day (defaults to today).
@@ -1862,27 +1917,7 @@
     clr.textContent = ""; clr.append(svg("close")); clr.classList.add("chip-icon");
     clr.setAttribute("aria-label", "Remove reminder"); clr.title = "Remove reminder";
     chips.append(dateBtn, rep, tm, clr);
-    // Delete (existing tasks only). For a repeating task it removes the whole series,
-    // including the next occurrence that ticking already created.
     if (t) {
-      const series = t.repeat && t.repeat !== "none";
-      const del = el("button", "chip sl chip-icon chip-del"); del.type = "button";
-      del.append(svg("delete"));
-      del.setAttribute("aria-label", series ? "Delete this repeating task" : "Delete task");
-      del.title = series ? "Delete repeating task" : "Delete task";
-      del.addEventListener("pointerdown", () => { keepOpen = true; });
-      del.addEventListener("click", () => {
-        finished = true;
-        const before = snapshot();
-        const sid = t.series || t.id;
-        const inSeries = x => x.id === t.id || (series &&
-          (x.series === sid || x.id === sid || (!x.series && x.title === t.title && x.repeat === t.repeat)));
-        const n = db.tasks.filter(inSeries).length;
-        db.tasks = db.tasks.filter(x => !inSeries(x));
-        taskEdit = null; save(); render();
-        snackbar(series ? "Repeating task deleted" + (n > 1 ? ` (${n})` : "") : "Task deleted", before);
-      });
-      chips.append(del);
     }
     const finish = keepAdding => {
       if (finished) return;
@@ -1948,6 +1983,10 @@
     name.addEventListener("click", () => { editing = it.id; addingTo = null; render(); });
     r.dataset.sort = "";
     r.append(box, name, dragHandle(it.title));
+    swipeDelete(r, "Delete " + it.title, () => {
+      const before = snapshot(); const i = list.indexOf(it); if (i >= 0) list.splice(i, 1);
+      save(); render(); snackbar(`“${it.title}” deleted`, before);
+    });
     return r;
   }
 
@@ -1985,6 +2024,7 @@
   let shownDay = today();
   function render() {
     shownDay = today();
+    try { ensureWeekPlan(); } catch {}
     try { updateSyncBtns(); } catch {}
     if (WEB) webChrome();
     if (page === "home") renderHome();
@@ -2202,21 +2242,15 @@
         titleNode.setAttribute("aria-label", "Rename section " + sec.name);
         titleNode.addEventListener("click", () => { sectionEdit = sec.id; addingTo = editing = addingSection = null; render(); });
       }
-      // ✕ removes the whole section: first tap turns it red, second tap deletes.
-      const x = iconBtn("close", "Delete section " + sec.name, "remove" + (armedSection === sec.id ? " armed" : ""));
-      x.addEventListener("click", () => {
-        if (armedSection !== sec.id) {
-          armedSection = sec.id; render();
-          setTimeout(() => { if (armedSection === sec.id) { armedSection = null; render(); } }, 3000);
-          return;
-        }
+      // Swipe the section's header to reveal Delete (removes the whole section; Undo brings it back).
+      const blk = checklistSection(body, key, sec.name, { titleNode, extraTools: [], sub, dragLabel: sec.name });
+      swipeDelete(blk.querySelector(":scope > .sec"), "Delete section " + sec.name, () => {
         const before = snapshot();
         const i = sections.findIndex(t => t.id === sec.id);
         if (i >= 0) sections.splice(i, 1);
-        armedSection = null; save(); render();
-        snackbar(`Section “${sec.name}” removed`, before);
+        save(); render();
+        snackbar(`Section “${sec.name}” deleted`, before);
       });
-      checklistSection(body, key, sec.name, { titleNode, extraTools: [x], sub, dragLabel: sec.name });
     }
     sortable(body, (from, to) => moveIn(sections, from, to));
     if (addingSection === container) {
@@ -2318,6 +2352,10 @@
     const edit = iconBtn("edit", "Rename " + trip.name, "");
     edit.addEventListener("click", () => { tripEdit = trip.id; tripAdd = false; render(); });
     r.append(box, open, edit);
+    swipeDelete(r, "Delete trip " + trip.name, () => {
+      const before = snapshot(); db.trips = db.trips.filter(x => x !== trip);
+      save(); render(); snackbar(`Trip “${trip.name}” deleted`, before);
+    });
     return r;
   }
 
@@ -3154,6 +3192,10 @@
           const txt = el("span", "t"); txt.append(el("div", "t1", line.h), el("div", "t2", line.s + (w.note ? " · " + w.note : "")));
           r.append(ic, txt);
           r.addEventListener("click", () => { wForm = { type: w.type, entry: w }; wPersonEdit = false; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+          swipeDelete(r, "Delete " + line.h, () => {
+            const before = snapshot(); db.workouts = workouts().filter(x => x.id !== w.id); wForm = null; save(); render();
+            snackbar("Workout deleted", before);
+          });
           card.append(r);
         }
         body.append(card);
@@ -3224,15 +3266,7 @@
 
     const err = el("p", "form-err"); p.append(err);
     const acts = el("div", "actions");
-    if (w) {
-      const del = el("button", "btn text sl", "Delete"); del.type = "button";
-      del.addEventListener("click", () => {
-        const before = snapshot();
-        db.workouts = workouts().filter(x => x.id !== w.id); wForm = null; save(); render();
-        snackbar("Workout deleted", before);
-      });
-      acts.append(del);
-    }
+
     const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button";
     cancel.addEventListener("click", () => { wForm = null; render(); });
     const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
@@ -3915,9 +3949,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
         for (const h of hist) {
           const hr = el("div", "row veh-row small");
           const ht = el("span", "t"); ht.append(el("div", "t1", fullDay(h.date) + (h.km ? " · " + kmFmt(h.km) : "")), ...(h.note ? [el("div", "t2", h.note)] : []));
-          const x = iconBtn("close", "Remove this service entry", "");
-          x.addEventListener("click", () => { const before = snapshot(); v.history = v.history.filter(y => y.id !== h.id); save(); render(); snackbar("Service entry removed", before); });
-          hr.append(ht, x); hc.append(hr);
+          hr.append(ht); hc.append(hr);
+          swipeDelete(hr, "Delete this service entry", () => { const before = snapshot(); v.history = v.history.filter(y => y.id !== h.id); save(); render(); snackbar("Service entry deleted", before); });
         }
         body.append(hc);
       }
@@ -3947,6 +3980,10 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       if (i.level === "bad" || i.level === "soon") r.append(el("span", "pill " + i.level, i.level === "bad" ? "Expired" : "Soon"));
       r.setAttribute("aria-label", "Edit " + (doc.kind || doc.name));
       r.addEventListener("click", () => { resetVehicleForms(); vDocEdit = doc.id; render(); });
+      swipeDelete(r, "Delete " + (doc.kind || doc.name), () => {
+        const before = snapshot(); const k = list.indexOf(doc); if (k >= 0) list.splice(k, 1);
+        save(); render(); snackbar((doc.kind || doc.name) + " deleted", before);
+      });
       card.append(r);
     }
     if (vDocAdd && vDocAdd.key === key) card.append(docForm(list, null, !kinds, vDocAdd.kind));
@@ -3981,14 +4018,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     f.append(grid);
     const err = el("p", "form-err"); f.append(err);
     const acts = el("div", "actions");
-    if (doc) {
-      const del = el("button", "btn text sl", "Delete"); del.type = "button";
-      del.addEventListener("click", () => {
-        const before = snapshot(); const i = list.indexOf(doc); if (i >= 0) list.splice(i, 1);
-        vDocEdit = null; save(); render(); snackbar((doc.kind || doc.name) + " deleted", before);
-      });
-      acts.append(del);
-    }
+
     const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button";
     cancel.addEventListener("click", () => { vDocEdit = null; vDocAdd = null; render(); });
     const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
@@ -4440,17 +4470,18 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
         const card = el("div", "card meal-groups");
         for (const [g, gl, letter] of GROUPS) {
           const list = m[slot][g];
+          const grp = el("div", "meal-group"); card.append(grp);
           const gh = el("div", "meal-group-head");
           gh.append(el("span", "lv " + g, letter), el("span", "grow", gl), el("span", "count", String(list.length)));
           const add = iconBtn("add", `Add a ${gl.toLowerCase()} dish to ${label.toLowerCase()}`, "add");
           add.addEventListener("click", () => { mealAdd = slot + ":" + g; mealEdit = null; render(); });
           gh.append(add);
-          card.append(gh);
+          grp.append(gh);
           const rows = el("div", "list");
           for (const d of list) rows.append(mealEdit === d.id ? dishInput(slot, g, d) : dishRow(slot, g, d));
           if (mealAdd === slot + ":" + g) rows.append(dishInput(slot, g, null));
           if (!list.length && mealAdd !== slot + ":" + g) rows.append(el("div", "meal-empty", `Tap + to add a ${gl.toLowerCase()} dish`));
-          card.append(rows);
+          grp.append(rows);
         }
         body.append(card);
       }
@@ -4489,7 +4520,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     }
     p.append(acts);
     if (mealMsg) p.append(el("p", "form-err", mealMsg));
-    if (!aiReady()) p.append(el("p", null, "Set up AI in Settings for a varied, balanced plan; Shuffle works without it."));
+    p.prepend(el("p", "meal-auto", "A new plan is made for you every Monday. Shuffle to redo it" + (aiReady() ? ", or plan with AI" : "")));
     body.append(p);
 
     const plan = db.mealPlan;
@@ -4524,7 +4555,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     });
     table.append(tb);
     body.append(table);
-    body.append(el("p", "meal-made", "Made " + new Date(plan.made).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + (plan.by === "ai" ? " with AI" : " by shuffle") + " · tap a dish to change it"));
+    body.append(el("p", "meal-made", "Made " + new Date(plan.made).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + (plan.by === "ai" ? " with AI" : plan.by === "auto" ? " automatically" : " by shuffle") + " · tap a dish to change it"));
   }
 
   function dishRow(slot, g, d) {
@@ -4532,12 +4563,11 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     const name = el("button", "t name"); name.type = "button"; name.setAttribute("aria-label", "Rename " + d.name);
     name.append(el("div", "t1", d.name));
     name.addEventListener("click", () => { mealEdit = d.id; mealAdd = null; render(); });
-    const del = iconBtn("delete", "Delete " + d.name, "del");
-    del.addEventListener("click", () => {
+    r.append(name);
+    swipeDelete(r, "Delete " + d.name, () => {
       const before = snapshot(); meals()[slot][g] = meals()[slot][g].filter(x => x.id !== d.id);
       save(); render(); snackbar(d.name + " deleted", before);
     });
-    r.append(name, del);
     return r;
   }
   // Inline box to add or rename a dish. Enter saves (and opens the next empty box when adding).
@@ -4577,6 +4607,17 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       out.push(bag.splice(k, 1)[0]);
     }
     return out;
+  }
+  // Every week gets a plan on its own: when the menu has a dish in each group and the current plan
+  // was made before this week (Sunday counts toward the coming week), shuffle a new one. No AI, no cost.
+  function ensureWeekPlan() {
+    if (!slotReady("lunch") || !slotReady("dinner")) return;
+    const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - todayIdx());
+    const cutoff = mon.getTime() - 86400000;
+    const p = db.mealPlan;
+    if (p && p.days && p.made >= cutoff) return;
+    db.mealPlan = Object.assign(shufflePlan(), { by: "auto" });
+    save();
   }
   function shufflePlan() {
     const cols = {};
@@ -5173,6 +5214,64 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
       update();
     });
+  }
+
+  // ------------------------------------------------------------------ swipe to delete
+  // Rows carry no delete button. Swipe a row left (finger, pen or mouse) to reveal Delete; tap it to
+  // delete (Undo in the snackbar). Swipe back, tap elsewhere or start another swipe to close it.
+  // On a keyboard, the Delete key on a focused row does the same.
+  const SWIPE_W = 96;
+  let openSwipe = null;
+  function closeSwipe() {
+    if (!openSwipe) return;
+    openSwipe.classList.remove("swiped"); openSwipe.style.setProperty("--sx", "0px"); openSwipe = null;
+  }
+  document.addEventListener("pointerdown", e => { if (openSwipe && !openSwipe.contains(e.target)) closeSwipe(); }, true);
+  function swipeDelete(row, label, onDelete) {
+    if (!row) return;
+    row.classList.add("swipe-row");
+    const del = el("span", "swipe-del");
+    del.setAttribute("role", "button"); del.setAttribute("aria-label", label); del.tabIndex = -1;
+    del.append(svg("delete"), document.createTextNode("Delete"));
+    del.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); openSwipe = null; onDelete(); });
+    row.append(del);
+    row.addEventListener("keydown", e => {
+      if (e.key === "Delete" && !e.target.closest("input, textarea, select")) { e.preventDefault(); onDelete(); }
+    });
+    let sx = 0, sy = 0, dx = 0, base = 0, pid = null, active = false, decided = false, horiz = false;
+    row.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || e.target.closest(".drag, .swipe-del, input, select, textarea")) return;
+      sx = e.clientX; sy = e.clientY; dx = 0; pid = e.pointerId;
+      active = true; decided = false; horiz = false;
+      base = row.classList.contains("swiped") ? -SWIPE_W : 0;
+    });
+    row.addEventListener("pointermove", e => {
+      if (!active || e.pointerId !== pid) return;
+      const mx = e.clientX - sx, my = e.clientY - sy;
+      if (!decided) {
+        if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+        decided = true; horiz = Math.abs(mx) > Math.abs(my) * 1.2;
+        if (!horiz) { active = false; return; }
+        if (openSwipe && openSwipe !== row) closeSwipe();
+        try { row.setPointerCapture(pid); } catch {}
+        row.classList.add("swiping");
+      }
+      dx = Math.max(-SWIPE_W * 1.3, Math.min(0, base + mx));
+      row.style.setProperty("--sx", dx + "px");
+    });
+    const end = () => {
+      if (!active) return; active = false;
+      if (!horiz) return;
+      row.classList.remove("swiping");
+      // the click that ends a swipe must not open or tick the row
+      const stop = ev => { ev.stopPropagation(); ev.preventDefault(); };
+      row.addEventListener("click", stop, { capture: true, once: true });
+      setTimeout(() => row.removeEventListener("click", stop, { capture: true }), 350);
+      if (dx < -SWIPE_W / 2) { row.classList.add("swiped"); row.style.setProperty("--sx", -SWIPE_W + "px"); openSwipe = row; del.tabIndex = 0; }
+      else { row.classList.remove("swiped"); row.style.setProperty("--sx", "0px"); if (openSwipe === row) openSwipe = null; del.tabIndex = -1; }
+    };
+    row.addEventListener("pointerup", end);
+    row.addEventListener("pointercancel", end);
   }
 
   // ------------------------------------------------------------------ keep screen on
