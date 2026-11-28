@@ -865,6 +865,18 @@
   /* wide screens: tiles keep their size */
   @media (min-width: 600px) { .tiles { grid-template-columns: repeat(4, 96px); justify-content: start; margin-left: -10px; } }
 
+  /* ---------- section clipboard ---------- */
+  .clip-bar { margin: 8px 0 4px; padding: 8px 8px 10px 14px; border-radius: var(--hd-radius-card, 16px);
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .clip-top { display: flex; align-items: center; gap: 12px; }
+  .clip-ic svg.i { width: 20px; height: 20px; }
+  .clip-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .clip-name { font: var(--md-sys-typescale-title-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clip-sub { font: var(--md-sys-typescale-body-medium); opacity: .85; }
+  .clip-bar .icon-btn { color: inherit; width: 40px; height: 40px; }
+  .clip-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .clip-acts .btn { background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); min-height: 36px; }
+
   @media (prefers-reduced-motion: reduce) {
     .row { transition: none; }
   }
@@ -1125,6 +1137,7 @@
     walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
     dumbbell: "M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z",
     personAdd: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+    paste: "M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z",
     copy: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
     bulb: "M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z",
   };
@@ -1526,7 +1539,7 @@
       setListItems(key, items.filter(i => !i.checked)); save(); render();
       snackbar(`${n} item${n > 1 ? "s" : ""} deleted`, before);
     });
-    tools.append(add, reset, del, ...(opts.extraTools || []));
+    tools.append(add, reset, del, ...clipTool(key, title, items), ...(opts.extraTools || []));
     s.append(tools);
     wrap.append(s);
 
@@ -1589,6 +1602,7 @@
   // Poy: two fixed groups (To Poy, From Poy). Each has its own items and custom sections inside.
   function renderPoy() {
     const body = $("poy-body"); body.innerHTML = "";
+    clipBar(body, db.poyGroups.map(g => ({ label: "Into " + g.name, sections: g.sections })));
     for (const g of db.poyGroups) {
       const container = "pg:" + g.key;
       const addSec = iconBtn("folderAdd", "Add a section inside " + g.name, "");
@@ -1609,6 +1623,7 @@
   // Travel essentials: sections the user creates.
   function renderTravel() {
     const body = $("travel-body"); body.innerHTML = "";
+    clipBar(body, [{ label: "Paste as section", sections: (db.travel ||= []) }]);
     db.travel ||= [];
     if (!db.travel.length && addingSection !== "travel") {
       body.append(el("div", "empty", "No sections yet. Tap Section to create one, for example Clothes or Documents."));
@@ -1716,6 +1731,7 @@
     renderCopyPanel(trip);
     renderPackPanel(trip);
     const body = $("trip-body"); body.innerHTML = "";
+    clipBar(body, [{ label: "Paste as section", sections: trip.sections }]);
     const container = "trip:" + trip.id;
     if (!trip.sections.length && addingSection !== container) {
       body.append(el("div", "empty", "No sections yet. Tap Section to add one, for example Bookings, Places to visit or Packing."));
@@ -1879,6 +1895,7 @@
   function renderMustdo() {
     const body = $("mustdo-body"); body.innerHTML = "";
     const m = mustdo();
+    clipBar(body, [{ label: "Paste as section", sections: m.sections }]);
     checklistSection(body, "mustdo:main", "Must-Do", {
       emptyText: m.sections.length ? "Nothing loose here. Tap + to add one." : "Nothing yet. Tap + to add something you must do, or Section (below) to group them.",
     });
@@ -3995,6 +4012,68 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     });
     share(lines.join("\n"));
   });
+
+  // ------------------------------------------------------------------ section clipboard
+  // Copy one section (its name + item titles), then paste it into any list, or as a new
+  // section on Poy / Travel / Trip / Must-Do. Kept on this device until cleared.
+  const CLIP_KEY = "homedash.clip";
+  const getClip = () => { try { const c = JSON.parse(localStorage.getItem(CLIP_KEY)); return c && c.name && Array.isArray(c.items) ? c : null; } catch { return null; } };
+  const setClip = c => { try { c ? localStorage.setItem(CLIP_KEY, JSON.stringify(c)) : localStorage.removeItem(CLIP_KEY); } catch {} };
+
+  function clipTool(key, title, items) {
+    const clip = getClip();
+    if (!clip) {
+      if (!items.length) return [];
+      const b = iconBtn("copy", "Copy section " + title, "");
+      b.addEventListener("click", () => {
+        setClip({ name: title, items: items.map(i => i.title), from: key });
+        render(); toast(`Copied “${title}” · ${items.length} item${items.length === 1 ? "" : "s"}. Paste it in any list`);
+      });
+      return [b];
+    }
+    if (clip.from === key) return [];   // the section that was copied
+    const b = iconBtn("paste", `Paste ${clip.items.length} item${clip.items.length === 1 ? "" : "s"} from “${clip.name}” into ${title}`, "");
+    b.addEventListener("click", () => {
+      const before = snapshot();
+      const list = listItems(key);
+      let n = 0;
+      for (const t of clip.items) {
+        if (list.some(x => x.title.toLowerCase() === t.toLowerCase())) continue;
+        list.push({ id: newId(), title: t, checked: false, created: Date.now() }); n++;
+      }
+      save(); render();
+      snackbar(n ? `Pasted ${n} item${n === 1 ? "" : "s"} into ${title}` : `${title} already has all of these`, before);
+    });
+    return [b];
+  }
+
+  // The bar that shows what is copied, with "paste as a new section" targets and clear.
+  function clipBar(body, targets) {
+    const clip = getClip();
+    if (!clip) return;
+    const bar = el("div", "clip-bar");
+    const ic = el("span", "clip-ic"); ic.append(svg("copy"));
+    const txt = el("span", "clip-txt");
+    txt.append(el("span", "clip-name", clip.name), el("span", "clip-sub", `${clip.items.length} item${clip.items.length === 1 ? "" : "s"} copied`));
+    const clr = iconBtn("close", "Clear the copied section", "");
+    clr.addEventListener("click", () => { setClip(null); render(); });
+    const top = el("div", "clip-top"); top.append(ic, txt, clr);
+    bar.append(top);
+    const acts = el("div", "clip-acts");
+    for (const t of targets) {
+      const b = el("button", "btn tonal sl", t.label); b.type = "button";
+      b.addEventListener("click", () => {
+        const before = snapshot();
+        const exists = t.sections.some(x => x.name.toLowerCase() === clip.name.toLowerCase());
+        const added = copySectionsInto({ sections: t.sections }, [{ name: clip.name, items: clip.items.map(title => ({ title })) }]);
+        save(); render();
+        snackbar(exists ? (added ? `Added ${added} item${added === 1 ? "" : "s"} to “${clip.name}”` : `“${clip.name}” already has all of these`) : `Pasted “${clip.name}” as a section`, before);
+      });
+      acts.append(b);
+    }
+    bar.append(acts);
+    body.append(bar);
+  }
 
   // ------------------------------------------------------------------ keep screen on
   // On: the screen won't time out while HomeDash is showing. Off: the phone's normal
