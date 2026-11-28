@@ -330,7 +330,7 @@ A warm amber Material 3 scheme: one primary accent on cream-to-umber neutrals, w
 Numbers that change (counts, meta dates, stats, countdowns, the trip "when") use tabular figures.
 
 ### Named Rules
-**The One Scale Rule.** Every text style is one of the nine steps above; no ad-hoc sizes, no letter-spacing, no uppercase.
+**The One Scale Rule.** Every text style is one of the nine steps above; no ad-hoc sizes, no added letter-spacing on UI text, no uppercase. (The sync code, a machine string, is the one monospace exception.)
 
 **The Title, Not Display Rule.** Nothing on any screen exceeds headline-small (24px). The Home date is a title for the day, not a poster.
 
