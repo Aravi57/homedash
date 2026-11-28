@@ -1546,7 +1546,6 @@
   <nav class="wt-nav" aria-label="Modules">
     <button class="sl" data-go="home" type="button">Home</button>
     <button class="sl" data-go="todo" type="button">To-do</button>
-    <button class="sl" data-go="poy" type="button">Poy</button>
     <button class="sl" data-go="travel" type="button">Travel</button>
     <button class="sl" data-go="trips" type="button">Trips</button>
     <button class="sl" data-go="vehicles" type="button">Vehicles</button>
@@ -1595,7 +1594,6 @@
   <h2 class="label">Lists</h2>
   <nav class="tiles" aria-label="Lists">
     <button class="tile sl" data-go="todo"><span class="tile-ic" data-icon="checklist"></span><span class="tile-l">To-do</span><span class="badge" id="nav-todo"></span></button>
-    <button class="tile sl" data-go="poy"><span class="tile-ic" data-icon="swap"></span><span class="tile-l">Poy</span><span class="badge" id="nav-poy"></span></button>
     <button class="tile sl" data-go="travel"><span class="tile-ic" data-icon="flight"></span><span class="tile-l">Travel</span><span class="badge" id="nav-travel"></span></button>
     <button class="tile sl" data-go="trips"><span class="tile-ic" data-icon="map"></span><span class="tile-l">Trips</span><span class="badge" id="nav-trips"></span></button>
     <button class="tile sl" data-go="vehicles"><span class="tile-ic" data-icon="car"></span><span class="tile-l">Vehicles</span><span class="badge" id="nav-vehicles"></span></button>
@@ -1615,13 +1613,6 @@
   <button class="fab sl" id="todo-fab" aria-label="Add a task"><span data-icon="add"></span></button>
 </section>
 
-<!-- Poy checklists -->
-<section class="page" id="p-poy" aria-label="Poy checklists">
-  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Poy checklists</h1>
-    <div class="tools"><button class="icon-btn sl" id="poy-reset" type="button" aria-label="Uncheck everything in Poy" title="Uncheck everything" hidden><span data-icon="uncheck"></span></button>
-    <button class="icon-btn sl" id="poy-share" type="button" aria-label="Share Poy lists" title="Share"><span data-icon="share"></span></button></div></header>
-  <div id="poy-body"></div>
-</section>
 
 <!-- Travel essentials -->
 <section class="page" id="p-travel" aria-label="Travel essentials">
@@ -2065,7 +2056,6 @@
     if (WEB) webChrome();
     if (page === "home") renderHome();
     if (page === "todo") renderTodo();
-    if (page === "poy") renderPoy();
     if (page === "travel") renderTravel();
     if (page === "trips") renderTrips();
     if (page === "trip") renderTrip();
@@ -2093,7 +2083,6 @@
     // Small count badges on the list tiles (empty when there is nothing to count).
     const badge = id => { $(id).textContent = ""; $(id).hidden = true; };   // no numbers on the tiles
     badge("nav-todo", db.tasks.filter(t => !t.done).length);
-    badge("nav-poy", db.poyGroups.flatMap(g => [...g.items, ...g.sections.flatMap(x => x.items)]).filter(i => !i.checked).length);
     badge("nav-travel", (db.travel || []).length);
     badge("nav-trips", (db.trips || []).filter(t => !t.start || daysUntil(t.end || t.start) >= 0).length);
     const wkStart = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); })();
@@ -2297,27 +2286,7 @@
   }
 
   // Poy: two fixed groups (To Poy, From Poy). Each has its own items and custom sections inside.
-  function renderPoy() {
-    const body = $("poy-body"); body.innerHTML = "";
-    clipBar(body, db.poyGroups.map(g => ({ label: "Into " + g.name, sections: g.sections })));
-    for (const g of db.poyGroups) {
-      const container = "pg:" + g.key;
-      const addSec = iconBtn("folderAdd", "Add a section inside " + g.name, "");
-      addSec.addEventListener("click", () => { addingSection = container; addingTo = editing = sectionEdit = null; render(); });
-      const group = el("div", "group");
-      const main = checklistSection(group, container, g.name, {
-        extraTools: [addSec],
-        emptyText: g.sections.length ? "No loose items. Tap + to add one." : "No items yet. Tap + to add one, or the folder button to group them into sections.",
-      });
-      main._into = g.sections;   // dropping a dragged section here moves it into this group
-      const subs = el("div", "subs");
-      renderSectionList(subs, container, g.sections, "ps", true);
-      if (g.sections.length || addingSection === container) group.append(subs);
-      body.append(group);
-    }
-    foldAllTool("poy");
-    focusInline();
-  }
+
 
   // Travel essentials: sections the user creates.
   function renderTravel() {
@@ -2542,18 +2511,6 @@
   $("trip-share").addEventListener("click", () => {
     const trip = tripById(currentTrip); if (!trip) return;
     share(shareText(trip.name + (trip.start ? " (" + tripWhen(trip).split(" · ")[0] + ")" : ""), trip.sections));
-  });
-  $("poy-share").addEventListener("click", () => {
-    const parts = db.poyGroups.flatMap(g => [{ name: g.name, items: g.items }, ...g.sections.map(x => ({ name: g.name + " · " + x.name, items: x.items }))]);
-    share(shareText("Poy checklists", parts));
-  });
-  $("poy-reset").addEventListener("click", () => {
-    const all = db.poyGroups.flatMap(g => [...g.items, ...g.sections.flatMap(x => x.items)]);
-    const n = all.filter(i => i.checked).length;
-    if (!n) { toast("Nothing is ticked in Poy"); return; }
-    const before = snapshot();
-    all.forEach(i => i.checked = false); save(); render();
-    snackbar(`Unticked ${n} item${n > 1 ? "s" : ""} in Poy`, before);
   });
 
   $("trips-fab").addEventListener("click", () => { tripAdd = true; tripEdit = null; render(); });
@@ -3103,17 +3060,10 @@
   function renderSearch() {
     const q = $("search-input").value.trim().toLowerCase();
     const body = $("search-body"); body.innerHTML = "";
-    if (q.length < 2) { body.append(el("div", "empty", "Type at least two letters to search tasks, Poy, Travel essentials and trips.")); return; }
+    if (q.length < 2) { body.append(el("div", "empty", "Type at least two letters to search tasks, Travel essentials and trips.")); return; }
     const hits = [];
     const has = s => s && s.toLowerCase().includes(q);
     for (const t of db.tasks) if (has(t.title)) hits.push({ icon: "checklist", h: t.title, s: "To-do · " + friendly(t.due) + (t.done ? " · done" : ""), go: () => go("todo") });
-    for (const g of db.poyGroups) {
-      for (const it of g.items) if (has(it.title)) hits.push({ icon: "car", h: it.title, s: g.name, go: () => go("poy") });
-      for (const sec of g.sections) {
-        if (has(sec.name)) hits.push({ icon: "car", h: sec.name, s: g.name + " · section", go: () => go("poy") });
-        for (const it of sec.items) if (has(it.title)) hits.push({ icon: "car", h: it.title, s: g.name + " · " + sec.name, go: () => go("poy") });
-      }
-    }
     for (const sec of db.travel || []) {
       if (has(sec.name)) hits.push({ icon: "flight", h: sec.name, s: "Travel essentials · section", go: () => go("travel") });
       for (const it of sec.items) if (has(it.title)) hits.push({ icon: "flight", h: it.title, s: "Travel essentials · " + sec.name, go: () => go("travel") });
@@ -3674,7 +3624,6 @@
 
   function aiContext() {
     return JSON.stringify({
-      poy_sections: { to: db.poyGroups[0].sections.map(s => s.name), from: db.poyGroups[1].sections.map(s => s.name) },
       travel_sections: (db.travel || []).map(s => s.name),
       trips: (db.trips || []).map(t => ({ name: t.name, start: t.start || "", end: t.end || "", sections: t.sections.map(s => s.name) })),
       people: (db.people || []).map(p => p.name),
@@ -3688,7 +3637,6 @@ Today is ${now}. Resolve relative dates ("tomorrow", "next Friday", "on the 5th"
 Reply with JSON only, shaped: {"actions": [...], "reply": "<one short sentence saying what you added>"}.
 Action types (use only these fields):
 - {"type":"task","title":str,"due":"YYYY-MM-DD","repeat":"none"|"daily"|"weekly"|"monthly","remind":"HH:MM" or ""}  (to-do; due defaults to today)
-- {"type":"poy","list":"to"|"from","section":str or "","items":[str]}  (Poy checklist: things to take TO Poy or bring back FROM Poy; section "" = main list)
 - {"type":"travel","section":str,"items":[str]}  (Travel essentials list)
 - {"type":"trip","name":str,"start":"YYYY-MM-DD" or "","end":"YYYY-MM-DD" or ""}  (create a trip or set its dates)
 - {"type":"trip_items","trip":str,"section":str,"items":[str]}  (add entries to a trip's section)
@@ -3748,10 +3696,6 @@ Keep titles short and in the user's words. If nothing fits, return {"actions":[]
         db.tasks.push({ id: newId(), title: String(a.title).trim().slice(0, 200), due: isDay(a.due) ? a.due : today(), done: false,
           created: Date.now(), repeat: REPEATS.includes(a.repeat) ? a.repeat : "none", remind: isTime(a.remind) ? a.remind : "" });
         n++;
-      } else if (a.type === "poy") {
-        const g = db.poyGroups.find(x => x.key === (a.list === "from" ? "from" : "to"));
-        const target = String(a.section || "").trim() ? sectionIn(g.sections, a.section).items : g.items;
-        n += addItems(target, strs(a.items));
       } else if (a.type === "travel" && String(a.section || "").trim()) {
         db.travel ||= [];
         n += addItems(sectionIn(db.travel, a.section).items, strs(a.items));
@@ -4470,7 +4414,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
 
   // ------------------------------------------------------------------ home screen layout
   const HOME_SECTIONS = [["quick", "Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["meals", "Today's meals"], ["mustdo", "Must-Do"], ["lists", "Lists"], ["apps", "Apps button"]];
-  const HOME_TILES = [["todo", "To-do"], ["poy", "Poy"], ["travel", "Travel"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["workouts", "Workouts"]];
+  const HOME_TILES = [["todo", "To-do"], ["travel", "Travel"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["workouts", "Workouts"]];
   function homeLayout() {
     const h = db.home ||= {};
     const fix = (list, defs, offByDefault) => {
