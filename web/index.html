@@ -1574,6 +1574,8 @@
   .note-text-in { padding: 4px 12px 8px; min-height: 96px; resize: none; font-size: 16px; line-height: 22px; }
   .note-title-in::placeholder, .note-text-in::placeholder { color: var(--hd-muted); }
   .note-acts { display: flex; justify-content: flex-end; gap: 8px; padding: 0 4px; }
+  .note-acts .note-del { margin-right: auto; color: var(--md-sys-color-error); }
+  .note-acts .note-del svg.i { width: 18px; height: 18px; }
   .note.drag-srcn { opacity: .35; }
   .note-float { margin: 0 !important; z-index: 60; pointer-events: none; transform: scale(1.02); box-shadow: 0 12px 32px rgba(0,0,0,.3), inset 0 0 0 1px var(--hd-line-strong); }
   .note.note-drop-before::before, .note.note-drop-after::after { content: ""; position: absolute; top: 0; bottom: 12px; width: 3px; border-radius: 2px; background: var(--md-sys-color-primary); }
@@ -5549,6 +5551,18 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     t.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); x.focus(); } });
     card.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); finish(); } });
     const acts = el("div", "note-acts");
+    if (n) {
+      const del = el("button", "btn text sl note-del"); del.type = "button";
+      del.append(svg("delete"), document.createTextNode("Delete"));
+      del.setAttribute("aria-label", "Delete this note");
+      del.addEventListener("click", () => {
+        finished = true; if (noteFinish === finish) noteFinish = null;
+        noteDraft = null; noteEdit = null;
+        const before = snapshot(); const i = (trip.notes || []).indexOf(n); if (i >= 0) trip.notes.splice(i, 1);
+        save(); render(); snackbar("Note deleted", before);
+      });
+      acts.append(del);
+    }
     const done = el("button", "btn text sl", "Done"); done.type = "button";
     done.addEventListener("click", () => finish());
     acts.append(done);
