@@ -1535,6 +1535,53 @@
     .row.editing, .row.editing * { -webkit-user-select: text; user-select: text; }
   }
   .lp-held { transition: none !important; }
+  /* ---------- trip: List / Notes tiles ---------- */
+  .trip-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 16px; }
+  html.web .trip-tabs { max-width: 560px; }
+  .trip-tile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border-radius: 14px; text-align: left;
+    background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
+  .trip-tile.on { background: var(--md-sys-color-surface-container-high); box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+  .tt-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px;
+    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant); }
+  .tt-ic svg.i { width: 20px; height: 20px; }
+  .trip-tile.on .tt-ic { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .tt-t { display: flex; flex-direction: column; min-width: 0; }
+  .tt-h { font: 600 16px/22px var(--md-ref-typeface); }
+  .tt-s { font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- trip notes (Keep-style) ---------- */
+  .note-compose { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 600px; margin: 0 auto 16px; padding: 14px 16px; border-radius: 12px; text-align: left;
+    background: var(--md-sys-color-surface-container-low); color: var(--hd-muted); font: 500 15px/22px var(--md-ref-typeface);
+    box-shadow: inset 0 0 0 1px var(--hd-line-strong), 0 1px 3px rgba(0,0,0,.08); }
+  .note-compose svg.i { width: 20px; height: 20px; }
+  .notes-empty { text-align: center; }
+  .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); grid-auto-rows: 4px; column-gap: 12px; align-items: start; }
+  html.web .notes-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); column-gap: 16px; }
+  @media (max-width: 720px) { html.web .notes-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); column-gap: 12px; } }
+  .note { position: relative; align-self: start; margin: 0 0 12px; padding: 0 0 12px; border-radius: 12px; cursor: pointer; text-align: left;
+    background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
+  .note-head { display: flex; align-items: center; gap: 4px; padding: 6px 2px 6px 14px; border-bottom: 1px solid var(--hd-line); }
+  .note-title { flex: 1; min-width: 0; padding: 4px 0; font: 600 15px/20px var(--md-ref-typeface); overflow-wrap: anywhere; }
+  .note-head.untitled .note-title { color: var(--hd-muted); font-weight: 500; }
+  .note-head .drag { width: 32px; height: 32px; color: var(--hd-muted); }
+  .note-text { padding: 10px 14px 0; font: 400 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); white-space: pre-wrap; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 14; -webkit-box-orient: vertical; overflow: hidden; }
+  .note:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .note.editing { grid-column: 1 / -1; cursor: auto; padding: 4px 4px 8px; box-shadow: inset 0 0 0 2px var(--md-sys-color-primary), 0 4px 16px rgba(0,0,0,.12); }
+  .note.editing.new { max-width: 600px; margin: 0 auto 16px; }
+  .note-title-in, .note-text-in { display: block; width: 100%; border: 0; outline: 0; background: transparent; color: var(--md-sys-color-on-surface); font-family: var(--md-ref-typeface); }
+  .note-title-in { padding: 10px 12px 6px; font-size: 17px; line-height: 24px; font-weight: 600; }
+  .note-text-in { padding: 4px 12px 8px; min-height: 96px; resize: none; font-size: 16px; line-height: 22px; }
+  .note-title-in::placeholder, .note-text-in::placeholder { color: var(--hd-muted); }
+  .note-acts { display: flex; justify-content: flex-end; gap: 8px; padding: 0 4px; }
+  .note.drag-srcn { opacity: .35; }
+  .note-float { margin: 0 !important; z-index: 60; pointer-events: none; transform: scale(1.02); box-shadow: 0 12px 32px rgba(0,0,0,.3), inset 0 0 0 1px var(--hd-line-strong); }
+  .note.note-drop-before::before, .note.note-drop-after::after { content: ""; position: absolute; top: 0; bottom: 12px; width: 3px; border-radius: 2px; background: var(--md-sys-color-primary); }
+  .note.note-drop-before::before { left: -8px; }
+  .note.note-drop-after::after { right: -8px; }
+  .note.swipe-row { overflow: hidden; }
+  .swipe-row, html.web [role="button"].swipe-row { touch-action: pan-y; }
+
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -1636,6 +1683,7 @@
     <button class="icon-btn sl" id="trip-menu" type="button" aria-label="Trip options" title="Trip options" aria-expanded="false"><span data-icon="tune"></span></button>
     <button class="icon-btn sl" id="trip-share" type="button" aria-label="Share this trip" title="Share"><span data-icon="share"></span></button></div></header>
   <div class="trip-dates" id="trip-dates"></div>
+  <div class="trip-tabs" id="trip-tabs"></div>
   <div id="trip-copy-panel"></div>
   <div id="trip-ai"></div>
   <div id="trip-body"></div>
@@ -1804,6 +1852,7 @@
     expandLess: "M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z",
     sync: "M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z",
     tune: "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z",
+    note: "M19 3H4.99C3.89 3 3 3.9 3 5l.01 14c0 1.1.89 2 1.99 2h10l6-6V5c0-1.1-.9-2-2-2zM7 8h10v2H7V8zm5 6H7v-2h5v2zm2 5.5V14h5.5L14 19.5z",
     walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
     dumbbell: "M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z",
     personAdd: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
@@ -2020,6 +2069,8 @@
   // ------------------------------------------------------------------ navigation
   let page = "home";
   function go(p) {
+    if (noteFinish) noteFinish(true);
+    noteEdit = null; noteAdd = false;
     page = p;
     addingTo = editing = taskEdit = taskAdd = sectionEdit = armedSection = addingSection = null;
     tripEdit = null; tripAdd = false; restoreList = null; restoreArmed = null; copyOpen = false; tripDatesOpen = false; tripMenuOpen = false;
@@ -2352,7 +2403,9 @@
     const what = trip.sections.length
       ? `${trip.sections.length} section${trip.sections.length > 1 ? "s" : ""} · ${items} item${items === 1 ? "" : "s"}`
       : "No sections yet";
-    open.append(el("div", "t2", when ? when + " · " + what : what));
+    const nn = (trip.notes || []).length;
+    const what2 = what + (nn ? ` · ${nn} note${nn > 1 ? "s" : ""}` : "");
+    open.append(el("div", "t2", when ? when + " · " + what2 : what2));
     open.addEventListener("click", () => { currentTrip = trip.id; go("trip"); });
     const edit = iconBtn("edit", "Rename " + trip.name, "");
     edit.addEventListener("click", () => { tripEdit = trip.id; tripAdd = false; render(); });
@@ -2400,7 +2453,24 @@
     const trip = tripById(currentTrip);
     if (!trip) { go("trips"); return; }
     $("trip-title").textContent = trip.name;
+    if (tripTabFor !== trip.id) { tripTab = "list"; tripTabFor = trip.id; noteEdit = null; noteAdd = false; noteDraft = null; }
     renderTripDates(trip);
+    renderTripTabs(trip);
+    const notesTab = tripTab === "notes";
+    $("trip-menu").style.display = notesTab ? "none" : "";
+    const fabLabel = notesTab ? "Note" : "Section";
+    for (const f of document.querySelectorAll("#trip-add-section, #p-trip .web-fab")) {
+      const tn = [...f.childNodes].reverse().find(n => n.nodeType === 3); if (tn) tn.textContent = fabLabel;
+      const ic = f.querySelector("svg.i"); if (ic && ic.dataset.k !== (notesTab ? "note" : "folder")) { const nic = svg(notesTab ? "note" : "folder"); nic.dataset.k = notesTab ? "note" : "folder"; ic.replaceWith(nic); }
+      f.setAttribute("aria-label", notesTab ? "Add a note" : "Add a section");
+    }
+    if (notesTab) {
+      $("trip-copy-panel").innerHTML = ""; $("trip-ai").innerHTML = "";
+      const nb = $("trip-body"); nb.innerHTML = "";
+      renderTripNotes(nb, trip);
+      foldAllTool("trip");
+      return;
+    }
     renderCopyPanel(trip);
     renderPackPanel(trip);
     const body = $("trip-body"); body.innerHTML = "";
@@ -2510,11 +2580,15 @@
   $("trip-copy").addEventListener("click", () => { copyOpen = !copyOpen; render(); });
   $("trip-share").addEventListener("click", () => {
     const trip = tripById(currentTrip); if (!trip) return;
-    share(shareText(trip.name + (trip.start ? " (" + tripWhen(trip).split(" · ")[0] + ")" : ""), trip.sections));
+    let text = shareText(trip.name + (trip.start ? " (" + tripWhen(trip).split(" · ")[0] + ")" : ""), trip.sections);
+    const notes = (trip.notes || []).filter(n => n.title || n.text);
+    if (notes.length) text += "\n\nNotes" + notes.map(n => "\n\n" + [n.title, n.text].filter(Boolean).join("\n")).join("");
+    share(text);
   });
 
   $("trips-fab").addEventListener("click", () => { tripAdd = true; tripEdit = null; render(); });
   $("trip-add-section").addEventListener("click", () => {
+    if (tripTab === "notes") { if (noteFinish) noteFinish(true); noteEdit = null; noteAdd = true; noteDraft = null; noteFocus = "title"; render(); return; }
     addingSection = "trip:" + currentTrip; addingTo = editing = sectionEdit = null; render();
   });
   $("trip-back").addEventListener("click", () => go("trips"));
@@ -3075,6 +3149,8 @@
         if (has(sec.name)) hits.push({ icon: "map", h: sec.name, s: trip.name + " · section", go: open });
         for (const it of sec.items) if (has(it.title)) hits.push({ icon: "map", h: it.title, s: trip.name + " · " + sec.name, go: open });
       }
+      for (const n of trip.notes || []) if (has(n.title) || has(n.text))
+        hits.push({ icon: "note", h: n.title || (n.text || "").split("\n")[0].slice(0, 60), s: trip.name + " · note", go: () => { currentTrip = trip.id; tripTab = "notes"; tripTabFor = trip.id; go("trip"); } });
     }
     for (const [slot, label] of [["lunch", "Lunch"], ["dinner", "Dinner"]])
       for (const [g, gl] of [["protein", "protein"], ["fiber", "fiber"], ["carbs", "carbs"]])
@@ -5387,6 +5463,185 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     reset.addEventListener("click", () => { delete db.homeWeb; save(); render(); toast("Web home reset"); });
     acts.append(reset); p.append(acts);
     body.append(p);
+  }
+
+  // ------------------------------------------------------------------ trip: List / Notes tiles and Keep-style notes
+  let tripTab = "list", tripTabFor = null;
+  let noteEdit = null, noteAdd = false, noteDraft = null, noteFocus = null, noteFinish = null, noteRO = null;
+  function renderTripTabs(trip) {
+    const box = $("trip-tabs"); box.innerHTML = "";
+    const items = trip.sections.reduce((n, x) => n + x.items.length, 0), notes = (trip.notes || []).length;
+    const tile = (k, icon, label, meta) => {
+      const b = el("button", "trip-tile sl" + (tripTab === k ? " on" : "")); b.type = "button";
+      b.setAttribute("aria-pressed", tripTab === k);
+      const ic = el("span", "tt-ic"); ic.append(svg(icon));
+      const t = el("span", "tt-t"); t.append(el("span", "tt-h", label), el("span", "tt-s", meta));
+      b.append(ic, t);
+      b.addEventListener("click", () => {
+        if (tripTab === k) return;
+        if (noteFinish) noteFinish(true);
+        tripTab = k; noteEdit = null; noteAdd = false; addingSection = null; render();
+      });
+      return b;
+    };
+    box.append(
+      tile("list", "checklist", "List", trip.sections.length ? `${trip.sections.length} section${trip.sections.length > 1 ? "s" : ""} · ${items} item${items === 1 ? "" : "s"}` : "No sections yet"),
+      tile("notes", "note", "Notes", notes ? `${notes} note${notes > 1 ? "s" : ""}` : "No notes yet"));
+  }
+  // A tap outside the note being edited saves and closes it (like Google Keep).
+  document.addEventListener("pointerdown", e => {
+    if (noteFinish && !e.target.closest(".note.editing")) { const f = noteFinish; setTimeout(() => f(), 0); }
+  }, true);
+
+  function renderTripNotes(body, trip) {
+    const notes = trip.notes ||= [];
+    if (noteRO) { noteRO.disconnect(); noteRO = null; }
+    noteFinish = null;
+    if (noteAdd) body.append(noteEditor(trip, null));
+    else {
+      const c = el("button", "note-compose sl"); c.type = "button";
+      c.append(svg("note"), document.createTextNode("Take a note…"));
+      c.addEventListener("click", () => { noteAdd = true; noteEdit = null; noteDraft = null; noteFocus = "title"; render(); });
+      body.append(c);
+    }
+    if (!notes.length && !noteAdd) { body.append(el("div", "empty notes-empty", "Notes for this trip: bookings, addresses, plans, anything")); return; }
+    const grid = el("div", "notes-grid"); body.append(grid);
+    for (const n of notes) grid.append(noteEdit === n.id ? noteEditor(trip, n) : noteCard(trip, n, grid));
+    // masonry: each card spans as many 4px rows as it is tall, so short notes pack under each other
+    const lay = () => { for (const c of grid.children) { c.style.gridRowEnd = ""; const h = c.getBoundingClientRect().height; if (h) c.style.gridRowEnd = "span " + Math.ceil((h + 12) / 4); } };
+    requestAnimationFrame(lay);
+    if (window.ResizeObserver) { noteRO = new ResizeObserver(() => requestAnimationFrame(lay)); noteRO.observe(grid); for (const c of grid.children) noteRO.observe(c); }
+    try { document.fonts.ready.then(() => requestAnimationFrame(lay)); } catch {}
+  }
+
+  function noteCard(trip, n, grid) {
+    const c = el("div", "note sl"); c.dataset.id = n.id;
+    c.setAttribute("role", "button"); c.tabIndex = 0;
+    c.setAttribute("aria-label", "Edit note " + (n.title || "untitled"));
+    const head = el("div", "note-head" + (n.title ? "" : " untitled"));
+    head.append(el("div", "note-title", n.title || "Untitled"));
+    const handle = dragHandle(n.title || "note");
+    head.append(handle);
+    c.append(head);
+    if (n.text) c.append(el("div", "note-text", n.text));
+    const open = () => { if (noteFinish) noteFinish(true); noteEdit = n.id; noteAdd = false; noteDraft = null; noteFocus = "text"; render(); };
+    c.addEventListener("click", e => { if (e.target.closest(".drag, .swipe-del")) return; open(); });
+    c.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === c) { e.preventDefault(); open(); } });
+    swipeDelete(c, "Delete note " + (n.title || ""), () => {
+      const before = snapshot(); const i = trip.notes.indexOf(n); if (i < 0) return;
+      trip.notes.splice(i, 1); save(); render(); snackbar("Note deleted", before);
+    });
+    bindDrag(handle, c, (x, y) => noteDrag(trip, n, c, grid, x, y));
+    return c;
+  }
+
+  function noteEditor(trip, n) {
+    const key = n ? n.id : "new";
+    if (!noteDraft || noteDraft.key !== key) noteDraft = { key, title: n ? n.title || "" : "", text: n ? n.text || "" : "" };
+    const card = el("div", "note editing" + (n ? "" : " new"));
+    const t = el("input", "note-title-in"); t.type = "text"; t.placeholder = "Title"; t.value = noteDraft.title; t.maxLength = 120;
+    t.setAttribute("aria-label", "Note title"); t.enterKeyHint = "next";
+    const x = el("textarea", "note-text-in"); x.placeholder = "Take a note…"; x.value = noteDraft.text; x.rows = 4;
+    x.setAttribute("aria-label", "Note");
+    const grow = () => { x.style.height = "auto"; x.style.height = Math.min(x.scrollHeight, 640) + "px"; };
+    t.addEventListener("input", () => { noteDraft.title = t.value; });
+    x.addEventListener("input", () => { noteDraft.text = x.value; grow(); });
+    t.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); x.focus(); } });
+    card.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); finish(); } });
+    const acts = el("div", "note-acts");
+    const done = el("button", "btn text sl", "Done"); done.type = "button";
+    done.addEventListener("click", () => finish());
+    acts.append(done);
+    card.append(t, x, acts);
+    let finished = false;
+    function finish(quiet) {
+      if (finished) return; finished = true;
+      if (noteFinish === finish) noteFinish = null;
+      const title = (noteDraft ? noteDraft.title : t.value).trim().slice(0, 120);
+      const text = (noteDraft ? noteDraft.text : x.value).replace(/\s+$/, "").slice(0, 10000);
+      noteDraft = null;
+      const notes = trip.notes ||= [];
+      if (n) {
+        if (!title && !text) {
+          const before = snapshot(); const i = notes.indexOf(n); if (i >= 0) notes.splice(i, 1);
+          noteEdit = null; save(); if (!quiet) { render(); snackbar("Empty note deleted", before); }
+          return;
+        }
+        if (title !== (n.title || "") || text !== (n.text || "")) { n.title = title; n.text = text; n.updated = Date.now(); save(); }
+        noteEdit = null;
+      } else {
+        if (title || text) { notes.unshift({ id: newId(), title, text, created: Date.now(), updated: Date.now() }); save(); }
+        noteAdd = false;
+      }
+      if (!quiet) render();
+    }
+    noteFinish = finish;
+    requestAnimationFrame(() => {
+      grow();
+      if (noteFocus) { (noteFocus === "title" && !t.value ? t : x).focus(); noteFocus = null; }
+    });
+    return card;
+  }
+
+  // Notes move anywhere in the grid: a copy follows the finger, a bar shows where it lands.
+  function noteDrag(trip, n, card, grid, x0, y0) {
+    const notes = trip.notes, from = notes.indexOf(n); if (from < 0) return null;
+    const r0 = card.getBoundingClientRect();
+    const ox = Math.max(8, Math.min(x0 - r0.left, r0.width - 8)), oy = Math.max(8, Math.min(y0 - r0.top, r0.height - 8));
+    const ghost = card.cloneNode(true);
+    ghost.classList.add("drag-float", "note-float"); ghost.classList.remove("swipe-row", "swiped");
+    ghost.querySelector(".swipe-del")?.remove();
+    Object.assign(ghost.style, { width: r0.width + "px", left: (x0 - ox) + "px", top: (y0 - oy) + "px", gridRowEnd: "" });
+    document.body.append(ghost);
+    card.classList.add("drag-srcn");
+    let lastX = x0, lastY = y0, target = null, after = false, raf = 0, dragging = true;
+    const clear = () => grid.querySelectorAll(".note-drop-before, .note-drop-after").forEach(c => c.classList.remove("note-drop-before", "note-drop-after"));
+    const update = () => {
+      ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
+      let best = null, bd = Infinity;
+      for (const c of grid.querySelectorAll(":scope > .note")) {
+        if (c === card) continue;
+        const r = c.getBoundingClientRect();
+        const cx = Math.max(r.left, Math.min(lastX, r.right)), cy = Math.max(r.top, Math.min(lastY, r.bottom));
+        const d = Math.hypot(lastX - cx, lastY - cy);
+        if (d < bd) { bd = d; best = c; }
+      }
+      clear();
+      target = bd <= 80 ? best : null;
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      after = lastX > r.left + r.width / 2;
+      target.classList.add(after ? "note-drop-after" : "note-drop-before");
+    };
+    const tick = () => {
+      if (!dragging) return;
+      const edge = 72, vh = window.innerHeight;
+      let v = 0;
+      if (lastY < edge) v = -Math.ceil((edge - lastY) / 5);
+      else if (lastY > vh - edge) v = Math.ceil((lastY - (vh - edge)) / 5);
+      if (v) { window.scrollBy(0, v); update(); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    update();
+    return {
+      move(x, y) { lastX = x; lastY = y; update(); },
+      end(cancelled) {
+        dragging = false; cancelAnimationFrame(raf);
+        ghost.remove(); card.classList.remove("drag-srcn");
+        const t = cancelled ? null : target; clear();
+        if (t) {
+          const to0 = notes.findIndex(x => String(x.id) === t.dataset.id);
+          if (to0 >= 0) {
+            notes.splice(from, 1);
+            let to = notes.findIndex(x => String(x.id) === t.dataset.id) + (after ? 1 : 0);
+            notes.splice(to, 0, n);
+            save();
+          }
+        }
+        render();
+      },
+    };
   }
 
   // ------------------------------------------------------------------ keep screen on
