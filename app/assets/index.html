@@ -1585,6 +1585,16 @@
   .swipe-row, html.web [role="button"].swipe-row { touch-action: pan-y; }
 
   .opt .s.sum { white-space: pre-line; color: var(--md-sys-color-on-surface-variant); margin-top: 2px; }
+  /* ---------- bin ---------- */
+  .bin-note { margin: 0 4px 12px; color: var(--hd-muted); font: 400 14px/20px var(--md-ref-typeface); }
+  .bin-row { gap: 12px; padding: 6px 8px 6px 12px; min-height: 64px; }
+  .bin-row .t { flex: 1; min-width: 0; }
+  .bin-row .t2 { white-space: normal; }
+  .bin-restore { flex: none; min-height: 36px; padding: 0 12px; gap: 6px; }
+  .bin-restore svg.i { width: 18px; height: 18px; }
+  html.web .bin-list { max-width: 860px; }
+  #bin-empty.danger { color: var(--md-sys-color-error); }
+
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -1606,6 +1616,7 @@
   <div class="wt-tools">
     <button class="icon-btn sl sync-btn" type="button" aria-label="Sync now" title="Sync now"><span data-icon="sync"></span></button>
     <button class="icon-btn sl" data-go="search" type="button" aria-label="Search" title="Search"><span data-icon="search"></span></button>
+    <button class="icon-btn sl" data-go="bin" type="button" aria-label="Bin" title="Bin"><span data-icon="delete"></span></button>
     <button class="icon-btn sl" data-go="settings" type="button" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
   </div>
 </header>
@@ -1648,6 +1659,7 @@
     <button class="tile sl" data-go="vehicles"><span class="tile-ic" data-icon="car"></span><span class="tile-l">Vehicles</span><span class="badge" id="nav-vehicles"></span></button>
     <button class="tile sl" data-go="meals"><span class="tile-ic" data-icon="meal"></span><span class="tile-l">Meals</span><span class="badge" id="nav-meals"></span></button>
     <button class="tile sl" data-go="mustdo"><span class="tile-ic" data-icon="star"></span><span class="tile-l">Must-Do</span><span class="badge" id="nav-mustdo"></span></button>
+    <button class="tile sl" data-go="bin"><span class="tile-ic" data-icon="delete"></span><span class="tile-l">Bin</span><span class="badge" id="nav-bin"></span></button>
   </nav>
   </div>
   <button class="btn tonal apps-btn sl" data-go="apps" data-home="apps"><span data-icon="apps"></span>Apps</button>
@@ -1661,6 +1673,13 @@
   <button class="fab sl" id="todo-fab" aria-label="Add a task"><span data-icon="add"></span></button>
 </section>
 
+
+<!-- Bin: deleted things, kept 7 days -->
+<section class="page" id="p-bin" aria-label="Bin">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Bin</h1>
+    <div class="tools"><button class="btn text sl" id="bin-empty" type="button">Empty bin</button></div></header>
+  <div id="bin-body"></div>
+</section>
 
 <!-- Notes (Keep-style) -->
 <section class="page" id="p-notes" aria-label="Notes">
@@ -1924,6 +1943,7 @@
     const inSeries = x => x.id === t.id || (series &&
       (x.series === sid || x.id === sid || (!x.series && x.title === t.title && x.repeat === t.repeat)));
     const n = db.tasks.filter(inSeries).length;
+    toBin("task", t.title + (series && n > 1 ? ` (${n} repeats)` : ""), "To-do", db.tasks.filter(inSeries), { t: "tasks" });
     db.tasks = db.tasks.filter(x => !inSeries(x));
     taskEdit = null; save(); render();
     snackbar(series ? "Repeating task deleted" + (n > 1 ? ` (${n})` : "") : "Task deleted", before);
@@ -2029,6 +2049,7 @@
     del.addEventListener("click", () => {
       const before = snapshot();
       const gone = new Set(scope().filter(t => t.done).map(t => t.id));
+      for (const t of db.tasks.filter(x => gone.has(x.id))) toBin("task", t.title, "To-do", [t], { t: "tasks" });
       db.tasks = db.tasks.filter(t => !gone.has(t.id));
       save(); render();
       snackbar(`${gone.size} task${gone.size > 1 ? "s" : ""} deleted`, before);
@@ -2056,7 +2077,9 @@
     r.append(box, name, dragHandle(it.title));
     swipeDelete(r, "Delete " + it.title, () => {
       const i = items ? items.indexOf(it) : -1; if (i < 0) return;
-      const before = snapshot(); items.splice(i, 1);
+      const before = snapshot();
+      toBin("item", it.title, listName(key), [it], { t: "items", key }, i);
+      items.splice(i, 1);
       save(); render(); snackbar(`“${it.title}” deleted`, before);
     });
     return r;
@@ -2099,11 +2122,13 @@
   function render() {
     shownDay = today();
     try { ensureWeekPlan(); } catch {}
+    try { purgeBin(); } catch {}
     try { updateSyncBtns(); } catch {}
     if (WEB) webChrome();
     if (page === "home") renderHome();
     if (page === "todo") renderTodo();
     if (page === "notes") renderNotesPage();
+    if (page === "bin") renderBin();
     if (page === "trips") renderTrips();
     if (page === "trip") renderTrip();
     if (page === "settings") renderSettings();
@@ -2271,6 +2296,7 @@
     del.disabled = checked === 0;
     del.addEventListener("click", () => {
       const before = snapshot(), n = items.filter(i => i.checked).length;
+      items.forEach((it, i) => { if (it.checked) toBin("item", it.title, listName(key), [it], { t: "items", key }, i); });
       setListItems(key, items.filter(i => !i.checked)); save(); render();
       snackbar(`${n} item${n > 1 ? "s" : ""} deleted`, before);
     });
@@ -2317,7 +2343,7 @@
       swipeDelete(blk.querySelector(":scope > .sec"), "Delete section " + sec.name, () => {
         const before = snapshot();
         const i = sections.findIndex(t => t.id === sec.id);
-        if (i >= 0) sections.splice(i, 1);
+        if (i >= 0) { toBin("section", sec.name, containerName(container), [sec], { t: "sections", container }, i); sections.splice(i, 1); }
         save(); render();
         snackbar(`Section “${sec.name}” deleted`, before);
       });
@@ -2365,6 +2391,7 @@
     del.disabled = ticked === 0;
     del.addEventListener("click", () => {
       const before = snapshot();
+      for (const t of db.trips.filter(x => x.done)) toBin("trip", t.name, "Trips", [t], { t: "trips" });
       db.trips = db.trips.filter(t => !t.done);
       save(); render();
       snackbar(`${ticked} trip${ticked > 1 ? "s" : ""} deleted`, before);
@@ -2405,7 +2432,7 @@
     edit.addEventListener("click", () => { tripEdit = trip.id; tripAdd = false; render(); });
     r.append(box, open, edit);
     swipeDelete(r, "Delete trip " + trip.name, () => {
-      const before = snapshot(); db.trips = db.trips.filter(x => x !== trip);
+      const before = snapshot(); toBin("trip", trip.name, "Trips", [trip], { t: "trips" }, db.trips.indexOf(trip)); db.trips = db.trips.filter(x => x !== trip);
       save(); render(); snackbar(`Trip “${trip.name}” deleted`, before);
     });
     return r;
@@ -4074,7 +4101,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
           const hr = el("div", "row veh-row small");
           const ht = el("span", "t"); ht.append(el("div", "t1", fullDay(h.date) + (h.km ? " · " + kmFmt(h.km) : "")), ...(h.note ? [el("div", "t2", h.note)] : []));
           hr.append(ht); hc.append(hr);
-          swipeDelete(hr, "Delete this service entry", () => { const before = snapshot(); v.history = v.history.filter(y => y.id !== h.id); save(); render(); snackbar("Service entry deleted", before); });
+          swipeDelete(hr, "Delete this service entry", () => { const before = snapshot(); toBin("service", "Service " + fullDay(h.date), v.name, [h], { t: "service", v: v.id }); v.history = v.history.filter(y => y.id !== h.id); save(); render(); snackbar("Service entry deleted", before); });
         }
         body.append(hc);
       }
@@ -4105,7 +4132,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       r.setAttribute("aria-label", "Edit " + (doc.kind || doc.name));
       r.addEventListener("click", () => { resetVehicleForms(); vDocEdit = doc.id; render(); });
       swipeDelete(r, "Delete " + (doc.kind || doc.name), () => {
-        const before = snapshot(); const k = list.indexOf(doc); if (k >= 0) list.splice(k, 1);
+        const before = snapshot(); const k = list.indexOf(doc);
+        if (k >= 0) { toBin("doc", doc.kind || doc.name, key === "lic" ? "Licences" : (vehicles().find(x => "v" + x.id === key) || {}).name || "Vehicles", [doc], { t: "docs", key }, k); list.splice(k, 1); }
         save(); render(); snackbar((doc.kind || doc.name) + " deleted", before);
       });
       card.append(r);
@@ -4220,6 +4248,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       rm.addEventListener("click", () => {
         if (!vRemoveArmed) { vRemoveArmed = true; render(); setTimeout(() => { if (vRemoveArmed) { vRemoveArmed = false; render(); } }, 3000); return; }
         const before = snapshot();
+        toBin("vehicle", v.name, "Vehicles", [v], { t: "vehicles" }, vehicles().indexOf(v));
         db.vehicles = vehicles().filter(x => x.id !== v.id); db.currentVehicle = null;
         resetVehicleForms(); save(); render(); snackbar(v.name + " removed", before);
       });
@@ -4643,7 +4672,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
 
   // ------------------------------------------------------------------ home screen layout
   const HOME_SECTIONS = [["quick", "Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["meals", "Today's meals"], ["mustdo", "Must-Do"], ["lists", "Lists"], ["apps", "Apps button"]];
-  const HOME_TILES = [["todo", "To-do"], ["notes", "Notes"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"]];
+  const HOME_TILES = [["todo", "To-do"], ["notes", "Notes"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["bin", "Bin"]];
   function homeLayout() {
     const h = db.home ||= {};
     const fix = (list, defs, offByDefault) => {
@@ -4840,7 +4869,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     name.addEventListener("click", () => { mealEdit = d.id; mealAdd = null; render(); });
     r.append(name);
     swipeDelete(r, "Delete " + d.name, () => {
-      const before = snapshot(); meals()[slot][g] = meals()[slot][g].filter(x => x.id !== d.id);
+      const before = snapshot(); toBin("dish", d.name, "Meals · " + slot + " " + g, [d], { t: "dish", slot, g }, meals()[slot][g].indexOf(d));
+      meals()[slot][g] = meals()[slot][g].filter(x => x.id !== d.id);
       save(); render(); snackbar(d.name + " deleted", before);
     });
     return r;
@@ -5687,6 +5717,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     c.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === c) { e.preventDefault(); open(); } });
     swipeDelete(c, "Delete note " + (n.title || ""), () => {
       const before = snapshot(); const i = trip.notes.indexOf(n); if (i < 0) return;
+      toBin("note", n.title || (n.text || "").split("\n")[0].slice(0, 60) || "Note", trip === db ? "Notes" : trip.name + " · notes", [n], { t: "notes", trip: trip === db ? null : trip.id }, i);
       trip.notes.splice(i, 1); save(); render(); snackbar("Note deleted", before);
     });
     bindDrag(handle, c, (x, y) => noteDrag(trip, n, c, grid, x, y));
@@ -5714,7 +5745,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       del.addEventListener("click", () => {
         finished = true; if (noteFinish === finish) noteFinish = null;
         noteDraft = null; noteEdit = null;
-        const before = snapshot(); const i = (trip.notes || []).indexOf(n); if (i >= 0) trip.notes.splice(i, 1);
+        const before = snapshot(); const i = (trip.notes || []).indexOf(n);
+        if (i >= 0) { toBin("note", n.title || (n.text || "").split("\n")[0].slice(0, 60) || "Note", trip === db ? "Notes" : trip.name + " · notes", [n], { t: "notes", trip: trip === db ? null : trip.id }, i); trip.notes.splice(i, 1); }
         save(); render(); snackbar("Note deleted", before);
       });
       acts.append(del);
@@ -5813,6 +5845,103 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       },
     };
   }
+
+  // ------------------------------------------------------------------ bin
+  // Everything deleted lands here for 7 days (synced with the rest), then it is removed for good.
+  // Restore puts it back where it was; if that place is gone too, the Bin says what to restore first.
+  const BIN_DAYS = 7, BIN_MS = BIN_DAYS * 86400000;
+  const bin = () => (db.bin ||= []);
+  function toBin(kind, label, from, data, home, index) {
+    try {
+      bin().unshift({ id: newId(), kind, label: String(label || "").slice(0, 120) || kind, from, at: Date.now(),
+        home, index: typeof index === "number" ? index : null, data: JSON.parse(JSON.stringify(data)) });
+    } catch {}
+  }
+  function purgeBin() {
+    if (sync.code && !syncFirstDone) return;          // automatic changes wait for the first sync
+    if (!db.bin || !db.bin.length) return;
+    const keep = db.bin.filter(e => Date.now() - e.at < BIN_MS);
+    if (keep.length !== db.bin.length) { db.bin = keep; save(); }
+  }
+  const listName = key => {
+    const [kind, id] = key.split(":");
+    if (kind === "mustdo") return "Must-Do";
+    if (kind === "mustsec") return "Must-Do · " + ((sectionOf(key) || {}).name || "section");
+    if (kind === "tripsec") { for (const t of db.trips || []) { const x = t.sections.find(y => String(y.id) === id); if (x) return t.name + " · " + x.name; } }
+    if (kind === "travel") return "Travel · " + ((sectionOf(key) || {}).name || "section");
+    return (sectionOf(key) || {}).name || "List";
+  };
+  const containerName = c => c === "mustdo" ? "Must-Do" : c === "travel" ? "Travel" : c.startsWith("trip:") ? ((tripById(Number(c.slice(5))) || {}).name || "Trip") : "List";
+  // Where a deleted thing goes back to (an array), or null if that place no longer exists.
+  function binHome(h) {
+    if (!h) return null;
+    if (h.t === "tasks") return db.tasks;
+    if (h.t === "trips") return (db.trips ||= []);
+    if (h.t === "vehicles") return vehicles();
+    if (h.t === "items") { const x = sectionOf(h.key); return x ? (x.items ||= []) : null; }
+    if (h.t === "sections") {
+      if (h.container === "mustdo") return (mustdo().sections ||= []);
+      if (h.container === "travel") return (db.travel ||= []);
+      if (h.container.startsWith("trip:")) { const t = tripById(Number(h.container.slice(5))); return t ? t.sections : null; }
+      if (h.container.startsWith("pg:")) { const g = (db.poyGroups || []).find(x => x.key === h.container.slice(3)); return g ? g.sections : null; }
+      return null;
+    }
+    if (h.t === "notes") { if (!h.trip) return (db.notes ||= []); const t = tripById(h.trip); return t ? (t.notes ||= []) : null; }
+    if (h.t === "dish") { const m = meals(); return m[h.slot] && m[h.slot][h.g] ? m[h.slot][h.g] : null; }
+    if (h.t === "service") { const v = vehicles().find(x => x.id === h.v); return v ? (v.history ||= []) : null; }
+    if (h.t === "docs") { if (h.key === "lic") return licences(); const v = vehicles().find(x => "v" + x.id === h.key); return v ? (v.docs ||= []) : null; }
+    return null;
+  }
+  function restoreFromBin(e) {
+    const home = binHome(e.home);
+    if (!home) { toast("Its place is gone. Restore what it was in first"); return; }
+    const before = snapshot();
+    const have = new Set(home.map(x => String(x && (x.id ?? x.key))));
+    const back = e.data.filter(x => !have.has(String(x && (x.id ?? x.key))));
+    const at = e.index == null ? home.length : Math.min(e.index, home.length);
+    home.splice(at, 0, ...back);
+    db.bin = bin().filter(x => x !== e);
+    save(); render();
+    snackbar(`“${e.label}” restored to ${e.from}`, before);
+  }
+  const BIN_ICON = { task: "checklist", item: "checklist", section: "folder", trip: "map", note: "note", dish: "meal", service: "car", doc: "doc", vehicle: "car" };
+  const BIN_KIND = { task: "Task", item: "Item", section: "Section", trip: "Trip", note: "Note", dish: "Dish", service: "Service entry", doc: "Document", vehicle: "Vehicle" };
+  let binArmed = false;
+  function renderBin() {
+    const body = $("bin-body"); body.innerHTML = "";
+    const list = bin().slice().sort((a, b) => b.at - a.at);
+    const empty = $("bin-empty");
+    empty.hidden = !list.length;
+    empty.textContent = binArmed ? "Tap again to empty" : "Empty bin";
+    empty.classList.toggle("danger", binArmed);
+    body.append(el("p", "bin-note", `Deleted things stay here for ${BIN_DAYS} days, then they're removed for good. Swipe one left to remove it now.`));
+    if (!list.length) { body.append(el("div", "empty", "The bin is empty")); return; }
+    const c = el("div", "card list bin-list");
+    for (const e of list) {
+      const r = el("div", "row bin-row");
+      const ic = el("span", "work-ic"); ic.append(svg(BIN_ICON[e.kind] || "delete"));
+      const left = Math.max(1, Math.ceil((e.at + BIN_MS - Date.now()) / 86400000));
+      const ago = (() => { const m = Math.round((Date.now() - e.at) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; })();
+      const t = el("span", "t");
+      t.append(el("div", "t1", e.label), el("div", "t2", `${BIN_KIND[e.kind] || "Item"} · ${e.from} · deleted ${ago} · ${left} day${left === 1 ? "" : "s"} left`));
+      const b = el("button", "btn tonal sl bin-restore"); b.type = "button";
+      b.append(svg("restore"), document.createTextNode("Restore"));
+      b.setAttribute("aria-label", "Restore " + e.label);
+      b.addEventListener("click", () => restoreFromBin(e));
+      r.append(ic, t, b);
+      swipeDelete(r, "Remove " + e.label + " for good", () => {
+        const before = snapshot(); db.bin = bin().filter(x => x !== e); save(); render(); snackbar(`“${e.label}” removed for good`, before);
+      });
+      c.append(r);
+    }
+    body.append(c);
+  }
+  $("bin-empty").addEventListener("click", () => {
+    if (!binArmed) { binArmed = true; render(); setTimeout(() => { if (binArmed) { binArmed = false; render(); } }, 3000); return; }
+    binArmed = false;
+    const before = snapshot(), n = bin().length; db.bin = []; save(); render();
+    snackbar(`Bin emptied (${n})`, before);
+  });
 
   // ------------------------------------------------------------------ keep screen on
   // On: the screen won't time out while HomeDash is showing. Off: the phone's normal
