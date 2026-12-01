@@ -1584,6 +1584,7 @@
   .note.swipe-row { overflow: hidden; }
   .swipe-row, html.web [role="button"].swipe-row { touch-action: pan-y; }
 
+  .opt .s.sum { white-space: pre-line; color: var(--md-sys-color-on-surface-variant); margin-top: 2px; }
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -2772,6 +2773,24 @@
     localStorage.removeItem("homedash.autobackup");
   }
 
+  // One line saying what a copy of the data holds, so the right backup / version can be picked.
+  function dataSummary(d) {
+    if (!d || typeof d !== "object") return "";
+    let newest = 0;
+    const walk = o => { if (o && typeof o === "object") { for (const k of ["created", "updated", "made"]) if (typeof o[k] === "number" && o[k] > newest && o[k] < 4e12) newest = o[k]; for (const v of Object.values(o)) walk(v); } };
+    walk(d);
+    const n = (k, one, many) => k ? `${k} ${k === 1 ? one : many}` : "";
+    const tasks = (d.tasks || []).filter(t => !t.done).length;
+    const trips = (d.trips || []).length, notes = (d.trips || []).reduce((a, t) => a + (t.notes || []).length, 0);
+    const must = d.mustdo ? (d.mustdo.items || []).length + (d.mustdo.sections || []).reduce((a, x) => a + x.items.length, 0) : 0;
+    const parts = [n(tasks, "open task", "open tasks"), n(trips, "trip", "trips"), n(notes, "note", "notes"),
+      n((d.travel || []).length, "travel list", "travel lists"), n(must, "must-do", "must-dos"), n((d.vehicles || []).length, "vehicle", "vehicles")].filter(Boolean);
+    const when = newest ? "last edit " + new Date(newest).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    const tops = (d.tasks || []).filter(t => !t.done).slice(-3).map(t => t.title).join(", ");
+    return [parts.join(" · "), when, tops && "Latest tasks: " + tops].filter(Boolean).join("\n");
+  }
+  function summaryOfJson(text) { try { const j = JSON.parse(text); return dataSummary(j.data || j); } catch { return ""; } }
+
   function restoreFrom(text) {
     let parsed;
     try { parsed = JSON.parse(text); } catch { toast("That file isn't a HomeDash backup"); return; }
@@ -2857,6 +2876,8 @@
         const txt = el("span", "txt");
         txt.append(el("span", "h", restoreArmed === f.name ? "Tap again to restore (replaces current data)" : f.name.replace(/^homedash-|\.json$/g, "")));
         txt.append(el("span", "s", new Date(f.modified).toLocaleString() + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB"));
+        if (f.summary === undefined) { try { f.summary = summaryOfJson(f.json || Android.readBackup(f.name)); } catch { f.summary = ""; } }
+        if (f.summary) txt.append(el("span", "s sum", f.summary));
         o.append(svg("restore"), txt);
         o.addEventListener("click", () => {
           if (restoreArmed !== f.name) { restoreArmed = f.name; render(); return; }
@@ -4545,7 +4566,16 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   let histList = null, histArmed = null, histBusy = false;
   async function loadHistory() {
     histBusy = true; histList = null; render();
-    try { histList = await rpc("hd_history", { p_id: await codeId(sync.code) }) || []; }
+    try {
+      const id = await codeId(sync.code);
+      histList = await rpc("hd_history", { p_id: id }) || [];
+      histBusy = false; render();
+      for (const h of histList) {   // fill in what each version holds, one by one
+        try { const t = await rpc("hd_get_rev", { p_id: id, p_rev: h.rev }); h.summary = t ? dataSummary(await decrypt(sync.code, t)) : ""; }
+        catch { h.summary = ""; }
+        if (histList && page === "settings") render();
+      }
+    }
     catch (e) { histList = []; toast(e.message === "offline" ? "No internet connection" : e.message); }
     histBusy = false; render();
   }
@@ -4578,7 +4608,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       const txt = el("span", "txt");
       const when = new Date(h.saved_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
       txt.append(el("span", "h", histArmed === h.rev ? "Tap again to restore this version" : when + (h.rev === sync.rev ? " · current" : "")),
-                 el("span", "s", "Version " + h.rev + " · " + Math.max(1, Math.round(h.bytes / 1024)) + " KB"));
+                 el("span", "s", "Version " + h.rev + " · " + Math.max(1, Math.round(h.bytes / 1024)) + " KB"),
+                 el("span", "s sum", h.summary === undefined ? "Reading…" : h.summary || ""));
       o.append(svg("restore"), txt);
       o.addEventListener("click", () => {
         if (histArmed !== h.rev) { histArmed = h.rev; render(); return; }
