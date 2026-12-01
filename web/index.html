@@ -4277,6 +4277,13 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   let sync = (() => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch { return {}; } })();
   const syncSave = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch {} };
   let syncBusy = false, syncTimer = null, syncApplying = false, syncShowCode = false, syncJoin = false, syncArmed = null, syncMsg = "";
+  // The cloud copy as of sync.rev, kept so a merge knows what each side actually changed.
+  const SYNC_BASE = "homedash.syncbase";
+  const loadBase = () => { try { const b = JSON.parse(localStorage.getItem(SYNC_BASE)); return b && b.rev === sync.rev ? b.data : null; } catch { return null; } };
+  const saveBase = data => { try { localStorage.setItem(SYNC_BASE, JSON.stringify({ rev: sync.rev, data })); } catch {} };
+  // Automatic changes (like the weekly meal plan) wait until the first sync after opening is done,
+  // so a device that was away doesn't push its old copy as if it were a fresh edit.
+  let syncFirstDone = false;
 
   const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // no 0/O, 1/I/L
   const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -4314,6 +4321,63 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
 
   // What goes to the cloud: everything except settings that belong to this device.
   function syncPayload() { const o = { ...db }; DEVICE_ONLY.forEach(k => delete o[k]); return o; }
+
+  // Three-way merge: compare both copies with the last synced copy (base) and keep every real change.
+  // - Only one side changed something: take that side (edits, additions and deletions all survive).
+  // - Both changed the same record: merge inside it field by field; on the very same field this device wins.
+  // - Lists of records (with id/key) merge per record; a record deleted on one side and untouched on the
+  //   other stays deleted; new records keep their place; a re-ordering on either side is kept.
+  const isPlain = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const recId = x => x !== null && typeof x === "object" ? (x.id ?? x.key) : undefined;
+  const isRecList = a => Array.isArray(a) && a.every(x => recId(x) !== undefined);
+  const stableJSON = v => JSON.stringify(v, (k, x) => isPlain(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);
+  const eqv = (a, b) => a === b || stableJSON(a) === stableJSON(b);
+  function merge3(base, mine, theirs) {
+    if (eqv(mine, theirs) || eqv(theirs, base)) return mine;
+    if (eqv(mine, base)) return theirs;
+    if (isRecList(mine) && isRecList(theirs) && (base === undefined || isRecList(base))) return mergeRecords(base || [], mine, theirs);
+    if (isPlain(mine) && isPlain(theirs)) {
+      const b = isPlain(base) ? base : {}, out = {};
+      for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+        const v = merge3(b[k], mine[k], theirs[k]);
+        if (v !== undefined) out[k] = v;
+      }
+      return out;
+    }
+    return mine;
+  }
+  function mergeRecords(base, mine, theirs) {
+    const map = a => new Map(a.map(x => [String(recId(x)), x]));
+    const bm = map(base), mm = map(mine), tm = map(theirs);
+    const pick = id => {
+      const b = bm.get(id), m = mm.get(id), t = tm.get(id);
+      if (m !== undefined && t !== undefined) return merge3(b, m, t);
+      if (m !== undefined) return b === undefined || !eqv(m, b) ? m : undefined;   // gone on the other side
+      if (t !== undefined) return b === undefined || !eqv(t, b) ? t : undefined;   // deleted here
+      return undefined;
+    };
+    // order: if this device re-ordered the shared records, keep its order; otherwise the other side's
+    const ids = a => a.map(x => String(recId(x)));
+    const sharedOrder = (a, has) => ids(a).filter(id => bm.has(id) && has(id));
+    const mineMoved = stableJSON(sharedOrder(mine, id => mm.has(id))) !== stableJSON(sharedOrder(base, id => mm.has(id)));
+    const primary = mineMoved ? mine : theirs, other = mineMoved ? theirs : mine;
+    const order = ids(primary);
+    other.forEach((x, i) => {
+      const id = String(recId(x)); if (order.includes(id)) return;
+      let pos = 0;
+      for (let j = i - 1; j >= 0; j--) { const q = order.indexOf(String(recId(other[j]))); if (q >= 0) { pos = q + 1; break; } }
+      order.splice(pos, 0, id);
+    });
+    const out = [];
+    for (const id of order) { const v = pick(id); if (v !== undefined) out.push(v); }
+    return out;
+  }
+  function mergeSync(base, mine, theirs) {
+    // No base yet (first sync after this update): the cloud wins on conflicts, local-only records are kept.
+    const out = base ? merge3(base, mine, theirs) : mergeData(theirs, mine);
+    out.nextId = Math.max(mine.nextId || 1, theirs.nextId || 1, out.nextId || 1);
+    return out;
+  }
 
   // Merge two copies (used when both changed, or when joining with data on both sides).
   // Arrays of records are combined by id (or key); for records on both sides "mine" wins.
@@ -4368,17 +4432,21 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
         return;
       } else if (row.rev !== sync.rev) {
         const remote = await decrypt(sync.code, row.data);
-        if (sync.dirty) {   // both changed: merge, then upload the merge
-          const merged = mergeData(syncPayload(), remote);
+        if (sync.dirty) {   // both changed: three-way merge against the last synced copy, then upload the merge
+          const merged = mergeSync(loadBase(), syncPayload(), remote);
           applyRemote(merged);
-          const rev = await rpc("hd_put", { p_id: id, p_data: await encrypt(sync.code, syncPayload()), p_base: row.rev });
-          if (rev > 0) { sync.rev = rev; sync.dirty = false; } else sync.rev = row.rev;
-        } else { applyRemote(remote); sync.rev = row.rev; }
+          const payload = syncPayload();
+          const rev = await rpc("hd_put", { p_id: id, p_data: await encrypt(sync.code, payload), p_base: row.rev });
+          if (rev > 0) { sync.rev = rev; sync.dirty = false; saveBase(payload); }
+          else { sync.rev = row.rev; saveBase(remote); }
+        } else { applyRemote(remote); sync.rev = row.rev; saveBase(remote); }
       } else if (sync.dirty) {
-        const rev = await rpc("hd_put", { p_id: id, p_data: await encrypt(sync.code, syncPayload()), p_base: sync.rev });
-        if (rev > 0) { sync.rev = rev; sync.dirty = false; }
+        const payload = syncPayload();
+        const rev = await rpc("hd_put", { p_id: id, p_data: await encrypt(sync.code, payload), p_base: sync.rev });
+        if (rev > 0) { sync.rev = rev; sync.dirty = false; saveBase(payload); }
         else { syncBusy = false; sync.rev = sync.rev ?? 0; setTimeout(syncNow, 300); return; }   // someone saved in between: go round again
       }
+      if (!sync.dirty && !loadBase()) saveBase(syncPayload());
       sync.last = Date.now(); sync.err = "";
       if (manual) toast("Synced");
     } catch (e) {
@@ -4386,7 +4454,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       if (manual) toast(sync.err);
     }
     syncSave(); syncBusy = false; updateSyncBtns();
-    if (page === "settings") render();
+    if (!syncFirstDone) { syncFirstDone = true; render(); }   // automatic changes may run now
+    else if (page === "settings") render();
   }
 
   async function syncTurnOn() {
@@ -4396,7 +4465,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       sync = { code: newCode(), rev: 0, dirty: false, dev: 1 + Math.floor(Math.random() * 998) };
       const rev = await rpc("hd_put", { p_id: await codeId(sync.code), p_data: await encrypt(sync.code, syncPayload()), p_base: 0 });
       if (rev <= 0) throw new Error("Couldn't create the cloud copy. Try again.");
-      sync.rev = rev; sync.last = Date.now(); syncSave(); syncShowCode = true; syncMsg = "";
+      sync.rev = rev; sync.last = Date.now(); syncSave(); saveBase(syncPayload()); syncShowCode = true; syncMsg = "";
       toast("Cloud sync is on");
     } catch (e) { sync = {}; syncSave(); syncMsg = e.message === "offline" ? "No internet connection" : e.message; }
     syncBusy = false; render();
@@ -4735,6 +4804,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   // Every week gets a plan on its own: when the menu has a dish in each group and the current plan
   // was made before this week (Sunday counts toward the coming week), shuffle a new one. No AI, no cost.
   function ensureWeekPlan() {
+    if (sync.code && !syncFirstDone) return;
     if (!slotReady("lunch") || !slotReady("dinner")) return;
     const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - todayIdx());
     const cutoff = mon.getTime() - 86400000;
