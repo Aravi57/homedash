@@ -2746,13 +2746,31 @@
       a.download = name; a.click(); URL.revokeObjectURL(a.href);
       ok = true; where = "Downloads";
     } else {
-      try { localStorage.setItem("homedash.autobackup", backupJson()); ok = true; where = "browser storage"; } catch {}
+      try { keepBrowserBackup(); ok = true; where = "browser storage"; } catch {}
     }
     if (ok) { db.lastBackup = Date.now(); db.lastBackupDay = today(); save(); }
     if (manual) toast(ok ? "Backup saved" : "Backup failed: " + where);
     return ok;
   }
   function autoBackup() { if (db.lastBackupDay !== today()) backupNow(false); }
+  // In a browser the daily backup stays in this browser: one per day, the last 7 days.
+  const BROWSER_BACKUPS = "homedash.autobackups";
+  function browserBackups() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(BROWSER_BACKUPS)) || []; } catch {}
+    try {   // the older single backup counts as one entry
+      const old = localStorage.getItem("homedash.autobackup");
+      if (old) { const o = JSON.parse(old); const day = iso(new Date(o.saved)); if (!list.some(x => x.day === day)) list.push({ day, saved: o.saved, json: old }); }
+    } catch {}
+    return list.sort((a, b) => b.saved - a.saved);
+  }
+  function keepBrowserBackup() {
+    const json = backupJson(), day = today();
+    const list = browserBackups().filter(x => x.day !== day);
+    list.unshift({ day, saved: Date.now(), json });
+    localStorage.setItem(BROWSER_BACKUPS, JSON.stringify(list.slice(0, 7)));
+    localStorage.removeItem("homedash.autobackup");
+  }
 
   function restoreFrom(text) {
     let parsed;
@@ -2801,7 +2819,7 @@
     now.addEventListener("click", () => {
       if (hasBridge("writeBackup")) backupNow(true);
       else {   // preview: keep a copy inside the browser
-        try { localStorage.setItem("homedash.autobackup", backupJson()); db.lastBackup = Date.now(); db.lastBackupDay = today(); save(); toast("Backup saved in this browser"); }
+        try { keepBrowserBackup(); db.lastBackup = Date.now(); db.lastBackupDay = today(); save(); toast("Backup saved in this browser"); }
         catch { toast("Backup failed"); }
       }
       render();
@@ -2811,6 +2829,13 @@
       const rest = el("button", "btn tonal sl", "Restore…"); rest.type = "button";
       rest.addEventListener("click", () => {
         try { restoreList = JSON.parse(Android.listBackups() || "[]"); } catch { restoreList = []; }
+        restoreArmed = null; render();
+      });
+      acts.append(rest);
+    } else {
+      const rest = el("button", "btn tonal sl", "Restore a daily backup…"); rest.type = "button";
+      rest.addEventListener("click", () => {
+        restoreList = browserBackups().map(x => ({ name: "homedash-" + x.day + ".json", modified: x.saved, size: x.json.length, json: x.json }));
         restoreArmed = null; render();
       });
       acts.append(rest);
@@ -2836,7 +2861,7 @@
         o.addEventListener("click", () => {
           if (restoreArmed !== f.name) { restoreArmed = f.name; render(); return; }
           restoreList = null; restoreArmed = null;
-          restoreFrom(Android.readBackup(f.name));
+          restoreFrom(f.json || Android.readBackup(f.name));
         });
         b.append(o);
       }
@@ -4274,6 +4299,10 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   const SUPA_KEY = "sb_publishable_fmU9yJOvlbguA4M2Z7_4MQ_oRtAux0E";
   const SYNC_KEY = "homedash.sync";
   const DEVICE_ONLY = ["keepAwake", "lastBackup", "lastBackupDay", "imported"];
+  // Sync protocol version. The server refuses uploads from older versions, so an old cached
+  // page (or an old app) can never overwrite newer data.
+  const SYNC_VER = 2;
+  const putCloud = (id, data, base) => rpc("hd_put2", { p_id: id, p_data: data, p_base: base, p_ver: SYNC_VER });
   let sync = (() => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch { return {}; } })();
   const syncSave = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch {} };
   let syncBusy = false, syncTimer = null, syncApplying = false, syncShowCode = false, syncJoin = false, syncArmed = null, syncMsg = "";
@@ -4373,8 +4402,24 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     return out;
   }
   function mergeSync(base, mine, theirs) {
-    // No base yet (first sync after this update): the cloud wins on conflicts, local-only records are kept.
-    const out = base ? merge3(base, mine, theirs) : mergeData(theirs, mine);
+    // No base (first sync after an update): the cloud copy wins. Of this device's own records, only those
+    // created since its last sync are added (so things deleted elsewhere don't come back). The local copy is
+    // kept aside in "homedash.beforesync" in case anything is missing.
+    let out;
+    if (base) out = merge3(base, mine, theirs);
+    else {
+      try { localStorage.setItem("homedash.beforesync", JSON.stringify({ saved: Date.now(), data: mine })); } catch {}
+      const since = sync.last || 0;
+      out = JSON.parse(JSON.stringify(theirs));
+      for (const k of Object.keys(mine)) {
+        const a = mine[k], b = out[k];
+        if (isRecList(a) && (b === undefined || isRecList(b))) {
+          const have = new Set((b || []).map(x => String(recId(x))));
+          const fresh = a.filter(x => !have.has(String(recId(x))) && (x.created || 0) > since);
+          if (fresh.length) out[k] = [...(b || []), ...fresh];
+        }
+      }
+    }
     out.nextId = Math.max(mine.nextId || 1, theirs.nextId || 1, out.nextId || 1);
     return out;
   }
@@ -4436,13 +4481,13 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
           const merged = mergeSync(loadBase(), syncPayload(), remote);
           applyRemote(merged);
           const payload = syncPayload();
-          const rev = await rpc("hd_put", { p_id: id, p_data: await encrypt(sync.code, payload), p_base: row.rev });
+          const rev = await putCloud(id, await encrypt(sync.code, payload), row.rev);
           if (rev > 0) { sync.rev = rev; sync.dirty = false; saveBase(payload); }
           else { sync.rev = row.rev; saveBase(remote); }
         } else { applyRemote(remote); sync.rev = row.rev; saveBase(remote); }
       } else if (sync.dirty) {
         const payload = syncPayload();
-        const rev = await rpc("hd_put", { p_id: id, p_data: await encrypt(sync.code, payload), p_base: sync.rev });
+        const rev = await putCloud(id, await encrypt(sync.code, payload), sync.rev);
         if (rev > 0) { sync.rev = rev; sync.dirty = false; saveBase(payload); }
         else { syncBusy = false; sync.rev = sync.rev ?? 0; setTimeout(syncNow, 300); return; }   // someone saved in between: go round again
       }
@@ -4450,7 +4495,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       sync.last = Date.now(); sync.err = "";
       if (manual) toast("Synced");
     } catch (e) {
-      sync.err = e.message === "offline" ? "Waiting for internet" : /operation-specific|decrypt|OperationError/i.test(e.message + e.name) ? "Wrong sync code" : e.message;
+      sync.err = /was updated/i.test(e.message) ? "HomeDash was updated: reload the page (or update the app)" :
+        e.message === "offline" ? "Waiting for internet" : /operation-specific|decrypt|OperationError/i.test(e.message + e.name) ? "Wrong sync code" : e.message;
       if (manual) toast(sync.err);
     }
     syncSave(); syncBusy = false; updateSyncBtns();
@@ -4463,7 +4509,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     syncBusy = true; syncMsg = "Setting up…"; render();
     try {
       sync = { code: newCode(), rev: 0, dirty: false, dev: 1 + Math.floor(Math.random() * 998) };
-      const rev = await rpc("hd_put", { p_id: await codeId(sync.code), p_data: await encrypt(sync.code, syncPayload()), p_base: 0 });
+      const rev = await putCloud(await codeId(sync.code), await encrypt(sync.code, syncPayload()), 0);
       if (rev <= 0) throw new Error("Couldn't create the cloud copy. Try again.");
       sync.rev = rev; sync.last = Date.now(); syncSave(); saveBase(syncPayload()); syncShowCode = true; syncMsg = "";
       toast("Cloud sync is on");
@@ -4492,6 +4538,54 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       if (hasLocal) syncNow();
     } catch (e) { syncMsg = e.message === "offline" ? "No internet connection" : e.message; }
     syncBusy = false; render();
+  }
+
+  // Earlier cloud versions (the server keeps the last 30). Tap one twice to put it back:
+  // it becomes the newest version everywhere, and Undo brings back what was there.
+  let histList = null, histArmed = null, histBusy = false;
+  async function loadHistory() {
+    histBusy = true; histList = null; render();
+    try { histList = await rpc("hd_history", { p_id: await codeId(sync.code) }) || []; }
+    catch (e) { histList = []; toast(e.message === "offline" ? "No internet connection" : e.message); }
+    histBusy = false; render();
+  }
+  async function restoreVersion(rev) {
+    histBusy = true; render();
+    try {
+      const text = await rpc("hd_get_rev", { p_id: await codeId(sync.code), p_rev: rev });
+      if (!text) throw new Error("That version is no longer kept");
+      const data = await decrypt(sync.code, text);
+      const before = snapshot();
+      const keep = {}; DEVICE_ONLY.forEach(k => { if (k in db) keep[k] = db[k]; });
+      db = { ...data, ...keep, nextId: Math.max(data.nextId || 1, db.nextId || 1) };
+      save();                                   // marks it as a change, so it uploads as the newest version
+      histList = null; histArmed = null; histBusy = false;
+      applyTheme(); render();
+      snackbar("Version " + rev + " restored", before);
+      syncNow();
+    } catch (e) { histBusy = false; toast(e.message === "offline" ? "No internet connection" : e.message); render(); }
+  }
+  function renderHistory(p) {
+    const row = el("div", "actions");
+    const b = el("button", "btn tonal sl", histBusy ? "Loading…" : histList ? "Hide earlier versions" : "Earlier versions…"); b.type = "button";
+    b.disabled = histBusy;
+    b.addEventListener("click", () => { if (histList) { histList = null; histArmed = null; render(); } else loadHistory(); });
+    row.append(b); p.append(row);
+    if (!histList) return;
+    if (!histList.length) { p.append(el("p", null, "No earlier versions yet. From now on the last 30 are kept.")); return; }
+    for (const h of histList) {
+      const o = el("button", "opt sl" + (histArmed === h.rev ? " armed" : "")); o.type = "button";
+      const txt = el("span", "txt");
+      const when = new Date(h.saved_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      txt.append(el("span", "h", histArmed === h.rev ? "Tap again to restore this version" : when + (h.rev === sync.rev ? " · current" : "")),
+                 el("span", "s", "Version " + h.rev + " · " + Math.max(1, Math.round(h.bytes / 1024)) + " KB"));
+      o.append(svg("restore"), txt);
+      o.addEventListener("click", () => {
+        if (histArmed !== h.rev) { histArmed = h.rev; render(); return; }
+        restoreVersion(h.rev);
+      });
+      p.append(o);
+    }
   }
 
   function renderSyncSettings(body) {
@@ -4551,6 +4645,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     const now = el("button", "btn filled sl", "Sync now"); now.type = "button"; now.disabled = syncBusy;
     now.addEventListener("click", () => syncNow(true));
     acts.append(off, del, now); p.append(acts);
+    renderHistory(p);
     body.append(p);
   }
 
