@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
 <title>HomeDash</title>
-<meta name="description" content="To-do, checklists, trips, workouts and vehicle reminders in one place.">
+<meta name="description" content="To-do, notes, trips, meals and vehicle reminders in one place.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1596,12 +1596,11 @@
   <nav class="wt-nav" aria-label="Modules">
     <button class="sl" data-go="home" type="button">Home</button>
     <button class="sl" data-go="todo" type="button">To-do</button>
-    <button class="sl" data-go="travel" type="button">Travel</button>
+    <button class="sl" data-go="notes" type="button">Notes</button>
     <button class="sl" data-go="trips" type="button">Trips</button>
     <button class="sl" data-go="vehicles" type="button">Vehicles</button>
     <button class="sl" data-go="meals" type="button">Meals</button>
     <button class="sl" data-go="mustdo" type="button">Must-Do</button>
-    <button class="sl" data-go="workouts" type="button">Workouts</button>
   </nav>
   <div class="wt-qa" id="web-qa"></div>
   <div class="wt-tools">
@@ -1644,12 +1643,11 @@
   <h2 class="label">Lists</h2>
   <nav class="tiles" aria-label="Lists">
     <button class="tile sl" data-go="todo"><span class="tile-ic" data-icon="checklist"></span><span class="tile-l">To-do</span><span class="badge" id="nav-todo"></span></button>
-    <button class="tile sl" data-go="travel"><span class="tile-ic" data-icon="flight"></span><span class="tile-l">Travel</span><span class="badge" id="nav-travel"></span></button>
+    <button class="tile sl" data-go="notes"><span class="tile-ic" data-icon="note"></span><span class="tile-l">Notes</span><span class="badge" id="nav-notes"></span></button>
     <button class="tile sl" data-go="trips"><span class="tile-ic" data-icon="map"></span><span class="tile-l">Trips</span><span class="badge" id="nav-trips"></span></button>
     <button class="tile sl" data-go="vehicles"><span class="tile-ic" data-icon="car"></span><span class="tile-l">Vehicles</span><span class="badge" id="nav-vehicles"></span></button>
     <button class="tile sl" data-go="meals"><span class="tile-ic" data-icon="meal"></span><span class="tile-l">Meals</span><span class="badge" id="nav-meals"></span></button>
     <button class="tile sl" data-go="mustdo"><span class="tile-ic" data-icon="star"></span><span class="tile-l">Must-Do</span><span class="badge" id="nav-mustdo"></span></button>
-    <button class="tile sl" data-go="workouts"><span class="tile-ic" data-icon="dumbbell"></span><span class="tile-l">Workouts</span><span class="badge" id="nav-workouts"></span></button>
   </nav>
   </div>
   <button class="btn tonal apps-btn sl" data-go="apps" data-home="apps"><span data-icon="apps"></span>Apps</button>
@@ -1664,11 +1662,12 @@
 </section>
 
 
-<!-- Travel essentials -->
-<section class="page" id="p-travel" aria-label="Travel essentials">
-  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Travel essentials</h1></header>
-  <div id="travel-body"></div>
-  <button class="fab extended sl" id="travel-add-section" aria-label="Add a section"><span data-icon="folder"></span>Section</button>
+<!-- Notes (Keep-style) -->
+<section class="page" id="p-notes" aria-label="Notes">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Notes</h1>
+    <div class="tools"><button class="icon-btn sl" id="notes-share" type="button" aria-label="Share notes" title="Share"><span data-icon="share"></span></button></div></header>
+  <div id="notes-body"></div>
+  <button class="fab extended sl" id="notes-fab" aria-label="Add a note"><span data-icon="note"></span>Note</button>
 </section>
 
 <!-- Trip planner: list of trips -->
@@ -1693,12 +1692,6 @@
   <button class="fab extended sl" id="trip-add-section" aria-label="Add a section"><span data-icon="folder"></span>Section</button>
 </section>
 
-<!-- Workout logger -->
-<section class="page" id="p-workouts" aria-label="Workouts">
-  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Workouts</h1>
-    <div class="tools"><button class="icon-btn sl" id="work-edit" type="button" aria-label="Edit person" title="Edit person"><span data-icon="edit"></span></button></div></header>
-  <div id="work-body"></div>
-</section>
 
 <!-- Vehicles -->
 <section class="page" id="p-vehicles" aria-label="Vehicles">
@@ -2110,12 +2103,11 @@
     if (WEB) webChrome();
     if (page === "home") renderHome();
     if (page === "todo") renderTodo();
-    if (page === "travel") renderTravel();
+    if (page === "notes") renderNotesPage();
     if (page === "trips") renderTrips();
     if (page === "trip") renderTrip();
     if (page === "settings") renderSettings();
     if (page === "search") { renderSearch(); setTimeout(() => $("search-input").focus(), 50); }
-    if (page === "workouts") renderWorkouts();
     if (page === "vehicles") renderVehicles();
     if (page === "meals") renderMeals();
     if (page === "mustdo") renderMustdo();
@@ -2137,10 +2129,9 @@
     // Small count badges on the list tiles (empty when there is nothing to count).
     const badge = id => { $(id).textContent = ""; $(id).hidden = true; };   // no numbers on the tiles
     badge("nav-todo", db.tasks.filter(t => !t.done).length);
-    badge("nav-travel", (db.travel || []).length);
+    badge("nav-notes", (db.notes || []).length);
     badge("nav-trips", (db.trips || []).filter(t => !t.start || daysUntil(t.end || t.start) >= 0).length);
     const wkStart = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); })();
-    badge("nav-workouts", (db.workouts || []).filter(w => w.date >= wkStart).length);
     badge("nav-vehicles", vehicleAlerts().length);
     badge("nav-meals", 0); badge("nav-mustdo", 0);   // no count for meals; keeps the badge hidden
     renderVehicleAlerts();
@@ -2538,12 +2529,11 @@
     p.append(el("h3", null, "Import lists"));
     p.append(el("p", null, "Same-named sections merge; duplicates skipped; ticks cleared."));
     const sources = [];
-    if ((db.travel || []).length) sources.push({ name: "Travel essentials", sections: db.travel });
     for (const t of sortedTrips()) if (t.id !== trip.id && t.sections.length) sources.push({ name: t.name, sections: t.sections });
     if (!sources.length) {
-      p.append(el("p", null, "Nothing to import yet. Add sections in Travel essentials or another trip first."));
-      const go2 = el("button", "btn tonal sl", "Open Travel essentials"); go2.type = "button";
-      go2.addEventListener("click", () => go("travel"));
+      p.append(el("p", null, "Nothing to import yet. Add sections to another trip first."));
+      const go2 = el("button", "btn tonal sl", "Open Trips"); go2.type = "button";
+      go2.addEventListener("click", () => go("trips"));
       p.append(go2);
     }
     for (const src of sources) {
@@ -2556,21 +2546,6 @@
         const added = copySectionsInto(trip, src.sections);
         copyOpen = false; save(); render();
         snackbar(`Copied ${added} item${added === 1 ? "" : "s"} from ${src.name}`, before);
-      });
-      p.append(o);
-    }
-    if (trip.sections.length) {
-      p.append(el("h3", "copy-out", "Save to Travel"));
-      const n = trip.sections.reduce((k, x) => k + x.items.length, 0);
-      const o = el("button", "opt sl"); o.type = "button";
-      const txt = el("span", "txt"); txt.append(el("span", "h", "Travel essentials"), el("span", "s", `${trip.sections.length} section${trip.sections.length > 1 ? "s" : ""} · ${n} item${n === 1 ? "" : "s"}`));
-      o.append(svg("flight"), txt);
-      o.addEventListener("click", () => {
-        const before = snapshot();
-        db.travel ||= [];
-        const added = copySectionsInto({ sections: db.travel }, trip.sections);
-        copyOpen = false; save(); render();
-        snackbar(added ? `Copied ${added} item${added === 1 ? "" : "s"} to Travel essentials` : "Travel essentials already has all of these", before);
       });
       p.append(o);
     }
@@ -2662,8 +2637,13 @@
     addingSection = "mustdo"; addingTo = editing = sectionEdit = null; render();
   });
 
-  $("travel-add-section").addEventListener("click", () => {
-    addingSection = "travel"; addingTo = editing = sectionEdit = null; render();
+  $("notes-fab").addEventListener("click", () => {
+    if (noteFinish) noteFinish(true); noteEdit = null; noteAdd = true; noteDraft = null; noteFocus = "title"; render();
+  });
+  $("notes-share").addEventListener("click", () => {
+    const notes = (db.notes || []).filter(n => n.title || n.text);
+    if (!notes.length) { toast("No notes to share yet"); return; }
+    share(notes.map(n => [n.title, n.text].filter(Boolean).join("\n")).join("\n\n"));
   });
 
   // Inline entry: type, press Enter (or tap away) to save. Empty text cancels.
@@ -3182,14 +3162,12 @@
   function renderSearch() {
     const q = $("search-input").value.trim().toLowerCase();
     const body = $("search-body"); body.innerHTML = "";
-    if (q.length < 2) { body.append(el("div", "empty", "Type at least two letters to search tasks, Travel essentials and trips.")); return; }
+    if (q.length < 2) { body.append(el("div", "empty", "Type at least two letters to search tasks, notes, trips, meals and vehicles.")); return; }
     const hits = [];
     const has = s => s && s.toLowerCase().includes(q);
     for (const t of db.tasks) if (has(t.title)) hits.push({ icon: "checklist", h: t.title, s: "To-do · " + friendly(t.due) + (t.done ? " · done" : ""), go: () => go("todo") });
-    for (const sec of db.travel || []) {
-      if (has(sec.name)) hits.push({ icon: "flight", h: sec.name, s: "Travel essentials · section", go: () => go("travel") });
-      for (const it of sec.items) if (has(it.title)) hits.push({ icon: "flight", h: it.title, s: "Travel essentials · " + sec.name, go: () => go("travel") });
-    }
+    for (const n of db.notes || []) if (has(n.title) || has(n.text))
+      hits.push({ icon: "note", h: n.title || (n.text || "").split("\n")[0].slice(0, 60), s: "Note", go: () => go("notes") });
     for (const trip of db.trips || []) {
       const open = () => { currentTrip = trip.id; go("trip"); };
       if (has(trip.name)) hits.push({ icon: "map", h: trip.name, s: "Trip" + (trip.start ? " · " + tripWhen(trip) : ""), go: open });
@@ -3211,12 +3189,6 @@
       for (const d of v.docs || []) if (has(d.kind) || has(d.note)) hits.push({ icon: "doc", h: v.name + " " + d.kind, s: docInfo(d).text, go: open });
     }
     for (const l of db.licences || []) if (has(l.name)) hits.push({ icon: "badge", h: l.name, s: docInfo(l).text, go: () => go("vehicles") });
-    for (const w of db.workouts || []) {
-      const who = (db.people || []).find(p => p.id === w.personId);
-      const line = workoutLine(w);
-      if (has(line.h) || has(w.note)) hits.push({ icon: w.type === "walk" ? "walk" : "dumbbell", h: line.h, s: (who ? who.name + " · " : "") + friendly(w.date) + " · " + line.s,
-        go: () => { if (who) db.currentPerson = who.id; go("workouts"); } });
-    }
     if (!hits.length) { body.append(el("div", "empty", "Nothing found for “" + q + "”.")); return; }
     const card = el("div", "card");
     for (const h of hits.slice(0, 100)) {
@@ -3467,10 +3439,6 @@
     return p;
   }
 
-  $("work-edit").addEventListener("click", () => {
-    if (!currentPerson()) { wAddPerson = true; render(); return; }
-    wPersonEdit = !wPersonEdit; wRemoveArmed = false; wForm = null; render();
-  });
 
   // ------------------------------------------------------------------ leaving edit mode
   // Back closes whatever is being edited before it leaves the screen. The keyboard
@@ -3748,7 +3716,6 @@
 
   function aiContext() {
     return JSON.stringify({
-      travel_sections: (db.travel || []).map(s => s.name),
       trips: (db.trips || []).map(t => ({ name: t.name, start: t.start || "", end: t.end || "", sections: t.sections.map(s => s.name) })),
       people: (db.people || []).map(p => p.name),
       vehicles: (db.vehicles || []).map(v => ({ name: v.name, type: v.type, km: v.km || 0, documents: (v.docs || []).map(d => d.kind) })),
@@ -3761,15 +3728,13 @@ Today is ${now}. Resolve relative dates ("tomorrow", "next Friday", "on the 5th"
 Reply with JSON only, shaped: {"actions": [...], "reply": "<one short sentence saying what you added>"}.
 Action types (use only these fields):
 - {"type":"task","title":str,"due":"YYYY-MM-DD","repeat":"none"|"daily"|"weekly"|"monthly","remind":"HH:MM" or ""}  (to-do; due defaults to today)
-- {"type":"travel","section":str,"items":[str]}  (Travel essentials list)
+- {"type":"note","title":str,"text":str}  (a note to keep: an address, a code, an idea, a plan)
 - {"type":"trip","name":str,"start":"YYYY-MM-DD" or "","end":"YYYY-MM-DD" or ""}  (create a trip or set its dates)
 - {"type":"trip_items","trip":str,"section":str,"items":[str]}  (add entries to a trip's section)
-- {"type":"walk","person":str,"date":"YYYY-MM-DD","minutes":num,"km":num,"steps":num}
-- {"type":"strength","person":str,"date":"YYYY-MM-DD","minutes":num,"muscles":[one or more of "Chest","Back","Shoulders","Biceps","Triceps","Legs","Core"]}  (e.g. "leg day" = Legs, "abs" = Core, "push day" = Chest, Shoulders, Triceps, "pull day" = Back, Biceps)
 - {"type":"vehicle_doc","vehicle":str,"doc":"Insurance"|"PUC"|"RC"|"FASTag"|str,"expires":"YYYY-MM-DD"}  (vehicle is a vehicle name, or "car"/"bike"; for a driving licence use vehicle "" and doc "<whose> licence")
 - {"type":"vehicle_service","vehicle":str,"date":"YYYY-MM-DD","km":num,"note":str}  (a service was done)
 - {"type":"odometer","vehicle":str,"km":num}
-Use existing names from the context when they match (people, trips, sections, vehicles). If the note names no person for a workout and there is exactly one person, use them; otherwise use "Me".
+Use existing names from the context when they match (trips, sections, vehicles).
 Keep titles short and in the user's words. If nothing fits, return {"actions":[],"reply":"<ask them to rephrase>"}.`;
 
   async function runQuickAdd(text) {
@@ -3820,9 +3785,9 @@ Keep titles short and in the user's words. If nothing fits, return {"actions":[]
         db.tasks.push({ id: newId(), title: String(a.title).trim().slice(0, 200), due: isDay(a.due) ? a.due : today(), done: false,
           created: Date.now(), repeat: REPEATS.includes(a.repeat) ? a.repeat : "none", remind: isTime(a.remind) ? a.remind : "" });
         n++;
-      } else if (a.type === "travel" && String(a.section || "").trim()) {
-        db.travel ||= [];
-        n += addItems(sectionIn(db.travel, a.section).items, strs(a.items));
+      } else if (a.type === "note" && (String(a.title || "").trim() || String(a.text || "").trim())) {
+        (db.notes ||= []).unshift({ id: newId(), title: String(a.title || "").trim().slice(0, 120), text: String(a.text || "").trim().slice(0, 10000), created: Date.now(), updated: Date.now() });
+        n++;
       } else if (a.type === "trip" && String(a.name || "").trim()) {
         let t = (db.trips || []).find(x => same(x.name, a.name));
         if (!t) { t = { id: newId(), name: String(a.name).trim().slice(0, 80), done: false, created: Date.now(), sections: [] }; (db.trips ||= []).push(t); }
@@ -3858,15 +3823,6 @@ Keep titles short and in the user's words. If nothing fits, return {"actions":[]
         db.currentVehicle = v.id; n++;
       } else if (a.type === "odometer" && num(a.km)) {
         const v = vehicleNamed(a.vehicle); v.km = Math.round(num(a.km)); v.kmDate = today(); db.currentVehicle = v.id; n++;
-      } else if (a.type === "walk") {
-        const w = { id: newId(), personId: personNamed(a.person).id, type: "walk", date: isDay(a.date) ? a.date : today(), created: Date.now(),
-          minutes: Math.round(num(a.minutes)), km: num(a.km), steps: Math.round(num(a.steps)), note: "" };
-        if (w.minutes || w.km || w.steps) { workouts().push(w); db.currentPerson = w.personId; n++; }
-      } else if (a.type === "strength") {
-        const muscles = MUSCLES.filter(m => (Array.isArray(a.muscles) ? a.muscles : []).some(x => same(x, m)));
-        const w = { id: newId(), personId: personNamed(a.person).id, type: "strength", date: isDay(a.date) ? a.date : today(), created: Date.now(),
-          minutes: Math.round(num(a.minutes)), muscles, note: "" };
-        if (w.minutes || muscles.length) { workouts().push(w); db.currentPerson = w.personId; n++; }
       }
     }
     return n;
@@ -4687,7 +4643,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
 
   // ------------------------------------------------------------------ home screen layout
   const HOME_SECTIONS = [["quick", "Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["meals", "Today's meals"], ["mustdo", "Must-Do"], ["lists", "Lists"], ["apps", "Apps button"]];
-  const HOME_TILES = [["todo", "To-do"], ["travel", "Travel"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["workouts", "Workouts"]];
+  const HOME_TILES = [["todo", "To-do"], ["notes", "Notes"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"]];
   function homeLayout() {
     const h = db.home ||= {};
     const fix = (list, defs, offByDefault) => {
@@ -5691,6 +5647,10 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (noteFinish && !e.target.closest(".note.editing")) { const f = noteFinish; setTimeout(() => f(), 0); }
   }, true);
 
+  function renderNotesPage() {
+    const body = $("notes-body"); body.innerHTML = "";
+    renderTripNotes(body, db);
+  }
   function renderTripNotes(body, trip) {
     const notes = trip.notes ||= [];
     if (noteRO) { noteRO.disconnect(); noteRO = null; }
@@ -5702,7 +5662,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       c.addEventListener("click", () => { noteAdd = true; noteEdit = null; noteDraft = null; noteFocus = "title"; render(); });
       body.append(c);
     }
-    if (!notes.length && !noteAdd) { body.append(el("div", "empty notes-empty", "Notes for this trip: bookings, addresses, plans, anything")); return; }
+    if (!notes.length && !noteAdd) { body.append(el("div", "empty notes-empty", trip === db ? "Write anything: ideas, addresses, codes, plans" : "Notes for this trip: bookings, addresses, plans, anything")); return; }
     const grid = el("div", "notes-grid"); body.append(grid);
     for (const n of notes) grid.append(noteEdit === n.id ? noteEditor(trip, n) : noteCard(trip, n, grid));
     // masonry: each card spans as many 4px rows as it is tall, so short notes pack under each other
