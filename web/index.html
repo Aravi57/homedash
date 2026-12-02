@@ -1595,6 +1595,12 @@
   html.web .bin-list { max-width: 860px; }
   #bin-empty.danger { color: var(--md-sys-color-error); }
 
+  /* ---------- live sync indicator ---------- */
+  .sync-btn .live-dot { position: absolute; right: 8px; bottom: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--md-sys-color-tertiary);
+    box-shadow: 0 0 0 2px var(--md-sys-color-surface); opacity: 0; transform: scale(.6); transition: opacity 200ms var(--hd-ease), transform 200ms var(--hd-ease); pointer-events: none; }
+  .sync-btn.live .live-dot { opacity: 1; transform: scale(1); }
+  .sync-btn.live { color: var(--md-sys-color-on-surface-variant); opacity: 1; }
+
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -4466,12 +4472,69 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   function syncChanged() {
     if (!sync.code || syncApplying) return;
     sync.dirty = true; syncSave();
-    clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 2500);
+    clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 800);
+  }
+
+  // ------------------------------------------------------------------ live sync
+  // A Supabase Realtime "broadcast" channel per sync code (the name is a hash of the code, so only
+  // your devices can find it). After a device uploads it sends a tiny "changed" ping with no data;
+  // the other open devices pull at once. If the connection drops, the minute-by-minute check still runs.
+  const LIVE_URL = SUPA_URL.replace(/^https/, "wss") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(SUPA_KEY) + "&vsn=1.0.0";
+  const live = { ws: null, up: false, connecting: false, timer: null, hb: null, retry: 0, ref: 0, topic: "", send: null };
+  let syncAgain = false;
+  async function liveTopic(code) {
+    return "realtime:hd-" + hex(await crypto.subtle.digest("SHA-256", enc.encode("homedash-live:" + normCode(code)))).slice(0, 40);
+  }
+  async function liveConnect() {
+    if (!sync.code || !window.WebSocket || !(window.crypto && crypto.subtle)) return;
+    if (live.connecting || (live.ws && live.ws.readyState <= 1)) return;
+    live.connecting = true; clearTimeout(live.timer); live.timer = null;
+    let topic, ws;
+    try { topic = await liveTopic(sync.code); ws = new WebSocket(LIVE_URL); }
+    catch { live.connecting = false; liveRetry(); return; }
+    live.ws = ws; live.topic = topic; live.up = false; live.connecting = false;
+    const send = (event, payload, t) => { try { if (ws.readyState === 1) ws.send(JSON.stringify({ topic: t || topic, event, payload, ref: String(++live.ref) })); } catch {} };
+    live.send = send;
+    ws.onopen = () => send("phx_join", { config: { broadcast: { self: false, ack: false }, presence: { key: "" }, private: false } });
+    ws.onmessage = m => {
+      let j; try { j = JSON.parse(m.data); } catch { return; }
+      if (j.topic !== topic) return;
+      if (j.event === "phx_reply" && j.payload && j.payload.status === "ok" && !live.up) {
+        live.up = true; live.retry = 0; updateSyncBtns();
+        syncNow();                                    // catch up on anything missed while offline
+      } else if (j.event === "broadcast" && j.payload && j.payload.event === "changed") {
+        const q = j.payload.payload || {};
+        if (q.dev !== sync.dev && q.rev !== sync.rev) syncNow();
+      } else if (j.event === "phx_error" || j.event === "phx_close") { try { ws.close(); } catch {} }
+    };
+    ws.onerror = () => {};
+    ws.onclose = () => {
+      if (live.ws !== ws) return;
+      live.ws = null; live.up = false; clearInterval(live.hb); updateSyncBtns(); liveRetry();
+    };
+    clearInterval(live.hb);
+    live.hb = setInterval(() => send("heartbeat", {}, "phoenix"), 25000);
+  }
+  function liveRetry() {
+    clearTimeout(live.timer); live.timer = null;
+    if (!sync.code) return;
+    const wait = Math.min(30000, 1000 * 2 ** Math.min(live.retry++, 5));
+    live.timer = setTimeout(() => { live.timer = null; liveConnect(); }, wait);
+  }
+  function liveStop() {
+    clearTimeout(live.timer); live.timer = null; clearInterval(live.hb);
+    const ws = live.ws; live.ws = null; live.up = false; live.send = null;
+    try { if (ws) ws.close(); } catch {}
+  }
+  function liveNudge(rev) {
+    if (live.up && live.send) live.send("broadcast", { type: "broadcast", event: "changed", payload: { rev, dev: sync.dev || 0 } });
   }
 
   async function syncNow(manual) {
-    if (!sync.code || syncBusy) return;
+    if (!sync.code) return;
+    if (syncBusy) { syncAgain = true; return; }       // a live nudge or an edit came in while busy: go again after
     syncBusy = true; updateSyncBtns();
+    let pushed = false;
     try {
       const id = await codeId(sync.code);
       const rows = await rpc("hd_get", { p_id: id });
@@ -4488,13 +4551,13 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
           applyRemote(merged);
           const payload = syncPayload();
           const rev = await putCloud(id, await encrypt(sync.code, payload), row.rev);
-          if (rev > 0) { sync.rev = rev; sync.dirty = false; saveBase(payload); }
+          if (rev > 0) { sync.rev = rev; sync.dirty = false; saveBase(payload); pushed = true; }
           else { sync.rev = row.rev; saveBase(remote); }
         } else { applyRemote(remote); sync.rev = row.rev; saveBase(remote); }
       } else if (sync.dirty) {
         const payload = syncPayload();
         const rev = await putCloud(id, await encrypt(sync.code, payload), sync.rev);
-        if (rev > 0) { sync.rev = rev; sync.dirty = false; saveBase(payload); }
+        if (rev > 0) { sync.rev = rev; sync.dirty = false; saveBase(payload); pushed = true; }
         else { syncBusy = false; sync.rev = sync.rev ?? 0; setTimeout(syncNow, 300); return; }   // someone saved in between: go round again
       }
       if (!sync.dirty && !loadBase()) saveBase(syncPayload());
@@ -4506,6 +4569,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       if (manual) toast(sync.err);
     }
     syncSave(); syncBusy = false; updateSyncBtns();
+    if (pushed) liveNudge(sync.rev);                  // tell the other open devices to pull now
+    if (syncAgain) { syncAgain = false; setTimeout(syncNow, 60); }
     if (!syncFirstDone) { syncFirstDone = true; render(); }   // automatic changes may run now
     else if (page === "settings") render();
   }
@@ -4666,7 +4731,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   }
 
   // Check for changes from other devices when the app opens or comes back, and every minute while open.
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { syncNow(); liveConnect(); } });
+  window.addEventListener("online", () => { syncNow(); liveConnect(); });
   setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
   setTimeout(() => syncNow(), 800);
 
@@ -5427,8 +5493,13 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       : syncBusy ? "Syncing…"
       : err ? "Sync problem: " + sync.err + ". Tap to try again"
       : sync.dirty ? "Changes waiting to upload. Tap to sync now"
-      : "Synced " + when + ". Tap to sync now";
+      : (live.up ? "Live: changes appear on your other devices right away. " : "") + "Synced " + when + ". Tap to sync now";
+    // the live connection follows sync: on when sync is on, closed when it is turned off
+    if (on && !live.ws && !live.connecting && !live.timer) liveConnect();
+    if (!on && (live.ws || live.timer)) liveStop();
     document.querySelectorAll(".sync-btn").forEach(b => {
+      b.classList.toggle("live", on && live.up && !err);
+      if (!b.querySelector(".live-dot")) b.append(el("span", "live-dot"));
       b.classList.toggle("spin", on && syncBusy);
       b.classList.toggle("err", err);
       b.classList.toggle("off", !on);
