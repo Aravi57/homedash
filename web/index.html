@@ -1814,24 +1814,44 @@
     html.web .whg .wp-guide { display: none; }
   }
 
-  /* ---------- web To-do: board of day columns ---------- */
-  @media (min-width: 900px) {
-    html.web #todo-body .todo-days { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding: 2px 2px 16px;
-      grid-template-columns: none; overscroll-behavior-x: contain; scrollbar-width: thin; }
-    html.web #todo-body .todo-days > .dayblock { flex: 0 0 300px; display: flex; flex-direction: column; max-height: calc(100vh - 200px); padding: 8px;
-      border-radius: 14px; background: var(--md-sys-color-surface-container); box-shadow: inset 0 0 0 1px var(--hd-line); }
-    html.web #todo-body .dayblock > .sec { margin: 0 0 8px; padding: 2px 6px; min-height: 28px; }
-    html.web #todo-body .dayblock > .sec h3 { font: 600 15px/20px var(--md-ref-typeface); }
-    html.web #todo-body .dayblock > .card.list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 2px;
-      background: transparent; box-shadow: none; border-radius: 0; }
-    html.web #todo-body .dayblock > .card.list > .row.task { min-height: 44px; padding-right: 6px; border-radius: 10px;
-      background: var(--md-sys-color-surface-container-low); box-shadow: 0 1px 0 var(--hd-line-strong), inset 0 0 0 1px var(--hd-line); }
-    html.web #todo-body .dayblock > .card.list > .row.task.editing { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
-    html.web #todo-body .dayblock > .card.empty { padding: 6px 8px; background: transparent; box-shadow: none; color: var(--hd-muted); }
-    html.web #todo-body .dayblock .todo-add { margin-top: 6px; }
-    html.web #todo-body .dayblock.drop-on > .card { box-shadow: none; }
-    html.web #todo-body .dayblock.drop-on { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
-  }
+  /* ---------- web To-do: the Focus list ---------- */
+  html.web #todo-body .tf { max-width: 760px; margin: 4px auto 0; }
+  .tf-head { display: flex; align-items: center; gap: 16px; margin: 0 4px 14px; }
+  .tf-ht { flex: 1; min-width: 0; }
+  .tf-ht h2 { margin: 0; font: 600 32px/38px var(--md-ref-typeface); letter-spacing: -.01em; }
+  .tf-date { font: 400 15px/20px var(--md-ref-typeface); color: var(--hd-muted); }
+  .tf-ring { position: relative; flex: none; width: 52px; height: 52px; display: grid; place-items: center; }
+  .tf-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .tf-ring circle { fill: none; stroke-width: 4; }
+  .tf-ring-bg { stroke: var(--hd-line-strong); }
+  .tf-ring-fg { stroke: var(--md-sys-color-primary); stroke-linecap: round; transition: stroke-dasharray 300ms var(--hd-ease); }
+  .tf-ring span { font: 600 13px/16px var(--md-ref-typeface); font-variant-numeric: tabular-nums; }
+  .tf-add { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 8px 6px 12px; margin-bottom: 18px; border-radius: 14px;
+    background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line-strong), 0 1px 3px rgba(0,0,0,.06); }
+  .tf-add:focus-within { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+  .tf-add-ic { display: grid; place-items: center; color: var(--md-sys-color-primary); } .tf-add-ic svg.i { width: 22px; height: 22px; }
+  .tf-add-in { flex: 1 1 240px; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; color: var(--md-sys-color-on-surface); font: 400 16px/22px var(--md-ref-typeface); }
+  .tf-add-in::placeholder { color: var(--hd-muted); }
+  .tf-add-days { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tf-add-days .chip { height: 32px; }
+  .tf-pick { position: relative; cursor: pointer; } .tf-pick svg.i { width: 16px; height: 16px; }
+  .tf-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  html.web #todo-body .tf-block > .card.list { padding: 4px 0; }
+  html.web #todo-body .tf-block > .card.list > .row.task { min-height: 48px; }
+  .tf-empty { padding: 16px 18px; border-radius: 14px; background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line); }
+  .tf-empty p { margin: 0; color: var(--hd-muted); font: 400 15px/22px var(--md-ref-typeface); }
+  .tf-group { margin-top: 18px; }
+  .tf-gh { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 6px; border-radius: 10px; text-align: left; color: var(--md-sys-color-on-surface); }
+  .tf-gh svg.i { width: 20px; height: 20px; color: var(--hd-muted); }
+  .tf-gt { font: 600 16px/22px var(--md-ref-typeface); }
+  .tf-gc { margin-left: 2px; padding: 0 8px; border-radius: 10px; font: 500 12px/20px var(--md-ref-typeface); color: var(--hd-muted); background: var(--md-sys-color-surface-container-high); }
+  .tf-group.late .tf-gt { color: var(--md-sys-color-error); }
+  .tf-group > .tf-block { margin-top: 6px; }
+  .tf-group.done .row .t1 { color: var(--hd-muted); }
+  .tf-hint { margin: 18px 6px 0; color: var(--hd-muted); font: 400 14px/20px var(--md-ref-typeface); }
+  html.web #todo-body .tf-block.drop-on { outline: none; }
+  html.web #todo-body .tf-block.drop-on > .card, html.web #todo-body .tf-empty.drop-on { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+  @media (prefers-reduced-motion: reduce) { .tf-ring-fg { transition: none; } }
   /* WEB-ONLY:end */
 
   /* ---- motion: one curve, colour and transform only */
@@ -2462,6 +2482,7 @@
   }
 
   function renderTodo() {
+    if (WEB && typeof renderTodoFocus === "function") { renderTodoFocus(); return; }
     const body = $("todo-body"); body.innerHTML = "";
     const t0 = today();
     taskTools($("todo-tools"), () => db.tasks, "todo", true);
@@ -2474,9 +2495,6 @@
         .forEach(t => (byDay[t.due] ||= []).push(t));
     if (taskAdd === "todo") byDay[t0] ||= [];
     const addDay = (typeof taskAddDay !== "undefined" && taskAddDay) || t0;
-    // WEB-ONLY:start
-    if (WEB) { if (taskAdd === "todo") byDay[addDay] ||= []; byDay[dayPlus(t0, 1)] ||= []; }   // the board always has a Tomorrow column
-    // WEB-ONLY:end
     const days = Object.keys(byDay).sort();
     // Each day is one block (heading + list); blocks sit in a grid so every row of days lines up.
     const grid = el("div", "todo-days"); body.append(grid);
@@ -2491,16 +2509,10 @@
       tasks.forEach(t => { const r = row(t, dates); if (taskEdit !== t.id) { r._task = t; taskDragHandle(r, t); } c.append(r); });
       if (withAdd) c.append(taskInputRow(null, "todo"));
       b.append(c);
-      // WEB-ONLY:start
-      if (WEB && day && !withAdd) b.append(todoAddBtn(day));
-      // WEB-ONLY:end
     };
     if (overdue.length) section("Overdue", overdue, "late", true, false, null);
     if (!byDay[t0]) {
       const eb = block("Today", "acc", t0); eb.append(el("div", "card empty", "Nothing for today"));
-      // WEB-ONLY:start
-      if (WEB) eb.append(todoAddBtn(t0));
-      // WEB-ONLY:end
     }
     for (const day of days) section(friendly(day), byDay[day], day === t0 ? "acc" : "", false, day === addDay && taskAdd === "todo", day);
     if (done.length) {
@@ -7029,15 +7041,97 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   };
   document.addEventListener("keydown", e => { if (e.key === "Escape" && hgEditing && page === "home") { hgEditing = false; render(); } });
 
-  // ------------------------------------------------------------------ web To-do: a board of day columns
-  var taskAddDay = null;
-  function todoAddBtn(day) {
-    const a = el("button", "wl-add-card sl todo-add"); a.type = "button";
-    a.append(svg("add"), document.createTextNode("Add a task"));
-    a.addEventListener("click", () => { taskAdd = "todo"; taskAddDay = day; taskEdit = null; render(); });
-    return a;
+  var taskAddDay = null;   // kept for the shared task box (unused by the Focus list)
+  // WEB-ONLY:end
+
+  // WEB-ONLY:start
+  // ------------------------------------------------------------------ web To-do: the Focus list
+  // One calm column: Today (with a progress ring) and a quick-add bar on top, then collapsible
+  // Overdue / Tomorrow / This week / Later / Completed groups. Rows keep tick, edit, drag and swipe-delete.
+  var focusQuickDay = null, focusQuickKeep = false;
+  const FOCUS_FOLD = "homedash.todofold";
+  const focusFolded = () => { try { return new Set(JSON.parse(localStorage.getItem(FOCUS_FOLD)) || ["later", "done"]); } catch { return new Set(["later", "done"]); } };
+  function focusToggle(k) { const f = focusFolded(); f.has(k) ? f.delete(k) : f.add(k); try { localStorage.setItem(FOCUS_FOLD, JSON.stringify([...f])); } catch {} render(); }
+  function renderTodoFocus() {
+    const body = $("todo-body"); body.innerHTML = "";
+    taskTools($("todo-tools"), () => db.tasks, "todo", true);
+    const t0 = today(), t1 = dayPlus(t0, 1), t6 = dayPlus(t0, 6);
+    const ord = (a, b) => a.due.localeCompare(b.due) || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created;
+    const open = db.tasks.filter(t => !t.done);
+    const todays = db.tasks.filter(t => t.due === t0).sort((a, b) => a.done - b.done || ord(a, b));
+    const overdue = open.filter(t => t.due < t0).sort(ord);
+    const tomorrow = open.filter(t => t.due === t1).sort(ord);
+    const week = open.filter(t => t.due > t1 && t.due <= t6).sort(ord);
+    const later = open.filter(t => t.due > t6).sort(ord);
+    const finished = db.tasks.filter(t => t.done && t.due !== t0).sort((a, b) => b.due.localeCompare(a.due));
+    const wrap = el("div", "tf"); body.append(wrap);
+    // header: Today, the date, a progress ring
+    const done = todays.filter(t => t.done).length, total = todays.length;
+    const head = el("div", "tf-head");
+    const ht = el("div", "tf-ht"); ht.append(el("h2", null, "Today"), el("div", "tf-date", new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })));
+    const ring = el("div", "tf-ring"); ring.title = total ? `${done} of ${total} done today` : "Nothing planned for today";
+    const NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 40 40");
+    const bg = document.createElementNS(NS, "circle"), fg = document.createElementNS(NS, "circle");
+    for (const c of [bg, fg]) { c.setAttribute("cx", 20); c.setAttribute("cy", 20); c.setAttribute("r", 16); }
+    bg.setAttribute("class", "tf-ring-bg"); fg.setAttribute("class", "tf-ring-fg");
+    const len = 2 * Math.PI * 16; fg.setAttribute("stroke-dasharray", `${total ? len * done / total : 0} ${len}`);
+    sv.append(bg, fg); ring.append(sv, el("span", null, total ? `${done}/${total}` : "0"));
+    head.append(ht, ring); wrap.append(head);
+    // quick add
+    const qd = focusQuickDay || t0;
+    const qa = el("div", "tf-add");
+    const plus = el("span", "tf-add-ic"); plus.append(svg("add"));
+    const inp = el("input", "tf-add-in"); inp.type = "text"; inp.placeholder = "Add a task…"; inp.maxLength = 200; inp.enterKeyHint = "done";
+    inp.setAttribute("aria-label", "Add a task");
+    const chips = el("div", "tf-add-days");
+    const chip = (label, day) => { const c = el("button", "chip sl" + (qd === day ? " on" : ""), label); c.type = "button"; c.addEventListener("click", () => { focusQuickDay = day; focusQuickKeep = true; render(); }); return c; };
+    chips.append(chip("Today", t0), chip("Tomorrow", t1));
+    const pick = el("label", "chip sl tf-pick" + (qd !== t0 && qd !== t1 ? " on" : ""));
+    const pi = el("input"); pi.type = "date"; pi.value = qd; pi.setAttribute("aria-label", "Pick a date");
+    pick.append(svg("event"), el("span", null, qd !== t0 && qd !== t1 ? friendly(qd) : "Pick date"), pi);
+    pi.addEventListener("change", () => { if (pi.value) { focusQuickDay = pi.value; focusQuickKeep = true; render(); } });
+    chips.append(pick);
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        const v = inp.value.trim().slice(0, 200); if (!v) return;
+        db.tasks.push({ id: newId(), title: v, due: qd, done: false, created: Date.now(), repeat: "none", remind: "" });
+        focusQuickKeep = true; save(); render();
+        if (qd !== t0) toast(`Added to ${friendly(qd)}`);
+      }
+      if (e.key === "Escape") inp.blur();
+    });
+    qa.append(plus, inp, chips); wrap.append(qa);
+    if (focusQuickKeep || taskAdd === "todo") { focusQuickKeep = false; taskAdd = null; requestAnimationFrame(() => inp.focus()); }
+    // today's list
+    const row = (t, dates) => taskEdit === t.id ? taskInputRow(t, "todo") : taskRow(t, dates);
+    const list = (tasks, dates, day) => {
+      const blk = el("div", "dayblock tf-block"); if (day) blk.dataset.day = day;
+      const c = el("div", "card list tf-list");
+      tasks.forEach(t => { const r = row(t, dates); if (taskEdit !== t.id && !t.done) { r._task = t; taskDragHandle(r, t); } c.append(r); });
+      blk.append(c); return blk;
+    };
+    if (todays.length) wrap.append(list(todays, false, t0));
+    else { const e = el("div", "dayblock tf-block tf-empty"); e.dataset.day = t0; e.append(el("p", null, "Nothing planned for today. Add something above, or enjoy the day.")); wrap.append(e); }
+    // groups
+    const fold = focusFolded();
+    const group = (key, title, tasks, dates, day, cls) => {
+      if (!tasks.length) return;
+      const g = el("section", "tf-group" + (cls ? " " + cls : "") + (fold.has(key) ? " folded" : ""));
+      const h = el("button", "tf-gh sl"); h.type = "button"; h.setAttribute("aria-expanded", !fold.has(key));
+      h.append(svg(fold.has(key) ? "expandMore" : "expandLess"), el("span", "tf-gt", title), el("span", "tf-gc", String(tasks.length)));
+      h.addEventListener("click", () => focusToggle(key));
+      g.append(h);
+      if (!fold.has(key)) g.append(list(tasks, dates, day));
+      wrap.append(g);
+    };
+    group("overdue", "Overdue", overdue, true, null, "late");
+    group("tomorrow", "Tomorrow", tomorrow, false, t1);
+    group("week", "This week", week, true, null);
+    group("later", "Later", later, true, null);
+    group("done", "Completed", finished.slice(0, 50), true, null, "done");
+    if (!db.tasks.length) wrap.append(el("p", "tf-hint", "Tip: drag a task to another day, or swipe it left to delete it."));
+    focusInline();
   }
-  $("todo-fab").addEventListener("click", () => { taskAddDay = null; }, true);   // the page's + adds to Today
   // WEB-ONLY:end
 
   // ------------------------------------------------------------------ keep screen on

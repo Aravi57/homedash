@@ -2215,6 +2215,7 @@
   }
 
   function renderTodo() {
+    if (WEB && typeof renderTodoFocus === "function") { renderTodoFocus(); return; }
     const body = $("todo-body"); body.innerHTML = "";
     const t0 = today();
     taskTools($("todo-tools"), () => db.tasks, "todo", true);
@@ -6038,6 +6039,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const before = snapshot(), n = bin().length; db.bin = []; save(); render();
     snackbar(`Bin emptied (${n})`, before);
   });
+
 
 
 
