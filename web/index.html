@@ -6211,7 +6211,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     return w;
   }
   function newBoard(name) {
-    const b = { id: newId(), name, created: Date.now(), lists: ["To do", "Doing", "Done"].map(n => ({ id: newId(), name: n, cards: [] })) };
+    const b = { id: newId(), name, created: Date.now(), lists: [] };   // starts empty: add your own lists
     work().boards.push(b); work().current = b.id; return b;
   }
   function curBoard() {
