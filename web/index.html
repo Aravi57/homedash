@@ -7369,9 +7369,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       wrap.append(g);
     };
     group("overdue", "Overdue", overdue, true, null, "late");
-    // the next three days, each its own group (shown even when empty, so you can drop tasks on them)
+    // the next three days, each its own group (Tomorrow always; the others only when they have tasks)
     next3.forEach((day, i) => group("d" + (i + 1), i === 0 ? "Tomorrow" : new Date(day + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }),
-      open.filter(t => t.due === day).sort(ord), false, day, "", true));
+      open.filter(t => t.due === day).sort(ord), false, day, "", i === 0));   // only Tomorrow shows when empty
     // every later day with tasks gets its own group, in date order
     const yr = new Date().getFullYear();
     for (const day of [...new Set(later.map(t => t.due))].sort()) {
