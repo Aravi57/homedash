@@ -1894,7 +1894,7 @@
   .tf-add-days { display: flex; gap: 6px; flex-wrap: wrap; }
   .tf-add-days .chip { height: 32px; }
   .tf-pick { position: relative; cursor: pointer; } .tf-pick svg.i { width: 16px; height: 16px; }
-  .tf-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .tf-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
   html.web #todo-body .tf-block > .card.list { padding: 4px 0; }
   html.web #todo-body .tf-block > .card.list > .row.task { min-height: 48px; }
   .tf-empty { display: none; }
@@ -7356,11 +7356,14 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const pi = el("input"); pi.type = "date"; pi.value = qd; pi.setAttribute("aria-label", "Pick a date");
     pick.append(svg("event"), el("span", null, qd !== t0 && qd !== t1 ? friendly(qd) : "Pick date"), pi);
     pi.addEventListener("change", () => { if (pi.value) { focusQuickDay = pi.value; focusQuickKeep = true; render(); } });
+    // open the calendar wherever the chip is clicked (a hidden date box alone only opens from its own icon)
+    pick.addEventListener("click", e => { try { pi.showPicker(); e.preventDefault(); } catch {} });
     chips.append(pick);
     inp.addEventListener("keydown", e => {
       if (e.key === "Enter") {
         const v = inp.value.trim().slice(0, 200); if (!v) return;
         db.tasks.push(Object.assign({ id: newId(), title: v, due: qd, done: false, created: Date.now(), repeat: "none", remind: "" }, payView ? { payment: true } : {}));
+        focusQuickDay = null;   // back to Today for the next one
         focusQuickKeep = true; save(); render();
         if (qd !== t0) toast(`Added to ${friendly(qd)}`);
       }
