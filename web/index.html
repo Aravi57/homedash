@@ -1902,6 +1902,15 @@
   .tf-empty p { margin: 0; color: var(--hd-muted); font: 500 15px/22px var(--md-ref-typeface); }
   .tf-group { margin-top: 18px; }
   .tf-gh { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 6px; border-radius: 10px; text-align: left; color: var(--md-sys-color-on-surface); }
+  .tf-views { display: flex; gap: 4px; width: max-content; margin: 0 0 14px; padding: 3px; border-radius: 10px; background: var(--md-sys-color-surface-container-high); }
+  .tf-view { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; font: 500 14px/18px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .tf-view svg { width: 16px; height: 16px; }
+  .tf-view.on { background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+  .tf-view .tf-gc { margin-left: 2px; }
+  .tf-payhint { margin: 4px 4px 18px; color: var(--hd-muted); font: 400 14px/20px var(--md-ref-typeface); }
+  .tf-payic { display: inline-flex; vertical-align: -3px; margin-left: 8px; color: var(--md-sys-color-primary); }
+  .tf-payic svg { width: 16px; height: 16px; }
+  .tf.pay .tf-payic { display: none; }
   .wt-nav > [data-go] { touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .wt-nav > .nav-src { opacity: .3; }
   .nav-float { z-index: 70; padding: 6px 12px; border-radius: 8px; font: 500 15px/20px var(--md-ref-typeface); display: flex; align-items: center;
@@ -2185,6 +2194,7 @@
     search: "M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
     settings: "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z",
     share: "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z",
+    card: "M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z",
     sparkle: "M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z",
     send: "M2.01 21L23 12 2.01 3 2 10l15 2-15 2z",
     eye: "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z",
@@ -2264,6 +2274,9 @@
     name.type = "button";
     name.setAttribute("aria-label", "Edit " + t.title);
     name.append(el("div", "t1", t.title));
+    // WEB-ONLY:start
+    if (WEB && t.payment) { const pi = el("span", "tf-payic"); pi.title = "Payment"; pi.append(svg("card")); name.querySelector(".t1").append(pi); }
+    // WEB-ONLY:end
     const meta = taskMeta(t);
     if (showDate || meta.length) {
       const late = !t.done && t.due < today();
@@ -2320,6 +2333,7 @@
     let finished = false, keepOpen = false;
     // Repeat chip cycles None → Daily → Weekly → Monthly; time chip sets a reminder.
     let repeat = (t && t.repeat) || "none", remind = (t && t.remind) || "";
+    let payment = t ? !!t.payment : (place === "todo" && typeof focusView === "function" && focusView() === "pay");
     const chips = el("div", "chips");
     const rep = el("button", "chip sl" + (repeat !== "none" ? " on" : "")); rep.type = "button";
     const repText = el("span", null, REPEAT_LABEL[repeat]);
@@ -2351,6 +2365,15 @@
     clr.textContent = ""; clr.append(svg("close")); clr.classList.add("chip-icon");
     clr.setAttribute("aria-label", "Remove reminder"); clr.title = "Remove reminder";
     chips.append(dateBtn, rep, tm, clr);
+    // WEB-ONLY:start
+    if (WEB) {
+      const pay = el("button", "chip sl" + (payment ? " on" : "")); pay.type = "button"; pay.setAttribute("aria-pressed", payment);
+      pay.append(svg("card"), el("span", null, "Payment"));
+      pay.addEventListener("pointerdown", () => { keepOpen = true; });
+      pay.addEventListener("click", () => { payment = !payment; pay.classList.toggle("on", payment); pay.setAttribute("aria-pressed", payment); keepOpen = false; input.focus(); });
+      chips.append(pay);
+    }
+    // WEB-ONLY:end
     if (t) {
     }
     const finish = keepAdding => {
@@ -2358,10 +2381,10 @@
       finished = true;
       const text = input.value.trim();
       if (t) {
-        if (text) { t.title = text; t.due = day; t.repeat = repeat; t.remind = remind; }
+        if (text) { t.title = text; t.due = day; t.repeat = repeat; t.remind = remind; if (payment) t.payment = true; else delete t.payment; }
         taskEdit = null;
       } else {
-        if (text) db.tasks.push({ id: newId(), title: text, due: day, done: false, created: Date.now(), repeat, remind });
+        if (text) db.tasks.push(Object.assign({ id: newId(), title: text, due: day, done: false, created: Date.now(), repeat, remind }, payment ? { payment: true } : {}));
         taskAdd = keepAdding && text ? place : null;
       }
       save(); render();
@@ -7257,6 +7280,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     };
   }
   const FOCUS_FOLD = "homedash.todofold";
+  function focusView() { try { return localStorage.getItem("homedash.todoview") === "pay" ? "pay" : "all"; } catch { return "all"; } }
   const focusFolded = () => { try { return new Set(JSON.parse(localStorage.getItem(FOCUS_FOLD)) || ["later", "done"]); } catch { return new Set(["later", "done"]); } };
   function focusToggle(k) { const f = focusFolded(); f.has(k) ? f.delete(k) : f.add(k); try { localStorage.setItem(FOCUS_FOLD, JSON.stringify([...f])); } catch {} render(); }
   function renderTodoFocus() {
@@ -7264,12 +7288,14 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     taskTools($("todo-tools"), () => db.tasks, "todo", true);
     const t0 = today(), next3 = [1, 2, 3].map(n => dayPlus(t0, n)), t3 = next3[2];
     const ord = (a, b) => a.due.localeCompare(b.due) || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created;
-    const open = db.tasks.filter(t => !t.done);
-    const todays = db.tasks.filter(t => t.due === t0).sort((a, b) => a.done - b.done || ord(a, b));
+    const payView = focusView() === "pay";
+    const src = payView ? db.tasks.filter(t => t.payment) : db.tasks;
+    const open = src.filter(t => !t.done);
+    const todays = src.filter(t => t.due === t0).sort((a, b) => a.done - b.done || ord(a, b));
     const overdue = open.filter(t => t.due < t0).sort(ord);
     const later = open.filter(t => t.due > t3).sort(ord);
-    const finished = db.tasks.filter(t => t.done && t.due !== t0).sort((a, b) => b.due.localeCompare(a.due));
-    const wrap = el("div", "tf"); body.append(wrap);
+    const finished = src.filter(t => t.done && t.due !== t0).sort((a, b) => b.due.localeCompare(a.due));
+    const wrap = el("div", "tf" + (payView ? " pay" : "")); body.append(wrap);
     // header: Today, the date, a progress ring
     const done = todays.filter(t => t.done).length, total = todays.length;
     const head = el("div", "tf-head");
@@ -7282,11 +7308,21 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const len = 2 * Math.PI * 16; fg.setAttribute("stroke-dasharray", `${total ? len * done / total : 0} ${len}`);
     sv.append(bg, fg); ring.append(sv, el("span", null, total ? `${done}/${total}` : "0"));
     head.append(ht, ring); wrap.append(head);
+    // All tasks | Payments
+    const tabs = el("div", "tf-views"); tabs.setAttribute("role", "tablist");
+    const payOpen = db.tasks.filter(t => t.payment && !t.done).length;
+    for (const [k, label, ic, n] of [["all", "All tasks", "checklist", 0], ["pay", "Payments", "card", payOpen]]) {
+      const b = el("button", "tf-view sl" + (focusView() === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", focusView() === k);
+      b.append(svg(ic), el("span", null, label)); if (n) b.append(el("span", "tf-gc", String(n)));
+      b.addEventListener("click", () => { try { localStorage.setItem("homedash.todoview", k); } catch {} taskEdit = null; render(); });
+      tabs.append(b);
+    }
+    wrap.append(tabs);
     // quick add
     const qd = focusQuickDay || t0;
     const qa = el("div", "tf-add");
     const plus = el("span", "tf-add-ic"); plus.append(svg("add"));
-    const inp = el("input", "tf-add-in"); inp.type = "text"; inp.placeholder = "Add a task…"; inp.maxLength = 200; inp.enterKeyHint = "done";
+    const inp = el("input", "tf-add-in"); inp.type = "text"; inp.placeholder = payView ? "Add a payment…" : "Add a task…"; inp.maxLength = 200; inp.enterKeyHint = "done";
     inp.setAttribute("aria-label", "Add a task");
     const chips = el("div", "tf-add-days");
     const chip = (label, day) => { const c = el("button", "chip sl" + (qd === day ? " on" : ""), label); c.type = "button"; c.addEventListener("click", () => { focusQuickDay = day; focusQuickKeep = true; render(); }); return c; };
@@ -7300,13 +7336,14 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     inp.addEventListener("keydown", e => {
       if (e.key === "Enter") {
         const v = inp.value.trim().slice(0, 200); if (!v) return;
-        db.tasks.push({ id: newId(), title: v, due: qd, done: false, created: Date.now(), repeat: "none", remind: "" });
+        db.tasks.push(Object.assign({ id: newId(), title: v, due: qd, done: false, created: Date.now(), repeat: "none", remind: "" }, payView ? { payment: true } : {}));
         focusQuickKeep = true; save(); render();
         if (qd !== t0) toast(`Added to ${friendly(qd)}`);
       }
       if (e.key === "Escape") inp.blur();
     });
     qa.append(plus, inp, chips); wrap.append(qa);
+    if (payView && !src.length) wrap.append(el("p", "tf-payhint", "No payments yet. Add one above, or open any task and turn on Payment."));
     if (focusQuickKeep || taskAdd === "todo") { focusQuickKeep = false; taskAdd = null; requestAnimationFrame(() => inp.focus()); }
     // today's list
     const row = (t, dates) => taskEdit === t.id ? taskInputRow(t, "todo") : taskRow(t, dates);
