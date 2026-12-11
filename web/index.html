@@ -1611,8 +1611,8 @@
   .wb-chip svg.i, .wb-bar .chip svg.i { width: 16px; height: 16px; }
   .wb-name-in { width: 200px; height: 32px; }
   .wb-del { margin-left: auto; color: var(--hd-muted); }
-  .wb-bar .btn.wb-del, .wl-head .btn.wl-del { color: var(--hd-muted); }
-  .wb-bar .btn.wb-del.danger, .wl-head .btn.wl-del.danger { color: var(--md-sys-color-error); }
+  .wb-bar .btn.wb-del { color: var(--hd-muted); }
+  .wb-bar .btn.wb-del.danger { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
   .wboard { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding: 2px 2px 16px; min-height: 280px; scrollbar-width: thin; }
   /* a sideways drag on the board must never turn into the browser's swipe-back */
   .wboard { overscroll-behavior-x: contain; }
@@ -1622,8 +1622,15 @@
   .wl-head { display: flex; align-items: center; gap: 4px; padding: 2px 2px 8px 6px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .wl-title { flex: 1; min-width: 0; text-align: left; font: 600 15px/20px var(--md-ref-typeface); padding: 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
   .wl-count { font: 500 12px/16px var(--md-ref-typeface); color: var(--hd-muted); }
-  .wl-del { min-height: 28px; padding: 0 6px; border-radius: 8px; color: var(--hd-muted); }
-  .wl-del svg.i { width: 18px; height: 18px; }
+  .wl-head .wl-more { width: 30px; height: 30px; border-radius: 8px; color: var(--hd-muted); }
+  .wl-head .wl-more svg.i { width: 18px; height: 18px; }
+  .wl-head .wl-more.on { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); }
+  .wl-menu { display: flex; flex-direction: column; gap: 2px; margin: -2px 2px 8px; padding: 4px; border-radius: 10px;
+    background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
+  .wl-menu-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0 10px; border-radius: 8px; text-align: left;
+    font: 500 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface); }
+  .wl-menu-btn svg.i { width: 18px; height: 18px; color: var(--hd-muted); }
+  .wl-menu-btn.danger, .wl-menu-btn.danger svg.i { color: var(--md-sys-color-error); }
   .wl-name-in { height: 32px; }
   .wl-cards { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 8px; padding: 2px; scrollbar-width: thin; }
   .wcard { position: relative; display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px 8px 4px; border-radius: 10px; cursor: pointer; text-align: left;
@@ -6297,21 +6304,29 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const t = el("button", "wl-title", list.name); t.type = "button"; t.title = "Rename list";
       t.addEventListener("click", () => { workEditList = list.id; render(); });
       head.append(t, el("span", "wl-count", String(list.cards.length)));
-      const armed = workArmed === "list:" + list.id;
-      const del = el("button", "btn text sl wl-del" + (armed ? " danger" : ""), armed ? "Delete?" : ""); del.type = "button";
-      if (!armed) del.append(svg("more"));
-      del.setAttribute("aria-label", armed ? "Tap again to delete " + list.name : "Delete list " + list.name);
-      del.title = armed ? "Tap again to delete the list" : "Delete list";
-      del.addEventListener("click", () => {
-        if (!armed) { workArmed = "list:" + list.id; render(); setTimeout(() => { if (workArmed === "list:" + list.id) { workArmed = null; render(); } }, 3000); return; }
+      const open = workArmed === "list:" + list.id;
+      const more = iconBtn("more", (open ? "Close actions for " : "Actions for ") + list.name, "wl-more" + (open ? " on" : ""));
+      more.setAttribute("aria-expanded", open);
+      more.addEventListener("click", () => { workArmed = open ? null : "list:" + list.id; render(); });
+      head.append(more);
+      bindDrag(head, head, (x, y) => workListDrag(board, list, col, wrap, x, y), { mouseOnly: true, skip: ".wl-more, .wl-title:focus" });
+    }
+    col.append(head);
+    if (workArmed === "list:" + list.id && workEditList !== list.id) {
+      // inline actions for this list (no pop-up): rename, or delete to the Bin (Undo brings it back)
+      const menu = el("div", "wl-menu");
+      const rn = el("button", "wl-menu-btn sl"); rn.type = "button"; rn.append(svg("edit"), document.createTextNode("Rename"));
+      rn.addEventListener("click", () => { workArmed = null; workEditList = list.id; render(); });
+      const n = list.cards.length;
+      const dl = el("button", "wl-menu-btn danger sl"); dl.type = "button"; dl.append(svg("delete"), document.createTextNode(n ? `Delete list (${n} card${n > 1 ? "s" : ""})` : "Delete list"));
+      dl.addEventListener("click", () => {
         const before = snapshot(), i = board.lists.indexOf(list);
         toBin("list", list.name, board.name, [list], { t: "lists", board: board.id }, i);
         board.lists.splice(i, 1); workArmed = null; save(); render(); snackbar(`List “${list.name}” deleted`, before);
       });
-      head.append(del);
-      bindDrag(head, head, (x, y) => workListDrag(board, list, col, wrap, x, y), { mouseOnly: true, skip: ".wl-del, .wl-title:focus" });
+      menu.append(rn, dl);
+      col.append(menu);
     }
-    col.append(head);
     const cards = el("div", "wl-cards"); cards.dataset.list = list.id;
     for (const card of list.cards) cards.append(workEditCard === card.id ? cardEditor(board, list, card) : renderCard(board, list, card, wrap));
     col.append(cards);
