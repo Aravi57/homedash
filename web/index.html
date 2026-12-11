@@ -1711,6 +1711,10 @@
     background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line); }
   .pt-row.on { box-shadow: inset 4px 0 0 var(--md-sys-color-primary), inset 0 0 0 1px var(--hd-line-strong); }
   .pt-row .tick { width: 36px; height: 36px; flex: none; } .pt-row .tick .box { width: 18px; height: 18px; }
+  /* a checked tick shows its check mark here too (these rows aren't .row, so the general rule doesn't reach them) */
+  .pt-row .tick[aria-checked="true"] .box { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); }
+  .pt-row .tick[aria-checked="true"] .box svg, .wcard .tick[aria-checked="true"] .box svg { opacity: 1; transform: none; fill: var(--md-sys-color-on-primary); }
+  .wcard .tick[aria-checked="true"] .box svg { fill: var(--md-sys-color-surface); }
   .pt-name { flex: 1; min-width: 0; font: 500 15px/20px var(--md-ref-typeface); overflow-wrap: anywhere; }
   .pt-row.done .pt-name { color: var(--hd-muted); text-decoration: line-through; }
   .pt-cnt { flex: none; font: 500 13px/18px var(--md-ref-typeface); color: var(--hd-muted); font-variant-numeric: tabular-nums; }
