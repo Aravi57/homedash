@@ -1852,6 +1852,10 @@
   .tf-gfloat { z-index: 60; pointer-events: none; border-radius: 10px; background: var(--md-sys-color-surface-container-high); box-shadow: 0 10px 28px rgba(0,0,0,.3); }
   .tf-group.tf-g-before::before, .tf-group.tf-g-after::after { content: ""; position: absolute; left: 4px; right: 4px; height: 3px; border-radius: 2px; background: var(--md-sys-color-primary); }
   .tf-group.tf-g-before::before { top: -10px; } .tf-group.tf-g-after::after { bottom: -10px; }
+  .wt-nav > [data-go] { touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .wt-nav > .nav-src { opacity: .3; }
+  .nav-float { z-index: 70; padding: 6px 12px; border-radius: 8px; font: 500 15px/20px var(--md-ref-typeface); display: flex; align-items: center;
+    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); box-shadow: 0 8px 22px rgba(0,0,0,.3); }
   .tf-reset { display: block; margin: 16px auto 0; color: var(--hd-muted); min-height: 32px; }
   .tf-gh svg.i { width: 20px; height: 20px; color: var(--hd-muted); }
   .tf-gt { font: 600 16px/22px var(--md-ref-typeface); }
@@ -5478,6 +5482,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
     });
     renderQuickAdd();
+    if (typeof applyNavOrder === "function") applyNavOrder();
   }
   const dayPlus = (day, n) => { const [y, m, d] = day.split("-").map(Number); return iso(new Date(y, m - 1, d + n)); };
   const shortDay = day => { const [y, m, d] = day.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", day: "numeric" }); };
@@ -7063,6 +7068,53 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // Overdue / Tomorrow / This week / Later / Completed groups. Rows keep tick, edit, drag and swipe-delete.
   var focusQuickDay = null, focusQuickKeep = false;
   var FOCUS_KEYS = ["overdue", "d1", "d2", "d3", "later", "done"];
+  // Top bar sections (Home, To-do, Notes, ...): drag one sideways to change their order.
+  // Mouse: press and drag. Touch: hold, then drag. The order is saved and synced (db.webNav).
+  var navBound, navJustDragged;   // no initial values: webInit may call applyNavOrder before this line runs
+  function applyNavOrder() {
+    const nav = document.querySelector(".wt-nav"); if (!nav) return;
+    const btns = [...nav.querySelectorAll(":scope > [data-go]")];
+    if (!navBound) {
+      navBound = true;
+      btns.forEach(b => bindDrag(b, b, (x, y) => navDrag(b, x, y), { mouseOnly: true }));
+      window.addEventListener("click", e => {          // a drag ends without opening the section
+        if (navJustDragged && e.target.closest(".wt-nav")) { e.preventDefault(); e.stopImmediatePropagation(); }
+        navJustDragged = false;
+      }, true);
+    }
+    const def = ["home", "todo", "notes", "trips", "vehicles", "meals", "mustdo", "work"];
+    const saved = (db.webNav && db.webNav.length) ? db.webNav : def;
+    const rank = k => { const i = saved.indexOf(k); return i < 0 ? 100 + def.indexOf(k) : i; };
+    const want = btns.slice().sort((a, b) => rank(a.dataset.go) - rank(b.dataset.go));
+    if (want.some((b, i) => b !== btns[i])) want.forEach(b => nav.append(b));
+  }
+  function navDrag(b, x0, y0) {
+    const nav = b.parentElement, r0 = b.getBoundingClientRect(), ox = x0 - r0.left;
+    const ghost = b.cloneNode(true); ghost.classList.add("drag-float", "nav-float");
+    Object.assign(ghost.style, { left: r0.left + "px", top: r0.top + "px", width: r0.width + "px", height: r0.height + "px" });
+    document.body.append(ghost); b.classList.add("nav-src");
+    return {
+      move(x) {
+        ghost.style.left = (x - ox) + "px";
+        for (const c of nav.querySelectorAll(":scope > [data-go]")) {   // the button slides into the gap under the pointer
+          if (c === b) continue;
+          const r = c.getBoundingClientRect();
+          if (x > r.left && x < r.right) {
+            const before = x < r.left + r.width / 2;
+            if (before && c.previousElementSibling !== b) nav.insertBefore(b, c);
+            else if (!before && c.nextElementSibling !== b) nav.insertBefore(b, c.nextElementSibling);
+            break;
+          }
+        }
+      },
+      end(cancelled) {
+        ghost.remove(); b.classList.remove("nav-src"); navJustDragged = true; setTimeout(() => { navJustDragged = false; }, 50);
+        const order = [...nav.querySelectorAll(":scope > [data-go]")].map(e => e.dataset.go);
+        if (!cancelled && order.join() !== (db.webNav || []).join()) { const before = snapshot(); db.webNav = order; save(); snackbar("Sections reordered", before); }
+        applyNavOrder();
+      },
+    };
+  }
   // Drag a group by its handle (or hold its heading on touch): a copy follows, a line shows where it lands.
   function focusGroupDrag(g, x0, y0) {
     const wrap = g.parentElement, hr = g.querySelector(".tf-ghr"), r0 = hr.getBoundingClientRect();
