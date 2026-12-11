@@ -1017,10 +1017,10 @@
   /* Signature: the week as a kolam dot lattice */
   .wweek { background-color: var(--md-sys-color-surface-container-low);
     background-image: radial-gradient(circle, var(--kolam-dot) 1.4px, transparent 1.6px); background-size: 17px 17px; background-position: 8px 60px; }
-  .wk-lane { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 8px; margin: 0 0 8px; }
+  .wk-lane { display: grid; grid-template-columns: repeat(var(--wk-n, 7), minmax(0, 1fr)); gap: 0 8px; margin: 0 0 8px; }
   .wk-trip { height: 28px; border-radius: 14px; border: 2px solid var(--kolam-line); color: var(--kolam-line); background: var(--md-sys-color-surface-container-low);
     font: 600 14px/24px var(--md-ref-typeface); padding: 0 12px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .wk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .wk-grid { display: grid; grid-template-columns: repeat(var(--wk-n, 7), minmax(0, 1fr)); gap: 8px; }
   .wk-day { min-width: 0; border-radius: 12px; padding: 8px 6px 10px; background: color-mix(in srgb, var(--md-sys-color-surface-container-low) 82%, transparent); }
   .wk-day.today { box-shadow: inset 0 0 0 2px var(--kolam-line); }
   .wk-dh { font: 600 13px/18px var(--md-ref-typeface); letter-spacing: .04em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); padding: 0 6px 6px; }
@@ -1847,7 +1847,7 @@
   /* cards adapt to their size */
   @container (min-width: 640px) {
     html.web .whg .wk-lane { display: grid; }
-    html.web .whg .wk-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    html.web .whg .wk-grid { grid-template-columns: repeat(var(--wk-n, 7), minmax(0, 1fr)); gap: 8px; }
     html.web .whg .wk-day { display: block; padding: 8px 6px 10px; }
     html.web .whg .wk-dh { padding: 0; }
     html.web .whg .wk-it.trip-row { display: none; }
@@ -5588,16 +5588,6 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     box.innerHTML = "";
     const d0 = today(), days = Array.from({ length: 7 }, (_, i) => dayPlus(d0, i)), d6 = days[6];
     box.append(panelHead("Week ahead", fmtDay(d0) + " – " + fmtDay(d6), "todo"));
-    // trip lane
-    const lane = el("div", "wk-lane");
-    for (const t of (db.trips || []).filter(t => t.start && (t.end || t.start) >= d0 && t.start <= d6)) {
-      const a = Math.max(0, days.indexOf(t.start < d0 ? d0 : t.start)), b = days.indexOf((t.end || t.start) > d6 ? d6 : (t.end || t.start));
-      const bar = el("button", "wk-trip sl", t.name); bar.type = "button";
-      bar.style.gridColumn = `${a + 1} / ${b + 2}`;
-      bar.addEventListener("click", () => { currentTrip = t.id; go("trip"); });
-      lane.append(bar);
-    }
-    if (lane.children.length) box.append(lane);
     const grid = el("div", "wk-grid"), kolamLater = [];
     const vehDue = day => {
       const out = [];
@@ -5608,9 +5598,24 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       for (const l of licences()) if (l.expires === day) out.push(l.name);
       return out;
     };
-    days.forEach((day, i) => {
+    // Today and Tomorrow always show; other days only when something is on them
+    const busy = day => db.tasks.some(t => t.due === day) || vehDue(day).length || (db.trips || []).some(t => t.start && t.start <= day && (t.end || t.start) >= day);
+    const shown = days.filter((day, i) => i < 2 || busy(day));
+    grid.style.setProperty("--wk-n", shown.length);
+    // trip lane (a trip's days are never hidden, so it stays one unbroken bar)
+    const lane = el("div", "wk-lane"); lane.style.setProperty("--wk-n", shown.length);
+    for (const t of (db.trips || []).filter(t => t.start && (t.end || t.start) >= d0 && t.start <= d6)) {
+      const a = Math.max(0, shown.indexOf(t.start < d0 ? d0 : t.start)), b = shown.indexOf((t.end || t.start) > d6 ? d6 : (t.end || t.start));
+      const bar = el("button", "wk-trip sl", t.name); bar.type = "button";
+      bar.style.gridColumn = `${a + 1} / ${b + 2}`;
+      bar.addEventListener("click", () => { currentTrip = t.id; go("trip"); });
+      lane.append(bar);
+    }
+    if (lane.children.length) box.append(lane);
+    shown.forEach(day => {
+      const i = days.indexOf(day);
       const col = el("div", "wk-day" + (i === 0 ? " today" : ""));
-      col.append(el("div", "wk-dh", i === 0 ? "Today" : shortDay(day)));
+      col.append(el("div", "wk-dh", i === 0 ? "Today" : i === 1 ? "Tomorrow" : shortDay(day)));
       const list = el("div", "wk-items");
       const tasks = db.tasks.filter(t => t.due === day).sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
       const tripsHere = (db.trips || []).filter(t => t.start && t.start <= day && (t.end || t.start) >= day);
