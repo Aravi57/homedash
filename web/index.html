@@ -1941,6 +1941,14 @@
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
+
+  /* Budget: the Expense Tracker fills the page */
+  #p-budget { padding-bottom: 0; }
+  #budget-body { margin: 0 calc(-1 * var(--page-pad, 0px)); }
+  .et-frame { display: block; width: 100%; height: 70vh; border: 0; background: transparent; color-scheme: normal; }
+  .et-note { margin: 8px 16px 12px; padding: 10px 14px; border-radius: 12px; font: 400 14px/20px var(--md-ref-typeface);
+    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant); }
+  html.web #p-budget .budget-bar { display: none; }
 </style>
 </head>
 <body>
@@ -1954,6 +1962,7 @@
     <button class="sl" data-go="vehicles" type="button">Vehicles</button>
     <button class="sl" data-go="meals" type="button">Meals</button>
     <button class="sl" data-go="mustdo" type="button">Must-Do</button>
+    <button class="sl" data-go="budget" type="button">Budget</button>
     <!-- WEB-ONLY:start -->
     <button class="sl" data-go="work" type="button">Work</button>
     <!-- WEB-ONLY:end -->
@@ -2005,6 +2014,7 @@
     <button class="tile sl" data-go="vehicles"><span class="tile-ic" data-icon="car"></span><span class="tile-l">Vehicles</span><span class="badge" id="nav-vehicles"></span></button>
     <button class="tile sl" data-go="meals"><span class="tile-ic" data-icon="meal"></span><span class="tile-l">Meals</span><span class="badge" id="nav-meals"></span></button>
     <button class="tile sl" data-go="mustdo"><span class="tile-ic" data-icon="star"></span><span class="tile-l">Must-Do</span><span class="badge" id="nav-mustdo"></span></button>
+    <button class="tile sl" data-go="budget"><span class="tile-ic" data-icon="wallet"></span><span class="tile-l">Budget</span><span class="badge" id="nav-budget"></span></button>
     <button class="tile sl" data-go="bin"><span class="tile-ic" data-icon="delete"></span><span class="tile-l">Bin</span><span class="badge" id="nav-bin"></span></button>
   </nav>
   </div>
@@ -2078,6 +2088,12 @@
   <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Meals</h1>
     <div class="tools"><button class="icon-btn sl" id="meal-share" type="button" aria-label="Share the week plan" title="Share"><span data-icon="share"></span></button></div></header>
   <div id="meal-body"></div>
+</section>
+
+<!-- Budget: the Expense Tracker, inside HomeDash -->
+<section class="page" id="p-budget" aria-label="Budget">
+  <header class="bar budget-bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Budget</h1></header>
+  <div id="budget-body"></div>
 </section>
 
 <!-- Must-Do -->
@@ -2203,6 +2219,7 @@
     search: "M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
     settings: "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z",
     share: "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z",
+    wallet: "M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z",
     card: "M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z",
     sparkle: "M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z",
     send: "M2.01 21L23 12 2.01 3 2 10l15 2-15 2z",
@@ -2518,6 +2535,7 @@
     if (page === "vehicles") renderVehicles();
     if (page === "meals") renderMeals();
     if (page === "mustdo") renderMustdo();
+    if (page === "budget") renderBudget(); else if (typeof budgetTheme === "function") budgetTheme();
     if (page === "apps") renderApps();
   }
 
@@ -3584,6 +3602,73 @@
   }
 
   // ------------------------------------------------------------------ search
+  // ------------------------------------------------------------------ Budget: the Expense Tracker inside HomeDash
+  // The Expense Tracker runs in a frame with ?embed=homedash (HomeDash's look, no sign-in screen).
+  // When the frame has no session it says "need-session"; HomeDash then trades a token made from
+  // its secret sync code for one (the et-homedash function) and hands it over. On the website the
+  // frame is on the same site, so a browser already signed in to the Expense Tracker links the token
+  // once, and from then on every HomeDash device gets in without a password.
+  const ET_ORIGIN = "https://aravi57.github.io", ET_URL = ET_ORIGIN + "/expense_tracker/";
+  const ET_FN = "https://kuwuqcctqcldbwblbnfs.supabase.co/functions/v1/et-homedash";
+  let etFrame = null, etTheme = "", etMsg = "";
+  const etDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+  async function etToken() {
+    if (!sync.code) return "";
+    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("homedash-et:" + normCode(sync.code)));
+    return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  const etPost = msg => { if (etFrame && etFrame.contentWindow) etFrame.contentWindow.postMessage(msg, ET_ORIGIN); };
+  function budgetTheme() {
+    if (!etFrame) return;
+    const t = etDark() ? "dark" : "light";
+    if (t !== etTheme) { etTheme = t; etPost({ hd: "theme", theme: t }); }
+  }
+  function budgetSize() {
+    if (!etFrame || page !== "budget") return;
+    const top = etFrame.getBoundingClientRect().top + window.scrollY;
+    const dock = document.documentElement.classList.contains("has-sdock") ? 56 : 0;
+    etFrame.style.height = Math.max(320, window.innerHeight - top - dock) + "px";
+  }
+  function renderBudget() {
+    const body = $("budget-body");
+    if (!etFrame) {
+      etTheme = etDark() ? "dark" : "light";
+      etFrame = el("iframe", "et-frame");
+      etFrame.title = "Expense Tracker";
+      etFrame.setAttribute("allow", "clipboard-write");
+      etFrame.src = ET_URL + "?embed=homedash&theme=" + etTheme;
+      body.append(etFrame);
+      window.addEventListener("resize", budgetSize);
+    }
+    let note = body.querySelector(".et-note");
+    if (etMsg) { if (!note) { note = el("p", "et-note"); body.prepend(note); } note.textContent = etMsg; } else if (note) note.remove();
+    budgetTheme();
+    requestAnimationFrame(budgetSize);
+  }
+  window.addEventListener("message", async e => {
+    if (e.origin !== ET_ORIGIN || !etFrame || e.source !== etFrame.contentWindow || !e.data || e.data.from !== "expense-tracker") return;
+    const state = e.data.et;
+    if (state === "need-session") {
+      const token = await etToken();
+      if (!token) { etMsg = "Turn on cloud sync in Settings, then Budget opens without signing in."; if (page === "budget") renderBudget(); return; }
+      try {
+        const r = await fetch(ET_FN, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "session", token }) });
+        if (r.ok) { const s = await r.json(); etMsg = ""; etPost({ hd: "session", access_token: s.access_token, refresh_token: s.refresh_token }); }
+        else etMsg = r.status === 404 ? "Sign in to the Expense Tracker once below. After that, every HomeDash device opens Budget without signing in." : "Couldn't reach the Expense Tracker. Check the connection and open Budget again.";
+      } catch { etMsg = "Couldn't reach the Expense Tracker. Check the connection and open Budget again."; }
+      if (page === "budget") renderBudget();
+    } else if (state === "ready") {
+      etMsg = ""; if (page === "budget") renderBudget();
+      // Same site only (the website): link this sync code to the signed-in Expense Tracker account, once.
+      if (location.origin === ET_ORIGIN) {
+        const token = await etToken();
+        if (token && localStorage.getItem("homedash.etlinked") !== token.slice(0, 16)) etPost({ hd: "link", token });
+      }
+    } else if (state === "linked") {
+      const token = await etToken(); if (token) try { localStorage.setItem("homedash.etlinked", token.slice(0, 16)); } catch {}
+    }
+  });
+
   function renderSearch() {
     const q = $("search-input").value.trim().toLowerCase();
     const body = $("search-body"); body.innerHTML = "";
@@ -5138,7 +5223,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
 
   // ------------------------------------------------------------------ home screen layout
   const HOME_SECTIONS = [["quick", "Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["meals", "Today's meals"], ["mustdo", "Must-Do"], ["lists", "Lists"], ["apps", "Apps button"]];
-  const HOME_TILES = [["todo", "To-do"], ["notes", "Notes"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["bin", "Bin"]];
+  const HOME_TILES = [["todo", "To-do"], ["notes", "Notes"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["budget", "Budget"], ["bin", "Bin"]];
   function homeLayout() {
     const h = db.home ||= {};
     const fix = (list, defs, offByDefault) => {
@@ -7260,7 +7345,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         navJustDragged = false;
       }, true);
     }
-    const def = ["home", "todo", "notes", "trips", "vehicles", "meals", "mustdo", "work"];
+    const def = ["home", "todo", "notes", "trips", "vehicles", "meals", "mustdo", "budget", "work"];
     const saved = (db.webNav && db.webNav.length) ? db.webNav : def;
     const rank = k => { const i = saved.indexOf(k); return i < 0 ? 100 + def.indexOf(k) : i; };
     const want = btns.slice().sort((a, b) => rank(a.dataset.go) - rank(b.dataset.go));
