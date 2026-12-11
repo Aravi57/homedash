@@ -1753,6 +1753,87 @@
   @media (prefers-reduced-motion: reduce) { .pomo-fill { transition: none; } .wcard-float, .wlist-float { transform: none; } }
   /* WEB-ONLY:end */
 
+  /* WEB-ONLY:start */
+  /* ---------- web Home grid ---------- */
+  .whg-tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; min-height: 36px; margin: 2px 0 10px; }
+  .whg-tools .hg-customize { color: var(--md-sys-color-on-surface-variant); } .whg-tools svg.i { width: 18px; height: 18px; }
+  .whg-tools .hg-hint { margin-right: auto; font: 500 14px/20px var(--md-ref-typeface); color: var(--hd-muted); }
+  .whg-tools .btn { min-height: 34px; padding: 0 14px; }
+  .whg { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 44px; gap: 16px; }
+  .whg > .whc { position: relative; grid-column: var(--gx) / span var(--gw); grid-row: var(--gy) / span var(--gh); min-width: 0; min-height: 0;
+    margin: 0; overflow: auto; container-type: size; scrollbar-width: thin; }
+  html.web .whg > .whc-date { padding: 4px 6px; display: flex; flex-direction: column; justify-content: center; }
+  html.web .whg > .whc-date .date { font-size: clamp(22px, 11cqi, 60px); line-height: 1.05; }
+  .whg > .whc.home-off { display: none !important; }
+  @media (max-width: 999px) {
+    .whg { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+    .whg > .whc { grid-column: 1 / -1; grid-row: auto; container-type: inline-size; overflow: visible; }
+    .whg-tools .hg-customize { display: none; }
+  }
+  /* Customize */
+  .whg.editing > .whc { outline: 2px dashed var(--hd-line-strong); outline-offset: 3px; }
+  .whc-ov { position: absolute; inset: 0; z-index: 5; border-radius: inherit; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    background: color-mix(in srgb, var(--md-sys-color-surface) 55%, transparent); }
+  .whc-name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; padding: 6px 14px; border-radius: 8px; font: 600 13px/18px var(--md-ref-typeface);
+    background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); box-shadow: 0 0 0 1px var(--hd-line-strong); }
+  .whc-ov .whc-x { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 8px; background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); }
+  .whc-ov .whc-x svg.i { width: 16px; height: 16px; }
+  .whc-rs { position: absolute; right: 2px; bottom: 2px; width: 24px; height: 24px; cursor: nwse-resize; border-radius: 0 0 14px 0;
+    background: linear-gradient(135deg, transparent 50%, var(--md-sys-color-primary) 50%, var(--md-sys-color-primary) 58%, transparent 58%, transparent 70%, var(--md-sys-color-primary) 70%, var(--md-sys-color-primary) 78%, transparent 78%); }
+  .whc.hg-active { z-index: 20; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+  .whc.hg-active .whc-ov { cursor: grabbing; }
+  .whg-ph { grid-column: var(--gx) / span var(--gw); grid-row: var(--gy) / span var(--gh); border-radius: 18px; pointer-events: none;
+    background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent); }
+  body.hg-dragging, body.hg-dragging * { user-select: none; -webkit-user-select: none; }
+  /* cards adapt to their size */
+  @container (min-width: 640px) {
+    html.web .whg .wk-lane { display: grid; }
+    html.web .whg .wk-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    html.web .whg .wk-day { display: block; padding: 8px 6px 10px; }
+    html.web .whg .wk-dh { padding: 0; }
+    html.web .whg .wk-it.trip-row { display: none; }
+  }
+  @container (max-width: 639.98px) {
+    html.web .whg .wk-lane { display: none; }
+    html.web .whg .wk-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    html.web .whg .wk-day { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; padding: 4px 8px; }
+    html.web .whg .wk-dh { padding: 6px 0 0 2px; }
+    html.web .whg .wk-it.trip-row { display: flex; }
+  }
+  @container (max-width: 440px) {
+    html.web .whg .wm-table { font-size: 13px; }
+    html.web .whg .wm-table th:first-child { width: 40px; }
+  }
+  @container (max-height: 320px) {
+    html.web .whg .wm-table tbody tr:not(.today) { display: none; }
+  }
+  @container (max-height: 150px) {
+    html.web .whg .card.today .list .row:nth-child(n+3), html.web .whg .card.today #today-foot { display: none; }
+  }
+  @container (max-width: 300px) {
+    html.web .whg .wp-guide { display: none; }
+  }
+
+  /* ---------- web To-do: board of day columns ---------- */
+  @media (min-width: 900px) {
+    html.web #todo-body .todo-days { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding: 2px 2px 16px;
+      grid-template-columns: none; overscroll-behavior-x: contain; scrollbar-width: thin; }
+    html.web #todo-body .todo-days > .dayblock { flex: 0 0 300px; display: flex; flex-direction: column; max-height: calc(100vh - 200px); padding: 8px;
+      border-radius: 14px; background: var(--md-sys-color-surface-container); box-shadow: inset 0 0 0 1px var(--hd-line); }
+    html.web #todo-body .dayblock > .sec { margin: 0 0 8px; padding: 2px 6px; min-height: 28px; }
+    html.web #todo-body .dayblock > .sec h3 { font: 600 15px/20px var(--md-ref-typeface); }
+    html.web #todo-body .dayblock > .card.list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 2px;
+      background: transparent; box-shadow: none; border-radius: 0; }
+    html.web #todo-body .dayblock > .card.list > .row.task { min-height: 44px; padding-right: 6px; border-radius: 10px;
+      background: var(--md-sys-color-surface-container-low); box-shadow: 0 1px 0 var(--hd-line-strong), inset 0 0 0 1px var(--hd-line); }
+    html.web #todo-body .dayblock > .card.list > .row.task.editing { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+    html.web #todo-body .dayblock > .card.empty { padding: 6px 8px; background: transparent; box-shadow: none; color: var(--hd-muted); }
+    html.web #todo-body .dayblock .todo-add { margin-top: 6px; }
+    html.web #todo-body .dayblock.drop-on > .card { box-shadow: none; }
+    html.web #todo-body .dayblock.drop-on { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+  }
+  /* WEB-ONLY:end */
+
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -2128,7 +2209,7 @@
   // Inline task entry: text box plus a 📅 button to change the day (defaults to today).
   // Enter saves (and on a new task opens the next empty row); tapping away saves; empty text cancels.
   function taskInputRow(t, place) {
-    let day = t ? t.due : today();
+    let day = t ? t.due : (place === "todo" && typeof taskAddDay !== "undefined" && taskAddDay) || today();
     const r = el("div", "row editing task");
     r.append(tickMark(t && t.done));
     const input = el("input", "inline-input");
@@ -2266,7 +2347,7 @@
   function go(p) {
     if (noteFinish) noteFinish(true);
     // WEB-ONLY:start
-    workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false; ptaskAdd = false; ptaskEdit = null; document.querySelectorAll(".wl-pop").forEach(e => e.remove());
+    workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false; ptaskAdd = false; ptaskEdit = null; document.querySelectorAll(".wl-pop").forEach(e => e.remove()); taskAddDay = null; hgEditing = false;
     // WEB-ONLY:end
     noteEdit = null; noteAdd = false;
     page = p;
@@ -2392,6 +2473,10 @@
     open.filter(t => t.due >= t0).sort((a, b) => a.due.localeCompare(b.due) || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created)
         .forEach(t => (byDay[t.due] ||= []).push(t));
     if (taskAdd === "todo") byDay[t0] ||= [];
+    const addDay = (typeof taskAddDay !== "undefined" && taskAddDay) || t0;
+    // WEB-ONLY:start
+    if (WEB) { if (taskAdd === "todo") byDay[addDay] ||= []; byDay[dayPlus(t0, 1)] ||= []; }   // the board always has a Tomorrow column
+    // WEB-ONLY:end
     const days = Object.keys(byDay).sort();
     // Each day is one block (heading + list); blocks sit in a grid so every row of days lines up.
     const grid = el("div", "todo-days"); body.append(grid);
@@ -2406,10 +2491,18 @@
       tasks.forEach(t => { const r = row(t, dates); if (taskEdit !== t.id) { r._task = t; taskDragHandle(r, t); } c.append(r); });
       if (withAdd) c.append(taskInputRow(null, "todo"));
       b.append(c);
+      // WEB-ONLY:start
+      if (WEB && day && !withAdd) b.append(todoAddBtn(day));
+      // WEB-ONLY:end
     };
     if (overdue.length) section("Overdue", overdue, "late", true, false, null);
-    if (!byDay[t0]) block("Today", "acc", t0).append(el("div", "card empty", "Nothing for today"));
-    for (const day of days) section(friendly(day), byDay[day], day === t0 ? "acc" : "", false, day === t0 && taskAdd === "todo", day);
+    if (!byDay[t0]) {
+      const eb = block("Today", "acc", t0); eb.append(el("div", "card empty", "Nothing for today"));
+      // WEB-ONLY:start
+      if (WEB) eb.append(todoAddBtn(t0));
+      // WEB-ONLY:end
+    }
+    for (const day of days) section(friendly(day), byDay[day], day === t0 ? "acc" : "", false, day === addDay && taskAdd === "todo", day);
     if (done.length) {
       const b = el("button", "btn text show-done sl", `${showDone ? "Hide" : "Show"} finished (${done.length})`);
       b.addEventListener("click", () => { showDone = !showDone; render(); });
@@ -6757,6 +6850,194 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     requestAnimationFrame(() => i.focus());
     return f;
   }
+  // WEB-ONLY:end
+
+  // WEB-ONLY:start
+  // ------------------------------------------------------------------ web Home: a free grid (drag + resize)
+  // Customize on Home lets you drag cards anywhere on a 12-column grid and resize them from the corner;
+  // the others make room. Each card adapts its content to its size (container queries). Synced.
+  var HG_COLS = 12, HG_ROW = 44;
+  var HG_KEYS = ["date", "today", "mustdo", "week", "meals", "trips", "vehicles"];
+  var HG_NAMES = { date: "Date", today: "Today", mustdo: "Must-Do", week: "Week ahead", meals: "Meals", trips: "Trips", vehicles: "Vehicles" };
+  var HG_DEFAULT = { date: { x: 0, y: 0, w: 3, h: 2 }, today: { x: 0, y: 2, w: 3, h: 7 }, mustdo: { x: 0, y: 9, w: 3, h: 5 },
+    week: { x: 3, y: 0, w: 9, h: 7 }, meals: { x: 3, y: 7, w: 5, h: 7 }, trips: { x: 8, y: 7, w: 4, h: 4 }, vehicles: { x: 8, y: 11, w: 4, h: 3 } };
+  var HG_MIN = { date: { w: 2, h: 2 }, today: { w: 2, h: 3 }, mustdo: { w: 2, h: 3 }, week: { w: 3, h: 4 }, meals: { w: 3, h: 3 }, trips: { w: 2, h: 3 }, vehicles: { w: 2, h: 3 } };
+  var hgEditing = false;
+  function hgLayout() {
+    const h = db.homeWeb ||= {};
+    if (!h.grid) {
+      h.grid = JSON.parse(JSON.stringify(HG_DEFAULT));
+      const off = [];   // carry over what was hidden in the old layout
+      for (const area of ["left", "main", "side"]) for (const it of h[area] || []) if (it && it.on === false) off.push(it.k);
+      h.gridHidden = HG_KEYS.filter(k => off.includes(k));
+    }
+    h.gridHidden ||= [];
+    for (const k of HG_KEYS) if (!h.grid[k]) h.grid[k] = { ...HG_DEFAULT[k] };
+    return h;
+  }
+  var hgVisible = () => { const h = hgLayout(); return HG_KEYS.filter(k => !h.gridHidden.includes(k)); };
+  var hgHit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  // Put `k` at `pos`; whatever overlaps moves down; then everything else floats up as far as it can.
+  function hgResolve(grid, k, pos, settleAll) {
+    const vis = hgVisible(), out = {};
+    for (const x of HG_KEYS) out[x] = { ...grid[x] };
+    if (k) out[k] = { ...pos };
+    const placed = k ? [k] : [];
+    for (const o of vis.filter(x => x !== k).sort((a, b) => out[a].y - out[b].y || out[a].x - out[b].x)) {
+      while (placed.some(q => hgHit(out[o], out[q]))) out[o].y++;
+      placed.push(o);
+    }
+    for (const o of vis.slice().sort((a, b) => out[a].y - out[b].y || out[a].x - out[b].x)) {
+      if (o === k && !settleAll) continue;
+      while (out[o].y > 0) { out[o].y--; if (vis.some(q => q !== o && hgHit(out[o], out[q]))) { out[o].y++; break; } }
+    }
+    return out;
+  }
+  function initHomeGrid(wrap) {
+    const pg = $("p-home");
+    const tools = el("div", "whg-tools"); tools.id = "home-grid-tools";
+    const g = el("div", "whg"); g.id = "home-grid";
+    for (const k of HG_KEYS) { const n = pg.querySelector(`[data-web="${k}"]`); if (n) { n.classList.add("whc", "whc-" + k); g.append(n); } }
+    wrap.replaceWith(tools); tools.after(g);
+  }
+  function applyHomeGrid() {
+    if (!$("home-grid")) { const w = document.querySelector("#p-home > .wh"); if (!w) return; initHomeGrid(w); }   // built on the first Home draw
+    const g = $("home-grid"); if (!g) return;
+    const h = hgLayout();
+    for (const k of HG_KEYS) {
+      const n = g.querySelector(`:scope > .whc-${k}`); if (!n) continue;
+      const off = h.gridHidden.includes(k), q = h.grid[k];
+      n.classList.toggle("home-off", off);
+      n.style.setProperty("--gx", q.x + 1); n.style.setProperty("--gy", q.y + 1);
+      n.style.setProperty("--gw", q.w); n.style.setProperty("--gh", q.h);
+      n.style.order = String(q.y * 20 + q.x);
+      let ov = n.querySelector(":scope > .whc-ov");
+      if (hgEditing && !off) { if (!ov) n.append(hgOverlay(k, n)); } else if (ov) ov.remove();
+    }
+    g.classList.toggle("editing", hgEditing);
+    renderHgTools();
+  }
+  function renderHgTools() {
+    const t = $("home-grid-tools"); if (!t) return;
+    t.innerHTML = "";
+    if (!hgEditing) {
+      const b = el("button", "btn text sl hg-customize"); b.type = "button"; b.append(svg("tune"), document.createTextNode("Customize"));
+      b.title = "Drag and resize the cards on Home";
+      b.addEventListener("click", () => { hgEditing = true; applyHomeGrid(); });
+      t.append(b); return;
+    }
+    t.append(el("span", "hg-hint", "Drag a card to move it · drag its corner to resize"));
+    const h = hgLayout();
+    for (const k of h.gridHidden) {
+      const c = el("button", "chip sl"); c.type = "button"; c.append(svg("add"), document.createTextNode(HG_NAMES[k]));
+      c.title = "Show " + HG_NAMES[k];
+      c.addEventListener("click", () => {
+        h.gridHidden = h.gridHidden.filter(x => x !== k);
+        const bottom = Math.max(0, ...hgVisible().filter(x => x !== k).map(x => h.grid[x].y + h.grid[x].h));
+        h.grid[k] = { ...h.grid[k], x: 0, y: bottom };
+        h.grid = hgResolve(h.grid, null, null, true); save(); render();
+      });
+      t.append(c);
+    }
+    const reset = el("button", "btn text sl", "Reset"); reset.type = "button";
+    reset.addEventListener("click", () => { const before = snapshot(); h.grid = JSON.parse(JSON.stringify(HG_DEFAULT)); h.gridHidden = []; save(); render(); snackbar("Home layout reset", before); });
+    const done = el("button", "btn filled sl", "Done"); done.type = "button";
+    done.addEventListener("click", () => { hgEditing = false; render(); });
+    t.append(reset, done);
+  }
+  function hgOverlay(k, card) {
+    const ov = el("div", "whc-ov");
+    ov.append(el("span", "whc-name", HG_NAMES[k]));
+    const x = iconBtn("close", "Hide " + HG_NAMES[k], "whc-x");
+    x.addEventListener("click", e => { e.stopPropagation(); const h = hgLayout(); h.gridHidden.push(k); h.grid = hgResolve(h.grid, null, null, true); save(); render(); });
+    const rs = el("span", "whc-rs"); rs.title = "Drag to resize";
+    ov.append(x, rs);
+    ov.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || e.target.closest(".whc-x")) return;
+      e.preventDefault(); hgDrag(e, k, card, e.target.closest(".whc-rs") ? "resize" : "move");
+    });
+    return ov;
+  }
+  function hgDrag(e, k, card, mode) {
+    const g = $("home-grid"), gr = g.getBoundingClientRect(), cs = getComputedStyle(g);
+    const gap = parseFloat(cs.columnGap) || 16, rgap = parseFloat(cs.rowGap) || 16;
+    const stepX = (gr.width - gap * (HG_COLS - 1)) / HG_COLS + gap, stepY = HG_ROW + rgap;
+    const h = hgLayout(), orig = JSON.parse(JSON.stringify(h.grid)), start = { ...h.grid[k] }, min = HG_MIN[k];
+    const sx = e.clientX, sy = e.clientY, pid = e.pointerId;
+    try { e.target.setPointerCapture(pid); } catch {}
+    const ph = el("div", "whg-ph"); g.append(ph);
+    card.classList.add("hg-active"); document.body.classList.add("hg-dragging");
+    let last = "", pos = start;
+    const place = () => { for (const [v, n] of [["--gx", pos.x + 1], ["--gy", pos.y + 1], ["--gw", pos.w], ["--gh", pos.h]]) ph.style.setProperty(v, n); };
+    place();
+    const move = ev => {
+      if (ev.pointerId !== pid) return;
+      ev.preventDefault();
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (mode === "move") {
+        pos = { ...start, x: Math.max(0, Math.min(HG_COLS - start.w, start.x + Math.round(dx / stepX))), y: Math.max(0, start.y + Math.round(dy / stepY)) };
+      } else {
+        pos = { ...start, w: Math.max(min.w, Math.min(HG_COLS - start.x, start.w + Math.round(dx / stepX))), h: Math.max(min.h, start.h + Math.round(dy / stepY)) };
+      }
+      const key = JSON.stringify(pos);
+      if (key !== last) { last = key; h.grid = hgResolve(orig, k, pos, false); applyHomeGrid(); place(); }
+      if (mode === "move") card.style.transform = `translate(${dx - (pos.x - start.x) * stepX}px, ${dy - (pos.y - start.y) * stepY}px)`;
+    };
+    const up = ev => {
+      if (ev.pointerId !== pid) return;
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+      card.style.transform = ""; card.classList.remove("hg-active"); document.body.classList.remove("hg-dragging"); ph.remove();
+      if (ev.type === "pointercancel") h.grid = orig;
+      else h.grid = hgResolve(h.grid, k, h.grid[k], true);
+      save(); render();
+    };
+    window.addEventListener("pointermove", move, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+  }
+  // Home renders, then the grid places the cards (and, in Customize, their move/resize handles).
+  const renderHomeBase = renderHome;
+  renderHome = function () { renderHomeBase(); applyHomeGrid(); };
+  // The old area-based layout gives way to the grid; only the quick-add box keeps its own switch.
+  applyWebHomeLayout = function () {
+    const h = webHomeLayout(), q = (h.top || []).find(x => x.k === "quick");
+    $("web-qa").classList.toggle("home-off", !!q && !q.on);
+  };
+  renderWebHomeSettings = function (body) {
+    const h = hgLayout(), wl = webHomeLayout();
+    const p = el("div", "panel home-panel");
+    p.append(el("h3", null, "Home screen · web view"));
+    p.append(el("p", null, "Move and resize cards on Home with Customize. Tap the eye to show or hide a card."));
+    const box = el("div", "list");
+    const row = (label, on, toggle) => {
+      const r = el("div", "row home-row" + (on ? "" : " off"));
+      const eye = el("button", "icon-btn sl"); eye.type = "button";
+      eye.setAttribute("aria-label", (on ? "Hide " : "Show ") + label); eye.append(svg(on ? "eye" : "eyeOff"));
+      eye.addEventListener("click", toggle);
+      r.append(eye, el("span", "t", label)); box.append(r);
+    };
+    const quick = (wl.top || []).find(x => x.k === "quick");
+    if (quick) row("Quick add box (top bar)", quick.on, () => { quick.on = !quick.on; save(); render(); });
+    for (const k of HG_KEYS) row(HG_NAMES[k], !h.gridHidden.includes(k), () => {
+      if (h.gridHidden.includes(k)) h.gridHidden = h.gridHidden.filter(x => x !== k); else h.gridHidden.push(k);
+      h.grid = hgResolve(h.grid, null, null, true); save(); render();
+    });
+    p.append(box);
+    const acts = el("div", "actions");
+    const reset = el("button", "btn text sl", "Reset web layout"); reset.type = "button";
+    reset.addEventListener("click", () => { delete db.homeWeb; save(); render(); toast("Web home reset"); });
+    acts.append(reset); p.append(acts);
+    body.append(p);
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && hgEditing && page === "home") { hgEditing = false; render(); } });
+
+  // ------------------------------------------------------------------ web To-do: a board of day columns
+  var taskAddDay = null;
+  function todoAddBtn(day) {
+    const a = el("button", "wl-add-card sl todo-add"); a.type = "button";
+    a.append(svg("add"), document.createTextNode("Add a task"));
+    a.addEventListener("click", () => { taskAdd = "todo"; taskAddDay = day; taskEdit = null; render(); });
+    return a;
+  }
+  $("todo-fab").addEventListener("click", () => { taskAddDay = null; }, true);   // the page's + adds to Today
   // WEB-ONLY:end
 
   // ------------------------------------------------------------------ keep screen on

@@ -1602,6 +1602,7 @@
   .sync-btn.live { color: var(--md-sys-color-on-surface-variant); opacity: 1; }
 
 
+
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -1967,7 +1968,7 @@
   // Inline task entry: text box plus a 📅 button to change the day (defaults to today).
   // Enter saves (and on a new task opens the next empty row); tapping away saves; empty text cancels.
   function taskInputRow(t, place) {
-    let day = t ? t.due : today();
+    let day = t ? t.due : (place === "todo" && typeof taskAddDay !== "undefined" && taskAddDay) || today();
     const r = el("div", "row editing task");
     r.append(tickMark(t && t.done));
     const input = el("input", "inline-input");
@@ -2225,6 +2226,7 @@
     open.filter(t => t.due >= t0).sort((a, b) => a.due.localeCompare(b.due) || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created)
         .forEach(t => (byDay[t.due] ||= []).push(t));
     if (taskAdd === "todo") byDay[t0] ||= [];
+    const addDay = (typeof taskAddDay !== "undefined" && taskAddDay) || t0;
     const days = Object.keys(byDay).sort();
     // Each day is one block (heading + list); blocks sit in a grid so every row of days lines up.
     const grid = el("div", "todo-days"); body.append(grid);
@@ -2241,8 +2243,10 @@
       b.append(c);
     };
     if (overdue.length) section("Overdue", overdue, "late", true, false, null);
-    if (!byDay[t0]) block("Today", "acc", t0).append(el("div", "card empty", "Nothing for today"));
-    for (const day of days) section(friendly(day), byDay[day], day === t0 ? "acc" : "", false, day === t0 && taskAdd === "todo", day);
+    if (!byDay[t0]) {
+      const eb = block("Today", "acc", t0); eb.append(el("div", "card empty", "Nothing for today"));
+    }
+    for (const day of days) section(friendly(day), byDay[day], day === t0 ? "acc" : "", false, day === addDay && taskAdd === "todo", day);
     if (done.length) {
       const b = el("button", "btn text show-done sl", `${showDone ? "Hide" : "Show"} finished (${done.length})`);
       b.addEventListener("click", () => { showDone = !showDone; render(); });
@@ -6034,6 +6038,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const before = snapshot(), n = bin().length; db.bin = []; save(); render();
     snackbar(`Bin emptied (${n})`, before);
   });
+
 
 
   // ------------------------------------------------------------------ keep screen on
