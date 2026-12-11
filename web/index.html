@@ -1601,6 +1601,7 @@
   .sync-btn.live .live-dot { opacity: 1; transform: scale(1); }
   .sync-btn.live { color: var(--md-sys-color-on-surface-variant); opacity: 1; }
 
+  /* WEB-ONLY:start */
   /* ---------- work (web view) ---------- */
   .work-page { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
   .work-left { min-width: 0; }
@@ -1636,7 +1637,6 @@
   .wcard.done .wc-title { color: var(--hd-muted); text-decoration: line-through; }
   .wc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; color: var(--hd-muted); font: 500 12px/16px var(--md-ref-typeface); }
   .wc-m { display: inline-flex; align-items: center; gap: 3px; } .wc-m svg.i { width: 14px; height: 14px; }
-  .wc-focus { color: var(--md-sys-color-primary); }
   .wcard.editing { display: block; padding: 8px; cursor: auto; box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); user-select: text; -webkit-user-select: text; }
   .wc-title-in, .wc-desc-in, .wc-new { display: block; width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--md-sys-color-on-surface); font-family: var(--md-ref-typeface); }
   .wc-title-in { font-size: 15px; line-height: 20px; font-weight: 600; padding: 2px 4px 6px; }
@@ -1679,11 +1679,29 @@
   .pomo-skip svg.i { width: 26px; height: 26px; }
   .pomo-round { margin-top: 18px; color: var(--hd-muted); font: 500 14px/20px var(--md-ref-typeface); }
   .pomo-msg { font: 600 17px/24px var(--md-ref-typeface); }
-  .pomo-task { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 16px 0 0; padding: 12px; border-radius: 12px; background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line); }
-  .pt-l { font: 500 12px/16px var(--md-ref-typeface); color: var(--hd-muted); }
-  .pt-t { font: 600 15px/20px var(--md-ref-typeface); overflow-wrap: anywhere; }
-  .pt-s { font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
-  .pomo-task .btn { min-height: 30px; margin-top: 4px; }
+  .ptasks { margin-top: 16px; }
+  .pt-head { display: flex; align-items: center; gap: 8px; padding: 0 4px 8px; border-bottom: 2px solid var(--hd-line-strong); margin-bottom: 8px; }
+  .pt-head h3 { flex: 1; margin: 0; font: 600 16px/22px var(--md-ref-typeface); }
+  .pt-head .btn { min-height: 30px; padding: 0 8px; color: var(--hd-muted); }
+  .pt-list { display: flex; flex-direction: column; gap: 6px; }
+  .pt-row { position: relative; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 4px 4px 2px; border-radius: 10px; cursor: pointer;
+    background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line); }
+  .pt-row.on { box-shadow: inset 4px 0 0 var(--md-sys-color-primary), inset 0 0 0 1px var(--hd-line-strong); }
+  .pt-row .tick { width: 36px; height: 36px; flex: none; } .pt-row .tick .box { width: 18px; height: 18px; }
+  .pt-name { flex: 1; min-width: 0; font: 500 15px/20px var(--md-ref-typeface); overflow-wrap: anywhere; }
+  .pt-row.done .pt-name { color: var(--hd-muted); text-decoration: line-through; }
+  .pt-cnt { flex: none; font: 500 13px/18px var(--md-ref-typeface); color: var(--hd-muted); font-variant-numeric: tabular-nums; }
+  .pt-row .pt-edit { width: 32px; height: 32px; flex: none; } .pt-row .pt-edit svg.i { width: 16px; height: 16px; }
+  .pt-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; min-height: 48px; border-radius: 10px;
+    border: 2px dashed var(--hd-line-strong); color: var(--md-sys-color-on-surface-variant); font: 600 15px/20px var(--md-ref-typeface); }
+  .pt-add svg.i { width: 18px; height: 18px; }
+  .pt-form { margin-top: 8px; padding: 12px; border-radius: 12px; background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+  .pt-form .inline-input { width: 100%; height: 40px; }
+  .pt-est-l { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 500 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
+  .pt-form .pt-est { width: 80px; }
+  .pt-form-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+  .pt-sum { margin-top: 12px; padding: 10px 12px; border-radius: 10px; text-align: center; font: 500 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant);
+    background: var(--md-sys-color-surface-container); }
   .pomo-today { margin-top: 12px; font: 500 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
   .pomo-set-btn { margin-top: 8px; min-height: 34px; } .pomo-set-btn svg.i { width: 16px; height: 16px; }
   .pomo-set { margin-top: 8px; text-align: left; }
@@ -1693,6 +1711,7 @@
   .ps-toggles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .ps-toggles svg.i { width: 16px; height: 16px; }
   @media (prefers-reduced-motion: reduce) { .pomo-fill { transition: none; } .wcard-float, .wlist-float { transform: none; } }
+  /* WEB-ONLY:end */
 
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
@@ -1710,7 +1729,9 @@
     <button class="sl" data-go="vehicles" type="button">Vehicles</button>
     <button class="sl" data-go="meals" type="button">Meals</button>
     <button class="sl" data-go="mustdo" type="button">Must-Do</button>
+    <!-- WEB-ONLY:start -->
     <button class="sl" data-go="work" type="button">Work</button>
+    <!-- WEB-ONLY:end -->
   </nav>
   <div class="wt-qa" id="web-qa"></div>
   <div class="wt-tools">
@@ -1774,11 +1795,13 @@
 </section>
 
 
+<!-- WEB-ONLY:start -->
 <!-- Work (web view only): a Trello-style board and a Pomodoro timer -->
 <section class="page" id="p-work" aria-label="Work">
   <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Work</h1></header>
   <div id="work-page" class="work-page"></div>
 </section>
+<!-- WEB-ONLY:end -->
 
 <!-- Bin: deleted things, kept 7 days -->
 <section class="page" id="p-bin" aria-label="Bin">
@@ -2202,7 +2225,9 @@
   let page = "home";
   function go(p) {
     if (noteFinish) noteFinish(true);
-    workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false;
+    // WEB-ONLY:start
+    workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false; ptaskAdd = false; ptaskEdit = null;
+    // WEB-ONLY:end
     noteEdit = null; noteAdd = false;
     page = p;
     addingTo = editing = taskEdit = taskAdd = sectionEdit = armedSection = addingSection = null;
@@ -2243,7 +2268,9 @@
     if (page === "todo") renderTodo();
     if (page === "notes") renderNotesPage();
     if (page === "bin") renderBin();
+    // WEB-ONLY:start
     if (page === "work") renderWork();
+    // WEB-ONLY:end
     if (page === "trips") renderTrips();
     if (page === "trip") renderTrip();
     if (page === "settings") renderSettings();
@@ -3320,8 +3347,10 @@
     const hits = [];
     const has = s => s && s.toLowerCase().includes(q);
     for (const t of db.tasks) if (has(t.title)) hits.push({ icon: "checklist", h: t.title, s: "To-do · " + friendly(t.due) + (t.done ? " · done" : ""), go: () => go("todo") });
+    // WEB-ONLY:start
     if (WEB && db.work) for (const b of db.work.boards || []) for (const l of b.lists || []) for (const c of l.cards || [])
       if (has(c.title) || has(c.desc)) hits.push({ icon: "board", h: c.title, s: "Work · " + b.name + " · " + l.name, go: () => { db.work.current = b.id; go("work"); } });
+    // WEB-ONLY:end
     for (const n of db.notes || []) if (has(n.title) || has(n.text))
       hits.push({ icon: "note", h: n.title || (n.text || "").split("\n")[0].slice(0, 60), s: "Note", go: () => go("notes") });
     for (const trip of db.trips || []) {
@@ -6083,9 +6112,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (h.t === "notes") { if (!h.trip) return (db.notes ||= []); const t = tripById(h.trip); return t ? (t.notes ||= []) : null; }
     if (h.t === "dish") { const m = meals(); return m[h.slot] && m[h.slot][h.g] ? m[h.slot][h.g] : null; }
     if (h.t === "service") { const v = vehicles().find(x => x.id === h.v); return v ? (v.history ||= []) : null; }
+    // WEB-ONLY:start
+    if (h.t === "ptasks") return work().ptasks;
     if (h.t === "boards") return work().boards;
     if (h.t === "lists") { const b = work().boards.find(x => x.id === h.board); return b ? b.lists : null; }
     if (h.t === "cards") { const b = work().boards.find(x => x.id === h.board); const l = b && b.lists.find(x => x.id === h.list); return l ? l.cards : null; }
+    // WEB-ONLY:end
     if (h.t === "docs") { if (h.key === "lic") return licences(); const v = vehicles().find(x => "v" + x.id === h.key); return v ? (v.docs ||= []) : null; }
     return null;
   }
@@ -6101,12 +6133,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     save(); render();
     snackbar(`“${e.label}” restored to ${e.from}`, before);
   }
-  const BIN_ICON = { card: "board", list: "board", board: "board", task: "checklist", item: "checklist", section: "folder", trip: "map", note: "note", dish: "meal", service: "car", doc: "doc", vehicle: "car" };
-  const BIN_KIND = { card: "Card", list: "List", board: "Board", task: "Task", item: "Item", section: "Section", trip: "Trip", note: "Note", dish: "Dish", service: "Service entry", doc: "Document", vehicle: "Vehicle" };
+  const BIN_ICON = { task: "checklist", item: "checklist", section: "folder", trip: "map", note: "note", dish: "meal", service: "car", doc: "doc", vehicle: "car" };
+  const BIN_KIND = { task: "Task", item: "Item", section: "Section", trip: "Trip", note: "Note", dish: "Dish", service: "Service entry", doc: "Document", vehicle: "Vehicle" };
   let binArmed = false;
   function renderBin() {
     const body = $("bin-body"); body.innerHTML = "";
-    const list = bin().slice().sort((a, b) => b.at - a.at);
+    const list = bin().filter(e => BIN_KIND[e.kind]).sort((a, b) => b.at - a.at);   // only what this page knows (web-only kinds stay on the web)
     const empty = $("bin-empty");
     empty.hidden = !list.length;
     empty.textContent = binArmed ? "Tap again to empty" : "Empty bin";
@@ -6140,6 +6172,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     snackbar(`Bin emptied (${n})`, before);
   });
 
+  // WEB-ONLY:start
+  Object.assign(BIN_ICON, { ptask: "timer", card: "board", list: "board", board: "board" });
+  Object.assign(BIN_KIND, { ptask: "Pomodoro task", card: "Card", list: "List", board: "Board" });
   // ------------------------------------------------------------------ work (web view only)
   // Left: a Trello-style board (boards > lists > cards; drag cards and lists). Right: a Pomodoro timer
   // like pomofocus.io. Boards, settings and counts sync; the running timer belongs to this device.
@@ -6149,6 +6184,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     w.boards ||= [];
     w.pomo = Object.assign({ focus: 25, short: 5, long: 15, every: 4, autoBreak: false, autoFocus: false, sound: true }, w.pomo || {});
     w.log ||= {};
+    w.ptasks ||= [];          // the Pomodoro timer's own task list (separate from the boards)
     return w;
   }
   function newBoard(name) {
@@ -6298,8 +6334,6 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     body.append(el("div", "wc-title", card.title));
     const meta = el("div", "wc-meta");
     if (card.desc) { const m = el("span", "wc-m"); m.append(svg("subject")); m.title = "Has a description"; meta.append(m); }
-    if (card.pomos) { const m = el("span", "wc-m"); m.append(svg("timer"), document.createTextNode(String(card.pomos))); m.title = card.pomos + " pomodoro" + (card.pomos > 1 ? "s" : "") + " done"; meta.append(m); }
-    if (pomo().cardId === card.id) meta.append(el("span", "wc-focus", "In focus"));
     if (meta.children.length) body.append(meta);
     c.append(tick, body);
     const open = () => { workEditCard = card.id; workAddCard = null; render(); };
@@ -6323,13 +6357,11 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     del.addEventListener("click", () => {
       const before = snapshot(), i = list.cards.indexOf(card);
       toBin("card", card.title, board.name + " · " + list.name, [card], { t: "cards", board: board.id, list: list.id }, i);
-      list.cards.splice(i, 1); if (pomo().cardId === card.id) { pomo().cardId = null; pomoSave(); }
+      list.cards.splice(i, 1);
       workEditCard = null; save(); render(); snackbar("Card deleted", before);
     });
-    const focus = el("button", "btn tonal sl"); focus.type = "button"; focus.append(svg("timer"), document.createTextNode(pomo().cardId === card.id ? "In focus" : "Work on this"));
-    focus.addEventListener("click", () => { pomo().cardId = card.id; pomoSave(); finish(); });
     const done = el("button", "btn filled sl", "Done"); done.type = "button"; done.addEventListener("click", finish);
-    acts.append(del, focus, done);
+    acts.append(del, done);
     box.append(t, d, acts);
     requestAnimationFrame(() => { grow(t); grow(d); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
     return box;
@@ -6457,7 +6489,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         const day = today(); const lg = w.log[day] ||= { n: 0, min: 0 };
         lg.n++; lg.min += Number(set.focus) || 25;
         for (const k of Object.keys(w.log)) if (k < dayPlus(day, -30)) delete w.log[k];   // keep a month
-        const f = p.cardId && findCard(p.cardId); if (f) f.c.pomos = (f.c.pomos || 0) + 1;
+        const t = p.taskId && w.ptasks.find(x => x.id === p.taskId); if (t) t.act = (t.act || 0) + 1;
         save();
       }
       next = p.round % (Number(set.every) || 4) === 0 ? "long" : "short";
@@ -6515,16 +6547,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     skip.setAttribute("aria-label", "Skip to next"); skip.title = "Skip to next";
     skip.addEventListener("click", () => pomoComplete(false));
     ctrls.append(go2, skip); panel.append(ctrls);
-    panel.append(el("div", "pomo-round", `#${p.round || 1}`), el("div", "pomo-msg", p.mode === "focus" ? "Time to focus" : "Time for a break"));
-    // what you're working on
-    const cur = p.cardId && findCard(p.cardId);
-    const task = el("div", "pomo-task");
-    if (cur) {
-      task.append(el("span", "pt-l", "Working on"), el("span", "pt-t", cur.c.title), el("span", "pt-s", `${cur.c.pomos || 0} pomodoro${(cur.c.pomos || 0) === 1 ? "" : "s"} · ${cur.l.name}`));
-      const x = el("button", "btn text sl", "Clear"); x.type = "button"; x.addEventListener("click", () => { p.cardId = null; pomoSave(); render(); });
-      task.append(x);
-    } else task.append(el("span", "pt-s", "Open a card and tap “Work on this” to count pomodoros on it"));
-    panel.append(task);
+    const active = p.taskId && w.ptasks.find(x => x.id === p.taskId && !x.done);
+    panel.append(el("div", "pomo-round", `#${p.round || 1}`), el("div", "pomo-msg", active ? active.title : p.mode === "focus" ? "Time to focus" : "Time for a break"));
     // today
     const lg = w.log[today()] || { n: 0, min: 0 };
     const h = Math.floor(lg.min / 60), mm = lg.min % 60;
@@ -6552,7 +6576,92 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       f.append(grid, tg); panel.append(f);
     }
     box.append(panel);
+    box.append(renderPomoTasks());
   }
+
+  // pomofocus-style tasks: estimate pomodoros, pick the active one, each finished focus counts on it.
+  var ptaskAdd = false, ptaskEdit = null;
+  function renderPomoTasks() {
+    const w = work(), p = pomo(), list = w.ptasks;
+    const box = el("section", "ptasks");
+    const head = el("div", "pt-head");
+    head.append(el("h3", null, "Tasks"));
+    const fin = list.filter(t => t.done).length;
+    if (fin) {
+      const clr = el("button", "btn text sl", "Clear finished"); clr.type = "button";
+      clr.addEventListener("click", () => {
+        const before = snapshot();
+        list.filter(t => t.done).forEach(t => toBin("ptask", t.title, "Pomodoro tasks", [t], { t: "ptasks" }, list.indexOf(t)));
+        w.ptasks = list.filter(t => !t.done); save(); render(); snackbar(`${fin} finished task${fin > 1 ? "s" : ""} cleared`, before);
+      });
+      head.append(clr);
+    }
+    box.append(head);
+    const ul = el("div", "pt-list");
+    for (const t of list) {
+      if (ptaskEdit === t.id) { ul.append(ptaskForm(t)); continue; }
+      const r = el("div", "pt-row" + (t.done ? " done" : "") + (p.taskId === t.id && !t.done ? " on" : ""));
+      r.setAttribute("role", "button"); r.tabIndex = 0;
+      r.setAttribute("aria-label", (p.taskId === t.id ? "Active task: " : "Make active: ") + t.title);
+      const tick = tickBtn(!!t.done, (t.done ? "Mark not done: " : "Mark done: ") + t.title);
+      tick.addEventListener("click", e => { e.stopPropagation(); t.done = !t.done; if (t.done && p.taskId === t.id) { p.taskId = null; pomoSave(); } save(); render(); });
+      const name = el("span", "pt-name", t.title);
+      const cnt = el("span", "pt-cnt", `${t.act || 0}/${t.est || 1}`); cnt.title = `${t.act || 0} done of ${t.est || 1} estimated`;
+      const ed = iconBtn("edit", "Edit " + t.title, "pt-edit");
+      ed.addEventListener("click", e => { e.stopPropagation(); ptaskEdit = t.id; ptaskAdd = false; render(); });
+      r.append(tick, name, cnt, ed);
+      r.addEventListener("click", e => { if (e.target.closest(".tick, .pt-edit, .swipe-del")) return; if (t.done) return; p.taskId = p.taskId === t.id ? null : t.id; pomoSave(); render(); });
+      r.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === r) { e.preventDefault(); r.click(); } });
+      swipeDelete(r, "Delete task " + t.title, () => {
+        const before = snapshot(), i = list.indexOf(t);
+        toBin("ptask", t.title, "Pomodoro tasks", [t], { t: "ptasks" }, i);
+        list.splice(i, 1); if (p.taskId === t.id) { p.taskId = null; pomoSave(); }
+        save(); render(); snackbar("Task deleted", before);
+      });
+      ul.append(r);
+    }
+    box.append(ul);
+    if (ptaskAdd) box.append(ptaskForm(null));
+    else {
+      const add = el("button", "pt-add sl"); add.type = "button"; add.append(svg("add"), document.createTextNode("Add task"));
+      add.addEventListener("click", () => { ptaskAdd = true; ptaskEdit = null; render(); });
+      box.append(add);
+    }
+    // pomofocus-style summary: pomodoros left and when you'd finish
+    const open = list.filter(t => !t.done);
+    if (open.length) {
+      const set = w.pomo, leftP = open.reduce((n, t) => n + Math.max(0, (t.est || 1) - (t.act || 0)), 0);
+      const done = open.reduce((n, t) => n + (t.act || 0), 0), est = open.reduce((n, t) => n + (t.est || 1), 0);
+      const every = Number(set.every) || 4;
+      const breaks = Math.max(0, leftP - 1), longs = Math.floor(breaks / every);
+      const mins = leftP * (Number(set.focus) || 25) + (breaks - longs) * (Number(set.short) || 5) + longs * (Number(set.long) || 15);
+      const end = new Date(Date.now() + mins * 60000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+      box.append(el("div", "pt-sum", `Pomos: ${done}/${est}` + (leftP ? ` · Finish at ${end} (${mins >= 60 ? Math.floor(mins / 60) + "h " : ""}${mins % 60}m)` : " · all estimates done")));
+    }
+    return box;
+  }
+  function ptaskForm(t) {
+    const w = work(), f = el("div", "pt-form");
+    const i = el("input", "inline-input"); i.type = "text"; i.placeholder = "What are you working on?"; i.maxLength = 200; i.value = t ? t.title : "";
+    const est = el("input", "inline-input pt-est"); est.type = "number"; est.min = 1; est.max = 20; est.value = t ? t.est || 1 : 1; est.inputMode = "numeric";
+    const el2 = el("label", "pt-est-l"); el2.append(el("span", null, "Est pomodoros"), est);
+    const save2 = () => {
+      const v = i.value.trim().slice(0, 200); const e = Math.max(1, Math.min(20, Math.round(Number(est.value) || 1)));
+      if (t) { if (v) { t.title = v; t.est = e; } ptaskEdit = null; }
+      else { if (v) { w.ptasks.push({ id: newId(), title: v, est: e, act: 0, done: false, created: Date.now() }); if (!pomo().taskId) { pomo().taskId = w.ptasks[w.ptasks.length - 1].id; pomoSave(); } } ptaskAdd = !!v; }
+      save(); render();
+    };
+    i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); save2(); } if (e.key === "Escape") { ptaskAdd = false; ptaskEdit = null; render(); } });
+    est.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); save2(); } });
+    const acts = el("div", "pt-form-acts");
+    const c = el("button", "btn text sl", "Cancel"); c.type = "button"; c.addEventListener("click", () => { ptaskAdd = false; ptaskEdit = null; render(); });
+    const ok = el("button", "btn filled sl", "Save"); ok.type = "button"; ok.addEventListener("click", save2);
+    acts.append(c, ok);
+    f.append(i, el2, acts);
+    requestAnimationFrame(() => i.focus());
+    return f;
+  }
+  // WEB-ONLY:end
 
   // ------------------------------------------------------------------ keep screen on
   // On: the screen won't time out while HomeDash is showing. Off: the phone's normal
