@@ -7335,7 +7335,13 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     // the next three days, each its own group (shown even when empty, so you can drop tasks on them)
     next3.forEach((day, i) => group("d" + (i + 1), i === 0 ? "Tomorrow" : new Date(day + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }),
       open.filter(t => t.due === day).sort(ord), false, day, "", true));
-    group("later", "Later", later, true, null);
+    // every later day with tasks gets its own group, in date order
+    const yr = new Date().getFullYear();
+    for (const day of [...new Set(later.map(t => t.due))].sort()) {
+      const dt = new Date(day + "T12:00");
+      const title = dt.toLocaleDateString(undefined, Object.assign({ weekday: "long", day: "numeric", month: "short" }, dt.getFullYear() !== yr ? { year: "numeric" } : {}));
+      group("day:" + day, title, later.filter(t => t.due === day), false, day);
+    }
     group("done", "Completed", finished.slice(0, 50), true, null, "done");
     if (!db.tasks.length) wrap.append(el("p", "tf-hint", "Tip: drag a task to another day, or swipe it left to delete it."));
     focusInline();
