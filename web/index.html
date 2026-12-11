@@ -975,6 +975,8 @@
   .wt-qa .qa-msg { position: absolute; margin: 6px 0 0; }
   .wt-tools { display: flex; gap: 2px; margin-left: auto; }
   .wt-qa + .wt-tools { margin-left: 0; }
+  .wt-qa:empty { display: none; }
+  .wt-qa:empty + .wt-tools { margin-left: auto; }
   .wt-qa:has(> #quick-add[hidden]) { display: none; }
   .wt-qa:has(> #quick-add[hidden]) + .wt-tools { margin-left: auto; }
 
@@ -1764,12 +1766,26 @@
     transform: translateY(2px) rotate(45deg); transition: transform 200ms var(--hd-ease); }
   .sdock.open .sdock-chev { transform: translateY(-2px) rotate(225deg); }
   @media (hover: hover) and (pointer: fine) { .sdock-bar:hover { background: var(--md-sys-color-surface-container); } }
-  .sdock-panel { display: grid; grid-template-rows: auto 1fr; height: 0; transition: height 220ms var(--hd-ease); border-top: 1px solid transparent; }
-  .sdock.open .sdock-panel { height: min(520px, calc(100dvh - 120px)); border-top-color: var(--hd-line); }
+  .sdock-panel { display: flex; flex-direction: column; max-height: 0; overflow: hidden; transition: max-height 220ms var(--hd-ease); border-top: 1px solid transparent; }
+  .sdock.open .sdock-panel { max-height: min(400px, calc(100dvh - 120px)); border-top-color: var(--hd-line); }
+  .sdock-tabs { display: none; gap: 4px; margin: 10px 12px 0; padding: 3px; border-radius: 10px; background: var(--md-sys-color-surface-container-high); }
+  .sdock.has-ai .sdock-tabs { display: flex; }
+  .sdock-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border-radius: 8px;
+    font: 500 14px/18px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .sdock-tab svg { width: 16px; height: 16px; }
+  .sdock-tab.on { background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+  .sdock-ai { display: none; padding: 12px 12px 8px; }
+  .sdock.ai .sdock-ai { display: block; }
+  .sdock.ai .sdock-in, .sdock.ai .sdock-res { display: none; }
+  .sdock-ai #quick-add { margin: 0; }
+  .sdock-ai .qa { margin: 0; }
+  .sdock-ai .qa-msg { margin: 10px 2px 0; }
+  .sdock-ai .sdock-aihint { margin: 10px 2px 2px; }
+  .sdock-ai #quick-add:has(.qa-msg) + .sdock-aihint { display: none; }
   .sdock-in { margin: 12px 12px 6px; height: 40px; padding: 0 12px; border-radius: 10px; border: 0; outline: 0; font: 400 16px/22px var(--md-ref-typeface);
     background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); box-shadow: inset 0 0 0 1px var(--hd-line); }
   .sdock-in:focus { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
-  .sdock-res { overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 10px; min-height: 0; }
+  .sdock-res { overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 10px; min-height: 0; flex: 0 1 auto; max-height: 280px; }
   .sdock-hint, .sdock-count { margin: 10px 10px 6px; color: var(--hd-muted); font: 400 13px/18px var(--md-ref-typeface); }
   .sdock-count { margin-bottom: 2px; font-weight: 500; }
   .sdock-hit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 8px; border-radius: 10px; text-align: left; color: var(--md-sys-color-on-surface); }
@@ -1789,7 +1805,7 @@
     .sdock { right: 12px; width: 150px; border-radius: 12px 12px 0 0; }
     .sdock.open { left: 0; right: 0; width: auto; border-radius: 16px 16px 0 0; }
     .sdock-k { display: none; }
-    .sdock.open .sdock-panel { height: min(70dvh, calc(100dvh - 140px)); }
+    .sdock.open .sdock-panel { max-height: min(400px, 65dvh); }
     .sdock-bar { padding-bottom: env(safe-area-inset-bottom, 0px); height: calc(48px + env(safe-area-inset-bottom, 0px)); }
   }
   @media (prefers-reduced-motion: reduce) { .sdock-panel, .sdock-chev { transition: none; } }
@@ -7104,7 +7120,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // ------------------------------------------------------------------ web: floating search (like a chat popup)
   // A bar pinned to the bottom-right of every screen. Click it (or the top bar's search icon, Ctrl/Cmd+K or /)
   // and it opens into a panel with the search box and live results; click the bar again or press Esc to fold it.
-  var sdock;
+  var sdock, searchDockMode;
   function renderSearchDock() {
     if (!sdock) {
       sdock = el("div", "sdock"); sdock.setAttribute("role", "dialog"); sdock.setAttribute("aria-label", "Search");
@@ -7127,7 +7143,22 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         e.preventDefault(); const n = all[i + (e.key === "ArrowDown" ? 1 : -1)];
         (n || (e.key === "ArrowUp" ? inp : null))?.focus();
       });
-      panel.append(inp, res); sdock.append(bar, panel);
+      const tabs = el("div", "sdock-tabs"); tabs.setAttribute("role", "tablist");
+      for (const [k, label, ic] of [["search", "Search", "search"], ["ai", "Ask AI", "sparkle"]]) {
+        const t = el("button", "sdock-tab sl"); t.type = "button"; t.dataset.mode = k; t.setAttribute("role", "tab");
+        t.append(svg(ic), el("span", null, label));
+        t.addEventListener("click", () => { searchDockMode = k; try { localStorage.setItem("homedash.sdockmode", k); } catch {} renderSearchDock(); searchDockFocus(); });
+        tabs.append(t);
+      }
+      const ai = el("div", "sdock-ai"); ai.append($("quick-add"));   // the AI quick-add box moves here from the top bar
+      ai.append(el("p", "sdock-hint sdock-aihint", "Tell HomeDash what to add: “pay EB bill on 5th monthly 9am”, “note: gate code 4512”, “Ooty trip 20 to 23 Jan”."));
+      panel.append(tabs, inp, res, ai); sdock.append(bar, panel);
+      try { searchDockMode = localStorage.getItem("homedash.sdockmode") || "search"; } catch { searchDockMode = "search"; }
+      // a click or tap anywhere outside folds it
+      document.addEventListener("pointerdown", e => {
+        if (!sdock.classList.contains("open") || sdock.contains(e.target) || e.target.closest('[data-go="search"]')) return;
+        searchDockOpen(false);
+      }, true);
       sdock.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); searchDockOpen(false); } });
       document.body.append(sdock); document.documentElement.classList.add("has-sdock");
       // the top bar's search icon opens this instead of the old search page
@@ -7136,11 +7167,15 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       });
       document.addEventListener("keydown", e => {
         const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
-        if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); searchDockOpen(true); }
-        else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); searchDockOpen(true); }
+        if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); searchDockMode = "search"; renderSearchDock(); searchDockOpen(true); }
+        else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); searchDockMode = "search"; renderSearchDock(); searchDockOpen(true); }
       });
     }
     if (page === "search") { go("home"); searchDockOpen(true); return; }
+    const aiOn = aiReady(); if (!aiOn) searchDockMode = "search";
+    sdock.classList.toggle("ai", searchDockMode === "ai"); sdock.classList.toggle("has-ai", aiOn);
+    sdock.querySelectorAll(".sdock-tab").forEach(t => { const on = t.dataset.mode === searchDockMode; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); });
+    sdock.querySelector(".sdock-t").textContent = aiOn ? "Search & AI" : "Search";
     const inp = sdock.querySelector(".sdock-in"), res = sdock.querySelector(".sdock-res");
     const q = inp.value.trim().toLowerCase();
     res.innerHTML = "";
@@ -7162,8 +7197,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (!sdock) renderSearchDock();
     sdock.classList.toggle("open", on);
     sdock.querySelector(".sdock-bar").setAttribute("aria-expanded", on);
-    if (on) { const i = sdock.querySelector(".sdock-in"); setTimeout(() => { i.focus(); i.select(); }, 30); }
+    if (on) searchDockFocus();
     else if (sdock.contains(document.activeElement)) document.activeElement.blur();
+  }
+  function searchDockFocus() {
+    const i = sdock.querySelector(searchDockMode === "ai" ? ".qa-input" : ".sdock-in");
+    if (i) setTimeout(() => { i.focus(); if (i.select) i.select(); }, 30);
   }
 
   // ------------------------------------------------------------------ web To-do: the Focus list

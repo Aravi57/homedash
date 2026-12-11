@@ -975,6 +975,8 @@
   .wt-qa .qa-msg { position: absolute; margin: 6px 0 0; }
   .wt-tools { display: flex; gap: 2px; margin-left: auto; }
   .wt-qa + .wt-tools { margin-left: 0; }
+  .wt-qa:empty { display: none; }
+  .wt-qa:empty + .wt-tools { margin-left: auto; }
   .wt-qa:has(> #quick-add[hidden]) { display: none; }
   .wt-qa:has(> #quick-add[hidden]) + .wt-tools { margin-left: auto; }
 
