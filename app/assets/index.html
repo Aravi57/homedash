@@ -2141,6 +2141,7 @@
     try { purgeBin(); } catch {}
     try { updateSyncBtns(); } catch {}
     if (WEB) webChrome();
+    if (WEB && typeof renderSearchDock === "function") renderSearchDock();
     if (page === "home") renderHome();
     if (page === "todo") renderTodo();
     if (page === "notes") renderNotesPage();
@@ -3222,6 +3223,19 @@
     const q = $("search-input").value.trim().toLowerCase();
     const body = $("search-body"); body.innerHTML = "";
     if (q.length < 2) { body.append(el("div", "empty", "Type at least two letters to search tasks, notes, trips, meals and vehicles.")); return; }
+    const hits = searchHits(q);
+    if (!hits.length) { body.append(el("div", "empty", "Nothing found for “" + q + "”.")); return; }
+    const card = el("div", "card");
+    for (const h of hits.slice(0, 100)) {
+      const r = el("button", "result sl"); r.type = "button";
+      const txt = el("span", "txt"); txt.append(el("span", "h", h.h), el("span", "s", h.s));
+      r.append(svg(h.icon), txt);
+      r.addEventListener("click", h.go);
+      card.append(r);
+    }
+    body.append(card);
+  }
+  function searchHits(q) {
     const hits = [];
     const has = s => s && s.toLowerCase().includes(q);
     for (const t of db.tasks) if (has(t.title)) hits.push({ icon: "checklist", h: t.title, s: "To-do · " + friendly(t.due) + (t.done ? " · done" : ""), go: () => go("todo") });
@@ -3248,16 +3262,7 @@
       for (const d of v.docs || []) if (has(d.kind) || has(d.note)) hits.push({ icon: "doc", h: v.name + " " + d.kind, s: docInfo(d).text, go: open });
     }
     for (const l of db.licences || []) if (has(l.name)) hits.push({ icon: "badge", h: l.name, s: docInfo(l).text, go: () => go("vehicles") });
-    if (!hits.length) { body.append(el("div", "empty", "Nothing found for “" + q + "”.")); return; }
-    const card = el("div", "card");
-    for (const h of hits.slice(0, 100)) {
-      const r = el("button", "result sl"); r.type = "button";
-      const txt = el("span", "txt"); txt.append(el("span", "h", h.h), el("span", "s", h.s));
-      r.append(svg(h.icon), txt);
-      r.addEventListener("click", h.go);
-      card.append(r);
-    }
-    body.append(card);
+    return hits;
   }
   $("search-input").addEventListener("input", renderSearch);
 

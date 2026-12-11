@@ -1751,6 +1751,49 @@
   .ps-switch.on .ps-knob { transform: translateX(18px); background: #fff; }
   @media (prefers-reduced-motion: reduce) { .ps-track, .ps-knob, .ps-sw-s, .ps-switch { transition: none; } }
   @media (prefers-reduced-motion: reduce) { .pomo-fill { transition: none; } .wcard-float, .wlist-float { transform: none; } }
+  /* floating search */
+  .sdock { position: fixed; z-index: 50; right: max(24px, env(safe-area-inset-right, 0px)); bottom: 0; width: 360px;
+    display: flex; flex-direction: column; border-radius: 12px 12px 0 0; overflow: hidden;
+    background: var(--md-sys-color-surface-container-low); box-shadow: 0 0 0 1px var(--hd-line), 0 -6px 24px rgba(0,0,0,.18); }
+  .sdock-bar { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; width: 100%; text-align: left;
+    color: var(--md-sys-color-on-surface); font: 600 15px/20px var(--md-ref-typeface); }
+  .sdock-bar > svg { width: 20px; height: 20px; color: var(--md-sys-color-primary); flex: none; }
+  .sdock-t { flex: 1; }
+  .sdock-k { font: 500 12px/16px var(--md-ref-typeface); color: var(--hd-muted); padding: 2px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--hd-line); }
+  .sdock-chev { width: 8px; height: 8px; margin: 0 4px 0 2px; border-left: 2px solid var(--hd-muted); border-top: 2px solid var(--hd-muted);
+    transform: translateY(2px) rotate(45deg); transition: transform 200ms var(--hd-ease); }
+  .sdock.open .sdock-chev { transform: translateY(-2px) rotate(225deg); }
+  @media (hover: hover) and (pointer: fine) { .sdock-bar:hover { background: var(--md-sys-color-surface-container); } }
+  .sdock-panel { display: grid; grid-template-rows: auto 1fr; height: 0; transition: height 220ms var(--hd-ease); border-top: 1px solid transparent; }
+  .sdock.open .sdock-panel { height: min(520px, calc(100dvh - 120px)); border-top-color: var(--hd-line); }
+  .sdock-in { margin: 12px 12px 6px; height: 40px; padding: 0 12px; border-radius: 10px; border: 0; outline: 0; font: 400 16px/22px var(--md-ref-typeface);
+    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); box-shadow: inset 0 0 0 1px var(--hd-line); }
+  .sdock-in:focus { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+  .sdock-res { overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 10px; min-height: 0; }
+  .sdock-hint, .sdock-count { margin: 10px 10px 6px; color: var(--hd-muted); font: 400 13px/18px var(--md-ref-typeface); }
+  .sdock-count { margin-bottom: 2px; font-weight: 500; }
+  .sdock-hit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 8px; border-radius: 10px; text-align: left; color: var(--md-sys-color-on-surface); }
+  .sdock-hit > svg { width: 20px; height: 20px; flex: none; color: var(--md-sys-color-on-surface-variant); }
+  .sdock-hit:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+  @media (hover: hover) and (pointer: fine) { .sdock-hit:hover { background: var(--md-sys-color-surface-container-high); } }
+  .sdock-hit:active { background: var(--md-sys-color-surface-container-high); }
+  .sdock-txt { display: flex; flex-direction: column; min-width: 0; }
+  .sdock-h { font: 500 15px/20px var(--md-ref-typeface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sdock-h mark { background: none; color: var(--md-sys-color-primary); font-weight: 700; }
+  .sdock-s { font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.has-sdock body { padding-bottom: 56px; }
+  html.web.has-sdock .snackbar { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  html.web.has-sdock .fab { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  html.has-sdock .day-dock { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  @media (max-width: 600px) {
+    .sdock { right: 12px; width: 150px; border-radius: 12px 12px 0 0; }
+    .sdock.open { left: 0; right: 0; width: auto; border-radius: 16px 16px 0 0; }
+    .sdock-k { display: none; }
+    .sdock.open .sdock-panel { height: min(70dvh, calc(100dvh - 140px)); }
+    .sdock-bar { padding-bottom: env(safe-area-inset-bottom, 0px); height: calc(48px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .sdock-panel, .sdock-chev { transition: none; } }
+  @media (hover: none) { .sdock-k { display: none; } }
   /* WEB-ONLY:end */
 
   /* WEB-ONLY:start */
@@ -2412,6 +2455,7 @@
     try { purgeBin(); } catch {}
     try { updateSyncBtns(); } catch {}
     if (WEB) webChrome();
+    if (WEB && typeof renderSearchDock === "function") renderSearchDock();
     if (page === "home") renderHome();
     if (page === "todo") renderTodo();
     if (page === "notes") renderNotesPage();
@@ -3496,6 +3540,19 @@
     const q = $("search-input").value.trim().toLowerCase();
     const body = $("search-body"); body.innerHTML = "";
     if (q.length < 2) { body.append(el("div", "empty", "Type at least two letters to search tasks, notes, trips, meals and vehicles.")); return; }
+    const hits = searchHits(q);
+    if (!hits.length) { body.append(el("div", "empty", "Nothing found for “" + q + "”.")); return; }
+    const card = el("div", "card");
+    for (const h of hits.slice(0, 100)) {
+      const r = el("button", "result sl"); r.type = "button";
+      const txt = el("span", "txt"); txt.append(el("span", "h", h.h), el("span", "s", h.s));
+      r.append(svg(h.icon), txt);
+      r.addEventListener("click", h.go);
+      card.append(r);
+    }
+    body.append(card);
+  }
+  function searchHits(q) {
     const hits = [];
     const has = s => s && s.toLowerCase().includes(q);
     for (const t of db.tasks) if (has(t.title)) hits.push({ icon: "checklist", h: t.title, s: "To-do · " + friendly(t.due) + (t.done ? " · done" : ""), go: () => go("todo") });
@@ -3526,16 +3583,7 @@
       for (const d of v.docs || []) if (has(d.kind) || has(d.note)) hits.push({ icon: "doc", h: v.name + " " + d.kind, s: docInfo(d).text, go: open });
     }
     for (const l of db.licences || []) if (has(l.name)) hits.push({ icon: "badge", h: l.name, s: docInfo(l).text, go: () => go("vehicles") });
-    if (!hits.length) { body.append(el("div", "empty", "Nothing found for “" + q + "”.")); return; }
-    const card = el("div", "card");
-    for (const h of hits.slice(0, 100)) {
-      const r = el("button", "result sl"); r.type = "button";
-      const txt = el("span", "txt"); txt.append(el("span", "h", h.h), el("span", "s", h.s));
-      r.append(svg(h.icon), txt);
-      r.addEventListener("click", h.go);
-      card.append(r);
-    }
-    body.append(card);
+    return hits;
   }
   $("search-input").addEventListener("input", renderSearch);
 
@@ -7053,6 +7101,71 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // WEB-ONLY:end
 
   // WEB-ONLY:start
+  // ------------------------------------------------------------------ web: floating search (like a chat popup)
+  // A bar pinned to the bottom-right of every screen. Click it (or the top bar's search icon, Ctrl/Cmd+K or /)
+  // and it opens into a panel with the search box and live results; click the bar again or press Esc to fold it.
+  var sdock;
+  function renderSearchDock() {
+    if (!sdock) {
+      sdock = el("div", "sdock"); sdock.setAttribute("role", "dialog"); sdock.setAttribute("aria-label", "Search");
+      const bar = el("button", "sdock-bar sl"); bar.type = "button"; bar.setAttribute("aria-expanded", "false");
+      const mac = /Mac|iP/.test(navigator.platform);
+      bar.append(svg("search"), el("span", "sdock-t", "Search"), el("kbd", "sdock-k", mac ? "⌘K" : "Ctrl K"), el("span", "sdock-chev"));
+      bar.addEventListener("click", () => searchDockOpen(!sdock.classList.contains("open")));
+      const panel = el("div", "sdock-panel");
+      const inp = el("input", "sdock-in"); inp.type = "search"; inp.placeholder = "Search tasks, notes, trips…"; inp.setAttribute("aria-label", "Search everything");
+      inp.setAttribute("enterkeyhint", "search"); inp.autocomplete = "off";
+      inp.addEventListener("input", () => renderSearchDock());
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter") { const f = sdock.querySelector(".sdock-hit"); if (f) f.click(); }
+        if (e.key === "ArrowDown") { const f = sdock.querySelector(".sdock-hit"); if (f) { e.preventDefault(); f.focus(); } }
+      });
+      const res = el("div", "sdock-res");
+      res.addEventListener("keydown", e => {
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        const all = [...res.querySelectorAll(".sdock-hit")], i = all.indexOf(document.activeElement); if (i < 0) return;
+        e.preventDefault(); const n = all[i + (e.key === "ArrowDown" ? 1 : -1)];
+        (n || (e.key === "ArrowUp" ? inp : null))?.focus();
+      });
+      panel.append(inp, res); sdock.append(bar, panel);
+      sdock.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); searchDockOpen(false); } });
+      document.body.append(sdock); document.documentElement.classList.add("has-sdock");
+      // the top bar's search icon opens this instead of the old search page
+      document.querySelectorAll('.wt-tools [data-go="search"], [data-go="search"]').forEach(b => {
+        const nb = b.cloneNode(true); b.replaceWith(nb); nb.addEventListener("click", () => searchDockOpen(true));
+      });
+      document.addEventListener("keydown", e => {
+        const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+        if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); searchDockOpen(true); }
+        else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); searchDockOpen(true); }
+      });
+    }
+    if (page === "search") { go("home"); searchDockOpen(true); return; }
+    const inp = sdock.querySelector(".sdock-in"), res = sdock.querySelector(".sdock-res");
+    const q = inp.value.trim().toLowerCase();
+    res.innerHTML = "";
+    if (q.length < 2) { res.append(el("p", "sdock-hint", "Type two or more letters. Searches tasks, notes, trips, meals, Must-Do, vehicles and Work cards.")); return; }
+    const hits = searchHits(q);
+    if (!hits.length) { res.append(el("p", "sdock-hint", "Nothing found for “" + inp.value.trim() + "”.")); return; }
+    res.append(el("p", "sdock-count", hits.length === 1 ? "1 result" : (hits.length > 60 ? "60+ results" : hits.length + " results")));
+    for (const h of hits.slice(0, 60)) {
+      const r = el("button", "sdock-hit sl"); r.type = "button";
+      const t = el("span", "sdock-h"), i = h.h.toLowerCase().indexOf(q);
+      if (i >= 0) t.append(h.h.slice(0, i), el("mark", null, h.h.slice(i, i + q.length)), h.h.slice(i + q.length)); else t.textContent = h.h;
+      const txt = el("span", "sdock-txt"); txt.append(t, el("span", "sdock-s", h.s));
+      r.append(svg(h.icon), txt);
+      r.addEventListener("click", () => { h.go(); if (matchMedia("(max-width: 600px)").matches) searchDockOpen(false); });
+      res.append(r);
+    }
+  }
+  function searchDockOpen(on) {
+    if (!sdock) renderSearchDock();
+    sdock.classList.toggle("open", on);
+    sdock.querySelector(".sdock-bar").setAttribute("aria-expanded", on);
+    if (on) { const i = sdock.querySelector(".sdock-in"); setTimeout(() => { i.focus(); i.select(); }, 30); }
+    else if (sdock.contains(document.activeElement)) document.activeElement.blur();
+  }
+
   // ------------------------------------------------------------------ web To-do: the Focus list
   // One calm column: Today (with a progress ring) and a quick-add bar on top, then collapsible
   // Overdue / Tomorrow / This week / Later / Completed groups. Rows keep tick, edit, drag and swipe-delete.
