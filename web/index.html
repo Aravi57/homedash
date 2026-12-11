@@ -1601,6 +1601,99 @@
   .sync-btn.live .live-dot { opacity: 1; transform: scale(1); }
   .sync-btn.live { color: var(--md-sys-color-on-surface-variant); opacity: 1; }
 
+  /* ---------- work (web view) ---------- */
+  .work-page { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+  .work-left { min-width: 0; }
+  .work-right { position: sticky; top: 76px; }
+  @media (max-width: 1099px) { .work-page { grid-template-columns: minmax(0, 1fr); } .work-right { position: static; order: -1; } }
+  .wb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .wb-chip svg.i, .wb-bar .chip svg.i { width: 16px; height: 16px; }
+  .wb-name-in { width: 200px; height: 32px; }
+  .wb-del { margin-left: auto; color: var(--hd-muted); }
+  .wb-bar .btn.wb-del, .wl-head .btn.wl-del { color: var(--hd-muted); }
+  .wb-bar .btn.wb-del.danger, .wl-head .btn.wl-del.danger { color: var(--md-sys-color-error); }
+  .wboard { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding: 2px 2px 16px; min-height: 280px; scrollbar-width: thin; }
+  /* a sideways drag on the board must never turn into the browser's swipe-back */
+  .wboard { overscroll-behavior-x: contain; }
+  html.web, html.web body { overscroll-behavior-x: none; }
+  .wlist { flex: 0 0 272px; display: flex; flex-direction: column; max-height: calc(100vh - 210px); padding: 8px; border-radius: 14px;
+    background: var(--md-sys-color-surface-container); box-shadow: inset 0 0 0 1px var(--hd-line); }
+  .wl-head { display: flex; align-items: center; gap: 4px; padding: 2px 2px 8px 6px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .wl-title { flex: 1; min-width: 0; text-align: left; font: 600 15px/20px var(--md-ref-typeface); padding: 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
+  .wl-count { font: 500 12px/16px var(--md-ref-typeface); color: var(--hd-muted); }
+  .wl-del { min-height: 28px; padding: 0 6px; border-radius: 8px; color: var(--hd-muted); }
+  .wl-del svg.i { width: 18px; height: 18px; }
+  .wl-name-in { height: 32px; }
+  .wl-cards { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 8px; padding: 2px; scrollbar-width: thin; }
+  .wcard { position: relative; display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px 8px 4px; border-radius: 10px; cursor: pointer; text-align: left;
+    background: var(--md-sys-color-surface-container-low); box-shadow: 0 1px 0 var(--hd-line-strong), inset 0 0 0 1px var(--hd-line); user-select: none; -webkit-user-select: none; }
+  @media (hover: hover) and (pointer: fine) { .wcard:hover { box-shadow: 0 1px 0 var(--hd-line-strong), inset 0 0 0 1px var(--hd-line-strong); } }
+  .wcard:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .wcard .wc-tick { flex: none; width: 28px; height: 28px; margin-top: -2px; }
+  .wcard .wc-tick .box { width: 16px; height: 16px; }
+  .wc-body { flex: 1; min-width: 0; }
+  .wc-title { font: 400 14px/20px var(--md-ref-typeface); overflow-wrap: anywhere; }
+  .wcard.done .wc-title { color: var(--hd-muted); text-decoration: line-through; }
+  .wc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; color: var(--hd-muted); font: 500 12px/16px var(--md-ref-typeface); }
+  .wc-m { display: inline-flex; align-items: center; gap: 3px; } .wc-m svg.i { width: 14px; height: 14px; }
+  .wc-focus { color: var(--md-sys-color-primary); }
+  .wcard.editing { display: block; padding: 8px; cursor: auto; box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); user-select: text; -webkit-user-select: text; }
+  .wc-title-in, .wc-desc-in, .wc-new { display: block; width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--md-sys-color-on-surface); font-family: var(--md-ref-typeface); }
+  .wc-title-in { font-size: 15px; line-height: 20px; font-weight: 600; padding: 2px 4px 6px; }
+  .wc-desc-in { font-size: 14px; line-height: 20px; padding: 6px 4px; border-top: 1px solid var(--hd-line); min-height: 60px; }
+  .wc-new { min-height: 56px; padding: 8px 10px; border-radius: 10px; background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line-strong); margin-top: 4px; }
+  .wc-acts { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .wc-acts .note-del { margin-right: auto; }
+  .wc-acts .btn { min-height: 34px; padding: 0 12px; }
+  .wc-acts svg.i { width: 16px; height: 16px; }
+  .wl-add-row { display: flex; gap: 6px; margin-top: 8px; } .wl-add-row .btn { min-height: 34px; padding: 0 12px; }
+  .wl-add-card, .wl-add-btn { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 6px; padding: 8px 8px; border-radius: 10px; color: var(--md-sys-color-on-surface-variant); font: 500 14px/20px var(--md-ref-typeface); text-align: left; }
+  .wl-add-card svg.i, .wl-add-btn svg.i { width: 18px; height: 18px; }
+  .wl-add { background: transparent; box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
+  .wl-add .inline-input { height: 36px; }
+  .wcard.drag-srcn, .wlist.drag-srcn { opacity: .35; }
+  .wcard-float { z-index: 60; pointer-events: none; transform: rotate(2deg); box-shadow: 0 12px 28px rgba(0,0,0,.3); }
+  .wlist-float { z-index: 60; pointer-events: none; overflow: hidden; transform: rotate(2deg); box-shadow: 0 12px 32px rgba(0,0,0,.3); }
+  .wcard.wc-drop-before::before { content: ""; position: absolute; left: 4px; right: 4px; top: -6px; height: 3px; border-radius: 2px; background: var(--md-sys-color-primary); }
+  .wl-cards.wc-drop-end::after { content: ""; display: block; height: 3px; margin: 0 4px; border-radius: 2px; background: var(--md-sys-color-primary); }
+  .wlist.wl-drop { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+  .wlist { position: relative; }
+  .wlist.wl-drop-before::before, .wlist.wl-drop-after::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--md-sys-color-primary); }
+  .wlist.wl-drop-before::before { left: -8px; } .wlist.wl-drop-after::after { right: -8px; }
+  /* pomodoro */
+  .pomo { --pm: var(--md-sys-color-primary); padding: 16px; border-radius: 18px; text-align: center;
+    background: color-mix(in srgb, var(--pm) 12%, var(--md-sys-color-surface-container-low)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm) 30%, transparent); }
+  .pomo[data-mode="short"] { --pm: #3a9e8f; }
+  .pomo[data-mode="long"] { --pm: #4a7fc1; }
+  .pomo-tabs { display: flex; justify-content: center; gap: 4px; }
+  .pomo-tab { padding: 6px 10px; border-radius: 8px; font: 500 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .pomo-tab.on { background: color-mix(in srgb, var(--pm) 22%, transparent); color: var(--md-sys-color-on-surface); font-weight: 600; }
+  .pomo-time { margin: 18px 0 8px; font: 600 84px/1 var(--md-ref-typeface); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .pomo-track { height: 4px; margin: 0 8px 18px; border-radius: 2px; background: color-mix(in srgb, var(--pm) 18%, transparent); overflow: hidden; }
+  .pomo-fill { height: 100%; background: var(--pm); transform-origin: left; transform: scaleX(0); transition: transform 250ms linear; }
+  .pomo-ctrls { display: flex; justify-content: center; align-items: center; gap: 8px; }
+  .pomo-go { min-width: 180px; height: 52px; border-radius: 12px; background: var(--pm); color: #fff; font: 600 20px/24px var(--md-ref-typeface); letter-spacing: .04em;
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--pm) 60%, #000); transition: transform 120ms var(--hd-ease), box-shadow 120ms var(--hd-ease); }
+  .pomo-go:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--pm) 60%, #000); }
+  html.web:not([data-theme="light"]) .pomo-go, :root[data-theme="dark"] .pomo-go { color: #1c1b19; }
+  .pomo-skip svg.i { width: 26px; height: 26px; }
+  .pomo-round { margin-top: 18px; color: var(--hd-muted); font: 500 14px/20px var(--md-ref-typeface); }
+  .pomo-msg { font: 600 17px/24px var(--md-ref-typeface); }
+  .pomo-task { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 16px 0 0; padding: 12px; border-radius: 12px; background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line); }
+  .pt-l { font: 500 12px/16px var(--md-ref-typeface); color: var(--hd-muted); }
+  .pt-t { font: 600 15px/20px var(--md-ref-typeface); overflow-wrap: anywhere; }
+  .pt-s { font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
+  .pomo-task .btn { min-height: 30px; margin-top: 4px; }
+  .pomo-today { margin-top: 12px; font: 500 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .pomo-set-btn { margin-top: 8px; min-height: 34px; } .pomo-set-btn svg.i { width: 16px; height: 16px; }
+  .pomo-set { margin-top: 8px; text-align: left; }
+  .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ps-f { display: flex; flex-direction: column; gap: 4px; font: 500 12px/16px var(--md-ref-typeface); color: var(--hd-muted); }
+  .ps-f .inline-input { height: 36px; }
+  .ps-toggles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ps-toggles svg.i { width: 16px; height: 16px; }
+  @media (prefers-reduced-motion: reduce) { .pomo-fill { transition: none; } .wcard-float, .wlist-float { transform: none; } }
+
   /* ---- motion: one curve, colour and transform only */
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
@@ -1617,6 +1710,7 @@
     <button class="sl" data-go="vehicles" type="button">Vehicles</button>
     <button class="sl" data-go="meals" type="button">Meals</button>
     <button class="sl" data-go="mustdo" type="button">Must-Do</button>
+    <button class="sl" data-go="work" type="button">Work</button>
   </nav>
   <div class="wt-qa" id="web-qa"></div>
   <div class="wt-tools">
@@ -1679,6 +1773,12 @@
   <button class="fab sl" id="todo-fab" aria-label="Add a task"><span data-icon="add"></span></button>
 </section>
 
+
+<!-- Work (web view only): a Trello-style board and a Pomodoro timer -->
+<section class="page" id="p-work" aria-label="Work">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Work</h1></header>
+  <div id="work-page" class="work-page"></div>
+</section>
 
 <!-- Bin: deleted things, kept 7 days -->
 <section class="page" id="p-bin" aria-label="Bin">
@@ -1874,6 +1974,13 @@
     sync: "M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z",
     tune: "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z",
     note: "M19 3H4.99C3.89 3 3 3.9 3 5l.01 14c0 1.1.89 2 1.99 2h10l6-6V5c0-1.1-.9-2-2-2zM7 8h10v2H7V8zm5 6H7v-2h5v2zm2 5.5V14h5.5L14 19.5z",
+    timer: "M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z",
+    play: "M8 5v14l11-7z",
+    pause: "M6 19h4V5H6v14zm8-14v14h4V5h-4z",
+    skip: "M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z",
+    more: "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
+    subject: "M14 17H4v2h10v-2zm6-8H4v2h16V9zM4 15h16v-2H4v2zM4 5v2h16V5H4z",
+    board: "M4 4h4v16H4V4zm6 0h4v10h-4V4zm6 0h4v13h-4V4z",
     walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
     dumbbell: "M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z",
     personAdd: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
@@ -2095,6 +2202,7 @@
   let page = "home";
   function go(p) {
     if (noteFinish) noteFinish(true);
+    workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false;
     noteEdit = null; noteAdd = false;
     page = p;
     addingTo = editing = taskEdit = taskAdd = sectionEdit = armedSection = addingSection = null;
@@ -2135,6 +2243,7 @@
     if (page === "todo") renderTodo();
     if (page === "notes") renderNotesPage();
     if (page === "bin") renderBin();
+    if (page === "work") renderWork();
     if (page === "trips") renderTrips();
     if (page === "trip") renderTrip();
     if (page === "settings") renderSettings();
@@ -3007,10 +3116,21 @@
   // anywhere on a card picks it up too; from then on that finger moves the card, not the page.
   // A quick flick still scrolls and a quick sideways swipe still opens Delete.
   let dragLock = false;
-  function bindDrag(handle, area, start) {
+  // HomeDash drags with its own code. The browser's built-in drag and drop (started by a long press on
+  // touch screens) would otherwise "drop" onto the page and navigate away from it.
+  document.addEventListener("dragstart", e => e.preventDefault(), true);
+  document.addEventListener("dragover", e => e.preventDefault(), true);
+  document.addEventListener("drop", e => e.preventDefault(), true);
+  // Registered up front (not passive), so the browser waits for it: while a card is held, the finger
+  // moves the card only - no page scroll, no board scroll, no swipe-back.
+  document.addEventListener("touchmove", e => { if (dragLock && e.cancelable) e.preventDefault(); }, { passive: false });
+  function bindDrag(handle, area, start, opts = {}) {
     if (handle) handle.addEventListener("pointerdown", e => {
       if (e.button !== 0 || dragLock) return;
-      e.preventDefault(); e.stopPropagation();
+      if (opts.mouseOnly && e.pointerType === "touch") return;              // touch uses the long-press below
+      if (opts.skip && e.target.closest(opts.skip)) return;
+      if (!opts.mouseOnly) e.preventDefault();
+      e.stopPropagation();
       const pid = e.pointerId, x0 = e.clientX, y0 = e.clientY;
       let d = null;
       try { handle.setPointerCapture(pid); } catch {}
@@ -3031,12 +3151,13 @@
       window.addEventListener("pointermove", mv, { passive: false });
       window.addEventListener("pointerup", done); window.addEventListener("pointercancel", done);
     });
-    if (area) longPress(area, start);
+    if (area) longPress(area, start, opts.skip);
   }
-  function longPress(area, start) {
+  function longPress(area, start, skip) {
     area.addEventListener("touchstart", e => {
       if (e._lp || dragLock || e.touches.length !== 1) return;
       if (e.target.closest(".drag, input, textarea, select, .swipe-del, .editing")) return;
+      if (skip && e.target.closest(skip)) return;
       e._lp = true;                                  // the innermost card under the finger wins
       const t = e.touches[0], x0 = t.clientX, y0 = t.clientY;
       let x = x0, y = y0, d = null;
@@ -3199,6 +3320,8 @@
     const hits = [];
     const has = s => s && s.toLowerCase().includes(q);
     for (const t of db.tasks) if (has(t.title)) hits.push({ icon: "checklist", h: t.title, s: "To-do · " + friendly(t.due) + (t.done ? " · done" : ""), go: () => go("todo") });
+    if (WEB && db.work) for (const b of db.work.boards || []) for (const l of b.lists || []) for (const c of l.cards || [])
+      if (has(c.title) || has(c.desc)) hits.push({ icon: "board", h: c.title, s: "Work · " + b.name + " · " + l.name, go: () => { db.work.current = b.id; go("work"); } });
     for (const n of db.notes || []) if (has(n.title) || has(n.text))
       hits.push({ icon: "note", h: n.title || (n.text || "").split("\n")[0].slice(0, 60), s: "Note", go: () => go("notes") });
     for (const trip of db.trips || []) {
@@ -5960,6 +6083,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (h.t === "notes") { if (!h.trip) return (db.notes ||= []); const t = tripById(h.trip); return t ? (t.notes ||= []) : null; }
     if (h.t === "dish") { const m = meals(); return m[h.slot] && m[h.slot][h.g] ? m[h.slot][h.g] : null; }
     if (h.t === "service") { const v = vehicles().find(x => x.id === h.v); return v ? (v.history ||= []) : null; }
+    if (h.t === "boards") return work().boards;
+    if (h.t === "lists") { const b = work().boards.find(x => x.id === h.board); return b ? b.lists : null; }
+    if (h.t === "cards") { const b = work().boards.find(x => x.id === h.board); const l = b && b.lists.find(x => x.id === h.list); return l ? l.cards : null; }
     if (h.t === "docs") { if (h.key === "lic") return licences(); const v = vehicles().find(x => "v" + x.id === h.key); return v ? (v.docs ||= []) : null; }
     return null;
   }
@@ -5975,8 +6101,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     save(); render();
     snackbar(`“${e.label}” restored to ${e.from}`, before);
   }
-  const BIN_ICON = { task: "checklist", item: "checklist", section: "folder", trip: "map", note: "note", dish: "meal", service: "car", doc: "doc", vehicle: "car" };
-  const BIN_KIND = { task: "Task", item: "Item", section: "Section", trip: "Trip", note: "Note", dish: "Dish", service: "Service entry", doc: "Document", vehicle: "Vehicle" };
+  const BIN_ICON = { card: "board", list: "board", board: "board", task: "checklist", item: "checklist", section: "folder", trip: "map", note: "note", dish: "meal", service: "car", doc: "doc", vehicle: "car" };
+  const BIN_KIND = { card: "Card", list: "List", board: "Board", task: "Task", item: "Item", section: "Section", trip: "Trip", note: "Note", dish: "Dish", service: "Service entry", doc: "Document", vehicle: "Vehicle" };
   let binArmed = false;
   function renderBin() {
     const body = $("bin-body"); body.innerHTML = "";
@@ -6013,6 +6139,420 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const before = snapshot(), n = bin().length; db.bin = []; save(); render();
     snackbar(`Bin emptied (${n})`, before);
   });
+
+  // ------------------------------------------------------------------ work (web view only)
+  // Left: a Trello-style board (boards > lists > cards; drag cards and lists). Right: a Pomodoro timer
+  // like pomofocus.io. Boards, settings and counts sync; the running timer belongs to this device.
+  var workEditCard = null, workAddCard = null, workEditList = null, workAddList = false, workBoardEdit = false, workBoardNew = false, workArmed = null, pomoSettings = false;
+  function work() {
+    const w = db.work ||= {};
+    w.boards ||= [];
+    w.pomo = Object.assign({ focus: 25, short: 5, long: 15, every: 4, autoBreak: false, autoFocus: false, sound: true }, w.pomo || {});
+    w.log ||= {};
+    return w;
+  }
+  function newBoard(name) {
+    const b = { id: newId(), name, created: Date.now(), lists: ["To do", "Doing", "Done"].map(n => ({ id: newId(), name: n, cards: [] })) };
+    work().boards.push(b); work().current = b.id; return b;
+  }
+  function curBoard() {
+    const w = work();
+    if (!w.boards.length) { newBoard("My board"); save(); }
+    return w.boards.find(b => b.id === w.current) || w.boards[0];
+  }
+  const findCard = id => { for (const b of work().boards) for (const l of b.lists) { const c = l.cards.find(x => x.id === id); if (c) return { b, l, c }; } return null; };
+
+  function renderWork() {
+    const root = $("work-page"); root.innerHTML = "";
+    const left = el("div", "work-left"), right = el("aside", "work-right");
+    root.append(left, right);
+    renderBoardSide(left);
+    renderPomo(right);
+  }
+
+  // ---------- boards ----------
+  function renderBoardSide(box) {
+    const w = work(), board = curBoard();
+    // board switcher
+    const bar = el("div", "wb-bar");
+    for (const b of w.boards) {
+      if (workBoardEdit && b === board) {
+        const i = el("input", "inline-input wb-name-in"); i.value = b.name; i.maxLength = 60; i.setAttribute("aria-label", "Board name");
+        const done = () => { const v = i.value.trim(); if (v) b.name = v; workBoardEdit = false; save(); render(); };
+        i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workBoardEdit = false; render(); } });
+        i.addEventListener("blur", done);
+        bar.append(i); requestAnimationFrame(() => { i.focus(); i.select(); });
+        continue;
+      }
+      const c = el("button", "chip sl wb-chip" + (b === board ? " on" : "")); c.type = "button";
+      c.append(svg("board"), document.createTextNode(b.name));
+      c.title = b === board ? "Tap to rename" : "Open " + b.name;
+      c.addEventListener("click", () => { if (b === board) workBoardEdit = true; else { w.current = b.id; workArmed = null; save(); } render(); });
+      bar.append(c);
+    }
+    if (workBoardNew) {
+      const i = el("input", "inline-input wb-name-in"); i.placeholder = "Board name"; i.maxLength = 60;
+      const done = () => { const v = i.value.trim(); workBoardNew = false; if (v) { newBoard(v); save(); } render(); };
+      i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workBoardNew = false; render(); } });
+      i.addEventListener("blur", done);
+      bar.append(i); requestAnimationFrame(() => i.focus());
+    } else {
+      const add = el("button", "chip sl"); add.type = "button"; add.append(svg("add"), document.createTextNode("Board"));
+      add.addEventListener("click", () => { workBoardNew = true; render(); });
+      bar.append(add);
+    }
+    if (w.boards.length > 1) {
+      const armed = workArmed === "board:" + board.id;
+      const del = el("button", "btn text sl wb-del" + (armed ? " danger" : "")); del.type = "button";
+      del.textContent = armed ? "Tap again to delete this board" : "Delete board";
+      del.addEventListener("click", () => {
+        if (!armed) { workArmed = "board:" + board.id; render(); setTimeout(() => { if (workArmed === "board:" + board.id) { workArmed = null; render(); } }, 3000); return; }
+        const before = snapshot(), i = w.boards.indexOf(board);
+        toBin("board", board.name, "Work", [board], { t: "boards" }, i);
+        w.boards.splice(i, 1); w.current = (w.boards[Math.max(0, i - 1)] || {}).id; workArmed = null;
+        save(); render(); snackbar(`Board “${board.name}” deleted`, before);
+      });
+      bar.append(del);
+    }
+    box.append(bar);
+
+    // lists
+    const wrap = el("div", "wboard");
+    for (const list of board.lists) wrap.append(renderList(board, list, wrap));
+    // add a list
+    const addCol = el("div", "wlist wl-add");
+    if (workAddList) {
+      const i = el("input", "inline-input"); i.placeholder = "List name"; i.maxLength = 60;
+      const done = keep => { const v = i.value.trim(); if (v) board.lists.push({ id: newId(), name: v, cards: [] }); workAddList = !!(keep && v); save(); render(); };
+      i.addEventListener("keydown", e => { if (e.key === "Enter") done(true); if (e.key === "Escape") { workAddList = false; render(); } });
+      const row = el("div", "wl-add-row");
+      const ok = el("button", "btn filled sl", "Add list"); ok.type = "button"; ok.addEventListener("click", () => done(true));
+      const x = el("button", "btn text sl", "Cancel"); x.type = "button"; x.addEventListener("click", () => { workAddList = false; render(); });
+      row.append(ok, x); addCol.append(i, row);
+      requestAnimationFrame(() => i.focus());
+    } else {
+      const b = el("button", "wl-add-btn sl"); b.type = "button"; b.append(svg("add"), document.createTextNode("Add a list"));
+      b.addEventListener("click", () => { workAddList = true; workAddCard = workEditCard = null; render(); });
+      addCol.append(b);
+    }
+    wrap.append(addCol);
+    box.append(wrap);
+    if (wrap._sx) wrap.scrollLeft = wrap._sx;
+  }
+
+  function renderList(board, list, wrap) {
+    const col = el("div", "wlist"); col.dataset.id = list.id;
+    const head = el("div", "wl-head");
+    if (workEditList === list.id) {
+      const i = el("input", "inline-input wl-name-in"); i.value = list.name; i.maxLength = 60; i.setAttribute("aria-label", "List name");
+      const done = () => { const v = i.value.trim(); if (v) list.name = v; workEditList = null; save(); render(); };
+      i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workEditList = null; render(); } });
+      i.addEventListener("blur", done);
+      head.append(i); requestAnimationFrame(() => { i.focus(); i.select(); });
+    } else {
+      const t = el("button", "wl-title", list.name); t.type = "button"; t.title = "Rename list";
+      t.addEventListener("click", () => { workEditList = list.id; render(); });
+      head.append(t, el("span", "wl-count", String(list.cards.length)));
+      const armed = workArmed === "list:" + list.id;
+      const del = el("button", "btn text sl wl-del" + (armed ? " danger" : ""), armed ? "Delete?" : ""); del.type = "button";
+      if (!armed) del.append(svg("more"));
+      del.setAttribute("aria-label", armed ? "Tap again to delete " + list.name : "Delete list " + list.name);
+      del.title = armed ? "Tap again to delete the list" : "Delete list";
+      del.addEventListener("click", () => {
+        if (!armed) { workArmed = "list:" + list.id; render(); setTimeout(() => { if (workArmed === "list:" + list.id) { workArmed = null; render(); } }, 3000); return; }
+        const before = snapshot(), i = board.lists.indexOf(list);
+        toBin("list", list.name, board.name, [list], { t: "lists", board: board.id }, i);
+        board.lists.splice(i, 1); workArmed = null; save(); render(); snackbar(`List “${list.name}” deleted`, before);
+      });
+      head.append(del);
+      bindDrag(head, head, (x, y) => workListDrag(board, list, col, wrap, x, y), { mouseOnly: true, skip: ".wl-del, .wl-title:focus" });
+    }
+    col.append(head);
+    const cards = el("div", "wl-cards"); cards.dataset.list = list.id;
+    for (const card of list.cards) cards.append(workEditCard === card.id ? cardEditor(board, list, card) : renderCard(board, list, card, wrap));
+    col.append(cards);
+    if (workAddCard === list.id) {
+      const i = el("textarea", "inline-input wc-new"); i.placeholder = "Enter a title for this card"; i.rows = 2;
+      const done = keep => { const v = i.value.trim().slice(0, 300); if (v) list.cards.push({ id: newId(), title: v, created: Date.now() }); workAddCard = keep && v ? list.id : null; save(); render(); };
+      i.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); done(true); } if (e.key === "Escape") { workAddCard = null; render(); } });
+      const row = el("div", "wl-add-row");
+      const ok = el("button", "btn filled sl", "Add card"); ok.type = "button"; ok.addEventListener("click", () => done(true));
+      const x = el("button", "btn text sl", "Cancel"); x.type = "button"; x.addEventListener("click", () => { workAddCard = null; render(); });
+      row.append(ok, x); col.append(i, row);
+      requestAnimationFrame(() => { i.focus(); cards.scrollTop = cards.scrollHeight; });
+    } else {
+      const b = el("button", "wl-add-card sl"); b.type = "button"; b.append(svg("add"), document.createTextNode("Add a card"));
+      b.addEventListener("click", () => { workAddCard = list.id; workEditCard = null; workAddList = false; render(); });
+      col.append(b);
+    }
+    return col;
+  }
+
+  function renderCard(board, list, card, wrap) {
+    const c = el("div", "wcard" + (card.done ? " done" : "")); c.dataset.id = card.id;
+    c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", "Open card " + card.title);
+    const tick = tickBtn(!!card.done, (card.done ? "Mark not done: " : "Mark done: ") + card.title);
+    tick.classList.add("wc-tick");
+    tick.addEventListener("click", e => { e.stopPropagation(); card.done = !card.done; save(); render(); });
+    const body = el("div", "wc-body");
+    body.append(el("div", "wc-title", card.title));
+    const meta = el("div", "wc-meta");
+    if (card.desc) { const m = el("span", "wc-m"); m.append(svg("subject")); m.title = "Has a description"; meta.append(m); }
+    if (card.pomos) { const m = el("span", "wc-m"); m.append(svg("timer"), document.createTextNode(String(card.pomos))); m.title = card.pomos + " pomodoro" + (card.pomos > 1 ? "s" : "") + " done"; meta.append(m); }
+    if (pomo().cardId === card.id) meta.append(el("span", "wc-focus", "In focus"));
+    if (meta.children.length) body.append(meta);
+    c.append(tick, body);
+    const open = () => { workEditCard = card.id; workAddCard = null; render(); };
+    c.addEventListener("click", e => { if (e.target.closest(".wc-tick")) return; open(); });
+    c.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === c) { e.preventDefault(); open(); } });
+    bindDrag(c, c, (x, y) => workCardDrag(board, list, card, c, wrap, x, y), { mouseOnly: true, skip: ".wc-tick" });
+    return c;
+  }
+
+  function cardEditor(board, list, card) {
+    const box = el("div", "wcard editing");
+    const t = el("textarea", "wc-title-in"); t.value = card.title; t.rows = 2; t.maxLength = 300; t.setAttribute("aria-label", "Card title");
+    const d = el("textarea", "wc-desc-in"); d.value = card.desc || ""; d.rows = 3; d.placeholder = "Add a more detailed description…"; d.setAttribute("aria-label", "Description");
+    const grow = x => { x.style.height = "auto"; x.style.height = Math.min(x.scrollHeight, 360) + "px"; };
+    t.addEventListener("input", () => grow(t)); d.addEventListener("input", () => grow(d));
+    const finish = () => { const v = t.value.trim(); if (v) card.title = v.slice(0, 300); card.desc = d.value.replace(/\s+$/, "").slice(0, 5000); workEditCard = null; save(); render(); };
+    t.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); d.focus(); } if (e.key === "Escape") finish(); });
+    d.addEventListener("keydown", e => { if (e.key === "Escape") finish(); });
+    const acts = el("div", "wc-acts");
+    const del = el("button", "btn text sl note-del"); del.type = "button"; del.append(svg("delete"), document.createTextNode("Delete"));
+    del.addEventListener("click", () => {
+      const before = snapshot(), i = list.cards.indexOf(card);
+      toBin("card", card.title, board.name + " · " + list.name, [card], { t: "cards", board: board.id, list: list.id }, i);
+      list.cards.splice(i, 1); if (pomo().cardId === card.id) { pomo().cardId = null; pomoSave(); }
+      workEditCard = null; save(); render(); snackbar("Card deleted", before);
+    });
+    const focus = el("button", "btn tonal sl"); focus.type = "button"; focus.append(svg("timer"), document.createTextNode(pomo().cardId === card.id ? "In focus" : "Work on this"));
+    focus.addEventListener("click", () => { pomo().cardId = card.id; pomoSave(); finish(); });
+    const done = el("button", "btn filled sl", "Done"); done.type = "button"; done.addEventListener("click", finish);
+    acts.append(del, focus, done);
+    box.append(t, d, acts);
+    requestAnimationFrame(() => { grow(t); grow(d); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
+    return box;
+  }
+
+  // ---------- drag: cards between lists, lists along the board ----------
+  function workEdgeScroll(wrap, x, y) {
+    const r = wrap.getBoundingClientRect(), e = 64;
+    if (x < r.left + e) wrap.scrollLeft -= Math.ceil((r.left + e - x) / 4);
+    else if (x > r.right - e) wrap.scrollLeft += Math.ceil((x - (r.right - e)) / 4);
+    const vh = window.innerHeight;
+    if (y < 72) window.scrollBy(0, -Math.ceil((72 - y) / 5)); else if (y > vh - 72) window.scrollBy(0, Math.ceil((y - (vh - 72)) / 5));
+  }
+  function workCardDrag(board, fromList, card, elc, wrap, x0, y0) {
+    const r0 = elc.getBoundingClientRect();
+    const ox = Math.max(8, Math.min(x0 - r0.left, r0.width - 8)), oy = Math.max(8, Math.min(y0 - r0.top, r0.height - 8));
+    const ghost = elc.cloneNode(true); ghost.classList.add("drag-float", "wcard-float");
+    Object.assign(ghost.style, { width: r0.width + "px", left: (x0 - ox) + "px", top: (y0 - oy) + "px" });
+    document.body.append(ghost); elc.classList.add("drag-srcn");
+    let lastX = x0, lastY = y0, target = null, index = 0, raf = 0, on = true;
+    const clear = () => wrap.querySelectorAll(".wc-drop-before, .wc-drop-end, .wl-drop").forEach(x => x.classList.remove("wc-drop-before", "wc-drop-end", "wl-drop"));
+    const update = () => {
+      ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
+      clear(); target = null;
+      let best = null, bd = Infinity;
+      for (const col of wrap.querySelectorAll(".wlist[data-id]")) {
+        const r = col.getBoundingClientRect();
+        const d = lastX < r.left ? r.left - lastX : lastX > r.right ? lastX - r.right : 0;
+        if (d < bd) { bd = d; best = col; }
+      }
+      if (!best || bd > 60) return;
+      target = best; best.classList.add("wl-drop");
+      const cs = [...best.querySelectorAll(".wl-cards > .wcard")].filter(c => c !== elc);
+      index = cs.length;
+      for (let i = 0; i < cs.length; i++) { const r = cs[i].getBoundingClientRect(); if (lastY < r.top + r.height / 2) { index = i; break; } }
+      if (index < cs.length) cs[index].classList.add("wc-drop-before"); else best.querySelector(".wl-cards").classList.add("wc-drop-end");
+    };
+    const tick = () => { if (!on) return; workEdgeScroll(wrap, lastX, lastY); update(); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); update();
+    return {
+      move(x, y) { lastX = x; lastY = y; update(); },
+      end(cancelled) {
+        on = false; cancelAnimationFrame(raf); ghost.remove(); elc.classList.remove("drag-srcn");
+        const t = cancelled ? null : target, at = index; clear();
+        wrap._sx = wrap.scrollLeft;
+        if (t) {
+          const to = board.lists.find(l => String(l.id) === t.dataset.id);
+          if (to) {
+            const i = fromList.cards.indexOf(card); if (i >= 0) fromList.cards.splice(i, 1);
+            to.cards.splice(Math.min(at, to.cards.length), 0, card);
+            save();
+          }
+        }
+        render();
+      },
+    };
+  }
+  function workListDrag(board, list, col, wrap, x0, y0) {
+    const r0 = col.getBoundingClientRect();
+    const ox = x0 - r0.left, oy = Math.min(y0 - r0.top, 40);
+    const ghost = col.cloneNode(true); ghost.classList.add("drag-float", "wlist-float");
+    Object.assign(ghost.style, { width: r0.width + "px", left: (x0 - ox) + "px", top: (y0 - oy) + "px", maxHeight: Math.min(r0.height, 360) + "px" });
+    document.body.append(ghost); col.classList.add("drag-srcn");
+    let lastX = x0, lastY = y0, target = null, after = false, raf = 0, on = true;
+    const clear = () => wrap.querySelectorAll(".wl-drop-before, .wl-drop-after").forEach(x => x.classList.remove("wl-drop-before", "wl-drop-after"));
+    const update = () => {
+      ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
+      clear(); target = null;
+      let best = null, bd = Infinity;
+      for (const c of wrap.querySelectorAll(".wlist[data-id]")) {
+        if (c === col) continue;
+        const r = c.getBoundingClientRect(), d = Math.abs(lastX - (r.left + r.width / 2));
+        if (d < bd) { bd = d; best = c; }
+      }
+      if (!best) return;
+      target = best; const r = best.getBoundingClientRect(); after = lastX > r.left + r.width / 2;
+      best.classList.add(after ? "wl-drop-after" : "wl-drop-before");
+    };
+    const tick = () => { if (!on) return; workEdgeScroll(wrap, lastX, lastY); update(); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); update();
+    return {
+      move(x, y) { lastX = x; lastY = y; update(); },
+      end(cancelled) {
+        on = false; cancelAnimationFrame(raf); ghost.remove(); col.classList.remove("drag-srcn");
+        const t = cancelled ? null : target; clear();
+        wrap._sx = wrap.scrollLeft;
+        if (t) {
+          const from = board.lists.indexOf(list); board.lists.splice(from, 1);
+          const ti = board.lists.findIndex(l => String(l.id) === t.dataset.id);
+          board.lists.splice(ti + (after ? 1 : 0), 0, list); save();
+        }
+        render();
+      },
+    };
+  }
+
+  // ---------- pomodoro ----------
+  const POMO_KEY = "homedash.pomo";
+  let pomoState = null;
+  function pomo() {
+    if (!pomoState) { try { pomoState = JSON.parse(localStorage.getItem(POMO_KEY)) || {}; } catch { pomoState = {}; } }
+    pomoState.mode ||= "focus"; pomoState.round ||= 1;
+    return pomoState;
+  }
+  const pomoSave = () => { try { localStorage.setItem(POMO_KEY, JSON.stringify(pomo())); } catch {} };
+  const POMO_MODES = [["focus", "Pomodoro"], ["short", "Short break"], ["long", "Long break"]];
+  const pomoLen = m => Math.max(1, Number(work().pomo[m]) || 1) * 60;
+  function pomoLeft() {
+    const p = pomo();
+    if (p.running && p.endAt) return Math.max(0, Math.round((p.endAt - Date.now()) / 1000));
+    return p.left != null ? p.left : pomoLen(p.mode);
+  }
+  const fmtClock = sec => String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+  function pomoStart() { const p = pomo(); p.endAt = Date.now() + pomoLeft() * 1000; p.running = true; p.left = null; pomoSave(); pomoBeepCtx(); render(); }
+  function pomoPause() { const p = pomo(); p.left = pomoLeft(); p.running = false; p.endAt = null; pomoSave(); render(); }
+  function pomoMode(m, autostart) {
+    const p = pomo(); p.mode = m; p.running = false; p.endAt = null; p.left = null; pomoSave();
+    if (autostart) pomoStart(); else render();
+  }
+  function pomoComplete(counted) {
+    const p = pomo(), w = work(), set = w.pomo;
+    let next;
+    if (p.mode === "focus") {
+      if (counted) {
+        const day = today(); const lg = w.log[day] ||= { n: 0, min: 0 };
+        lg.n++; lg.min += Number(set.focus) || 25;
+        for (const k of Object.keys(w.log)) if (k < dayPlus(day, -30)) delete w.log[k];   // keep a month
+        const f = p.cardId && findCard(p.cardId); if (f) f.c.pomos = (f.c.pomos || 0) + 1;
+        save();
+      }
+      next = p.round % (Number(set.every) || 4) === 0 ? "long" : "short";
+      pomoMode(next, set.autoBreak);
+    } else {
+      if (p.mode === "long" || p.mode === "short") p.round = (p.round || 1) + 1;
+      pomoMode("focus", set.autoFocus);
+    }
+    if (counted && set.sound) pomoChime();
+  }
+  // A short chime with the Web Audio API (no sound file needed).
+  let pomoAudio = null;
+  function pomoBeepCtx() { try { pomoAudio ||= new (window.AudioContext || window.webkitAudioContext)(); if (pomoAudio.state === "suspended") pomoAudio.resume(); } catch {} }
+  function pomoChime() {
+    try {
+      pomoBeepCtx(); const a = pomoAudio; if (!a) return;
+      [0, 0.28, 0.56].forEach((t, i) => {
+        const o = a.createOscillator(), g = a.createGain();
+        o.type = "sine"; o.frequency.value = [880, 1046.5, 1318.5][i];
+        g.gain.setValueAtTime(0.0001, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.25, a.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t + 0.4);
+        o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.45);
+      });
+    } catch {}
+  }
+  const baseTitle = document.title;
+  setInterval(() => {
+    if (!WEB) return;
+    const p = pomo();
+    const left = pomoLeft();
+    if (p.running && left <= 0) { pomoComplete(true); return; }
+    const t = $("pomo-time"); if (t) t.textContent = fmtClock(left);
+    const bar = $("pomo-bar"); if (bar) bar.style.transform = `scaleX(${1 - left / pomoLen(p.mode)})`;
+    document.title = p.running ? `${fmtClock(left)} · ${p.mode === "focus" ? "Focus" : "Break"}` : baseTitle;
+  }, 250);
+
+  function renderPomo(box) {
+    const p = pomo(), w = work(), set = w.pomo;
+    const panel = el("div", "pomo"); panel.dataset.mode = p.mode;
+    const tabs = el("div", "pomo-tabs");
+    for (const [m, label] of POMO_MODES) {
+      const b = el("button", "pomo-tab sl" + (p.mode === m ? " on" : ""), label); b.type = "button";
+      b.addEventListener("click", () => { if (p.mode !== m) pomoMode(m, false); });
+      tabs.append(b);
+    }
+    panel.append(tabs);
+    panel.append(el("div", "pomo-time", fmtClock(pomoLeft())));
+    panel.lastChild.id = "pomo-time";
+    const track = el("div", "pomo-track"); const fill = el("div", "pomo-fill"); fill.id = "pomo-bar";
+    fill.style.transform = `scaleX(${1 - pomoLeft() / pomoLen(p.mode)})`; track.append(fill); panel.append(track);
+    const ctrls = el("div", "pomo-ctrls");
+    const go2 = el("button", "pomo-go sl", p.running ? "Pause" : "Start"); go2.type = "button";
+    go2.addEventListener("click", () => p.running ? pomoPause() : pomoStart());
+    const skip = el("button", "icon-btn sl pomo-skip"); skip.type = "button"; skip.append(svg("skip"));
+    skip.setAttribute("aria-label", "Skip to next"); skip.title = "Skip to next";
+    skip.addEventListener("click", () => pomoComplete(false));
+    ctrls.append(go2, skip); panel.append(ctrls);
+    panel.append(el("div", "pomo-round", `#${p.round || 1}`), el("div", "pomo-msg", p.mode === "focus" ? "Time to focus" : "Time for a break"));
+    // what you're working on
+    const cur = p.cardId && findCard(p.cardId);
+    const task = el("div", "pomo-task");
+    if (cur) {
+      task.append(el("span", "pt-l", "Working on"), el("span", "pt-t", cur.c.title), el("span", "pt-s", `${cur.c.pomos || 0} pomodoro${(cur.c.pomos || 0) === 1 ? "" : "s"} · ${cur.l.name}`));
+      const x = el("button", "btn text sl", "Clear"); x.type = "button"; x.addEventListener("click", () => { p.cardId = null; pomoSave(); render(); });
+      task.append(x);
+    } else task.append(el("span", "pt-s", "Open a card and tap “Work on this” to count pomodoros on it"));
+    panel.append(task);
+    // today
+    const lg = w.log[today()] || { n: 0, min: 0 };
+    const h = Math.floor(lg.min / 60), mm = lg.min % 60;
+    panel.append(el("div", "pomo-today", `Today: ${lg.n} pomodoro${lg.n === 1 ? "" : "s"} · ${h ? h + "h " : ""}${mm}m focus`));
+    // settings
+    const sb = el("button", "btn text sl pomo-set-btn"); sb.type = "button"; sb.append(svg("settings"), document.createTextNode(pomoSettings ? "Hide settings" : "Timer settings"));
+    sb.addEventListener("click", () => { pomoSettings = !pomoSettings; render(); });
+    panel.append(sb);
+    if (pomoSettings) {
+      const f = el("div", "pomo-set");
+      const num = (key, label, max) => {
+        const l = el("label", "ps-f"); const i = el("input", "inline-input"); i.type = "number"; i.min = 1; i.max = max; i.value = set[key]; i.inputMode = "numeric";
+        i.addEventListener("change", () => { const v = Math.round(Number(i.value)); if (v >= 1 && v <= max) { set[key] = v; if (!p.running) { p.left = null; pomoSave(); } save(); render(); } else i.value = set[key]; });
+        l.append(el("span", null, label), i); return l;
+      };
+      const tog = (key, label) => {
+        const b = el("button", "chip sl" + (set[key] ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", !!set[key]);
+        b.append(svg(set[key] ? "check" : "add"), document.createTextNode(label));
+        b.addEventListener("click", () => { set[key] = !set[key]; save(); render(); });
+        return b;
+      };
+      const grid = el("div", "ps-grid");
+      grid.append(num("focus", "Pomodoro (min)", 120), num("short", "Short break", 60), num("long", "Long break", 90), num("every", "Long break every", 12));
+      const tg = el("div", "ps-toggles"); tg.append(tog("autoBreak", "Auto-start breaks"), tog("autoFocus", "Auto-start pomodoros"), tog("sound", "Sound"));
+      f.append(grid, tg); panel.append(f);
+    }
+    box.append(panel);
+  }
 
   // ------------------------------------------------------------------ keep screen on
   // On: the screen won't time out while HomeDash is showing. Off: the phone's normal
