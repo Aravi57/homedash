@@ -1849,6 +1849,8 @@
   .tf-group.late .tf-gt { color: var(--md-sys-color-error); }
   .tf-group > .tf-block { margin-top: 6px; }
   .tf-group.done .row .t1 { color: var(--hd-muted); }
+  .tf-drop { min-height: 6px; border-radius: 12px; }
+  #todo-body.dragging-task .tf-drop { min-height: 44px; margin-top: 6px; border: 2px dashed var(--hd-line-strong); }
   .tf-hint { margin: 18px 6px 0; color: var(--hd-muted); font: 400 14px/20px var(--md-ref-typeface); }
   html.web #todo-body .tf-block.drop-on { outline: none; }
   html.web #todo-body .tf-block.drop-on > .card, html.web #todo-body .tf-empty.drop-on { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
@@ -7056,14 +7058,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   function renderTodoFocus() {
     const body = $("todo-body"); body.innerHTML = "";
     taskTools($("todo-tools"), () => db.tasks, "todo", true);
-    const t0 = today(), t1 = dayPlus(t0, 1), t6 = dayPlus(t0, 6);
+    const t0 = today(), next3 = [1, 2, 3].map(n => dayPlus(t0, n)), t3 = next3[2];
     const ord = (a, b) => a.due.localeCompare(b.due) || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created;
     const open = db.tasks.filter(t => !t.done);
     const todays = db.tasks.filter(t => t.due === t0).sort((a, b) => a.done - b.done || ord(a, b));
     const overdue = open.filter(t => t.due < t0).sort(ord);
-    const tomorrow = open.filter(t => t.due === t1).sort(ord);
-    const week = open.filter(t => t.due > t1 && t.due <= t6).sort(ord);
-    const later = open.filter(t => t.due > t6).sort(ord);
+    const later = open.filter(t => t.due > t3).sort(ord);
     const finished = db.tasks.filter(t => t.done && t.due !== t0).sort((a, b) => b.due.localeCompare(a.due));
     const wrap = el("div", "tf"); body.append(wrap);
     // header: Today, the date, a progress ring
@@ -7086,6 +7086,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     inp.setAttribute("aria-label", "Add a task");
     const chips = el("div", "tf-add-days");
     const chip = (label, day) => { const c = el("button", "chip sl" + (qd === day ? " on" : ""), label); c.type = "button"; c.addEventListener("click", () => { focusQuickDay = day; focusQuickKeep = true; render(); }); return c; };
+    const t1 = next3[0];
     chips.append(chip("Today", t0), chip("Tomorrow", t1));
     const pick = el("label", "chip sl tf-pick" + (qd !== t0 && qd !== t1 ? " on" : ""));
     const pi = el("input"); pi.type = "date"; pi.value = qd; pi.setAttribute("aria-label", "Pick a date");
@@ -7115,19 +7116,21 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     else { const e = el("div", "dayblock tf-block tf-empty"); e.dataset.day = t0; e.append(el("p", null, "Today")); wrap.append(e); }   // only shown while dragging, as a drop zone
     // groups
     const fold = focusFolded();
-    const group = (key, title, tasks, dates, day, cls) => {
-      if (!tasks.length) return;
+    const group = (key, title, tasks, dates, day, cls, always) => {
+      if (!tasks.length && !always) return;
       const g = el("section", "tf-group" + (cls ? " " + cls : "") + (fold.has(key) ? " folded" : ""));
       const h = el("button", "tf-gh sl"); h.type = "button"; h.setAttribute("aria-expanded", !fold.has(key));
       h.append(svg(fold.has(key) ? "expandMore" : "expandLess"), el("span", "tf-gt", title), el("span", "tf-gc", String(tasks.length)));
       h.addEventListener("click", () => focusToggle(key));
       g.append(h);
-      if (!fold.has(key)) g.append(list(tasks, dates, day));
+      if (!fold.has(key) && tasks.length) g.append(list(tasks, dates, day));
+      else if (day) { const z = el("div", "dayblock tf-block tf-drop"); z.dataset.day = day; g.append(z); }   // still a drop target
       wrap.append(g);
     };
     group("overdue", "Overdue", overdue, true, null, "late");
-    group("tomorrow", "Tomorrow", tomorrow, false, t1);
-    group("week", "This week", week, true, null);
+    // the next three days, each its own group (shown even when empty, so you can drop tasks on them)
+    next3.forEach((day, i) => group("d" + (i + 1), i === 0 ? "Tomorrow" : new Date(day + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }),
+      open.filter(t => t.due === day).sort(ord), false, day, "", true));
     group("later", "Later", later, true, null);
     group("done", "Completed", finished.slice(0, 50), true, null, "done");
     if (!db.tasks.length) wrap.append(el("p", "tf-hint", "Tip: drag a task to another day, or swipe it left to delete it."));
