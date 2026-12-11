@@ -1731,8 +1731,21 @@
   .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .ps-f { display: flex; flex-direction: column; gap: 4px; font: 500 12px/16px var(--md-ref-typeface); color: var(--hd-muted); }
   .ps-f .inline-input { height: 36px; }
-  .ps-toggles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .ps-toggles svg.i { width: 16px; height: 16px; }
+  .ps-toggles { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+  .ps-switch { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 10px; border-radius: 10px; text-align: left;
+    background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line); transition: box-shadow 160ms var(--hd-ease); }
+  .ps-switch.on { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm) 45%, transparent); }
+  .ps-sw-l { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .ps-sw-h { font: 500 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface); }
+  .ps-sw-s { font: 500 12px/16px var(--md-ref-typeface); color: var(--hd-muted); transition: color 160ms var(--hd-ease); }
+  .ps-switch.on .ps-sw-s { color: var(--pm); }
+  .ps-track { position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px; background: var(--md-sys-color-surface-container-highest);
+    box-shadow: inset 0 0 0 1px var(--hd-line-strong); transition: background-color 180ms var(--hd-ease); }
+  .ps-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--md-sys-color-on-surface-variant);
+    box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform 180ms var(--hd-ease), background-color 180ms var(--hd-ease); }
+  .ps-switch.on .ps-track { background: var(--pm); box-shadow: none; }
+  .ps-switch.on .ps-knob { transform: translateX(18px); background: #fff; }
+  @media (prefers-reduced-motion: reduce) { .ps-track, .ps-knob, .ps-sw-s, .ps-switch { transition: none; } }
   @media (prefers-reduced-motion: reduce) { .pomo-fill { transition: none; } .wcard-float, .wlist-float { transform: none; } }
   /* WEB-ONLY:end */
 
@@ -6205,7 +6218,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   function work() {
     const w = db.work ||= {};
     w.boards ||= [];
-    w.pomo = Object.assign({ focus: 25, short: 5, long: 15, every: 4, autoBreak: false, autoFocus: false, sound: true }, w.pomo || {});
+    // fill in missing defaults in place: the same settings object stays in use, so changes are never lost
+    w.pomo ||= {};
+    for (const [k, v] of Object.entries({ focus: 25, short: 5, long: 15, every: 4, autoBreak: false, autoFocus: false, sound: true })) if (!(k in w.pomo)) w.pomo[k] = v;
     w.log ||= {};
     w.ptasks ||= [];          // the Pomodoro timer's own task list (separate from the boards)
     return w;
@@ -6627,15 +6642,29 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         i.addEventListener("change", () => { const v = Math.round(Number(i.value)); if (v >= 1 && v <= max) { set[key] = v; if (!p.running) { p.left = null; pomoSave(); } save(); render(); } else i.value = set[key]; });
         l.append(el("span", null, label), i); return l;
       };
-      const tog = (key, label) => {
-        const b = el("button", "chip sl" + (set[key] ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", !!set[key]);
-        b.append(svg(set[key] ? "check" : "add"), document.createTextNode(label));
-        b.addEventListener("click", () => { set[key] = !set[key]; save(); render(); });
+      // On/off switches: the knob slides and the track fills with the timer colour when on.
+      const tog = (key, label, onMsg, offMsg) => {
+        const on = !!set[key];
+        const b = el("button", "ps-switch sl" + (on ? " on" : "")); b.type = "button";
+        b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on);
+        const txt = el("span", "ps-sw-l"); txt.append(el("span", "ps-sw-h", label), el("span", "ps-sw-s", on ? "On" : "Off"));
+        const track = el("span", "ps-track"); track.append(el("span", "ps-knob"));
+        b.append(txt, track);
+        b.addEventListener("click", () => {
+          set[key] = !set[key]; save();
+          b.classList.toggle("on", set[key]); b.setAttribute("aria-checked", set[key]);
+          b.querySelector(".ps-sw-s").textContent = set[key] ? "On" : "Off";
+          if (key === "sound" && set[key]) pomoChime();          // let you hear what it sounds like
+          toast(set[key] ? onMsg : offMsg);
+        });
         return b;
       };
       const grid = el("div", "ps-grid");
       grid.append(num("focus", "Pomodoro (min)", 120), num("short", "Short break", 60), num("long", "Long break", 90), num("every", "Long break every", 12));
-      const tg = el("div", "ps-toggles"); tg.append(tog("autoBreak", "Auto-start breaks"), tog("autoFocus", "Auto-start pomodoros"), tog("sound", "Sound"));
+      const tg = el("div", "ps-toggles");
+      tg.append(tog("autoBreak", "Auto-start breaks", "Breaks will start on their own", "Breaks wait for you to press Start"),
+                tog("autoFocus", "Auto-start pomodoros", "Pomodoros will start on their own after a break", "Pomodoros wait for you to press Start"),
+                tog("sound", "Sound", "Sound on: a chime plays when time is up", "Sound off"));
       f.append(grid, tg); panel.append(f);
     }
     box.append(panel);
