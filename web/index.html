@@ -1842,21 +1842,11 @@
   #todo-body.dragging-task .tf-empty { display: block; padding: 14px 18px; border-radius: 14px; border: 2px dashed var(--hd-line-strong); }
   .tf-empty p { margin: 0; color: var(--hd-muted); font: 500 15px/22px var(--md-ref-typeface); }
   .tf-group { margin-top: 18px; }
-  .tf-ghr { display: flex; align-items: center; gap: 2px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  .tf-gh { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 6px 6px; border-radius: 10px; text-align: left; color: var(--md-sys-color-on-surface); }
-  .tf-ghr .tf-gdrag { width: 32px; height: 32px; color: var(--hd-muted); opacity: .0; transition: opacity 120ms var(--hd-ease); }
-  .tf-group:hover .tf-gdrag, .tf-gdrag:focus-visible { opacity: 1; }
-  @media (hover: none) { .tf-ghr .tf-gdrag { opacity: .6; } }
-  .tf-group { position: relative; }
-  .tf-group.drag-srcn { opacity: .35; }
-  .tf-gfloat { z-index: 60; pointer-events: none; border-radius: 10px; background: var(--md-sys-color-surface-container-high); box-shadow: 0 10px 28px rgba(0,0,0,.3); }
-  .tf-group.tf-g-before::before, .tf-group.tf-g-after::after { content: ""; position: absolute; left: 4px; right: 4px; height: 3px; border-radius: 2px; background: var(--md-sys-color-primary); }
-  .tf-group.tf-g-before::before { top: -10px; } .tf-group.tf-g-after::after { bottom: -10px; }
+  .tf-gh { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 6px; border-radius: 10px; text-align: left; color: var(--md-sys-color-on-surface); }
   .wt-nav > [data-go] { touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .wt-nav > .nav-src { opacity: .3; }
   .nav-float { z-index: 70; padding: 6px 12px; border-radius: 8px; font: 500 15px/20px var(--md-ref-typeface); display: flex; align-items: center;
     background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); box-shadow: 0 8px 22px rgba(0,0,0,.3); }
-  .tf-reset { display: block; margin: 16px auto 0; color: var(--hd-muted); min-height: 32px; }
   .tf-gh svg.i { width: 20px; height: 20px; color: var(--hd-muted); }
   .tf-gt { font: 600 16px/22px var(--md-ref-typeface); }
   .tf-gc { margin-left: 2px; padding: 0 8px; border-radius: 10px; font: 500 12px/20px var(--md-ref-typeface); color: var(--hd-muted); background: var(--md-sys-color-surface-container-high); }
@@ -7067,7 +7057,6 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // One calm column: Today (with a progress ring) and a quick-add bar on top, then collapsible
   // Overdue / Tomorrow / This week / Later / Completed groups. Rows keep tick, edit, drag and swipe-delete.
   var focusQuickDay = null, focusQuickKeep = false;
-  var FOCUS_KEYS = ["overdue", "d1", "d2", "d3", "later", "done"];
   // Top bar sections (Home, To-do, Notes, ...): drag one sideways to change their order.
   // Mouse: press and drag. Touch: hold, then drag. The order is saved and synced (db.webNav).
   var navBound, navJustDragged;   // no initial values: webInit may call applyNavOrder before this line runs
@@ -7112,45 +7101,6 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         const order = [...nav.querySelectorAll(":scope > [data-go]")].map(e => e.dataset.go);
         if (!cancelled && order.join() !== (db.webNav || []).join()) { const before = snapshot(); db.webNav = order; save(); snackbar("Sections reordered", before); }
         applyNavOrder();
-      },
-    };
-  }
-  // Drag a group by its handle (or hold its heading on touch): a copy follows, a line shows where it lands.
-  function focusGroupDrag(g, x0, y0) {
-    const wrap = g.parentElement, hr = g.querySelector(".tf-ghr"), r0 = hr.getBoundingClientRect();
-    const oy = y0 - r0.top;
-    const ghost = hr.cloneNode(true); ghost.classList.add("drag-float", "tf-gfloat");
-    Object.assign(ghost.style, { width: r0.width + "px", left: r0.left + "px", top: (y0 - oy) + "px" });
-    document.body.append(ghost); g.classList.add("drag-srcn");
-    let lastY = y0, target = null, after = false, raf = 0, on = true;
-    const clear = () => wrap.querySelectorAll(".tf-g-before, .tf-g-after").forEach(e => e.classList.remove("tf-g-before", "tf-g-after"));
-    const update = () => {
-      ghost.style.top = (lastY - oy) + "px";
-      clear(); target = null;
-      let best = null, bd = Infinity;
-      for (const c of wrap.querySelectorAll(":scope > .tf-group")) {
-        if (c === g) continue;
-        const r = c.getBoundingClientRect(), d = lastY < r.top ? r.top - lastY : lastY > r.bottom ? lastY - r.bottom : 0;
-        if (d < bd) { bd = d; best = c; }
-      }
-      if (!best) return;
-      target = best; const r = best.getBoundingClientRect(); after = lastY > r.top + r.height / 2;
-      best.classList.add(after ? "tf-g-after" : "tf-g-before");
-    };
-    const tick = () => { if (!on) return; const vh = window.innerHeight; if (lastY < 80) window.scrollBy(0, -Math.ceil((80 - lastY) / 5)); else if (lastY > vh - 80) window.scrollBy(0, Math.ceil((lastY - (vh - 80)) / 5)); update(); raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick); update();
-    return {
-      move(x, y) { lastY = y; update(); },
-      end(cancelled) {
-        on = false; cancelAnimationFrame(raf); ghost.remove(); g.classList.remove("drag-srcn");
-        const t = cancelled ? null : target; clear();
-        if (t) {
-          const keys = [...wrap.querySelectorAll(":scope > .tf-group")].map(e => e.dataset.key).filter(k => k !== g.dataset.key);
-          keys.splice(keys.indexOf(t.dataset.key) + (after ? 1 : 0), 0, g.dataset.key);
-          const all = FOCUS_KEYS.slice().sort((a, b) => { const i = keys.indexOf(a), j = keys.indexOf(b); return (i < 0 ? 100 + FOCUS_KEYS.indexOf(a) : i) - (j < 0 ? 100 + FOCUS_KEYS.indexOf(b) : j); });
-          (db.todoWeb ||= {}).order = all; save();
-        }
-        render();
       },
     };
   }
@@ -7218,20 +7168,16 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     else { const e = el("div", "dayblock tf-block tf-empty"); e.dataset.day = t0; e.append(el("p", null, "Today")); wrap.append(e); }   // only shown while dragging, as a drop zone
     // groups
     const fold = focusFolded();
-    const groups = [];
     const group = (key, title, tasks, dates, day, cls, always) => {
       if (!tasks.length && !always) return;
-      const g = el("section", "tf-group" + (cls ? " " + cls : "") + (fold.has(key) ? " folded" : "")); g.dataset.key = key;
-      const hr = el("div", "tf-ghr");
+      const g = el("section", "tf-group" + (cls ? " " + cls : "") + (fold.has(key) ? " folded" : ""));
       const h = el("button", "tf-gh sl"); h.type = "button"; h.setAttribute("aria-expanded", !fold.has(key));
       h.append(svg(fold.has(key) ? "expandMore" : "expandLess"), el("span", "tf-gt", title), el("span", "tf-gc", String(tasks.length)));
       h.addEventListener("click", () => focusToggle(key));
-      const handle = dragHandle(title); handle.classList.add("tf-gdrag");
-      hr.append(h, handle); g.append(hr);
-      bindDrag(handle, hr, (x, y) => focusGroupDrag(g, x, y));
+      g.append(h);
       if (!fold.has(key) && tasks.length) g.append(list(tasks, dates, day));
       else if (day) { const z = el("div", "dayblock tf-block tf-drop"); z.dataset.day = day; g.append(z); }   // still a drop target
-      groups.push(g);
+      wrap.append(g);
     };
     group("overdue", "Overdue", overdue, true, null, "late");
     // the next three days, each its own group (shown even when empty, so you can drop tasks on them)
@@ -7239,15 +7185,6 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       open.filter(t => t.due === day).sort(ord), false, day, "", true));
     group("later", "Later", later, true, null);
     group("done", "Completed", finished.slice(0, 50), true, null, "done");
-    // your order (saved and synced); groups not in it keep their usual place
-    const saved = (db.todoWeb && db.todoWeb.order) || [];
-    const rank = k => { const i = saved.indexOf(k); return i < 0 ? 100 + FOCUS_KEYS.indexOf(k) : i; };
-    groups.sort((a, b) => rank(a.dataset.key) - rank(b.dataset.key)).forEach(g => wrap.append(g));
-    if (saved.length) {
-      const r = el("button", "btn text sl tf-reset", "Reset order"); r.type = "button";
-      r.addEventListener("click", () => { const before = snapshot(); delete db.todoWeb.order; save(); render(); snackbar("Group order reset", before); });
-      wrap.append(r);
-    }
     if (!db.tasks.length) wrap.append(el("p", "tf-hint", "Tip: drag a task to another day, or swipe it left to delete it."));
     focusInline();
   }
