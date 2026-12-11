@@ -1625,8 +1625,16 @@
   .wl-head .wl-more { width: 30px; height: 30px; border-radius: 8px; color: var(--hd-muted); }
   .wl-head .wl-more svg.i { width: 18px; height: 18px; }
   .wl-head .wl-more.on { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); }
-  .wl-menu { display: flex; flex-direction: column; gap: 2px; margin: -2px 2px 8px; padding: 4px; border-radius: 10px;
-    background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
+  .wl-pop { position: fixed; z-index: 70; width: 264px; padding: 4px 4px 6px; border-radius: 12px;
+    background: var(--md-sys-color-surface-container-high); box-shadow: 0 12px 32px rgba(0,0,0,.28), 0 0 0 1px var(--hd-line-strong);
+    opacity: 0; transform: translateY(-4px); transition: opacity 140ms var(--hd-ease), transform 140ms var(--hd-ease); }
+  .wl-pop.on { opacity: 1; transform: none; }
+  .wp-pop-head { position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px; margin-bottom: 2px;
+    font: 600 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .wp-pop-head .wp-pop-x { position: absolute; right: 0; top: 4px; width: 32px; height: 32px; border-radius: 8px; color: var(--hd-muted); }
+  .wp-pop-head .wp-pop-x svg.i { width: 18px; height: 18px; }
+  .wp-pop-sep { height: 1px; margin: 4px 8px; background: var(--hd-line-strong); }
+  @media (prefers-reduced-motion: reduce) { .wl-pop { transition: none; } }
   .wl-menu-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0 10px; border-radius: 8px; text-align: left;
     font: 500 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface); }
   .wl-menu-btn svg.i { width: 18px; height: 18px; color: var(--hd-muted); }
@@ -2241,7 +2249,7 @@
   function go(p) {
     if (noteFinish) noteFinish(true);
     // WEB-ONLY:start
-    workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false; ptaskAdd = false; ptaskEdit = null;
+    workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false; ptaskAdd = false; ptaskEdit = null; document.querySelectorAll(".wl-pop").forEach(e => e.remove());
     // WEB-ONLY:end
     noteEdit = null; noteAdd = false;
     page = p;
@@ -6214,6 +6222,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   const findCard = id => { for (const b of work().boards) for (const l of b.lists) { const c = l.cards.find(x => x.id === id); if (c) return { b, l, c }; } return null; };
 
   function renderWork() {
+    document.querySelectorAll(".wl-pop").forEach(e => e.remove());
     const root = $("work-page"); root.innerHTML = "";
     const left = el("div", "work-left"), right = el("aside", "work-right");
     root.append(left, right);
@@ -6289,7 +6298,49 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     wrap.append(addCol);
     box.append(wrap);
     if (wrap._sx) wrap.scrollLeft = wrap._sx;
+    wrap.addEventListener("scroll", () => { if (document.querySelector(".wl-pop")) closeListPop(); }, { passive: true });
+    if (workArmed && workArmed.startsWith("list:")) requestAnimationFrame(() => openListPop(board, wrap));
   }
+
+  // Trello-style "List actions" menu: a small overlay under the ⋯, closed by a click outside, Escape or scrolling.
+  function closeListPop() {
+    document.querySelectorAll(".wl-pop").forEach(e => e.remove());
+    if (workArmed && workArmed.startsWith("list:")) { workArmed = null; document.querySelectorAll(".wl-more.on").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); }); }
+  }
+  function openListPop(board, wrap) {
+    document.querySelectorAll(".wl-pop").forEach(e => e.remove());
+    const id = workArmed.slice(5), list = board.lists.find(l => String(l.id) === id);
+    const btn = wrap.querySelector(`.wlist[data-id="${id}"] .wl-more`);
+    if (!list || !btn) { workArmed = null; return; }
+    const pop = el("div", "wl-pop"); pop.setAttribute("role", "menu"); pop.setAttribute("aria-label", "List actions");
+    const head = el("div", "wp-pop-head"); head.append(el("span", null, "List actions"));
+    const x = iconBtn("close", "Close", "wp-pop-x"); x.addEventListener("click", closeListPop); head.append(x);
+    pop.append(head);
+    const item = (icon, label, fn, cls) => {
+      const b = el("button", "wl-menu-btn sl" + (cls ? " " + cls : "")); b.type = "button"; b.setAttribute("role", "menuitem");
+      b.append(svg(icon), document.createTextNode(label)); b.addEventListener("click", fn); pop.append(b); return b;
+    };
+    item("add", "Add card", () => { closeListPop(); workAddCard = list.id; workEditCard = null; render(); });
+    item("edit", "Rename list", () => { closeListPop(); workEditList = list.id; render(); });
+    pop.append(el("div", "wp-pop-sep"));
+    const n = list.cards.length;
+    item("delete", n ? `Delete list (${n} card${n > 1 ? "s" : ""})` : "Delete list", () => {
+      const before = snapshot(), i = board.lists.indexOf(list);
+      closeListPop();
+      toBin("list", list.name, board.name, [list], { t: "lists", board: board.id }, i);
+      board.lists.splice(i, 1); save(); render(); snackbar(`List “${list.name}” deleted`, before);
+    }, "danger");
+    document.body.append(pop);
+    const r = btn.getBoundingClientRect(), w = 264;
+    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px";
+    pop.style.top = Math.min(r.bottom + 6, window.innerHeight - pop.offsetHeight - 8) + "px";
+    requestAnimationFrame(() => pop.classList.add("on"));
+    pop.querySelector(".wl-menu-btn").focus({ preventScroll: true });
+  }
+  document.addEventListener("pointerdown", e => { if (document.querySelector(".wl-pop") && !e.target.closest(".wl-pop, .wl-more")) closeListPop(); }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector(".wl-pop")) { closeListPop(); } });
+  window.addEventListener("resize", () => { if (document.querySelector(".wl-pop")) closeListPop(); });
+  window.addEventListener("scroll", () => { if (document.querySelector(".wl-pop")) closeListPop(); }, { passive: true });
 
   function renderList(board, list, wrap) {
     const col = el("div", "wlist"); col.dataset.id = list.id;
@@ -6312,21 +6363,6 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       bindDrag(head, head, (x, y) => workListDrag(board, list, col, wrap, x, y), { mouseOnly: true, skip: ".wl-more, .wl-title:focus" });
     }
     col.append(head);
-    if (workArmed === "list:" + list.id && workEditList !== list.id) {
-      // inline actions for this list (no pop-up): rename, or delete to the Bin (Undo brings it back)
-      const menu = el("div", "wl-menu");
-      const rn = el("button", "wl-menu-btn sl"); rn.type = "button"; rn.append(svg("edit"), document.createTextNode("Rename"));
-      rn.addEventListener("click", () => { workArmed = null; workEditList = list.id; render(); });
-      const n = list.cards.length;
-      const dl = el("button", "wl-menu-btn danger sl"); dl.type = "button"; dl.append(svg("delete"), document.createTextNode(n ? `Delete list (${n} card${n > 1 ? "s" : ""})` : "Delete list"));
-      dl.addEventListener("click", () => {
-        const before = snapshot(), i = board.lists.indexOf(list);
-        toBin("list", list.name, board.name, [list], { t: "lists", board: board.id }, i);
-        board.lists.splice(i, 1); workArmed = null; save(); render(); snackbar(`List “${list.name}” deleted`, before);
-      });
-      menu.append(rn, dl);
-      col.append(menu);
-    }
     const cards = el("div", "wl-cards"); cards.dataset.list = list.id;
     for (const card of list.cards) cards.append(workEditCard === card.id ? cardEditor(board, list, card) : renderCard(board, list, card, wrap));
     col.append(cards);
