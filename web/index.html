@@ -1630,8 +1630,12 @@
     background: var(--md-sys-color-surface-container-low); box-shadow: 0 1px 0 var(--hd-line-strong), inset 0 0 0 1px var(--hd-line); user-select: none; -webkit-user-select: none; }
   @media (hover: hover) and (pointer: fine) { .wcard:hover { box-shadow: 0 1px 0 var(--hd-line-strong), inset 0 0 0 1px var(--hd-line-strong); } }
   .wcard:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
-  .wcard .wc-tick { flex: none; width: 28px; height: 28px; margin-top: -2px; }
+  .wcard { padding-left: 12px; }
+  .wcard .wc-tick { display: none; flex: none; width: 24px; height: 24px; margin: -2px 2px 0 -6px; }
   .wcard .wc-tick .box { width: 16px; height: 16px; }
+  .wcard.done .wc-tick { display: grid; }
+  .wcard.done .wc-tick .box { background: var(--md-sys-color-tertiary); border-color: var(--md-sys-color-tertiary); color: var(--md-sys-color-surface); }
+  @media (hover: hover) and (pointer: fine) { .wcard:hover .wc-tick { display: grid; } }
   .wc-body { flex: 1; min-width: 0; }
   .wc-title { font: 400 14px/20px var(--md-ref-typeface); overflow-wrap: anywhere; }
   .wcard.done .wc-title { color: var(--hd-muted); text-decoration: line-through; }
@@ -1642,10 +1646,14 @@
   .wc-title-in { font-size: 15px; line-height: 20px; font-weight: 600; padding: 2px 4px 6px; }
   .wc-desc-in { font-size: 14px; line-height: 20px; padding: 6px 4px; border-top: 1px solid var(--hd-line); min-height: 60px; }
   .wc-new { min-height: 56px; padding: 8px 10px; border-radius: 10px; background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line-strong); margin-top: 4px; }
-  .wc-acts { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-  .wc-acts .note-del { margin-right: auto; }
-  .wc-acts .btn { min-height: 34px; padding: 0 12px; }
-  .wc-acts svg.i { width: 16px; height: 16px; }
+  .wc-acts { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hd-line); }
+  .wc-acts .wc-del { width: 34px; height: 34px; border-radius: 8px; color: var(--hd-muted); }
+  .wc-acts .wc-del svg.i { width: 18px; height: 18px; }
+  @media (hover: hover) and (pointer: fine) { .wc-acts .wc-del:hover { color: var(--md-sys-color-error); } }
+  .wc-acts .wc-mark { margin-left: auto; height: 34px; padding: 0 12px 0 10px; }
+  .wc-acts .wc-mark svg.i { width: 16px; height: 16px; }
+  .wc-acts .wc-mark.on { color: var(--md-sys-color-tertiary); border-color: color-mix(in srgb, var(--md-sys-color-tertiary) 40%, transparent); }
+  .wc-acts .btn { min-height: 34px; padding: 0 16px; }
   .wl-add-row { display: flex; gap: 6px; margin-top: 8px; } .wl-add-row .btn { min-height: 34px; padding: 0 12px; }
   .wl-add-card, .wl-add-btn { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 6px; padding: 8px 8px; border-radius: 10px; color: var(--md-sys-color-on-surface-variant); font: 500 14px/20px var(--md-ref-typeface); text-align: left; }
   .wl-add-card svg.i, .wl-add-btn svg.i { width: 18px; height: 18px; }
@@ -6353,15 +6361,19 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     t.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); d.focus(); } if (e.key === "Escape") finish(); });
     d.addEventListener("keydown", e => { if (e.key === "Escape") finish(); });
     const acts = el("div", "wc-acts");
-    const del = el("button", "btn text sl note-del"); del.type = "button"; del.append(svg("delete"), document.createTextNode("Delete"));
+    const del = iconBtn("delete", "Delete card", "wc-del");
     del.addEventListener("click", () => {
       const before = snapshot(), i = list.cards.indexOf(card);
       toBin("card", card.title, board.name + " · " + list.name, [card], { t: "cards", board: board.id, list: list.id }, i);
       list.cards.splice(i, 1);
       workEditCard = null; save(); render(); snackbar("Card deleted", before);
     });
-    const done = el("button", "btn filled sl", "Done"); done.type = "button"; done.addEventListener("click", finish);
-    acts.append(del, done);
+    const mark = el("button", "chip sl wc-mark" + (card.done ? " on" : "")); mark.type = "button";
+    mark.setAttribute("aria-pressed", !!card.done);
+    mark.append(svg("check"), document.createTextNode(card.done ? "Done" : "Mark done"));
+    mark.addEventListener("click", () => { card.done = !card.done; mark.classList.toggle("on", card.done); mark.setAttribute("aria-pressed", card.done); mark.lastChild.textContent = card.done ? "Done" : "Mark done"; });
+    const done = el("button", "btn filled sl", "Save"); done.type = "button"; done.addEventListener("click", finish);
+    acts.append(del, mark, done);
     box.append(t, d, acts);
     requestAnimationFrame(() => { grow(t); grow(d); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
     return box;
