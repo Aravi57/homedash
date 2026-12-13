@@ -2360,6 +2360,16 @@
   .m-accnote { font-size: 13px; line-height: 18px; margin: 0 0 4px; }
   .btn.m-addacc { margin: 4px 0 0 -12px; }
   .m-sec h3 { font-size: 17px; line-height: 24px; }
+  /* two clear columns: the index stays inside its own column, a wide gutter and a hairline keep them apart */
+  @media (min-width: 900px) {
+    .m-shell { --m-g: 56px; grid-template-columns: 240px minmax(0, 1fr); column-gap: var(--m-g); }
+    .m-side { padding-right: 24px; border-right: 1px solid var(--hd-line, var(--md-sys-color-outline-variant)); gap: 20px; }
+    .m-ix.on { margin-right: 0; padding-right: 12px; border-radius: 10px; box-shadow: none; }
+    .m-ix { margin-left: -12px; }
+    .m-main { padding-top: 4px; }
+    .m-bal-v { font-size: 34px; line-height: 40px; }
+  }
+  @media (min-width: 1400px) { .m-shell { --m-g: 72px; grid-template-columns: 260px minmax(0, 1fr); } }
   @media (max-width: 899px) { .m-shell:not(.m-on-home) .m-accs { display: none; } .m-lead-v { font-size: 44px; line-height: 50px; } }
   @media (hover: hover) and (pointer: fine) { .m-more:hover { color: var(--md-sys-color-on-surface); } .m-tpl:hover { background: var(--md-sys-color-surface-container-high); } }
 </style>
