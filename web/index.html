@@ -3852,7 +3852,7 @@
   const MTABS = [["home", "Overview"], ["activity", "Activity"], ["budgets", "Budgets"], ["invest", "Investments"], ["analysis", "Analysis"], ["setup", "Setup"]];
   const ET_AUTH_KEY = "sb-kuwuqcctqcldbwblbnfs-auth-token";   // the Expense Tracker's own session (same website)
   // Screen state. var (no initialiser): go() resets mForm and can run before this line.
-  var mForm, mMonth, mAMonth, mSearch, mTypeF, mCatF, mAccF, mShowN, mOpen, mCatKind, mInvSort, mInvType, mImportMsg, mImportPw, mImportArmed;
+  var mForm, mMonth, mAMonth, mSearch, mTypeF, mCatF, mAccF, mShowN, mOpen, mCatKind, mInvSort, mInvType, mImportMsg, mImportArmed;
 
   const inrFmt = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   const money = n => inrFmt.format(Number(n) || 0);
@@ -5023,91 +5023,80 @@
     body.append(importPanel(true));
   }
 
-  // ---- one-time import from the Expense Tracker (its Supabase et_* tables)
+  // ---- one-time import from the Expense Tracker, without signing in: either a file exported from it,
+  // or (on the website) the Expense Tracker session this browser already has.
+  const etHasSession = () => { try { const s = JSON.parse(localStorage.getItem(ET_AUTH_KEY)); return !!(s && s.refresh_token); } catch { return false; } };
   function importPanel(again) {
     const p = el("div", "panel m-import");
     p.append(el("h3", null, again ? "Import from Expense Tracker" : "Bring in your Expense Tracker"));
     p.append(el("p", null, again
-      ? "Replaces everything in Budget with what is in your Expense Tracker account now."
-      : "Copies your accounts, transactions, budgets, investments and categories into HomeDash once. After that everything lives here and syncs with your other HomeDash devices, with no sign-in."));
-    let user, pass;
-    if (mImportPw) {
-      const field = mFields(p);
-      user = field("Expense Tracker username", mInput("text", "", { autocomplete: "username", autocapitalize: "none", spellcheck: false }));
-      pass = field("Password", mInput("password", "", { autocomplete: "current-password" }));
-      p.append(el("p", null, "Used once to copy the data, then signed out. Not saved anywhere."));
-    }
+      ? "Replaces everything in Budget with the imported data."
+      : "Load the Expense Tracker export file to copy your accounts, transactions, budgets, investments and categories into HomeDash. After that everything lives here and syncs with your other HomeDash devices."));
     if (mImportMsg) p.append(el("p", "m-err", mImportMsg));
+    const file = el("input"); file.type = "file"; file.accept = ".json,application/json"; file.hidden = true;
+    file.addEventListener("change", async () => {
+      const f = file.files && file.files[0]; if (!f) return;
+      try { applyImport(JSON.parse(await f.text())); }
+      catch (e) { mImportMsg = (e && e.message) || "That file couldn't be read."; render(); }
+    });
+    p.append(file);
+    const armed = fn => () => { if (again && !mImportArmed) { mImportArmed = fn; render(); return; } mImportArmed = false; fn(); };
     const acts = el("div", "actions");
     if (!again) acts.append(mBtn("text", "Start fresh", () => { const before = snapshot(); M().cats = defaultCats(); mImportMsg = ""; save(); render(); snackbar("Budget is ready", before); }));
-    acts.append(mBtn(again ? "tonal" : "filled", again && !mImportArmed ? "Import again" : again ? "Tap again to replace" : "Import", () => {
-      if (again && !mImportArmed) { mImportArmed = true; render(); return; }
-      mImportArmed = false;
-      runImport(user ? user.value.trim() : "", pass ? pass.value : "");
-    }));
+    const label = (base, which) => again && mImportArmed === which ? "Tap again to replace" : base;
+    if (etHasSession()) acts.append(mBtn("tonal", label("Import from this browser", importFromSession), armed(importFromSession)));
+    const pick = () => file.click();
+    acts.append(mBtn(again ? "tonal" : "filled", label("Load a file", pick), armed(pick)));
     p.append(acts);
     return p;
   }
-  async function etSession(user, pass) {
-    const hdr = { apikey: SUPA_KEY, "Content-Type": "application/json" }, url = SUPA_URL + "/auth/v1/token?grant_type=";
-    if (user && pass) {
-      const r = await fetch(url + "password", { method: "POST", headers: hdr, body: JSON.stringify({ email: user.toLowerCase() + "@expense-tracker.invalid", password: pass }) });
-      if (!r.ok) throw new Error(r.status === 400 ? "That username and password didn't match." : "Couldn't sign in (" + r.status + ").");
-      return { s: await r.json(), temp: true };
-    }
-    let s = null; try { s = JSON.parse(localStorage.getItem(ET_AUTH_KEY)); } catch {}
-    if (!s || !s.refresh_token) return null;
-    if (!s.expires_at || s.expires_at * 1000 < Date.now() + 60000) {
-      const r = await fetch(url + "refresh_token", { method: "POST", headers: hdr, body: JSON.stringify({ refresh_token: s.refresh_token }) });
-      if (!r.ok) return null;
-      s = await r.json(); s.expires_at ||= Math.floor(Date.now() / 1000) + (s.expires_in || 3600);
-      try { localStorage.setItem(ET_AUTH_KEY, JSON.stringify(s)); } catch {}   // keeps the Expense Tracker itself signed in
-    }
-    return { s, temp: false };
+  // Turns Expense Tracker rows (et_* tables) into Budget data
+  function applyImport(d) {
+    if (!d || !Array.isArray(d.transactions) || !Array.isArray(d.categories)) throw new Error("That isn't an Expense Tracker export file.");
+    const n = v => v == null ? null : Number(v), ts = v => v ? Date.parse(v) || Date.now() : Date.now(), list = k => Array.isArray(d[k]) ? d[k] : [];
+    const before = snapshot();
+    db.money = {
+      accounts: list("accounts").map(a => ({ id: a.id, name: a.name, type: a.type, opening: n(a.opening_balance) || 0, limit: n(a.credit_limit), color: a.color || null, sort: a.sort_order ?? 0, archived: !!a.archived })),
+      cats: list("categories").map(c => ({ id: c.id, parent: c.parent_id || null, kind: c.kind, name: c.name, icon: c.icon || "Tag", color: c.color || "#94a3b8", sort: c.sort_order ?? 0 })),
+      tx: list("transactions").map(t => ({ id: t.id, type: t.type, amount: n(t.amount), desc: t.description || "", notes: t.notes || null, date: t.occurred_on, cat: t.category_id || null, acc: t.account_id || null, to: t.to_account_id || null, inv: t.investment_id || null, created: ts(t.created_at) })),
+      budgets: list("budgets").map(b => ({ id: b.id, cat: b.category_id, amount: n(b.amount), period: b.period, sort: b.sort_order ?? 0 })),
+      templates: list("templates").map(t => ({ id: t.id, name: t.name, type: t.type, amount: n(t.amount), desc: t.description || "", cat: t.category_id || null, acc: t.account_id || null, to: t.to_account_id || null, sort: t.sort_order ?? 0, uses: t.use_count || 0, last: t.last_used_at || null })),
+      invs: list("investments").map(i => ({ id: i.id, name: i.name, type: i.type, risk: i.risk, invested: n(i.invested_amount) || 0, value: n(i.current_value) || 0, start: i.started_on, notes: i.notes || null, created: ts(i.created_at) })),
+      contribs: list("contributions").map(c => ({ id: c.id, inv: c.investment_id, amount: n(c.amount), date: c.contributed_on, notes: c.notes || null })),
+      exclude: Array.isArray(d.balance_excludes) ? d.balance_excludes : [],
+    };
+    mImportMsg = ""; mForm = null; save(); render();
+    snackbar(`Imported ${db.money.tx.length} transactions, ${db.money.accounts.length} accounts and ${db.money.budgets.length} budgets`, before);
   }
-  async function etRows(s, table, order) {
-    const out = [];
-    for (let from = 0; ; from += 1000) {
-      const r = await fetch(`${SUPA_URL}/rest/v1/${table}?select=*&order=${order}`, { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + s.access_token, Range: `${from}-${from + 999}`, "Range-Unit": "items" } });
-      if (!r.ok) throw new Error(`Couldn't read ${table.replace("et_", "")} (${r.status}).`);
-      const rows = await r.json(); out.push(...rows);
-      if (rows.length < 1000) return out;
-    }
-  }
-  async function runImport(user, pass) {
+  async function importFromSession() {
     mImportMsg = "Importing…"; render();
-    let got = null;
     try {
-      got = await etSession(user, pass);
-      if (!got) { mImportPw = true; mImportMsg = "Sign in to your Expense Tracker account once to copy the data."; render(); return; }
-      const s = got.s, n = v => v == null ? null : Number(v), ts = v => v ? Date.parse(v) || Date.now() : Date.now();
-      const [accounts, cats, tx, budgets, templates, invs, contribs] = await Promise.all([
-        etRows(s, "et_accounts", "sort_order"), etRows(s, "et_categories", "sort_order"), etRows(s, "et_transactions", "occurred_on.desc,created_at.desc"),
-        etRows(s, "et_budgets", "sort_order"), etRows(s, "et_templates", "sort_order"), etRows(s, "et_investments", "started_on.desc"),
-        etRows(s, "et_investment_contributions", "contributed_on.desc"),
-      ]);
-      let exclude = [];
-      try {
-        const u = await fetch(SUPA_URL + "/auth/v1/user", { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + s.access_token } }).then(r => r.json());
-        if (u && u.user_metadata && Array.isArray(u.user_metadata.balance_excludes)) exclude = u.user_metadata.balance_excludes;
-      } catch {}
-      const before = snapshot();
-      db.money = {
-        accounts: accounts.map(a => ({ id: a.id, name: a.name, type: a.type, opening: n(a.opening_balance) || 0, limit: n(a.credit_limit), color: a.color || null, sort: a.sort_order ?? 0, archived: !!a.archived })),
-        cats: cats.map(c => ({ id: c.id, parent: c.parent_id || null, kind: c.kind, name: c.name, icon: c.icon || "Tag", color: c.color || "#94a3b8", sort: c.sort_order ?? 0 })),
-        tx: tx.map(t => ({ id: t.id, type: t.type, amount: n(t.amount), desc: t.description || "", notes: t.notes || null, date: t.occurred_on, cat: t.category_id || null, acc: t.account_id || null, to: t.to_account_id || null, inv: t.investment_id || null, created: ts(t.created_at) })),
-        budgets: budgets.map(b => ({ id: b.id, cat: b.category_id, amount: n(b.amount), period: b.period, sort: b.sort_order ?? 0 })),
-        templates: templates.map(t => ({ id: t.id, name: t.name, type: t.type, amount: n(t.amount), desc: t.description || "", cat: t.category_id || null, acc: t.account_id || null, to: t.to_account_id || null, sort: t.sort_order ?? 0, uses: t.use_count || 0, last: t.last_used_at || null })),
-        invs: invs.map(i => ({ id: i.id, name: i.name, type: i.type, risk: i.risk, invested: n(i.invested_amount) || 0, value: n(i.current_value) || 0, start: i.started_on, notes: i.notes || null, created: ts(i.created_at) })),
-        contribs: contribs.map(c => ({ id: c.id, inv: c.investment_id, amount: n(c.amount), date: c.contributed_on, notes: c.notes || null })),
-        exclude,
+      const hdr = { apikey: SUPA_KEY, "Content-Type": "application/json" };
+      let s = JSON.parse(localStorage.getItem(ET_AUTH_KEY));
+      if (!s.expires_at || s.expires_at * 1000 < Date.now() + 60000) {
+        const r = await fetch(SUPA_URL + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: hdr, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+        if (!r.ok) throw new Error("This browser's Expense Tracker data has expired. Load the export file instead.");
+        s = await r.json(); s.expires_at ||= Math.floor(Date.now() / 1000) + (s.expires_in || 3600);
+        try { localStorage.setItem(ET_AUTH_KEY, JSON.stringify(s)); } catch {}   // keeps the Expense Tracker itself working
+      }
+      const rows = async (table, order) => {
+        const out = [];
+        for (let from = 0; ; from += 1000) {
+          const r = await fetch(`${SUPA_URL}/rest/v1/${table}?select=*&order=${order}`, { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + s.access_token, Range: `${from}-${from + 999}`, "Range-Unit": "items" } });
+          if (!r.ok) throw new Error(`Couldn't read ${table.replace("et_", "")} (${r.status}).`);
+          const got = await r.json(); out.push(...got);
+          if (got.length < 1000) return out;
+        }
       };
-      mImportPw = false; mImportMsg = ""; mForm = null; save(); render();
-      snackbar(`Imported ${tx.length} transactions, ${accounts.length} accounts and ${budgets.length} budgets`, before);
+      const [accounts, categories, transactions, budgets, templates, investments, contributions] = await Promise.all([
+        rows("et_accounts", "sort_order"), rows("et_categories", "sort_order"), rows("et_transactions", "occurred_on.desc,created_at.desc"),
+        rows("et_budgets", "sort_order"), rows("et_templates", "sort_order"), rows("et_investments", "started_on.desc"), rows("et_investment_contributions", "contributed_on.desc"),
+      ]);
+      let balance_excludes = [];
+      try { const u = await fetch(SUPA_URL + "/auth/v1/user", { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + s.access_token } }).then(r => r.json()); if (u && u.user_metadata && Array.isArray(u.user_metadata.balance_excludes)) balance_excludes = u.user_metadata.balance_excludes; } catch {}
+      applyImport({ accounts, categories, transactions, budgets, templates, investments, contributions, balance_excludes });
     } catch (e) {
-      mImportMsg = (e && e.message) || "The import didn't work. Check the connection and try again."; render();
-    } finally {
-      if (got && got.temp) fetch(SUPA_URL + "/auth/v1/logout", { method: "POST", headers: { apikey: SUPA_KEY, Authorization: "Bearer " + got.s.access_token } }).catch(() => {});
+      mImportMsg = (e && e.message) || "The import didn't work. Load the export file instead."; render();
     }
   }
   function defaultCats() {
