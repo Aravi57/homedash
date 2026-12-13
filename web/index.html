@@ -2294,6 +2294,74 @@
     .m-arrows { opacity: 0; transition: opacity 150ms var(--hd-ease); }
     .m-brow:hover .m-arrows, .m-brow:focus-within .m-arrows { opacity: 1; }
   }
+
+  /* ---- Budget, bare essentials: no boxes, no icons on lists; one number leads each screen, the rest opens on tap */
+  .m-panel, html.web .m-panel, .m-accs, html.web .m-accs { background: none; box-shadow: none; border-radius: 0; padding: 0; border-top: 0; }
+  .m-main { max-width: 760px; }
+  .m-main, .m-page { gap: 36px; }
+  .m-sect { min-width: 0; }
+  .m-sub-sect { margin-top: 28px; }
+  .m-cols, .m-cols.m-even { grid-template-columns: minmax(0, 1fr) !important; gap: 36px; }
+  .m-cols > div { gap: 36px; }
+  .m-row > .m-ic, .m-catline > .m-ic, .m-bhead > .m-ic { display: none; }
+  .m-ph h3 { font: 600 15px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .m-lead-v { font: 300 52px/58px var(--md-ref-typeface); letter-spacing: -.025em; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface); }
+  .m-lead-v.exp { color: var(--md-sys-color-error); }
+  .m-lead-l { font: 400 15px/20px var(--md-ref-typeface); color: var(--m-muted); }
+  .m-lead-s { font: 400 14px/20px var(--md-ref-typeface); color: var(--m-muted); margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+  .m-lead-s .inc, .m-lead-s .exp { font-weight: 500; }
+  .m-sect > .m-pace { margin-top: 18px; }
+  .m-sect > .m-figs { margin-top: 16px; }
+  .m-pace-track .m-bar, .m-bar { height: 4px; border-radius: 2px; }
+  .m-pace-track .m-bar i, .m-bar i { border-radius: 2px; }
+  .m-bar i { background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 55%, transparent); }
+  .m-tick { top: -5px; bottom: -5px; }
+  .m-pace-cap { font-size: 13px; line-height: 18px; margin-top: 8px; }
+  .m-more { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0; margin-top: 10px; font: 500 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant);
+    transition: color 150ms var(--hd-ease); }
+  .m-more svg.i { width: 18px; height: 18px; }
+  .m-ph .m-more { margin-top: 0; }
+  .m-moresect { border-top: var(--m-rule); padding-top: 2px; }
+  .m-quick { gap: 6px; padding-top: 2px; }
+  .m-tpl { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 48px; padding: 5px 14px; background: none;
+    box-shadow: inset 0 0 0 1px var(--hd-line-strong, var(--md-sys-color-outline-variant)); }
+  .m-tpl > span { font: 500 15px/20px var(--md-ref-typeface); }
+  .m-tpl > small { font: 400 13px/18px var(--md-ref-typeface); color: var(--m-muted); font-variant-numeric: tabular-nums; }
+  .m-cc .m-line { align-items: center; }
+  .m-ccr { display: flex; align-items: center; gap: 12px; overflow: visible !important; }
+  .m-cc > .m-small { margin-top: 2px; }
+  .m-totline { font: 400 14px/20px var(--md-ref-typeface); color: var(--m-muted); margin: 0 0 -20px; font-variant-numeric: tabular-nums; }
+  .m-search { flex: 1 1 180px; height: 40px !important; min-width: 0; }
+  .m-toolbar { gap: 8px 12px; }
+  .m-toolbar .m-more { margin-top: 0; }
+  .m-filters2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; margin-top: -24px; }
+  .m-typeseg { margin-top: -24px !important; }
+  .m-blist { display: block !important; padding: 0 !important; margin-top: -12px; }
+  .m-brow { padding: 12px 0; }
+  .m-brow:nth-child(2) { border-top: var(--m-rule); }
+  .m-brow:first-child { border-top: 0; }
+  .m-brow > .m-bar { margin-top: 8px; }
+  .m-bsubs { margin-left: 0; }
+  .m-bmeta { font-size: 13px; }
+  .m-holdhead { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 10px 0; }
+  .m-hold { padding: 0; }
+  .m-hold-v { flex: none; }
+  .m-hold-v small.m-ret { font: 500 13px/18px var(--md-ref-typeface); }
+  .m-holdacts { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 8px; }
+  .m-holdacts .m-hint { font-size: 13px; }
+  .m-invtools { margin: 0 0 6px; justify-content: flex-start; }
+  .m-legend { margin-top: 10px; display: block; }
+  .m-best { margin-top: 8px; font-size: 13px; }
+  .m-bal-v { font-size: 40px; line-height: 46px; }
+  .m-bal-l { display: block; margin-top: 0; }
+  .m-accs .m-more { margin-top: 0; }
+  .m-accrow { min-height: 44px; padding: 6px 0; }
+  .m-accrow-n { font-weight: 400; }
+  .m-accnote { font-size: 13px; line-height: 18px; margin: 0 0 4px; }
+  .btn.m-addacc { margin: 4px 0 0 -12px; }
+  .m-sec h3 { font-size: 17px; line-height: 24px; }
+  @media (max-width: 899px) { .m-shell:not(.m-on-home) .m-accs { display: none; } .m-lead-v { font-size: 44px; line-height: 50px; } }
+  @media (hover: hover) and (pointer: fine) { .m-more:hover { color: var(--md-sys-color-on-surface); } .m-tpl:hover { background: var(--md-sys-color-surface-container-high); } }
 </style>
 </head>
 <body>
@@ -3963,7 +4031,7 @@
   const MTABS = [["home", "Overview"], ["activity", "Activity"], ["budgets", "Budgets"], ["invest", "Investments"], ["analysis", "Analysis"], ["setup", "Setup"]];
   const ET_AUTH_KEY = "sb-kuwuqcctqcldbwblbnfs-auth-token";   // the Expense Tracker's own session (same website)
   // Screen state. var (no initialiser): go() resets mForm and can run before this line.
-  var mForm, mMonth, mAMonth, mSearch, mTypeF, mCatF, mAccF, mShowN, mOpen, mCatKind, mInvSort, mInvType, mImportMsg, mImportArmed;
+  var mForm, mMonth, mAMonth, mSearch, mTypeF, mCatF, mAccF, mShowN, mOpen, mCatKind, mInvSort, mInvType, mImportMsg, mImportArmed, mMore;
 
   const inrFmt = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   const money = n => inrFmt.format(Number(n) || 0);
@@ -4662,31 +4730,37 @@
     return w;
   }
   function mIcon(name, flip) { const s = svg(name); if (flip) s.classList.add("m-flip"); return s; }
-  function mIndexGuides(ix) {
-    const m = M(), r = mRange(mStart()), g = {};
-    const n = m.tx.filter(t => t.date >= r.from && t.date <= r.to).length;
-    if (n) g.activity = [n + " this month"];
-    const bl = budgetsSpent(ix);
-    if (bl.length) {
-      const over = bl.filter(b => b.spent > b.amount).length;
-      if (over) g.budgets = [over + " over", "over"];
-      else if (bl.some(b => b.period === "monthly")) { const o = monthlyOverview(groupBudgets(bl, ix)); g.budgets = [money(o.amount - o.spent) + " left"]; }
-    }
-    if (m.invs.length) g.invest = [money(m.invs.reduce((s, i) => s + (i.value || 0), 0))];
-    return g;
+  // Bare essentials: each screen leads with one number and one list; the rest opens on tap.
+  const mIsOpen = k => !!(mMore && mMore[k]);
+  function mToggle(k, showText, hideText) {
+    const open = mIsOpen(k), b = el("button", "m-more sl"); b.type = "button"; b.setAttribute("aria-expanded", String(open));
+    b.append(el("span", null, open ? hideText : showText), svg(open ? "expandLess" : "expandMore"));
+    b.addEventListener("click", () => { mMore = { ...(mMore || {}), [k]: !open }; render(); });
+    return b;
   }
-  // left column: the money that is true now, and the section index
+  // the one number a screen leads with
+  function mLead(parent, value, label, cls, sub) {
+    const w = el("div", "m-lead");
+    w.append(el("div", "m-lead-v" + (cls ? " " + cls : ""), value), el("div", "m-lead-l", label));
+    if (sub) w.append(el("p", "m-lead-s", sub));
+    parent.append(w);
+    return w;
+  }
+  function mHead(parent, title, action) {
+    const h = el("div", "m-ph"); h.append(el("h3", null, title)); if (action) h.append(action); parent.append(h); return h;
+  }
+  function mIndexGuides(ix) {
+    const over = budgetsSpent(ix).filter(b => b.spent > b.amount).length;
+    return over ? { budgets: [over + " over", "over"] } : {};
+  }
+  // left column: the balance, the section index, accounts on tap
   function mSide(side, tab, ix) {
     const m = M(), accs = activeAccounts(), bal = new Map(accs.map(a => [a.id, accBalance(a)]));
     const counted = accs.filter(a => !m.exclude.includes(a.type));
     const total = counted.reduce((x, a) => x + bal.get(a.id), 0);
     const dues = counted.filter(a => a.type === "credit").reduce((x, a) => x + owedOn(bal.get(a.id)), 0);
     const top = el("section", "m-bal");
-    top.append(el("span", "m-bal-l", "Total balance"), el("div", "m-bal-v" + (total < 0 ? " neg" : ""), signed(total)));
-    let note = `Across ${counted.length} account${counted.length === 1 ? "" : "s"}`;
-    if (dues > 0) note += ` · after ${money(dues)} owed on cards`;
-    if (m.exclude.length) note += " · not counting " + m.exclude.map(t => (ACC_TYPES[t] || t).toLowerCase()).join(", ");
-    top.append(el("p", "m-bal-s", note));
+    top.append(el("div", "m-bal-v" + (total < 0 ? " neg" : ""), signed(total)), el("span", "m-bal-l", "Total balance"));
     side.append(top);
 
     const nav = el("div", "m-index"); nav.setAttribute("role", "tablist"); nav.setAttribute("aria-label", "Budget sections");
@@ -4695,29 +4769,33 @@
       const b = el("button", "m-ix sl" + (tab === k ? " on" : "")); b.type = "button";
       b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(tab === k));
       b.append(el("span", "m-ix-l", label));
-      if (guides[k]) b.append(el("span", "m-ix-g" + (guides[k][1] ? " " + guides[k][1] : ""), guides[k][0]));
+      if (guides[k]) b.append(el("span", "m-ix-g " + guides[k][1], guides[k][0]));
       b.addEventListener("click", () => { mSetTab(k); mForm = null; render(); window.scrollTo(0, 0); });
       nav.append(b);
     }
     side.append(nav);
 
     const ap = el("section", "m-accs");
-    const add = el("button", "icon-btn sl m-ph-add"); add.type = "button"; add.setAttribute("aria-label", "Add an account"); add.title = "Add an account"; add.append(svg("add"));
-    add.addEventListener("click", () => { mForm = { kind: "acc", id: null, side: true }; render(); window.scrollTo(0, 0); });
-    const h = el("div", "m-ph"); h.append(el("h3", null, "Accounts"), add); ap.append(h);
-    for (const a of accs) {
-      const b = bal.get(a.id), on = !!(mForm && mForm.kind === "acc" && mForm.side && mForm.id === a.id), owed = a.type === "credit" ? owedOn(b) : 0;
-      const r = el("button", "m-accrow sl" + (on ? " on" : "")); r.type = "button"; r.setAttribute("aria-expanded", String(on));
-      const t = el("span", "m-accrow-t");
-      t.append(el("span", "m-accrow-n", a.name), el("span", "m-accrow-k", a.type === "credit" && a.limit != null ? money(a.limit - owed) + " available" : ACC_TYPES[a.type] || a.type));
-      const v = a.type === "credit"
-        ? el("span", "m-accrow-v" + (owed > 0 ? " owed" : ""), owed > 0 ? money(owed) + " owed" : money(0))
-        : el("span", "m-accrow-v" + (b < 0 ? " neg" : ""), signed(b));
-      r.append(t, v);
-      r.addEventListener("click", () => { mForm = on ? null : { kind: "acc", id: a.id, side: true }; render(); if (!on) window.scrollTo(0, 0); });
-      ap.append(r);
+    ap.append(mToggle("accs", `Accounts · ${accs.length}`, `Accounts · ${accs.length}`));
+    if (mIsOpen("accs")) {
+      let note = `Total counts ${counted.length} account${counted.length === 1 ? "" : "s"}`;
+      if (dues > 0) note += `, after ${money(dues)} owed on cards`;
+      if (m.exclude.length) note += ", not counting " + m.exclude.map(t => (ACC_TYPES[t] || t).toLowerCase()).join(", ");
+      ap.append(el("p", "m-hint m-accnote", note));
+      for (const a of accs) {
+        const b = bal.get(a.id), on = !!(mForm && mForm.kind === "acc" && mForm.side && mForm.id === a.id), owed = a.type === "credit" ? owedOn(b) : 0;
+        const r = el("button", "m-accrow sl" + (on ? " on" : "")); r.type = "button"; r.setAttribute("aria-expanded", String(on));
+        r.append(el("span", "m-accrow-n", a.name), a.type === "credit"
+          ? el("span", "m-accrow-v" + (owed > 0 ? " owed" : ""), owed > 0 ? money(owed) + " owed" : money(0))
+          : el("span", "m-accrow-v" + (b < 0 ? " neg" : ""), signed(b)));
+        r.title = a.type === "credit" && a.limit != null ? money(a.limit - owed) + " available" : ACC_TYPES[a.type] || a.type;
+        r.addEventListener("click", () => { mForm = on ? null : { kind: "acc", id: a.id, side: true }; render(); if (!on) window.scrollTo(0, 0); });
+        ap.append(r);
+      }
+      if (!accs.length) ap.append(el("p", "m-hint", "No accounts yet."));
+      const add = mBtn("text m-addacc", "+ Add account", () => { mForm = { kind: "acc", id: null, side: true }; render(); window.scrollTo(0, 0); });
+      ap.append(add);
     }
-    if (!accs.length) ap.append(el("p", "m-hint", "Add an account to see balances."));
     side.append(ap);
   }
 
@@ -4748,11 +4826,10 @@
   function txRow(t, ix, withDay) {
     if (mForm && mForm.kind === "tx" && mForm.id === t.id) return txForm(t, ix);
     const r = el("div", "row m-row sl"); r.tabIndex = 0; r.setAttribute("role", "button");
-    const c = t.cat ? ix.byId.get(t.cat) : null;
-    r.append(catBadge(c, t.type === "transfer"));
     const tt = el("span", "t");
-    const where = t.type === "transfer" ? `${accNameOf(t.acc) || "?"} → ${accNameOf(t.to) || "?"}` : [ix.label(t.cat), accNameOf(t.acc)].filter(Boolean).join(" · ");
+    const where = t.type === "transfer" ? `${accNameOf(t.acc) || "?"} → ${accNameOf(t.to) || "?"}` : ix.label(t.cat) || accNameOf(t.acc) || "";
     tt.append(el("div", "t1", t.desc), el("div", "t2", (withDay ? mDay(t.date) + " · " : "") + where));
+    tt.title = [ix.label(t.cat), accNameOf(t.acc)].filter(Boolean).join(" · ");
     const amt = el("span", "m-amt " + t.type, (t.type === "income" ? "+" : t.type === "expense" ? "−" : "") + money(t.amount));
     r.append(tt, amt);
     const open = () => { mForm = { kind: "tx", id: t.id }; render(); };
@@ -4768,26 +4845,32 @@
     const counted = accs.filter(a => !m.exclude.includes(a.type));
     const dues = counted.filter(a => a.type === "credit").reduce((x, a) => x + owedOn(bal.get(a.id)), 0);
     const now = new Date(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), day = now.getDate();
+    const blist = budgetsSpent(ix);
+    const o = blist.some(b => b.period === "monthly") ? monthlyOverview(groupBudgets(blist, ix)) : null;
 
-    // this month: spent, left to spend, income; net and the pace meter beneath
-    const tpls = mTemplates();
-    const mkTpl = () => { const b = el("button", "btn text sl", "Create a template"); b.type = "button"; b.addEventListener("click", () => { mSetTab("setup"); mForm = { kind: "tpl", id: null }; render(); window.scrollTo(0, 0); }); return b; };
-    const mp = mPanel(body, mDate(month).toLocaleDateString(undefined, { month: "long", year: "numeric" }), `Day ${day} of ${dim}`, tpls.length ? null : mkTpl());
-    const net = s.income - s.expense, netTxt = `Net this month ${net >= 0 ? "+" : "−"}${money(Math.abs(net))}`;
-    const blist = budgetsSpent(ix), hasMonthly = blist.some(b => b.period === "monthly");
-    const o = hasMonthly ? monthlyOverview(groupBudgets(blist, ix)) : null, left = o ? o.amount - o.spent : 0;
-    const spentFig = ["Spent", money(s.expense), null, mTrend(changePct(s.expense, last.expense), false)], incFig = ["Income", money(s.income), "inc"];
+    // the one number: what is left this month (or what was spent, without budgets)
+    const lead = el("section", "m-sect");
     if (o && o.amount) {
-      mp.append(mFigs([spentFig, [left >= 0 ? "Left to spend" : "Over budget by", money(Math.abs(left)), left < 0 ? "exp" : null, left > 0 ? `about ${money(left / daysLeft("monthly"))} a day` : ""], incFig]));
-      mp.append(mPace(o.spent, o.amount, day / dim, `${money(o.spent)} of ${money(o.amount)} budgeted · ${netTxt}`));
-    } else {
-      mp.append(mFigs([spentFig, incFig, ["Net this month", (net >= 0 ? "+" : "−") + money(Math.abs(net)), net < 0 ? "exp" : null]]));
+      const left = o.amount - o.spent;
+      mLead(lead, money(Math.abs(left)), left >= 0 ? "left to spend this month" : "over the monthly budget", left < 0 ? "exp" : null,
+        `${money(o.spent)} spent of ${money(o.amount)}` + (left > 0 ? ` · about ${money(left / daysLeft("monthly"))} a day` : ""));
+      lead.append(mPace(o.spent, o.amount, day / dim, `Day ${day} of ${dim}`));
+    } else mLead(lead, money(s.expense), "spent this month");
+    lead.append(mToggle("month", "Month details", "Hide details"));
+    if (mIsOpen("month")) {
+      const net = s.income - s.expense;
+      lead.append(mFigs([
+        ["Spent", money(s.expense), null, mTrend(changePct(s.expense, last.expense), false)],
+        ["Income", money(s.income), "inc"],
+        ["Net", (net >= 0 ? "+" : "−") + money(Math.abs(net)), net < 0 ? "exp" : null],
+      ]));
     }
+    body.append(lead);
 
-    // one-tap templates (with none yet, the month panel carries the "Create a template" link)
+    // quick add
+    const tpls = mTemplates();
     if (tpls.length) {
-      const mg = el("button", "btn text sl", "Manage"); mg.type = "button"; mg.addEventListener("click", () => { mSetTab("setup"); mForm = null; render(); window.scrollTo(0, 0); });
-      const qa = mPanel(body, "Quick add", null, mg);
+      const qa = el("section", "m-sect"); mHead(qa, "Quick add");
       const qr = el("div", "m-quick");
       for (const tp of tpls.slice(0, 8)) {
         if (mForm && mForm.kind === "tplAmt" && mForm.id === tp.id) {
@@ -4798,56 +4881,70 @@
           setTimeout(() => i.focus(), 50);
           qr.append(f); continue;
         }
-        const c = tp.cat ? ix.byId.get(tp.cat) : null;
         const b = el("button", "m-tpl sl"); b.type = "button";
-        const tt = el("span", "m-opt-t"); tt.append(el("span", null, tp.name), el("small", null, tp.amount != null ? money(tp.amount) : "Enter amount"));
-        b.append(catBadge(c, tp.type === "transfer", true), tt);
+        b.append(el("span", null, tp.name), el("small", null, tp.amount != null ? money(tp.amount) : "…"));
         b.addEventListener("click", () => { if (tp.amount != null) useTemplate(tp, tp.amount); else { mForm = { kind: "tplAmt", id: tp.id }; render(); } });
         qr.append(b);
       }
-      qa.append(qr);
+      qa.append(qr); body.append(qa);
     }
 
-    const cols = el("div", "m-cols"), colA = el("div"), colB = el("div"); cols.append(colA, colB); body.append(cols);
-    // spending this month by category
-    const sp = mPanel(colA, "Spending this month", null, linkBtn("Analysis", "analysis"));
-    const cats = mCatTotals(mRange(month), ix).slice(0, 5);
-    if (!cats.length) sp.append(el("p", "m-hint", "No spending yet this month."));
-    cats.forEach((c, k) => {
-      const r = el("div", "m-catline"); r.append(catBadge(c, false, true));
-      const mm = el("div", "m-catline-m"); const l = el("div", "m-line"); l.append(el("span", "m-strong", c.name), el("span", "m-num", money(c.total)));
-      const tr = el("div", "m-thin" + (k === 0 ? " lead" : "")); const fi = el("i"); fi.style.width = c.total / cats[0].total * 100 + "%"; tr.append(fi);
-      mm.append(l, tr); r.append(mm); sp.append(r);
-    });
-    // recent activity
-    const ra = mPanel(colA, "Recent activity", null, linkBtn("See all", "activity"));
-    const recent = sortedTx(m.tx).slice(0, 6);
+    // card bills that are due: the one action that matters here
+    const cards = accs.filter(a => a.type === "credit");
+    const dueCards = cards.filter(c => owedOn(bal.get(c.id)) > 0);
+    if (dueCards.length) {
+      const cs = el("section", "m-sect"); mHead(cs, "Card bills");
+      for (const c of dueCards) {
+        const it = el("div", "m-cc"), l = el("div", "m-line");
+        l.append(el("span", null, c.name), el("span", "m-ccr"));
+        l.lastChild.append(el("span", "m-num", money(owedOn(bal.get(c.id)))), mBtn("tonal m-small", "Pay", () => { mForm = { kind: "pay", id: c.id }; render(); }));
+        it.append(l);
+        if (mForm && mForm.kind === "pay" && mForm.id === c.id) it.append(payForm(c));
+        cs.append(it);
+      }
+      body.append(cs);
+    }
+
+    // recent
+    const ra = el("section", "m-sect"); mHead(ra, "Recent", linkBtn("All activity", "activity"));
+    const recent = sortedTx(m.tx).slice(0, 5);
     if (!recent.length) ra.append(el("p", "m-hint", "No transactions yet. Press + to add your first."));
     const rl = el("div", "m-rows list"); for (const t of recent) rl.append(txRow(t, ix, true)); ra.append(rl);
-    // budgets closest to their limit
+    body.append(ra);
+
+    // everything else, on tap
+    const more = el("section", "m-sect m-moresect"); more.append(mToggle("overview", "Categories, budgets and cards", "Show less")); body.append(more);
+    if (!mIsOpen("overview")) return;
+    const sp = el("div", "m-sub-sect"); mHead(sp, "Spending by category", linkBtn("Analysis", "analysis"));
+    const cats = mCatTotals(mRange(month), ix).slice(0, 5);
+    if (!cats.length) sp.append(el("p", "m-hint", "No spending yet this month."));
+    for (const c of cats) {
+      const r = el("div", "m-catline"), l = el("div", "m-line"); l.append(el("span", null, c.name), el("span", "m-num", money(c.total)));
+      const tr = el("div", "m-thin"); const fi = el("i"); fi.style.width = c.total / cats[0].total * 100 + "%"; tr.append(fi);
+      const mm = el("div", "m-catline-m"); mm.append(l, tr); r.append(mm); sp.append(r);
+    }
+    more.append(sp);
     const bs = blist.slice().sort((a, b) => b.spent / b.amount - a.spent / a.amount).slice(0, 3);
-    const bb = mPanel(colB, "Budgets", bs.length ? "Closest to the limit" : null, linkBtn("Manage", "budgets"));
+    const bb = el("div", "m-sub-sect"); mHead(bb, "Closest to the limit", linkBtn("Budgets", "budgets"));
     if (!bs.length) bb.append(el("p", "m-hint", "Set a monthly limit for a category and track it here."));
     for (const b of bs) {
-      const it = el("div", "m-bline"); const l = el("div", "m-line");
-      l.append(el("span", "m-strong", ix.label(b.cat)), el("span", b.spent > b.amount ? "m-overtxt m-num" : "m-muted m-num", money(b.spent) + " / " + money(b.amount)));
+      const it = el("div", "m-bline"), l = el("div", "m-line");
+      l.append(el("span", null, ix.label(b.cat)), el("span", (b.spent > b.amount ? "m-overtxt" : "m-muted") + " m-num", money(b.spent) + " / " + money(b.amount)));
       it.append(l, mBar(b.spent / b.amount * 100)); bb.append(it);
     }
-    // credit cards
-    const cards = accs.filter(a => a.type === "credit");
+    more.append(bb);
     if (cards.length) {
-      const box = mPanel(colB, "Credit cards", money(dues) + " owed");
+      const box = el("div", "m-sub-sect"); mHead(box, "Credit cards", el("span", "m-guide", money(dues) + " owed"));
       for (const c of cards) {
-        const o = owedOn(bal.get(c.id)), used = c.limit ? o / c.limit * 100 : null;
+        const ow = owedOn(bal.get(c.id)), used = c.limit ? ow / c.limit * 100 : null;
         const it = el("div", "m-cc");
-        const l1 = el("div", "m-line"); l1.append(el("span", "m-strong", c.name), el("span", "m-num", money(o) + (c.limit ? " / " + money(c.limit) : ""))); it.append(l1);
+        const l1 = el("div", "m-line"); l1.append(el("span", null, c.name), el("span", "m-num m-muted", money(ow) + (c.limit ? " / " + money(c.limit) : ""))); it.append(l1);
         if (used !== null) it.append(mBar(used));
-        const l2 = el("div", "m-line m-muted"); l2.append(el("span", null, used === null ? "No limit set" : `${money(c.limit - o)} available · ${Math.round(used)}% used`));
-        if (o > 0) l2.append(mBtn("tonal m-small", "Pay bill", () => { mForm = { kind: "pay", id: c.id }; render(); }));
-        it.append(l2);
-        if (mForm && mForm.kind === "pay" && mForm.id === c.id) it.append(payForm(c));
+        it.append(el("div", "m-small m-muted", used === null ? "No limit set" : `${money(c.limit - ow)} available · ${Math.round(used)}% used`));
+        if (ow > 0 && mForm && mForm.kind === "pay" && mForm.id === c.id && !dueCards.includes(c)) it.append(payForm(c));
         box.append(it);
       }
+      more.append(box);
     }
   }
   function linkBtn(text, tab) {
@@ -4870,17 +4967,22 @@
     if (mMonth === undefined) mMonth = mStart();
     const bar = el("div", "m-toolbar"); body.append(bar);
     bar.append(monthNav(mMonth, v => { mMonth = v; mShowN = 0; render(); }, true));
-    const filters = el("div", "m-filters");
-    const q = mInput("search", mSearch || "", { placeholder: "Search descriptions and notes" }); q.setAttribute("aria-label", "Search transactions");
-    const cats = [["", "All categories"]];
-    for (const kind of ["expense", "income"]) for (const c of ix.mains(kind)) { cats.push([c.id, c.name]); for (const k of ix.kids(c.id)) cats.push([k.id, "  " + c.name + " › " + k.name]); }
-    const catSel = mSelect(cats, mCatF || "", "Category");
-    const accSel = mSelect([["", "All accounts"], ...m.accounts.slice().sort(bySort).map(a => [a.id, a.name])], mAccF || "", "Account");
-    filters.append(q, catSel, accSel);
-    bar.append(filters);
-    body.append(mSeg([["", "All"], ["expense", "Expenses"], ["income", "Income"], ["transfer", "Transfers"]], mTypeF || "", k => { mTypeF = k; mShowN = 0; render(); }, "m-typeseg"));
-    const panel = mPanel(body), totalsEl = el("div", "m-totals"), list = el("div", "m-ledger");
-    panel.append(totalsEl, list);
+    const q = mInput("search", mSearch || "", { placeholder: "Search" }); q.setAttribute("aria-label", "Search transactions"); q.classList.add("m-search");
+    bar.append(q);
+    const filtered = !!(mCatF || mAccF || mTypeF);
+    const ft = mToggle("filters", filtered ? "Filters (on)" : "Filters", "Hide filters"); bar.append(ft);
+    let catSel = null, accSel = null;
+    if (mIsOpen("filters")) {
+      const filters = el("div", "m-filters m-filters2");
+      const cats = [["", "All categories"]];
+      for (const kind of ["expense", "income"]) for (const c of ix.mains(kind)) { cats.push([c.id, c.name]); for (const k of ix.kids(c.id)) cats.push([k.id, "  " + c.name + " › " + k.name]); }
+      catSel = mSelect(cats, mCatF || "", "Category");
+      accSel = mSelect([["", "All accounts"], ...m.accounts.slice().sort(bySort).map(a => [a.id, a.name])], mAccF || "", "Account");
+      filters.append(catSel, accSel); body.append(filters);
+      body.append(mSeg([["", "All"], ["expense", "Expenses"], ["income", "Income"], ["transfer", "Transfers"]], mTypeF || "", k => { mTypeF = k; mShowN = 0; render(); }, "m-typeseg"));
+    }
+    const totalsEl = el("p", "m-totline"), list = el("div", "m-ledger");
+    body.append(totalsEl, list);
     const draw = () => {
       const r = mMonth ? mRange(mMonth) : null, text = (mSearch || "").trim().toLowerCase();
       const catIds = mCatF ? new Set(ix.withKids(mCatF)) : null;
@@ -4888,8 +4990,7 @@
         && (!catIds || catIds.has(t.cat)) && (!mAccF || t.acc === mAccF || t.to === mAccF)
         && (!text || (t.desc || "").toLowerCase().includes(text) || (t.notes || "").toLowerCase().includes(text))));
       const tot = rows.reduce((s, t) => (s[t.type] = (s[t.type] || 0) + t.amount, s), {});
-      totalsEl.innerHTML = "";
-      totalsEl.append(mFigs([["Income", money(tot.income || 0), "inc"], ["Spent", money(tot.expense || 0)], ["Transactions", String(rows.length)]]));
+      totalsEl.textContent = `${rows.length} transaction${rows.length === 1 ? "" : "s"} · ${money(tot.expense || 0)} spent` + (tot.income ? ` · ${money(tot.income)} income` : "");
       list.innerHTML = "";
       if (!rows.length) { list.append(el("div", "empty", m.tx.length ? "Nothing matches. Try another month or filter." : "No transactions yet. Press + to add your first.")); return; }
       const limit = Math.max(mShowN || 0, 150); let shown = 0, day = null, card = null;
@@ -4910,8 +5011,8 @@
     };
     let timer;
     q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { mSearch = q.value; mShowN = 0; draw(); }, 200); });
-    catSel.addEventListener("change", () => { mCatF = catSel.value; mShowN = 0; draw(); });
-    accSel.addEventListener("change", () => { mAccF = accSel.value; mShowN = 0; draw(); });
+    if (catSel) catSel.addEventListener("change", () => { mCatF = catSel.value; mShowN = 0; draw(); });
+    if (accSel) accSel.addEventListener("change", () => { mAccF = accSel.value; mShowN = 0; draw(); });
     draw();
   }
   function exportCsv(rows, ix, name) {
@@ -4926,22 +5027,21 @@
 
   function mBudgets(body, ix) {
     const m = M(), list = budgetsSpent(ix), groups = groupBudgets(list, ix);
-    mSec(body, "Budgets", "New budget", () => { mForm = { kind: "budget", id: null }; render(); }, "Limits per category");
+    mSec(body, "Budgets", "New budget", () => { mForm = { kind: "budget", id: null }; render(); });
     if (mForm && mForm.kind === "budget" && !mForm.id && !mForm.cat) body.append(budgetForm(null, ix));
     if (!list.length) { body.append(el("div", "empty", "No budgets yet. Pick a category and a monthly limit; spending in its subcategories counts too.")); return; }
     const over = list.filter(b => b.spent > b.amount);
+    const lead = el("section", "m-sect"); body.append(lead);
     if (list.some(b => b.period === "monthly")) {
       const { amount, spent } = monthlyOverview(groups), left = amount - spent;
       const now = new Date(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-      const o = mPanel(body, "This month", `Day ${now.getDate()} of ${dim}`);
-      o.append(mFigs([
-        ["Monthly budget", money(amount)], ["Spent so far", money(spent)],
-        [left >= 0 ? "Left to spend" : "Over budget by", money(Math.abs(left)), left < 0 ? "exp" : null, left > 0 ? `≈ ${money(left / daysLeft("monthly"))} a day for the rest of the month` : ""],
-      ]));
-      o.append(mPace(spent, amount, now.getDate() / dim, `${Math.round(amount ? spent / amount * 100 : 0)}% of the monthly budget used`));
-      if (over.length) o.append(el("p", "m-alert", "Over budget: " + over.map(b => ix.label(b.cat)).join(", ")));
-    } else if (over.length) body.append(el("p", "m-alert", "Over budget: " + over.map(b => ix.label(b.cat)).join(", ")));
-    const wrap = el("div", "m-panel m-blist"); body.append(wrap);
+      mLead(lead, money(Math.abs(left)), left >= 0 ? "left this month" : "over budget this month", left < 0 ? "exp" : null,
+        `${money(spent)} of ${money(amount)}` + (left > 0 ? ` · about ${money(left / daysLeft("monthly"))} a day` : ""));
+      lead.append(mPace(spent, amount, now.getDate() / dim, `Day ${now.getDate()} of ${dim}`));
+    }
+    if (over.length) lead.append(el("p", "m-alert", "Over: " + over.map(b => ix.label(b.cat)).join(", ")));
+    const reorder = mIsOpen("reorder");
+    const wrap = el("div", "m-blist" + (reorder ? " m-reorder" : "")); body.append(wrap);
     const move = (i, by) => {
       const order = groups.slice(); [order[i], order[i + by]] = [order[i + by], order[i]];
       const before = snapshot(); let n = 0;
@@ -4951,31 +5051,28 @@
     groups.forEach((g, i) => {
       const root = ix.byId.get(g.rootId), single = g.budgets.length === 1 ? g.budgets[0] : null;
       const open = !single && mOpen && mOpen.budget === g.rootId, t = g.total, left = t ? t.amount - t.spent : 0;
-      const row = el("section", "m-brow");
-      const top = el("div", "m-brow-top");
+      const row = el("section", "m-brow"), top = el("div", "m-brow-top");
       const head = el("button", "m-bhead sl"); head.type = "button";
       if (!single) head.setAttribute("aria-expanded", String(!!open));
-      head.append(catBadge(root));
       const ht = el("span", "m-bhead-t");
-      const meta = [t ? `${money(t.spent)} of ${money(t.amount)}` : "Different reset periods: open to see each", t ? PERIODS[t.period] : "", single ? "" : g.budgets.length + " budgets"].filter(Boolean).join(" · ");
+      const meta = t ? `${money(t.spent)} of ${money(t.amount)}` + (t.period !== "monthly" ? " · " + PERIODS[t.period] : "") + (single ? "" : ` · ${g.budgets.length} budgets`) : "Different reset periods: open to see each";
       ht.append(el("span", "m-bname", single ? ix.label(single.cat) : root ? root.name : "Category"), el("span", "m-bmeta", meta));
       head.append(ht);
-      if (t) {
-        const st = el("span", "m-bstat" + (left < 0 ? " over" : ""));
-        st.append(el("b", null, money(Math.abs(left))), el("small", null, left < 0 ? "over" : `left · ${daysLeft(t.period)} days to go`));
-        head.append(st);
-      }
+      if (t) { const st = el("span", "m-bstat" + (left < 0 ? " over" : "")); st.append(el("b", null, money(Math.abs(left))), el("small", null, left < 0 ? "over" : "left")); head.append(st); }
       head.addEventListener("click", () => {
         if (single) mForm = mForm && mForm.kind === "budget" && mForm.id === single.id ? null : { kind: "budget", id: single.id };
         else mOpen = { ...(mOpen || {}), budget: open ? null : g.rootId };
         render();
       });
-      const arrows = el("span", "m-arrows");
-      const up = el("button", "icon-btn sl"); up.type = "button"; up.append(svg("expandLess")); up.setAttribute("aria-label", "Move up"); up.title = "Move up"; up.disabled = i === 0; up.addEventListener("click", () => move(i, -1));
-      const dn = el("button", "icon-btn sl"); dn.type = "button"; dn.append(svg("expandMore")); dn.setAttribute("aria-label", "Move down"); dn.title = "Move down"; dn.disabled = i === groups.length - 1; dn.addEventListener("click", () => move(i, 1));
-      arrows.append(up, dn);
-      top.append(head, arrows); row.append(top);
-      if (t) { const bar = mBar(t.spent / t.amount * 100); bar.classList.add("m-brow-bar"); row.append(bar); }
+      top.append(head);
+      if (reorder) {
+        const arrows = el("span", "m-arrows");
+        const up = el("button", "icon-btn sl"); up.type = "button"; up.append(svg("expandLess")); up.setAttribute("aria-label", "Move up"); up.title = "Move up"; up.disabled = i === 0; up.addEventListener("click", () => move(i, -1));
+        const dn = el("button", "icon-btn sl"); dn.type = "button"; dn.append(svg("expandMore")); dn.setAttribute("aria-label", "Move down"); dn.title = "Move down"; dn.disabled = i === groups.length - 1; dn.addEventListener("click", () => move(i, 1));
+        arrows.append(up, dn); top.append(arrows);
+      }
+      row.append(top);
+      if (t) row.append(mBar(t.spent / t.amount * 100));
       if (single && mForm && mForm.kind === "budget" && mForm.id === single.id) row.append(budgetForm(m.budgets.find(x => x.id === single.id), ix));
       if (open) {
         const ul = el("div", "m-bsubs");
@@ -4983,7 +5080,7 @@
           const c = ix.byId.get(b.cat), name = b === g.main ? "All of " + (root ? root.name : "this category") : c ? c.name : "Subcategory";
           if (mForm && mForm.kind === "budget" && mForm.id === b.id) { ul.append(budgetForm(m.budgets.find(x => x.id === b.id), ix)); continue; }
           const r = el("button", "m-bsub sl"); r.type = "button";
-          const l = el("span", "m-line"); l.append(el("span", "m-strong", name + (t && t.period !== b.period ? ` (${PERIODS[b.period].toLowerCase()})` : "")), el("span", (b.spent > b.amount ? "m-overtxt" : "m-muted") + " m-num", money(b.spent) + " / " + money(b.amount)));
+          const l = el("span", "m-line"); l.append(el("span", null, name + (t && t.period !== b.period ? ` (${PERIODS[b.period].toLowerCase()})` : "")), el("span", (b.spent > b.amount ? "m-overtxt" : "m-muted") + " m-num", money(b.spent) + " / " + money(b.amount)));
           r.append(l, mBar(b.spent / b.amount * 100));
           r.addEventListener("click", () => { mForm = { kind: "budget", id: b.id }; render(); });
           ul.append(r);
@@ -4994,53 +5091,59 @@
       }
       wrap.append(row);
     });
+    if (groups.length > 1) { const f = el("div", "m-foot"); f.append(mToggle("reorder", "Reorder", "Done reordering")); body.append(f); }
   }
 
   function mInvest(body) {
     const m = M(), invs = m.invs;
     const rateOf = i => i.invested ? (i.value - i.invested) / i.invested * 100 : 0;
-    mSec(body, "Investments", "Add", () => { mForm = { kind: "inv", id: null }; render(); }, "Your portfolio at a glance");
+    mSec(body, "Investments", "Add", () => { mForm = { kind: "inv", id: null }; render(); });
     if (mForm && mForm.kind === "inv" && !mForm.id) body.append(invForm(null));
     if (!invs.length) { body.append(el("div", "empty", "Record stocks, mutual funds, PPF, gold and more. Update the current value any time to see your returns.")); return; }
     const invested = invs.reduce((s, i) => s + (i.invested || 0), 0), value = invs.reduce((s, i) => s + (i.value || 0), 0), gain = value - invested;
-    const best = invs.slice().sort((a, b) => rateOf(b) - rateOf(a))[0];
-    const top = mPanel(body);
-    top.append(mFigs([
-      ["Invested", money(invested)], ["Current value", money(value)],
-      ["Returns", (gain >= 0 ? "+" : "−") + money(Math.abs(gain)), gain >= 0 ? "inc" : "exp", pctTxt(invested ? gain / invested * 100 : 0, 1) + " overall"],
-      ["Best performer", best ? best.name : "–", null, best ? pctTxt(rateOf(best), 1) : ""],
-    ]));
-    const byType = new Map(); for (const i of invs) byType.set(i.type, (byType.get(i.type) || 0) + (i.value || 0));
-    const dist = [...byType].map(([t, v]) => ({ name: INV_TYPES[t] || t, total: v })).sort((a, b) => b.total - a.total);
-    if (value > 0) {
-      const dc = mPanel(body, "Where it's invested", dist.length + (dist.length === 1 ? " type" : " types"));
-      const inner = el("div", "m-dist"); inner.append(donut(dist, money(value)));
+    const lead = el("section", "m-sect"); body.append(lead);
+    const gl = el("span", gain >= 0 ? "inc" : "exp", `${gain >= 0 ? "+" : "−"}${money(Math.abs(gain))} (${pctTxt(invested ? gain / invested * 100 : 0, 1)})`);
+    const w = mLead(lead, money(value), "current value");
+    const sub = el("p", "m-lead-s"); sub.append(gl, document.createTextNode(` on ${money(invested)} invested`)); w.append(sub);
+    lead.append(mToggle("dist", "Breakdown", "Hide breakdown"));
+    if (mIsOpen("dist")) {
+      const best = invs.slice().sort((a, b) => rateOf(b) - rateOf(a))[0];
+      const byType = new Map(); for (const i of invs) byType.set(i.type, (byType.get(i.type) || 0) + (i.value || 0));
+      const dist = [...byType].map(([t, v]) => ({ name: INV_TYPES[t] || t, total: v })).sort((a, b) => b.total - a.total);
       const leg = el("div", "m-legend");
-      dist.forEach((d, k) => { const r = el("div", "m-line"); const n = el("span"); const dot = el("i", "m-dot"); dot.style.background = mTone(k); n.append(dot, document.createTextNode(d.name)); r.append(n, el("span", "m-muted m-num", money(d.total) + " · " + pctTxt(d.total / value * 100))); leg.append(r); });
-      inner.append(leg); dc.append(inner);
+      for (const d of dist) { const r = el("div", "m-catline"), mm = el("div", "m-catline-m"), l = el("div", "m-line"); l.append(el("span", null, d.name), el("span", "m-muted m-num", money(d.total) + " · " + pctTxt(value ? d.total / value * 100 : 0))); const tr = el("div", "m-thin"); const fi = el("i"); fi.style.width = (dist[0].total ? d.total / dist[0].total * 100 : 0) + "%"; tr.append(fi); mm.append(l, tr); r.append(mm); leg.append(r); }
+      if (best) leg.append(el("p", "m-hint m-best", `Best performer: ${best.name}, ${pctTxt(rateOf(best), 1)}`));
+      lead.append(leg);
     }
-    const typeSel = mSelect([["", "All types"], ...Object.entries(INV_TYPES)], mInvType || "", "Filter by type");
-    const sortSel = mSelect([["value", "Highest value"], ["return", "Best return"], ["newest", "Newest"], ["oldest", "Oldest"], ["name", "Name"]], mInvSort || "value", "Sort");
-    typeSel.addEventListener("change", () => { mInvType = typeSel.value; render(); });
-    sortSel.addEventListener("change", () => { mInvSort = sortSel.value; render(); });
-    const tools = el("div", "m-invtools"); tools.append(typeSel, sortSel);
+    const hp = el("section", "m-sect"); body.append(hp);
+    mHead(hp, "Holdings", mToggle("invtools", (mInvType || (mInvSort && mInvSort !== "value")) ? "Sort and filter (on)" : "Sort and filter", "Hide"));
+    if (mIsOpen("invtools")) {
+      const typeSel = mSelect([["", "All types"], ...Object.entries(INV_TYPES)], mInvType || "", "Filter by type");
+      const sortSel = mSelect([["value", "Highest value"], ["return", "Best return"], ["newest", "Newest"], ["oldest", "Oldest"], ["name", "Name"]], mInvSort || "value", "Sort");
+      typeSel.addEventListener("change", () => { mInvType = typeSel.value; render(); });
+      sortSel.addEventListener("change", () => { mInvSort = sortSel.value; render(); });
+      const tools = el("div", "m-invtools"); tools.append(typeSel, sortSel); hp.append(tools);
+    }
     const by = { newest: (a, b) => b.start.localeCompare(a.start), oldest: (a, b) => a.start.localeCompare(b.start), value: (a, b) => b.value - a.value, return: (a, b) => rateOf(b) - rateOf(a), name: (a, b) => a.name.localeCompare(b.name) };
     const list = invs.filter(i => !mInvType || i.type === mInvType).sort(by[mInvSort || "value"]);
-    const hp = mPanel(body, "Holdings", null, tools); hp.classList.add("m-holdp");
     if (!list.length) hp.append(el("div", "empty", "None of this type."));
     for (const i of list) {
-      const row = el("div", "m-hold"), top2 = el("div", "m-hold-top");
-      const head = el("button", "m-holdhead sl"); head.type = "button";
-      const on = mForm && mForm.kind === "inv" && mForm.id === i.id; head.setAttribute("aria-expanded", String(!!on));
+      const row = el("div", "m-hold");
+      const on = !!(mForm && (mForm.kind === "inv" || mForm.kind === "topup") && mForm.id === i.id);
+      const head = el("button", "m-holdhead sl"); head.type = "button"; head.setAttribute("aria-expanded", String(on));
       const r = (i.value || 0) - (i.invested || 0);
-      const nm = el("span", "m-hold-t"); nm.append(el("span", "m-hold-n", i.name), el("span", "m-hold-m", `${INV_TYPES[i.type] || i.type} · ${RISKS[i.risk] || ""} · since ${fullDay(i.start)}`));
-      const vv = el("span", "m-hold-v"); vv.append(el("b", null, money(i.value)), el("small", null, "Invested " + money(i.invested)));
-      head.append(nm, vv, el("span", "m-ret " + (r >= 0 ? "up" : "down"), (r >= 0 ? "+" : "−") + pctTxt(Math.abs(rateOf(i)), 1)));
+      const nm = el("span", "m-hold-t"); nm.append(el("span", "m-hold-n", i.name), el("span", "m-hold-m", INV_TYPES[i.type] || i.type));
+      const vv = el("span", "m-hold-v"); vv.append(el("b", null, money(i.value)), el("small", "m-ret " + (r >= 0 ? "up" : "down"), (r >= 0 ? "+" : "−") + pctTxt(Math.abs(rateOf(i)), 1)));
+      head.append(nm, vv);
       head.addEventListener("click", () => { mForm = on ? null : { kind: "inv", id: i.id }; render(); });
-      top2.append(head, mBtn("tonal m-small", "Top up", () => { mForm = { kind: "topup", id: i.id }; render(); }));
-      row.append(top2);
-      if (on) row.append(invForm(i));
-      if (mForm && mForm.kind === "topup" && mForm.id === i.id) row.append(topupForm(i, catIndex()));
+      row.append(head);
+      if (on) {
+        const acts = el("div", "m-holdacts");
+        acts.append(el("span", "m-hint", `Invested ${money(i.invested)} · ${RISKS[i.risk] || ""} · since ${fullDay(i.start)}`));
+        if (mForm.kind !== "topup") acts.append(mBtn("tonal m-small", "Top up", () => { mForm = { kind: "topup", id: i.id }; render(); }));
+        row.append(acts);
+        row.append(mForm.kind === "topup" ? topupForm(i, catIndex()) : invForm(i));
+      }
       hp.append(row);
     }
   }
@@ -5097,45 +5200,50 @@
     const savings = s.income - s.expense, rate = s.income ? savings / s.income * 100 : 0, prevRate = p && p.income ? (p.income - p.expense) / p.income * 100 : 0;
     const elapsed = r ? Math.max(Math.round((Math.min(mDate(r.to), mDate(today())) - mDate(r.from)) / 864e5) + 1, 1) : Math.max(monthly.filter(x => x.income || x.expense).length * 30, 1);
     const tr = v => r ? v : null;
-    mPanel(body).append(mFigs([
-      ["Income", money(s.income), "inc", tr(mTrend(p ? changePct(s.income, p.income) : null, true))],
+    const lead = el("section", "m-sect"); body.append(lead);
+    mLead(lead, money(s.expense), r ? "spent this month" : "spent in all");
+    lead.append(mFigs([
+      ["Income", money(s.income), "inc"],
+      ["Savings rate", pctTxt(rate)],
+      ["Per day", money(s.expense / elapsed)],
+    ]));
+    // where it went: the one list
+    const where = el("section", "m-sect"); body.append(where); mHead(where, "Where it went");
+    if (!cats.length) where.append(el("p", "m-hint", "No spending in this period."));
+    for (const c of cats) {
+      const row = el("div", "m-catline"), t = el("div", "m-catline-m");
+      const before = prevCats && prevCats.find(x => x.name === c.name);
+      const l = el("div", "m-line"); l.append(el("span", null, c.name), el("span", "m-num", money(c.total)));
+      const bar = el("div", "m-thin"); const fi = el("i"); fi.style.width = c.total / cats[0].total * 100 + "%"; bar.append(fi);
+      const l2 = el("div", "m-line m-muted m-small"); l2.append(el("span", null, `${c.count} transaction${c.count === 1 ? "" : "s"}` + (before ? ` · ${money(before.total)} last month` : "")), el("span", "m-num", pctTxt(c.total / s.expense * 100)));
+      t.append(l, bar, l2); row.append(t); where.append(row);
+    }
+    // the rest of the analysis, on tap
+    const more = el("section", "m-sect m-moresect"); body.append(more);
+    more.append(mToggle("analysis", "Trends, patterns and insights", "Show less"));
+    if (!mIsOpen("analysis")) return;
+    more.append(mFigs([
       ["Expenses", money(s.expense), null, tr(mTrend(p ? changePct(s.expense, p.expense) : null, false))],
+      ["Income", money(s.income), "inc", tr(mTrend(p ? changePct(s.income, p.income) : null, true))],
       ["Net savings", signed(savings), savings < 0 ? "exp" : null, tr(mTrend(p ? changePct(savings, p.income - p.expense) : null, true))],
       ["Savings rate", pctTxt(rate), null, tr(mTrend(p && p.income ? rate - prevRate : null, true, true))],
-      ["Avg. daily spend", money(s.expense / elapsed)],
       ["Transactions", String(s.count)],
+      ["Largest expense", money(s.largest)],
     ]));
-    const cols = el("div", "m-cols m-even"), colA = el("div"), colB = el("div"); cols.append(colA, colB); body.append(cols);
-    mPanel(colA, "Income vs expenses", "Last 12 months").append(barsChart(monthly));
-    mPanel(colB, "Monthly savings", "Last 12 months").append(savingsChart(monthly));
-    const where = mPanel(colA, "Where the money went", cats.length ? money(s.expense) : null);
-    if (!cats.length) where.append(el("p", "m-hint", "No spending in this period."));
-    else {
-      const top = cats.slice(0, 6), rest = cats.slice(6).reduce((x, c) => x + c.total, 0);
-      const inner = el("div", "m-dist"); inner.append(donut(rest ? [...top, { name: "Other", total: rest }] : top, money(s.expense)));
-      const list = el("div", "m-wherelist");
-      cats.forEach((c, k) => {
-        const row = el("div", "m-catline"); row.append(catBadge(c, false, true));
-        const before = prevCats && prevCats.find(x => x.name === c.name);
-        const t = el("div", "m-catline-m"); const l = el("div", "m-line");
-        const nm = el("span", "m-strong"); const dot = el("i", "m-dot"); dot.style.background = mTone(Math.min(k, 6)); nm.append(dot, document.createTextNode(c.name));
-        l.append(nm, el("span", "m-strong m-num", money(c.total)));
-        const l2 = el("div", "m-line m-muted m-small"); l2.append(el("span", null, `${c.count} transaction${c.count === 1 ? "" : "s"}` + (before ? ` · ${money(before.total)} last month` : "")), el("span", "m-num", pctTxt(c.total / s.expense * 100)));
-        t.append(l, l2); row.append(t); list.append(row);
-      });
-      where.append(inner, list);
-    }
-    const pat = mPanel(colB, "Spending patterns");
+    const c1 = el("div", "m-sub-sect"); mHead(c1, "Income and spending", el("span", "m-guide", "Last 12 months")); c1.append(barsChart(monthly)); more.append(c1);
+    const c2 = el("div", "m-sub-sect"); mHead(c2, "Savings", el("span", "m-guide", "Last 12 months")); c2.append(savingsChart(monthly)); more.append(c2);
     const most = cats.slice().sort((a, b) => b.count - a.count)[0], wk = s.expense ? s.weekend / s.expense * 100 : 0;
+    const pat = el("div", "m-sub-sect"); mHead(pat, "Patterns");
     const dl = el("div", "m-pairs");
     const pt = (l, v, sub) => { const d = el("div"); d.append(el("span", null, l), el("b", null, v)); if (sub) d.append(el("small", null, sub)); dl.append(d); };
     pt("Biggest category", cats[0] ? cats[0].name : "–", cats[0] ? money(cats[0].total) : "");
     pt("Most frequent", most ? most.name : "–", most ? most.count + " transactions" : "");
     pt("Largest single expense", money(s.largest)); pt("Weekend share", pctTxt(wk), "of spending on Sat–Sun");
-    pat.append(dl);
-    const ins = mPanel(colB, "Insights"), list = mInsights(s, cats, prevCats, budgetsSpent(ix));
+    pat.append(dl); more.append(pat);
+    const ins = el("div", "m-sub-sect"), list = mInsights(s, cats, prevCats, budgetsSpent(ix)); mHead(ins, "Insights");
     if (!list.length) ins.append(el("p", "m-hint", "Add a few transactions and insights will appear here."));
     for (const [tone, text] of list) { const d = el("div", "m-insight " + tone); d.append(el("i"), el("span", null, text)); ins.append(d); }
+    more.append(ins);
   }
 
   function mSetup(body, ix) {
