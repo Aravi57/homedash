@@ -1942,13 +1942,247 @@
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
 
-  /* Budget: the Expense Tracker fills the page */
-  #p-budget { padding-bottom: 0; }
-  #budget-body { margin: 0 calc(-1 * var(--page-pad, 0px)); }
-  .et-frame { display: block; width: 100%; height: 70vh; border: 0; background: transparent; color-scheme: normal; }
-  .et-note { margin: 8px 16px 12px; padding: 10px 14px; border-radius: 12px; font: 400 14px/20px var(--md-ref-typeface);
-    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant); }
-  html.web #p-budget .budget-bar { display: none; }
+  /* ---------- Budget (the Expense Tracker inside HomeDash) ---------- */
+  :root { --m-inc: #146c43; --m-exp: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --m-inc: #8fd6a8; --m-exp: #f2b8b5; } }
+  :root[data-theme="dark"] { --m-inc: #8fd6a8; --m-exp: #f2b8b5; }
+  #budget-body { padding-bottom: 24px; }
+  .m-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px 0 8px; padding-bottom: 2px; }
+  .m-tabs::-webkit-scrollbar { display: none; }
+  .m-tabs .chip { flex: none; }
+  .m-page .sec h3, .m-sec h3 { flex: 1 1 auto; }
+  .m-sec .m-sub { display: block; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+  .m-muted { color: var(--md-sys-color-on-surface-variant); }
+  .m-small { font: var(--md-sys-typescale-label-medium); }
+  .m-strong { font-weight: 500; }
+  .m-trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .m-pad { padding-left: 4px; padding-right: 4px; }
+  .m-hint { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); margin: 4px 16px 8px; }
+  .m-hint.m-pad { margin: 0 0 8px; }
+  .m-center { text-align: center; padding: 16px 0; }
+  .m-err { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-error) !important; margin: 4px 16px 8px; }
+  .m-warn { font: var(--md-sys-typescale-body-medium); margin: 8px 16px; padding: 8px 12px; border-radius: 12px;
+    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  .m-warn[hidden] { display: none; }
+  .m-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .m-line > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inc { color: var(--m-inc); }
+  .exp { color: var(--m-exp); }
+  .m-danger { color: var(--md-sys-color-error) !important; }
+  .m-gap { flex: 1; }
+  .btn.m-small { min-height: 32px; padding: 0 14px; font: var(--md-sys-typescale-label-medium); }
+  .m-link { min-height: 32px; padding: 0 8px; margin-right: -8px; }
+
+  /* category / icon badges */
+  .m-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; margin: 0 12px 0 8px; }
+  .m-ic.sm { width: 32px; height: 32px; border-radius: 10px; margin: 0; }
+  svg.mi { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .m-ic.sm svg.mi { width: 17px; height: 17px; }
+
+  /* overview */
+  .m-hero { border-radius: 24px; padding: 20px 20px 16px; margin: 4px 0 8px;
+    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  .m-hero-l { font: var(--md-sys-typescale-label-large); opacity: .8; }
+  .m-hero-v { font: 600 36px/44px var(--md-ref-typeface); letter-spacing: -.5px; font-variant-numeric: tabular-nums; margin: 2px 0; }
+  .m-hero-s { font: var(--md-sys-typescale-body-medium); opacity: .8; }
+  .m-hero-strip, .m-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; padding: 12px; border-radius: 16px;
+    background: color-mix(in srgb, var(--md-sys-color-surface) 45%, transparent); }
+  .m-hero-strip > div, .m-totals > div { min-width: 0; }
+  .m-hero-strip span, .m-totals span { display: block; font: var(--md-sys-typescale-label-medium); opacity: .8; }
+  .m-hero-strip b, .m-totals b { display: block; font: 600 16px/24px var(--md-ref-typeface); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+  .m-hero-strip b.inc, .m-hero-strip b.exp { color: inherit; }
+  .m-totals { background: var(--md-sys-color-surface-container-low); margin: 8px 0 4px; }
+  .m-accrow { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 8px; scrollbar-width: thin; }
+  .m-acc { flex: none; scroll-snap-align: start; width: 172px; min-height: 104px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    text-align: left; padding: 12px 14px; border-radius: 18px; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface);
+    border: 1px solid transparent; }
+  .m-acc.on { border-color: var(--md-sys-color-primary); }
+  .m-acc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .m-acc-n { font: var(--md-sys-typescale-label-large); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-acc-k { flex: none; font: 500 10px/16px var(--md-ref-typeface); padding: 0 6px; border-radius: 8px;
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .m-acc-v { font: 600 20px/26px var(--md-ref-typeface); font-variant-numeric: tabular-nums; }
+  .m-acc-v small { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .m-acc-s { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .m-quick { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+  .m-tpl { flex: none; display: flex; align-items: center; gap: 10px; min-width: 150px; padding: 8px 14px 8px 8px; border-radius: 16px;
+    background: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); text-align: left; }
+  .m-quickamt { flex: none; display: flex; align-items: center; gap: 6px; }
+  .m-quickamt .inline-input { width: 150px; flex: none; height: 44px; }
+  .m-grid { display: grid; gap: 12px; margin-top: 12px; }
+  @media (min-width: 900px) { .m-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .m-card { background: var(--md-sys-color-surface-container-low); border-radius: var(--md-sys-shape-corner-large); padding: 14px 16px 16px; min-width: 0; }
+  .m-card.m-flush { padding: 14px 0 6px; }
+  .m-card.m-flush .m-card-h, .m-card.m-flush > .m-hint { padding-left: 16px; padding-right: 16px; }
+  .m-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .m-card-h h3 { font: var(--md-sys-typescale-title-medium); }
+  .m-big { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .m-big b { font: 600 28px/34px var(--md-ref-typeface); font-variant-numeric: tabular-nums; }
+  .m-trend { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .m-trend.good { color: var(--m-inc); }
+  .m-trend.bad { color: var(--m-exp); }
+  .m-catline { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+  .m-catline-m { flex: 1; min-width: 0; }
+  .m-thin { height: 6px; border-radius: 3px; overflow: hidden; margin-top: 4px; background: var(--md-sys-color-surface-container-highest); }
+  .m-thin i { display: block; height: 100%; border-radius: 3px; }
+  .m-bar { height: 8px; border-radius: 4px; overflow: hidden; margin-top: 8px; background: var(--md-sys-color-surface-container-highest); }
+  .m-bar i { display: block; height: 100%; border-radius: 4px; background: var(--m-inc); transition: width .3s cubic-bezier(.2, 0, 0, 1); }
+  .m-bar.warn i { background: var(--md-sys-color-primary); }
+  .m-bar.over i { background: var(--md-sys-color-error); }
+  .m-cc + .m-cc, .m-bline + .m-bline { margin-top: 14px; }
+  .m-cc .m-line + .m-line { margin-top: 6px; }
+
+  /* transaction rows */
+  .m-row { cursor: pointer; text-align: left; }
+  .m-row .t1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-row .t2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-amt { flex: none; font: 500 15px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; padding-left: 8px; }
+  .m-amt.income { color: var(--m-inc); }
+  .m-row.small { min-height: 44px; }
+  .m-day { margin: 16px 0 6px; }
+  .m-day h3 { color: var(--md-sys-color-on-surface-variant); }
+
+  /* activity */
+  .m-month { display: flex; align-items: center; gap: 4px; margin: 4px 0 8px; }
+  .m-month .icon-btn { font-size: 22px; line-height: 1; }
+  .m-month .icon-btn:disabled { opacity: .3; }
+  .m-month-l { font: var(--md-sys-typescale-title-medium); min-width: 140px; text-align: center; }
+  .m-month .chip { margin-left: 8px; }
+  .m-filters { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 4px; }
+  @media (min-width: 700px) { .m-filters { grid-template-columns: 2fr 1fr 1fr; } }
+  .m-filters .inline-input, .m-invtools .inline-input { height: 44px; width: 100%; }
+  .segmented.m-typeseg { margin: 8px 0; }
+  .m-more, .m-export { display: flex; margin: 12px auto 0; }
+
+  /* forms */
+  .m-form { margin: 8px 0 12px; }
+  .m-form .segmented button { padding: 0 8px; }
+  .m-type.expense button[aria-pressed="true"] { color: var(--m-exp); }
+  .m-type.income button[aria-pressed="true"] { color: var(--m-inc); }
+  .m-amount { display: flex; align-items: baseline; justify-content: center; gap: 4px; margin: 12px 16px 4px; }
+  .m-amount span { font: 500 28px/1 var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .m-amount input { width: 12ch; max-width: 70%; border: 0; border-bottom: 2px solid var(--md-sys-color-outline-variant); background: none; outline: none;
+    font: 600 40px/52px var(--md-ref-typeface); text-align: center; color: var(--md-sys-color-on-surface); -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+  .m-amount input:focus { border-bottom-color: var(--md-sys-color-primary); }
+  .m-amount input::-webkit-inner-spin-button, .m-amount input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .m-lab { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); margin: 12px 16px 6px; }
+  .m-fill { margin: 0 16px 4px; }
+  .m-fill .m-lab { margin: 0 4px 0 0; }
+  .field.wide { grid-column: 1 / -1; }
+  .m-notes { height: auto; min-height: 64px; padding-top: 10px; resize: vertical; }
+  .m-addnote { margin: 6px 4px 0; }
+  .m-opts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
+  .m-opts.m-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .m-opt { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border-radius: 14px; text-align: left;
+    border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); min-width: 0; }
+  .m-opt.on { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: var(--md-sys-color-primary); }
+  .m-cats .m-opt { padding-left: 8px; }
+  .m-opt-t { display: flex; flex-direction: column; min-width: 0; }
+  .m-opt-t > span { font: var(--md-sys-typescale-label-large); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-opt-t small { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+  .m-subs { margin: 10px 16px 0; }
+  .m-check { display: flex; align-items: center; gap: 12px; margin: 12px 16px 0; font: var(--md-sys-typescale-body-large); cursor: pointer; }
+  .m-check input { width: 20px; height: 20px; accent-color: var(--md-sys-color-primary); }
+  .m-mini { margin: 0 16px 8px; border-radius: 12px; overflow: hidden; background: var(--md-sys-color-surface-container-low); }
+  .m-icons { display: grid; grid-template-columns: repeat(auto-fill, 44px); gap: 6px; padding: 0 16px; }
+  .m-iconpick { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant); }
+  .m-iconpick.on { border: 2px solid var(--md-sys-color-primary); background: var(--md-sys-color-secondary-container); }
+  .m-colors { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
+  .m-swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--md-sys-color-surface); }
+  .m-swatch.on { border-color: var(--md-sys-color-on-surface); }
+
+  /* budgets */
+  .m-sumcard { margin-bottom: 12px; }
+  .m-stats3, .m-stats2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .m-stats2 { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 520px) { .m-stats3 { grid-template-columns: 1fr 1fr; } .m-stats3 > :last-child { grid-column: 1 / -1; } }
+  .m-stats3 span, .m-stats2 span { display: block; font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .m-stats3 b, .m-stats2 b { display: block; font: 600 20px/28px var(--md-ref-typeface); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .m-stats2 b { font-size: 16px; line-height: 24px; }
+  .m-stats3 small, .m-stats2 small { display: block; font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .m-alert { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; font: var(--md-sys-typescale-body-medium);
+    background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+  .m-bgrid, .m-invgrid { display: grid; gap: 12px; align-items: start; }
+  @media (min-width: 760px) { .m-bgrid, .m-invgrid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1200px) { .m-invgrid { grid-template-columns: 1fr 1fr 1fr; } }
+  .m-budget { padding: 12px 12px 8px; }
+  .m-bhead { display: flex; align-items: center; width: 100%; text-align: left; border-radius: 12px; }
+  .m-bhead .m-ic { margin: 0 12px 0 0; }
+  .m-bhead-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .m-pills { display: flex; gap: 4px; flex: none; }
+  .m-pill { font: 500 11px/18px var(--md-ref-typeface); padding: 0 8px; border-radius: 9px; background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); }
+  .m-pill.on { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .m-bfoot { margin-top: 4px; font: var(--md-sys-typescale-label-medium); }
+  .m-arrows { display: flex; flex: none; }
+  .m-arrows .icon-btn { width: 36px; height: 36px; font-size: 16px; }
+  .m-arrows .icon-btn:disabled { opacity: .3; }
+  .m-overtxt { color: var(--md-sys-color-error); font-weight: 500; }
+  .m-bsubs { border-top: 1px solid var(--md-sys-color-outline-variant); margin-top: 8px; padding-top: 6px; }
+  .m-bsub { display: block; width: 100%; text-align: left; padding: 8px 6px; border-radius: 12px; font: var(--md-sys-typescale-body-medium); }
+  .m-bsub .m-bar { height: 6px; margin-top: 6px; }
+
+  /* investments + analysis */
+  .m-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (min-width: 900px) { .m-stats { grid-template-columns: repeat(4, 1fr); } .m-stats.m-stats6 { grid-template-columns: repeat(6, 1fr); } }
+  @media (min-width: 600px) and (max-width: 899px) { .m-stats.m-stats6 { grid-template-columns: repeat(3, 1fr); } }
+  .m-stat { background: var(--md-sys-color-surface-container-low); border-radius: 16px; padding: 12px 14px; min-width: 0; }
+  .m-stat > span { display: block; font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .m-stat > b { display: block; font: 600 20px/28px var(--md-ref-typeface); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-stat > small { display: block; font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .m-invtools { display: flex; gap: 8px; flex: 1 1 260px; justify-content: flex-end; }
+  .m-invtools .inline-input { width: auto; flex: 0 1 170px; }
+  .m-inv { padding: 0; overflow: hidden; }
+  .m-invhead { display: block; width: 100%; text-align: left; padding: 14px 16px 8px; }
+  .m-invval { margin-top: 10px; align-items: flex-end; }
+  .m-invval b { display: block; font: 600 22px/28px var(--md-ref-typeface); font-variant-numeric: tabular-nums; }
+  .m-invval small { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+  .m-ret { flex: none; font: 600 12px/24px var(--md-ref-typeface); padding: 0 10px; border-radius: 12px; }
+  .m-ret.up { color: var(--m-inc); background: color-mix(in srgb, var(--m-inc) 14%, transparent); }
+  .m-ret.down { color: var(--m-exp); background: color-mix(in srgb, var(--m-exp) 14%, transparent); }
+  .m-topbtn { display: flex; margin: 0 16px 14px; width: calc(100% - 32px); }
+  .m-inv .m-form { margin: 0 8px 8px; }
+  .m-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; margin-right: 8px; }
+  .m-distcard { margin-bottom: 4px; }
+  .m-donutwrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .m-legend { flex: 1 1 180px; display: grid; gap: 6px; font: var(--md-sys-typescale-body-medium); }
+  .m-legend .m-line > span:first-child { display: flex; align-items: center; }
+  .m-donutbox { position: relative; width: 168px; height: 168px; margin: 0 auto 8px; flex: none; }
+  .m-donut { width: 100%; height: 100%; transform: rotate(0deg); }
+  .m-ring { fill: none; stroke: var(--md-sys-color-surface-container-highest); stroke-width: 5.5; }
+  .m-donut-c { position: absolute; inset: 0; display: grid; place-items: center; font: 600 16px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; }
+  .m-chart { display: flex; align-items: stretch; gap: 4px; height: 160px; }
+  .m-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .m-col > span { font: 500 10px/16px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); text-align: center; }
+  .m-colbars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+  .m-colbars i { width: 40%; max-width: 12px; border-radius: 3px 3px 0 0; min-height: 0; }
+  .m-colbars i.inc, .m-half i.inc { background: var(--m-inc); }
+  .m-colbars i.exp, .m-half i.exp { background: var(--m-exp); }
+  .m-sav .m-half { flex: 1; display: flex; justify-content: center; }
+  .m-sav .m-half.up { align-items: flex-end; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+  .m-sav .m-half.dn { align-items: flex-start; }
+  .m-sav .m-half i { width: 50%; max-width: 16px; border-radius: 3px; }
+  .m-keys { display: flex; gap: 16px; margin-top: 8px; font: var(--md-sys-typescale-label-medium); }
+  .m-keys span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: currentColor; vertical-align: -1px; }
+  .m-insight { display: flex; gap: 10px; align-items: flex-start; font: var(--md-sys-typescale-body-medium); padding: 4px 0; }
+  .m-insight i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--md-ref-typeface); font-style: normal;
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .m-insight.good i { background: color-mix(in srgb, var(--m-inc) 20%, transparent); color: var(--m-inc); }
+  .m-insight.warn i { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+
+  /* setup */
+  .m-catslist { padding: 4px 0; }
+  .m-catrow { padding: 6px 12px 8px 4px; }
+  .m-catrow + .m-catrow { border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .m-cathead { display: flex; align-items: center; width: 100%; min-height: 48px; text-align: left; border-radius: 12px; }
+  .m-catsubs { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 60px; }
+  .m-catsubs .chip { height: 30px; padding: 0 12px; }
+  .m-addchip { border-style: dashed; }
+  .m-datatools { margin-bottom: 4px; }
+  .m-import { max-width: 640px; }
+  .m-import .fields { margin-bottom: 8px; }
+  @media (hover: hover) and (pointer: fine) {
+    .m-acc:hover, .m-tpl:hover, .m-opt:hover { border-color: var(--md-sys-color-outline); }
+  }
 </style>
 </head>
 <body>
@@ -2092,7 +2326,8 @@
 
 <!-- Budget: the Expense Tracker, inside HomeDash -->
 <section class="page" id="p-budget" aria-label="Budget">
-  <header class="bar budget-bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Budget</h1></header>
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Budget</h1>
+    <div class="tools"><button class="icon-btn sl" id="budget-add" type="button" aria-label="Add a transaction" title="Add a transaction"><span data-icon="add"></span></button></div></header>
   <div id="budget-body"></div>
 </section>
 
@@ -2492,6 +2727,7 @@
     packOpen = false; packMsg = ""; qaMsg = ""; aiStatus = ""; aiShowKey = false;
     syncJoin = false; syncMsg = ""; syncShowCode = false; syncArmed = null;
     mealEdit = null; mealAdd = null; mealMsg = "";
+    mForm = null; mImportArmed = false;
     hideSnack();
     document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
     window.scrollTo(0, 0);
@@ -2535,7 +2771,7 @@
     if (page === "vehicles") renderVehicles();
     if (page === "meals") renderMeals();
     if (page === "mustdo") renderMustdo();
-    if (page === "budget") renderBudget(); else if (typeof budgetTheme === "function") budgetTheme();
+    if (page === "budget") renderBudget();
     if (page === "apps") renderApps();
   }
 
@@ -3602,72 +3838,1293 @@
   }
 
   // ------------------------------------------------------------------ search
-  // ------------------------------------------------------------------ Budget: the Expense Tracker inside HomeDash
-  // The Expense Tracker runs in a frame with ?embed=homedash (HomeDash's look, no sign-in screen).
-  // When the frame has no session it says "need-session"; HomeDash then trades a token made from
-  // its secret sync code for one (the et-homedash function) and hands it over. On the website the
-  // frame is on the same site, so a browser already signed in to the Expense Tracker links the token
-  // once, and from then on every HomeDash device gets in without a password.
-  const ET_ORIGIN = "https://aravi57.github.io", ET_URL = ET_ORIGIN + "/expense_tracker/";
-  const ET_FN = "https://kuwuqcctqcldbwblbnfs.supabase.co/functions/v1/et-homedash";
-  let etFrame = null, etTheme = "", etMsg = "";
-  const etDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
-  async function etToken() {
-    if (!sync.code) return "";
-    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("homedash-et:" + normCode(sync.code)));
-    return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+  // ------------------------------------------------------------------ Budget: the Expense Tracker, inside HomeDash
+  // Accounts, transactions, budgets, investments and analysis. Everything lives in db.money, so it is
+  // kept on the device and syncs (encrypted) with the rest of HomeDash; there is no sign-in. Existing
+  // data comes over once with "Import from Expense Tracker". Category icons are from Lucide (ISC licence).
+  const CAT_ICONS = {"House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","UtensilsCrossed":"<path d=\"m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8\"/><path d=\"M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7\"/><path d=\"m2.1 21.8 6.4-6.3\"/><path d=\"m19 5-7 7\"/>","ShoppingCart":"<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\"/><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\"/><circle cx=\"18\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>","Car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","ShoppingBag":"<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>","Smartphone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","Cookie":"<path d=\"M11 17h.01\"/><path d=\"M11.496 2c.324-.016.558.292.529.615a4 4 0 004.235 4.368.713.713 0 01.758.757 4 4 0 004.366 4.237c.323-.03.63.204.614.527a10 10 0 01-2.915 6.566A1 1 0 114.93 4.918 10 10 0 0111.496 2\"/><path d=\"M12 12h.01\"/><path d=\"M16 16h.01\"/><path d=\"M16 3h.01\"/><path d=\"M21 4h.01\"/><path d=\"M21 8h.01\"/><path d=\"M7 14h.01\"/><path d=\"M9 8h.01\"/>","HeartPulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","TrendingUp":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","CreditCard":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/><path d=\"M6 14h2\"/>","Package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","Briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","Coins":"<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\"/><path d=\"M15 6h1v4\"/><path d=\"m6.134 14.768.866-.5 2 3.464\"/><circle cx=\"16\" cy=\"8\" r=\"6\"/>","Wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","Banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","Receipt":"<path d=\"M12 17V7\"/><path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","Coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","Fuel":"<path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\"/><path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\"/><path d=\"M2 21h13\"/><path d=\"M3 9h11\"/>","Bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","Bike":"<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>","Plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","Wifi":"<path d=\"M12 20h.01\"/><path d=\"M2 8.82a15 15 0 0 1 20 0\"/><path d=\"M5 12.859a10 10 0 0 1 14 0\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/>","Tv":"<path d=\"m17 2-5 5-5-5\"/><rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\"/>","Lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","Wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","Shirt":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>","Scissors":"<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>","Pill":"<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/><path d=\"m8.5 8.5 7 7\"/>","Dumbbell":"<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\"/><path d=\"m2.5 21.5 1.4-1.4\"/><path d=\"m20.1 3.9 1.4-1.4\"/><path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\"/><path d=\"m9.6 14.4 4.8-4.8\"/>","GraduationCap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","BookOpen":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","Baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M15 12h.01\"/><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/><path d=\"M9 12h.01\"/>","PawPrint":"<circle cx=\"11\" cy=\"4\" r=\"2\"/><circle cx=\"18\" cy=\"8\" r=\"2\"/><circle cx=\"20\" cy=\"16\" r=\"2\"/><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\"/>","Gift":"<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>","Gamepad2":"<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\"/><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\"/><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\"/><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z\"/>","Tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","ArrowLeftRight":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>"};
+  const CAT_COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#14b8a6", "#06b6d4", "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899", "#64748b", "#94a3b8"];
+  const ACC_TYPES = { bank: "Bank account", cash: "Cash", credit: "Credit card", wallet: "Digital wallet", investment: "Investment", other: "Other" };
+  const INV_TYPES = { stocks: "Stocks", "mutual-fund": "Mutual fund", ppf: "PPF", epf: "EPF", silver: "Silver", gold: "Gold", "real-estate": "Real estate", bonds: "Bonds", crypto: "Crypto", "fixed-deposit": "Fixed deposit", other: "Other" };
+  const INV_COLORS = { stocks: "#6366f1", "mutual-fund": "#8b5cf6", ppf: "#14b8a6", epf: "#06b6d4", silver: "#94a3b8", gold: "#eab308", "real-estate": "#f97316", bonds: "#3b82f6", crypto: "#ec4899", "fixed-deposit": "#22c55e", other: "#64748b" };
+  const RISKS = { low: "Low risk", medium: "Medium risk", high: "High risk" };
+  const PERIODS = { weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" };
+  const MTABS = [["home", "Overview"], ["activity", "Activity"], ["budgets", "Budgets"], ["invest", "Investments"], ["analysis", "Analysis"], ["setup", "Setup"]];
+  const ET_AUTH_KEY = "sb-kuwuqcctqcldbwblbnfs-auth-token";   // the Expense Tracker's own session (same website)
+  // Screen state. var (no initialiser): go() resets mForm and can run before this line.
+  var mForm, mMonth, mAMonth, mSearch, mTypeF, mCatF, mAccF, mShowN, mOpen, mCatKind, mInvSort, mInvType, mImportMsg, mImportPw, mImportArmed;
+
+  const inrFmt = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+  const money = n => inrFmt.format(Number(n) || 0);
+  const signed = n => (n < 0 ? "−" : "") + money(Math.abs(n));
+  const pctTxt = (v, d = 0) => isFinite(v) ? v.toFixed(d) + "%" : "–";
+  const changePct = (a, b) => b ? (a - b) / Math.abs(b) * 100 : null;
+  const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const bySort = (a, b) => (a.sort ?? 0) - (b.sort ?? 0);
+  const mid = () => "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const mStart = (d = new Date()) => iso(new Date(d.getFullYear(), d.getMonth(), 1));
+  function mRange(m) { const [y, mo] = m.split("-").map(Number); return { from: m, to: iso(new Date(y, mo, 0)) }; }
+  function mShift(m, by) { const [y, mo] = m.split("-").map(Number); return iso(new Date(y, mo - 1 + by, 1)); }
+  const mDate = d => { const [y, mo, dd] = d.split("-").map(Number); return new Date(y, mo - 1, dd); };
+  const mLabel = m => mDate(m).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const mShortMonth = m => mDate(m).toLocaleDateString(undefined, { month: "short" });
+  const mDay = d => { const diff = Math.round((mDate(d) - mDate(today())) / 864e5); return diff === 0 ? "Today" : diff === -1 ? "Yesterday" : mDate(d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" }); };
+
+  function M() {
+    const m = db.money ||= {};
+    for (const k of ["accounts", "cats", "tx", "budgets", "templates", "invs", "contribs", "exclude"]) if (!Array.isArray(m[k])) m[k] = [];
+    return m;
   }
-  const etPost = msg => { if (etFrame && etFrame.contentWindow) etFrame.contentWindow.postMessage(msg, ET_ORIGIN); };
-  function budgetTheme() {
-    if (!etFrame) return;
-    const t = etDark() ? "dark" : "light";
-    if (t !== etTheme) { etTheme = t; etPost({ hd: "theme", theme: t }); }
+  const mTab = () => { const t = mOpen && mOpen.tab || (() => { try { return localStorage.getItem("homedash.mtab"); } catch { return null; } })(); return MTABS.some(x => x[0] === t) ? t : "home"; };
+  function mSetTab(t) { mOpen = { ...(mOpen || {}), tab: t }; try { localStorage.setItem("homedash.mtab", t); } catch {} }
+
+  function catIndex() {
+    const all = M().cats.slice().sort((a, b) => bySort(a, b) || a.name.localeCompare(b.name));
+    const byId = new Map(all.map(c => [c.id, c]));
+    const root = id => { const c = id ? byId.get(id) : null; return c && c.parent ? byId.get(c.parent) || c : c; };
+    const label = id => {
+      const c = id ? byId.get(id) : null;
+      if (!c) return "Uncategorised";
+      if (!c.parent) return c.name;
+      const p = byId.get(c.parent);
+      return p ? (c.name === "Other" || c.name === p.name ? p.name : p.name + " › " + c.name) : c.name;
+    };
+    const mains = kind => all.filter(c => c.kind === kind && !c.parent);
+    const kids = id => all.filter(c => c.parent === id);
+    const withKids = id => [id, ...kids(id).map(c => c.id)];
+    return { all, byId, root, label, mains, kids, withKids };
   }
-  function budgetSize() {
-    if (!etFrame || page !== "budget") return;
-    const top = etFrame.getBoundingClientRect().top + window.scrollY;
-    const dock = document.documentElement.classList.contains("has-sdock") ? 56 : 0;
-    etFrame.style.height = Math.max(320, window.innerHeight - top - dock) + "px";
-  }
-  function renderBudget() {
-    const body = $("budget-body");
-    if (!etFrame) {
-      etTheme = etDark() ? "dark" : "light";
-      etFrame = el("iframe", "et-frame");
-      etFrame.title = "Expense Tracker";
-      etFrame.setAttribute("allow", "clipboard-write");
-      etFrame.src = ET_URL + "?embed=homedash&theme=" + etTheme;
-      body.append(etFrame);
-      window.addEventListener("resize", budgetSize);
+  function accBalance(a) {
+    let b = a.opening || 0;
+    for (const t of M().tx) {
+      if (t.acc === a.id) b += t.type === "income" ? t.amount : -t.amount;
+      else if (t.to === a.id && t.type === "transfer") b += t.amount;
     }
-    let note = body.querySelector(".et-note");
-    if (etMsg) { if (!note) { note = el("p", "et-note"); body.prepend(note); } note.textContent = etMsg; } else if (note) note.remove();
-    budgetTheme();
-    requestAnimationFrame(budgetSize);
+    return b;
   }
-  window.addEventListener("message", async e => {
-    if (e.origin !== ET_ORIGIN || !etFrame || e.source !== etFrame.contentWindow || !e.data || e.data.from !== "expense-tracker") return;
-    const state = e.data.et;
-    if (state === "need-session") {
-      const token = await etToken();
-      if (!token) { etMsg = "Turn on cloud sync in Settings, then Budget opens without signing in."; if (page === "budget") renderBudget(); return; }
-      try {
-        const r = await fetch(ET_FN, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "session", token }) });
-        if (r.ok) { const s = await r.json(); etMsg = ""; etPost({ hd: "session", access_token: s.access_token, refresh_token: s.refresh_token }); }
-        else etMsg = r.status === 404 ? "Sign in to the Expense Tracker once below. After that, every HomeDash device opens Budget without signing in." : "Couldn't reach the Expense Tracker. Check the connection and open Budget again.";
-      } catch { etMsg = "Couldn't reach the Expense Tracker. Check the connection and open Budget again."; }
-      if (page === "budget") renderBudget();
-    } else if (state === "ready") {
-      etMsg = ""; if (page === "budget") renderBudget();
-      // Same site only (the website): link this sync code to the signed-in Expense Tracker account, once.
-      if (location.origin === ET_ORIGIN) {
-        const token = await etToken();
-        if (token && localStorage.getItem("homedash.etlinked") !== token.slice(0, 16)) etPost({ hd: "link", token });
+  const owedOn = bal => Math.max(-bal, 0);
+  const activeAccounts = () => M().accounts.filter(a => !a.archived).sort(bySort);
+  const accNameOf = id => { const a = id && M().accounts.find(x => x.id === id); return a ? a.name : ""; };
+  const sortedTx = list => list.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
+
+  function mSummary(r) {
+    const s = { income: 0, expense: 0, count: 0, weekend: 0, largest: 0 };
+    for (const t of M().tx) {
+      if (r && (t.date < r.from || t.date > r.to)) continue;
+      s.count++;
+      if (t.type === "income") s.income += t.amount;
+      else if (t.type === "expense") {
+        s.expense += t.amount; s.largest = Math.max(s.largest, t.amount);
+        const dow = mDate(t.date).getDay(); if (dow === 0 || dow === 6) s.weekend += t.amount;
       }
-    } else if (state === "linked") {
-      const token = await etToken(); if (token) try { localStorage.setItem("homedash.etlinked", token.slice(0, 16)); } catch {}
     }
+    return s;
+  }
+  // Totals per main category (subcategories count towards their main one), biggest first
+  function mCatTotals(r, ix, type = "expense") {
+    const map = new Map();
+    for (const t of M().tx) {
+      if (t.type !== type || (r && (t.date < r.from || t.date > r.to))) continue;
+      const c = ix.root(t.cat), key = c ? c.id : "";
+      const e = map.get(key) || { id: key, name: c ? c.name : "Uncategorised", icon: c ? c.icon : "Tag", color: c ? c.color : "#94a3b8", total: 0, count: 0 };
+      e.total += t.amount; e.count++; map.set(key, e);
+    }
+    return [...map.values()].sort((a, b) => b.total - a.total);
+  }
+  function mMonthly(until, n = 12) {
+    const out = [];
+    for (let i = n - 1; i >= 0; i--) { const m = mShift(until, -i), s = mSummary(mRange(m)); out.push({ month: m, income: s.income, expense: s.expense }); }
+    return out;
+  }
+  function periodStart(p) {
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    if (p === "weekly") d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); else if (p === "yearly") d.setMonth(0, 1); else d.setDate(1);
+    return iso(d);
+  }
+  function daysLeft(p) {
+    const now = new Date();
+    const end = p === "weekly" ? new Date(now.getFullYear(), now.getMonth(), now.getDate() + (7 - ((now.getDay() + 6) % 7)))
+      : p === "yearly" ? new Date(now.getFullYear() + 1, 0, 1) : new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    return Math.max(Math.ceil((end - now) / 864e5), 1);
+  }
+  // Budgets with what has been spent in their current week / month / year (subcategories included)
+  function budgetsSpent(ix) {
+    const td = today();
+    return M().budgets.slice().sort(bySort).map(b => {
+      const from = periodStart(b.period); let spent = 0;
+      for (const t of M().tx) {
+        if (t.type !== "expense" || !t.cat || t.date < from || t.date > td) continue;
+        const c = ix.byId.get(t.cat);
+        if (t.cat === b.cat || (c && c.parent === b.cat)) spent += t.amount;
+      }
+      return { ...b, spent };
+    });
+  }
+  // Budgets under their main category. A budget on the main category already counts its subcategories,
+  // so when one exists it is the group's total; otherwise the subcategory budgets are added up.
+  function groupBudgets(list, ix) {
+    const groups = new Map();
+    for (const b of list) { const r = ix.root(b.cat), key = r ? r.id : b.cat; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
+    const sum = (a, k) => a.reduce((s, b) => s + b[k], 0);
+    return [...groups].map(([rootId, l]) => {
+      const mains = l.filter(b => b.cat === rootId);
+      const main = mains.find(b => b.period === "monthly") || mains[0];
+      const subs = l.filter(b => b !== main);
+      const same = subs.every(b => b.period === subs[0].period);
+      const total = main ? { amount: main.amount, spent: main.spent, period: main.period }
+        : same && subs.length ? { amount: sum(subs, "amount"), spent: sum(subs, "spent"), period: subs[0].period } : null;
+      return { rootId, main, subs, budgets: main ? [main, ...subs] : subs, total };
+    });
+  }
+  function monthlyOverview(groups) {
+    let amount = 0, spent = 0;
+    for (const g of groups) {
+      if (g.main && g.main.period === "monthly") { amount += g.main.amount; spent += g.main.spent; }
+      else for (const b of g.subs) if (b.period === "monthly") { amount += b.amount; spent += b.spent; }
+    }
+    return { amount, spent };
+  }
+  function mInsights(s, cats, prevCats, budgets) {
+    const out = [], savings = s.income - s.expense, rate = s.income ? savings / s.income * 100 : 0;
+    if (s.income > 0) {
+      if (rate >= 20) out.push(["good", `You saved ${pctTxt(rate)} of your income. Keep it up.`]);
+      else if (rate >= 0) out.push(["info", `You saved ${pctTxt(rate)} of your income. Aiming for 20% builds a cushion faster.`]);
+      else out.push(["warn", `You spent ${money(-savings)} more than you earned in this period.`]);
+    }
+    if (prevCats) {
+      const before = new Map(prevCats.map(c => [c.name, c.total]));
+      for (const c of cats.slice(0, 6)) {
+        const p = before.get(c.name);
+        if (p && c.total > p * 1.25 && c.total - p > 500) out.push(["warn", `${c.name} spending is up ${pctTxt((c.total - p) / p * 100)} on last month (${money(p)} → ${money(c.total)}).`]);
+      }
+    }
+    if (budgets.length) {
+      const over = budgets.filter(b => b.spent > b.amount);
+      out.push(over.length ? ["warn", `${over.length} of ${budgets.length} budgets are over their limit right now.`] : ["good", `All ${budgets.length} budgets are within their limits right now.`]);
+    }
+    const wk = s.expense ? s.weekend / s.expense * 100 : 0;
+    if (wk > 45) out.push(["info", `${pctTxt(wk)} of spending happened at weekends.`]);
+    if (cats[0] && s.expense) out.push(["info", `${cats[0].name} is your biggest expense at ${pctTxt(cats[0].total / s.expense * 100)} of spending.`]);
+    return out;
+  }
+
+  // ---- small building blocks
+  function catSvg(name) {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "mi"); s.setAttribute("aria-hidden", "true");
+    s.innerHTML = CAT_ICONS[name] || CAT_ICONS.Tag;
+    return s;
+  }
+  function catBadge(c, transfer, small) {
+    const color = transfer ? "#6366f1" : c && c.color || "#94a3b8";
+    const b = el("span", "m-ic" + (small ? " sm" : ""));
+    b.style.color = color; b.style.background = color + "26";
+    b.append(catSvg(transfer ? "ArrowLeftRight" : c && c.icon || "Tag"));
+    return b;
+  }
+  function mBar(p) {
+    const b = el("div", "m-bar" + (p > 100 ? " over" : p >= 85 ? " warn" : ""));
+    const f = el("i"); f.style.width = Math.max(0, Math.min(p, 100)) + "%"; b.append(f);
+    return b;
+  }
+  function mTrend(v, goodUp, pts) {
+    if (v == null) return el("span", "m-trend", "No earlier data");
+    const good = goodUp ? v >= 0 : v <= 0;
+    return el("span", "m-trend " + (good ? "good" : "bad"), (v >= 0 ? "▲ " : "▼ ") + Math.abs(v).toFixed(0) + (pts ? " pts" : "%") + " vs last month");
+  }
+  function mSec(parent, title, action, onAction, sub) {
+    const s = el("div", "sec m-sec");
+    const h = el("h3", null, title); if (sub) h.append(el("span", "m-sub", sub));
+    s.append(h);
+    if (action) { const b = el("button", "btn text sl", action); b.type = "button"; b.addEventListener("click", onAction); s.append(b); }
+    parent.append(s);
+    return s;
+  }
+  const mBtn = (cls, text, fn, type = "button") => { const b = el("button", "btn " + cls + " sl", text); b.type = type; if (fn) b.addEventListener("click", fn); return b; };
+  const mInput = (type, value, attrs = {}) => { const i = el("input", "inline-input"); i.type = type; i.value = value ?? ""; Object.assign(i, attrs); return i; };
+  function mSelect(options, value, label) {
+    const s = el("select", "inline-input"); if (label) s.setAttribute("aria-label", label);
+    for (const [v, l] of options) { const o = el("option", null, l); o.value = v; s.append(o); }
+    s.value = value ?? ""; return s;
+  }
+  function mFields(form) {
+    const grid = el("div", "fields"); form.append(grid);
+    return (label, input, wide) => { const l = el("label", "field" + (wide ? " wide" : "")); l.append(el("span", null, label), input); grid.append(l); return input; };
+  }
+  function mSeg(options, value, onPick, cls) {
+    const seg = el("div", "segmented" + (cls ? " " + cls : ""));
+    for (const [k, l] of options) {
+      const b = el("button", "sl", l); b.type = "button"; b.setAttribute("aria-pressed", String(value === k));
+      b.addEventListener("click", () => onPick(k)); seg.append(b);
+    }
+    return seg;
+  }
+  function mOpts(wrapCls) { return el("div", "m-opts" + (wrapCls ? " " + wrapCls : "")); }
+  function mOpt(main, sub, on, fn, badge) {
+    const b = el("button", "m-opt sl" + (on ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(!!on));
+    if (badge) b.append(badge);
+    const t = el("span", "m-opt-t"); t.append(el("span", null, main)); if (sub) t.append(el("small", null, sub)); b.append(t);
+    b.addEventListener("click", fn);
+    return b;
+  }
+  // Category chooser: main categories, then the chosen one's subcategories
+  function catPicker(kind, value, ix, onPick) {
+    const wrap = el("div", "m-catpick");
+    const sel = value ? ix.byId.get(value) : null;
+    const main = sel ? (sel.parent ? ix.byId.get(sel.parent) : sel) : null;
+    const grid = mOpts("m-cats");
+    for (const c of ix.mains(kind)) grid.append(mOpt(c.name, "", main && main.id === c.id, () => onPick(main && main.id === c.id && sel === main ? null : c.id), catBadge(c, false, true)));
+    wrap.append(grid);
+    const kids = main ? ix.kids(main.id) : [];
+    if (kids.length) {
+      const row = el("div", "people m-subs");
+      for (const k of kids) {
+        const ch = el("button", "chip sl" + (value === k.id ? " on" : ""), k.name); ch.type = "button";
+        ch.addEventListener("click", () => onPick(value === k.id ? main.id : k.id)); row.append(ch);
+      }
+      wrap.append(row);
+    }
+    return wrap;
+  }
+  function accPicker(accs, value, onPick) {
+    const row = mOpts("m-accs");
+    for (const a of accs) {
+      const b = accBalance(a);
+      const sub = a.type === "credit" ? (a.limit != null ? money(a.limit - owedOn(b)) + " available" : money(owedOn(b)) + " owed") : money(b);
+      row.append(mOpt(a.name, sub, value === a.id, () => onPick(a.id)));
+    }
+    row.append(mOpt("None", "", !value, () => onPick("")));
+    return row;
+  }
+  function mFormActions(f, onCancel, okText, onDelete) {
+    const acts = el("div", "actions");
+    if (onDelete) { const d = mBtn("text m-danger", "Delete", onDelete); acts.append(d, el("span", "m-gap")); }
+    acts.append(mBtn("text", "Cancel", onCancel), mBtn("filled", okText, null, "submit"));
+    f.append(acts);
+  }
+  const closeForm = () => { mForm = null; render(); };
+
+  // ---- forms (inline panels, like the rest of HomeDash)
+  function txForm(t, ix) {
+    const m = M(), editing = !!t;
+    const accs = m.accounts.filter(a => !a.archived || (t && (a.id === t.acc || a.id === t.to))).sort(bySort);
+    const st = mForm.st ||= {
+      type: t ? t.type : mForm.type || "expense", amount: t ? String(t.amount) : "", desc: t ? t.desc : "", cat: t ? t.cat : null,
+      acc: t ? t.acc || "" : (accs.find(a => !a.archived) || {}).id || "", to: t ? t.to || "" : "", date: t ? t.date : today(),
+      notes: t ? t.notes || "" : "", showNotes: !!(t && t.notes), err: "",
+    };
+    const f = el("form", "panel wform m-form"); f.setAttribute("autocomplete", "off");
+    const draw = focusAmount => {
+      f.innerHTML = "";
+      f.append(el("h3", null, editing ? "Edit transaction" : "Add transaction"));
+      if (!editing && m.templates.length) {
+        const row = el("div", "people m-fill"); row.append(el("span", "m-lab", "Fill from"));
+        for (const tp of mTemplates()) {
+          const c = el("button", "chip sl", tp.name); c.type = "button";
+          c.addEventListener("click", () => { Object.assign(st, { type: tp.type, amount: tp.amount ? String(tp.amount) : st.amount, desc: tp.desc || tp.name, cat: tp.type === "transfer" ? null : tp.cat, acc: tp.acc || "", to: tp.to || "", err: "" }); draw(); });
+          row.append(c);
+        }
+        f.append(row);
+      }
+      f.append(mSeg([["expense", "Expense"], ["income", "Income"], ["transfer", "Transfer"]], st.type, k => {
+        st.type = k; if (st.cat && (ix.byId.get(st.cat) || {}).kind !== k) st.cat = null; draw();
+      }, "m-type " + st.type));
+      const warnP = el("p", "m-warn");
+      const warn = () => {
+        const a = accs.find(x => x.id === st.acc), v = parseFloat(st.amount) || 0;
+        let msg = "";
+        if (st.type === "expense" && a && a.type === "credit" && a.limit != null) {
+          const already = editing && t.type === "expense" && t.acc === a.id ? t.amount : 0;
+          const left = a.limit - owedOn(accBalance(a));
+          if (v - already > left) msg = `This takes ${a.name} over its credit limit (${money(left)} available).`;
+        }
+        warnP.textContent = msg; warnP.hidden = !msg;
+      };
+      const amtW = el("label", "m-amount"); amtW.append(el("span", null, "₹"));
+      const amt = el("input"); amt.type = "number"; amt.inputMode = "decimal"; amt.step = "0.01"; amt.min = "0"; amt.placeholder = "0"; amt.value = st.amount;
+      amt.setAttribute("aria-label", "Amount");
+      amt.addEventListener("input", () => { st.amount = amt.value; warn(); });
+      amtW.append(amt); f.append(amtW);
+      const field = mFields(f);
+      const desc = field("Description", mInput("text", st.desc, { maxLength: 80, placeholder: st.type === "transfer" ? "e.g. Move to savings" : "e.g. Groceries at Reliance" }));
+      desc.addEventListener("input", () => { st.desc = desc.value; });
+      const date = field("Date", mInput("date", st.date, { max: "2999-12-31", required: true }));
+      date.addEventListener("input", () => { st.date = date.value; });
+      if (st.type === "transfer") {
+        const opts = [["", "Choose…"], ...accs.map(a => [a.id, a.name])];
+        const from = field("From account", mSelect(opts, st.acc));
+        const to = field("To account", mSelect([["", "Choose…"], ...accs.filter(a => a.id !== st.acc).map(a => [a.id, a.name])], st.to));
+        from.addEventListener("change", () => { st.acc = from.value; if (st.to === st.acc) st.to = ""; draw(); });
+        to.addEventListener("change", () => { st.to = to.value; draw(); });
+        const toAcc = accs.find(a => a.id === st.to);
+        if (toAcc && toAcc.type === "credit") f.append(el("p", "m-hint", "Paying a card bill lowers what you owe on it."));
+      } else {
+        f.append(el("div", "m-lab", "Category"));
+        f.append(catPicker(st.type, st.cat, ix, id => { st.cat = id; draw(); }));
+        if (accs.length) {
+          f.append(el("div", "m-lab", st.type === "expense" ? "Paid with" : "Received in"));
+          f.append(accPicker(accs, st.acc, id => { st.acc = id; draw(); }));
+        }
+      }
+      f.append(warnP); warn();
+      if (st.showNotes) {
+        const ff = mFields(f);
+        const n = ff("Notes", el("textarea", "inline-input m-notes"), true); n.value = st.notes; n.maxLength = 500; n.rows = 2;
+        n.addEventListener("input", () => { st.notes = n.value; });
+      } else {
+        const b = mBtn("text m-addnote", "+ Add a note", () => { st.showNotes = true; draw(); }); f.append(b);
+      }
+      if (!accs.length) f.append(el("p", "m-hint", "Tip: add an account in Overview to track balances."));
+      if (st.err) f.append(el("p", "m-err", st.err));
+      mFormActions(f, closeForm, editing ? "Save" : "Add", editing ? () => {
+        const before = snapshot(); m.tx = m.tx.filter(x => x.id !== t.id); mForm = null; save(); render(); snackbar("Transaction deleted", before);
+      } : null);
+      if (focusAmount) setTimeout(() => amt.focus(), 50);
+    };
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const fail = msg => { st.err = msg; draw(); };
+      const v = parseFloat(st.amount);
+      if (!(v > 0)) return fail("Enter an amount greater than 0");
+      if (st.type === "transfer" && (!st.acc || !st.to)) return fail("Choose both accounts for a transfer");
+      if (st.type === "transfer" && st.acc === st.to) return fail("Choose two different accounts");
+      const before = snapshot();
+      const row = {
+        type: st.type, amount: Math.round(v * 100) / 100,
+        desc: st.desc.trim() || (st.type === "transfer" ? "Transfer" : ix.label(st.cat)),
+        notes: st.notes.trim() || null, date: st.date || today(),
+        cat: st.type === "transfer" ? null : st.cat || null, acc: st.acc || null, to: st.type === "transfer" ? st.to : null,
+      };
+      if (t) Object.assign(t, row); else m.tx.push({ id: mid(), ...row, inv: null, created: Date.now() });
+      mForm = null; save(); render();
+      snackbar(t ? "Transaction updated" : capFirst(st.type) + " added", before);
+    });
+    draw(!editing);
+    return f;
+  }
+
+  function accForm(a) {
+    const m = M(), bal = a ? accBalance(a) : 0;
+    const st = mForm.st ||= { name: a ? a.name : "", type: a ? a.type : "bank", limit: a && a.limit != null ? String(a.limit) : "", amount: a ? String(a.type === "credit" ? owedOn(bal) : bal) : "", err: "" };
+    const f = el("form", "panel wform m-form"); f.setAttribute("autocomplete", "off");
+    const draw = () => {
+      f.innerHTML = "";
+      const card = st.type === "credit";
+      f.append(el("h3", null, a ? "Edit " + a.name : "Add an account"));
+      const field = mFields(f);
+      const name = field("Name", mInput("text", st.name, { maxLength: 40, placeholder: "e.g. HDFC Savings" }));
+      name.addEventListener("input", () => { st.name = name.value; });
+      const type = field("Type", mSelect(Object.entries(ACC_TYPES), st.type));
+      type.addEventListener("change", () => { st.type = type.value; draw(); });
+      if (card) { const lim = field("Credit limit (₹)", mInput("number", st.limit, { min: 0, inputMode: "decimal", placeholder: "Optional" })); lim.addEventListener("input", () => { st.limit = lim.value; }); }
+      const amt = field(card ? "Amount owed now (₹)" : "Current balance (₹)", mInput("number", st.amount, { inputMode: "decimal", step: "0.01", placeholder: "0" }));
+      amt.addEventListener("input", () => { st.amount = amt.value; });
+      f.append(el("p", "m-hint", a ? `Changing the amount adjusts the starting balance; transactions stay as they are.` : card ? "What you owe on the card today (0 if paid off)." : "What the account holds today."));
+      if (a) {
+        const arch = mBtn("text", a.archived ? "Show it again" : "Hide (archive)", () => {
+          const before = snapshot(); a.archived = !a.archived; mForm = null; save(); render(); snackbar(a.archived ? a.name + " hidden" : a.name + " shown again", before);
+        });
+        f.append(arch);
+      }
+      if (st.err) f.append(el("p", "m-err", st.err));
+      mFormActions(f, closeForm, "Save", a ? () => {
+        const before = snapshot();
+        m.accounts = m.accounts.filter(x => x.id !== a.id);
+        for (const t of m.tx) { if (t.acc === a.id) t.acc = null; if (t.to === a.id) t.to = null; }
+        for (const t of m.templates) { if (t.acc === a.id) t.acc = null; if (t.to === a.id) t.to = null; }
+        mForm = null; save(); render(); snackbar(a.name + " deleted", before);
+      } : null);
+      if (!a) setTimeout(() => name.focus(), 50);
+    };
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const fail = msg => { st.err = msg; draw(); };
+      const card = st.type === "credit", value = parseFloat(st.amount || 0) || 0;
+      if (!st.name.trim()) return fail("Give the account a name");
+      if (card && value < 0) return fail("Enter what you owe as a positive amount (0 if paid off)");
+      if (card && st.limit && !(parseFloat(st.limit) > 0)) return fail("The credit limit must be more than 0");
+      const target = card ? -value : value;
+      const opening = Math.round((a ? (a.opening || 0) + (target - bal) : target) * 100) / 100;
+      const before = snapshot();
+      const row = { name: st.name.trim(), type: st.type, opening, limit: card && st.limit ? parseFloat(st.limit) : null };
+      if (a) Object.assign(a, row); else m.accounts.push({ id: mid(), ...row, color: null, sort: m.accounts.length, archived: false });
+      mForm = null; save(); render(); snackbar(a ? "Account updated" : "Account added", before);
+    });
+    draw();
+    return f;
+  }
+
+  function payForm(card) {
+    const m = M(), owed = owedOn(accBalance(card));
+    const from = activeAccounts().filter(a => a.type !== "credit");
+    const st = mForm.st ||= { from: (from[0] || {}).id || "", amount: owed ? String(Math.round(owed * 100) / 100) : "", date: today(), err: "" };
+    const f = el("form", "panel wform m-form"); f.setAttribute("autocomplete", "off");
+    f.append(el("h3", null, "Pay " + card.name));
+    f.append(el("p", "m-hint", `${money(owed)} owed now`));
+    const field = mFields(f);
+    const src = field("Pay from", mSelect([["", "Choose…"], ...from.map(a => [a.id, a.name + " · " + money(accBalance(a))])], st.from));
+    src.addEventListener("change", () => { st.from = src.value; });
+    const amt = field("Amount (₹)", mInput("number", st.amount, { min: 0, step: "0.01", inputMode: "decimal" }));
+    amt.addEventListener("input", () => { st.amount = amt.value; });
+    const date = field("Date", mInput("date", st.date, { required: true }));
+    date.addEventListener("input", () => { st.date = date.value; });
+    const err = el("p", "m-err"); err.hidden = true; f.append(err);
+    mFormActions(f, closeForm, "Pay");
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = parseFloat(st.amount);
+      if (!st.from) { err.textContent = "Choose the account you paid from"; err.hidden = false; return; }
+      if (!(v > 0)) { err.textContent = "Enter an amount greater than 0"; err.hidden = false; return; }
+      const before = snapshot();
+      m.tx.push({ id: mid(), type: "transfer", amount: Math.round(v * 100) / 100, desc: "Card bill: " + card.name, notes: null, date: st.date || today(), cat: null, acc: st.from, to: card.id, inv: null, created: Date.now() });
+      mForm = null; save(); render(); snackbar("Paid " + card.name, before);
+    });
+    return f;
+  }
+
+  function budgetForm(b, ix, initialCat) {
+    const m = M();
+    const st = mForm.st ||= { cat: b ? b.cat : initialCat || null, amount: b ? String(b.amount) : "", period: b ? b.period : "monthly", err: "" };
+    const f = el("form", "panel wform m-form"); f.setAttribute("autocomplete", "off");
+    const draw = () => {
+      f.innerHTML = "";
+      f.append(el("h3", null, b ? "Edit budget" : "New budget"));
+      f.append(el("div", "m-lab", "Category"));
+      f.append(catPicker("expense", st.cat, ix, id => { st.cat = id; draw(); }));
+      const field = mFields(f);
+      const amt = field("Limit (₹)", mInput("number", st.amount, { min: 1, step: 1, inputMode: "decimal", placeholder: "e.g. 5000" }));
+      amt.addEventListener("input", () => { st.amount = amt.value; });
+      f.append(el("div", "m-lab", "Resets"));
+      f.append(mSeg(Object.entries(PERIODS), st.period, k => { st.period = k; draw(); }));
+      f.append(el("p", "m-hint", "Spending in its subcategories counts too."));
+      if (st.err) f.append(el("p", "m-err", st.err));
+      mFormActions(f, closeForm, "Save budget", b ? () => {
+        const before = snapshot(); m.budgets = m.budgets.filter(x => x.id !== b.id); mForm = null; save(); render(); snackbar("Budget deleted", before);
+      } : null);
+    };
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const fail = msg => { st.err = msg; draw(); };
+      if (!st.cat) return fail("Choose a category");
+      const v = parseFloat(st.amount);
+      if (!(v > 0)) return fail("Enter an amount greater than 0");
+      if (m.budgets.some(x => x.cat === st.cat && x.period === st.period && (!b || x.id !== b.id))) return fail("There is already a budget for that category and period");
+      const before = snapshot();
+      if (b) Object.assign(b, { cat: st.cat, amount: v, period: st.period });
+      else {
+        // a budget added inside a group goes at the end of that group
+        const root = ix.root(st.cat), same = m.budgets.filter(x => root && ix.root(x.cat) === root);
+        const sort = same.length ? Math.max(...same.map(x => x.sort ?? 0)) + 0.5 : m.budgets.length;
+        m.budgets.push({ id: mid(), cat: st.cat, amount: v, period: st.period, sort });
+        m.budgets.sort(bySort).forEach((x, i) => { x.sort = i; });
+      }
+      mForm = null; save(); render(); snackbar(b ? "Budget updated" : "Budget created", before);
+    });
+    draw();
+    return f;
+  }
+
+  function invForm(inv) {
+    const m = M();
+    const st = mForm.st ||= {
+      name: inv ? inv.name : "", type: inv ? inv.type : "mutual-fund", risk: inv ? inv.risk : "medium",
+      invested: inv ? String(inv.invested) : "", value: inv ? String(inv.value) : "", start: inv ? inv.start : today(), notes: inv ? inv.notes || "" : "", err: "",
+    };
+    const f = el("form", "panel wform m-form"); f.setAttribute("autocomplete", "off");
+    const draw = () => {
+      f.innerHTML = "";
+      f.append(el("h3", null, inv ? "Edit " + inv.name : "Add an investment"));
+      const field = mFields(f);
+      const bind = (i, k, ev = "input") => { i.addEventListener(ev, () => { st[k] = i.value; }); return i; };
+      bind(field("Name", mInput("text", st.name, { maxLength: 60, placeholder: "e.g. Parag Parikh Flexi Cap" }), true), "name");
+      bind(field("Type", mSelect(Object.entries(INV_TYPES), st.type)), "type", "change");
+      bind(field("Risk", mSelect(Object.entries(RISKS), st.risk)), "risk", "change");
+      bind(field("Invested (₹)", mInput("number", st.invested, { min: 0, step: "0.01", inputMode: "decimal" })), "invested");
+      bind(field("Current value (₹)", mInput("number", st.value, { min: 0, step: "0.01", inputMode: "decimal" })), "value");
+      bind(field("Started on", mInput("date", st.start)), "start");
+      bind(field("Notes", mInput("text", st.notes, { maxLength: 200, placeholder: "Optional" })), "notes");
+      if (inv) {
+        const list = m.contribs.filter(c => c.inv === inv.id).sort((a, b) => b.date.localeCompare(a.date));
+        if (list.length) {
+          f.append(el("div", "m-lab", "Top-ups"));
+          const card = el("div", "m-mini");
+          for (const c of list) {
+            const r = el("div", "row m-row small");
+            const tt = el("span", "t"); tt.append(el("div", "t1", money(c.amount)), el("div", "t2", fullDay(c.date) + (c.notes ? " · " + c.notes : "")));
+            r.append(tt);
+            swipeDelete(r, "Delete this top-up", () => {
+              const before = snapshot();
+              m.contribs = m.contribs.filter(x => x.id !== c.id);
+              inv.invested = Math.max((inv.invested || 0) - c.amount, 0); inv.value = Math.max((inv.value || 0) - c.amount, 0);
+              mForm = null; save(); render(); snackbar("Top-up deleted", before);
+            });
+            card.append(r);
+          }
+          f.append(card);
+        }
+      }
+      if (st.err) f.append(el("p", "m-err", st.err));
+      mFormActions(f, closeForm, "Save", inv ? () => {
+        const before = snapshot();
+        m.invs = m.invs.filter(x => x.id !== inv.id); m.contribs = m.contribs.filter(c => c.inv !== inv.id);
+        for (const t of m.tx) if (t.inv === inv.id) t.inv = null;
+        mForm = null; save(); render(); snackbar(inv.name + " deleted", before);
+      } : null);
+    };
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!st.name.trim()) { st.err = "Give it a name"; draw(); return; }
+      const before = snapshot();
+      const row = { name: st.name.trim(), type: st.type, risk: st.risk, invested: parseFloat(st.invested) || 0, value: parseFloat(st.value) || 0, start: st.start || today(), notes: st.notes.trim() || null };
+      if (inv) Object.assign(inv, row); else m.invs.push({ id: mid(), ...row, created: Date.now() });
+      mForm = null; save(); render(); snackbar(inv ? "Investment updated" : "Investment added", before);
+    });
+    draw();
+    return f;
+  }
+
+  function topupForm(inv, ix) {
+    const m = M();
+    const invCat = ix.all.find(c => c.kind === "expense" && !c.parent && /invest/i.test(c.name));
+    const st = mForm.st ||= { amount: "", date: today(), notes: "", expense: true, acc: (activeAccounts().find(a => a.type !== "credit") || {}).id || "", cat: invCat ? invCat.id : "", err: "" };
+    const f = el("form", "panel wform m-form"); f.setAttribute("autocomplete", "off");
+    const draw = () => {
+      f.innerHTML = "";
+      f.append(el("h3", null, "Top up " + inv.name));
+      const field = mFields(f);
+      const amt = field("Amount (₹)", mInput("number", st.amount, { min: 0, step: "0.01", inputMode: "decimal" }));
+      amt.addEventListener("input", () => { st.amount = amt.value; });
+      const date = field("Date", mInput("date", st.date)); date.addEventListener("input", () => { st.date = date.value; });
+      const notes = field("Notes", mInput("text", st.notes, { maxLength: 200, placeholder: "Optional" }), true); notes.addEventListener("input", () => { st.notes = notes.value; });
+      const tog = el("label", "m-check"); const cb = el("input"); cb.type = "checkbox"; cb.checked = st.expense;
+      cb.addEventListener("change", () => { st.expense = cb.checked; draw(); });
+      tog.append(cb, el("span", null, "Also record it as an expense")); f.append(tog);
+      if (st.expense) {
+        const f2 = mFields(f);
+        const acc = f2("Paid from", mSelect([["", "No account"], ...activeAccounts().map(a => [a.id, a.name])], st.acc)); acc.addEventListener("change", () => { st.acc = acc.value; });
+        const cats = []; for (const c of ix.mains("expense")) { cats.push([c.id, c.name]); for (const k of ix.kids(c.id)) cats.push([k.id, "  " + c.name + " › " + k.name]); }
+        const cat = f2("Category", mSelect([["", "Uncategorised"], ...cats], st.cat)); cat.addEventListener("change", () => { st.cat = cat.value; });
+      }
+      if (st.err) f.append(el("p", "m-err", st.err));
+      mFormActions(f, closeForm, "Top up");
+      setTimeout(() => amt.focus(), 50);
+    };
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = parseFloat(st.amount);
+      if (!(v > 0)) { st.err = "Enter an amount greater than 0"; draw(); return; }
+      const before = snapshot(), amount = Math.round(v * 100) / 100, date = st.date || today();
+      m.contribs.push({ id: mid(), inv: inv.id, amount, date, notes: st.notes.trim() || null });
+      inv.invested = (inv.invested || 0) + amount; inv.value = (inv.value || 0) + amount;
+      if (st.expense) m.tx.push({ id: mid(), type: "expense", amount, desc: "Top-up: " + inv.name, notes: null, date, cat: st.cat || null, acc: st.acc || null, to: null, inv: inv.id, created: Date.now() });
+      mForm = null; save(); render(); snackbar(`Added ${money(amount)} to ${inv.name}`, before);
+    });
+    draw();
+    return f;
+  }
+
+  function catForm(c, kind, parent) {
+    const m = M();
+    const st = mForm.st ||= { name: c ? c.name : "", icon: c ? c.icon : parent ? parent.icon : "Tag", color: c ? c.color : parent ? parent.color : CAT_COLORS[6], err: "" };
+    const f = el("form", "panel wform m-form"); f.setAttribute("autocomplete", "off");
+    const draw = () => {
+      f.innerHTML = "";
+      f.append(el("h3", null, c ? "Edit " + c.name : parent ? "New subcategory of " + parent.name : "New category"));
+      const field = mFields(f);
+      const name = field("Name", mInput("text", st.name, { maxLength: 40 }), true); name.addEventListener("input", () => { st.name = name.value; });
+      f.append(el("div", "m-lab", "Icon"));
+      const icons = el("div", "m-icons");
+      for (const k of Object.keys(CAT_ICONS)) {
+        if (k === "ArrowLeftRight") continue;
+        const b = el("button", "m-iconpick sl" + (st.icon === k ? " on" : "")); b.type = "button"; b.setAttribute("aria-label", k); b.setAttribute("aria-pressed", String(st.icon === k));
+        b.style.color = st.color; b.append(catSvg(k));
+        b.addEventListener("click", () => { st.icon = k; draw(); }); icons.append(b);
+      }
+      f.append(icons);
+      f.append(el("div", "m-lab", "Colour"));
+      const colors = el("div", "m-colors");
+      for (const col of CAT_COLORS) {
+        const b = el("button", "m-swatch sl" + (st.color === col ? " on" : "")); b.type = "button"; b.style.background = col; b.setAttribute("aria-label", "Colour " + col);
+        b.addEventListener("click", () => { st.color = col; draw(); }); colors.append(b);
+      }
+      f.append(colors);
+      if (st.err) f.append(el("p", "m-err", st.err));
+      mFormActions(f, closeForm, "Save", c ? () => {
+        const before = snapshot(), gone = new Set([c.id, ...m.cats.filter(x => x.parent === c.id).map(x => x.id)]);
+        m.cats = m.cats.filter(x => !gone.has(x.id));
+        m.budgets = m.budgets.filter(b => !gone.has(b.cat));
+        for (const t of m.tx) if (gone.has(t.cat)) t.cat = null;
+        for (const t of m.templates) if (gone.has(t.cat)) t.cat = null;
+        mForm = null; save(); render(); snackbar(c.name + " deleted", before);
+      } : null);
+    };
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!st.name.trim()) { st.err = "Give it a name"; draw(); return; }
+      const before = snapshot();
+      if (c) {
+        Object.assign(c, { name: st.name.trim(), icon: st.icon, color: st.color });
+        if (!c.parent) for (const k of m.cats) if (k.parent === c.id) Object.assign(k, { icon: st.icon, color: st.color });
+      } else {
+        const sibs = m.cats.filter(x => (x.parent || null) === (parent ? parent.id : null) && x.kind === kind);
+        m.cats.push({ id: mid(), parent: parent ? parent.id : null, kind, name: st.name.trim(), icon: st.icon, color: st.color, sort: Math.max(0, ...sibs.map(x => x.sort ?? 0)) + 1 });
+      }
+      mForm = null; save(); render(); snackbar(c ? "Category updated" : "Category added", before);
+    });
+    draw();
+    return f;
+  }
+
+  const mTemplates = () => M().templates.slice().sort((a, b) => (b.uses || 0) - (a.uses || 0) || bySort(a, b));
+  function tplForm(tp, ix) {
+    const m = M();
+    const st = mForm.st ||= { name: tp ? tp.name : "", type: tp ? tp.type : "expense", amount: tp && tp.amount != null ? String(tp.amount) : "", desc: tp ? tp.desc || "" : "", cat: tp ? tp.cat : null, acc: tp ? tp.acc || "" : "", to: tp ? tp.to || "" : "", err: "" };
+    const f = el("form", "panel wform m-form"); f.setAttribute("autocomplete", "off");
+    const draw = () => {
+      f.innerHTML = "";
+      f.append(el("h3", null, tp ? "Edit template" : "New template"));
+      f.append(mSeg([["expense", "Expense"], ["income", "Income"], ["transfer", "Transfer"]], st.type, k => { st.type = k; if (st.cat && (ix.byId.get(st.cat) || {}).kind !== k) st.cat = null; draw(); }));
+      const field = mFields(f);
+      const name = field("Name", mInput("text", st.name, { maxLength: 40, placeholder: "e.g. Tea, Rent, Salary" })); name.addEventListener("input", () => { st.name = name.value; });
+      const amt = field("Amount (₹)", mInput("number", st.amount, { min: 0, step: "0.01", inputMode: "decimal", placeholder: "Ask each time" })); amt.addEventListener("input", () => { st.amount = amt.value; });
+      const desc = field("Description", mInput("text", st.desc, { maxLength: 80, placeholder: "Optional, the name is used" }), true); desc.addEventListener("input", () => { st.desc = desc.value; });
+      const accOpts = [["", st.type === "transfer" ? "Choose…" : "No account"], ...activeAccounts().map(a => [a.id, a.name])];
+      const acc = field(st.type === "transfer" ? "From account" : st.type === "expense" ? "Paid with" : "Received in", mSelect(accOpts, st.acc)); acc.addEventListener("change", () => { st.acc = acc.value; });
+      if (st.type === "transfer") { const to = field("To account", mSelect(accOpts, st.to)); to.addEventListener("change", () => { st.to = to.value; }); }
+      else { f.append(el("div", "m-lab", "Category")); f.append(catPicker(st.type, st.cat, ix, id => { st.cat = id; draw(); })); }
+      if (st.err) f.append(el("p", "m-err", st.err));
+      mFormActions(f, closeForm, "Save", tp ? () => { const before = snapshot(); m.templates = m.templates.filter(x => x.id !== tp.id); mForm = null; save(); render(); snackbar("Template deleted", before); } : null);
+    };
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const fail = msg => { st.err = msg; draw(); };
+      if (!st.name.trim()) return fail("Give the template a name");
+      if (st.amount && !(parseFloat(st.amount) > 0)) return fail("Leave the amount empty or enter more than 0");
+      if (st.type === "transfer" && (!st.acc || !st.to || st.acc === st.to)) return fail("Choose two different accounts for a transfer");
+      const before = snapshot();
+      const row = { name: st.name.trim(), type: st.type, amount: st.amount ? parseFloat(st.amount) : null, desc: st.desc.trim(), cat: st.type === "transfer" ? null : st.cat || null, acc: st.acc || null, to: st.type === "transfer" ? st.to : null };
+      if (tp) Object.assign(tp, row); else m.templates.push({ id: mid(), ...row, sort: m.templates.length, uses: 0, last: null });
+      mForm = null; save(); render(); snackbar(tp ? "Template updated" : "Template saved", before);
+    });
+    draw();
+    return f;
+  }
+  function useTemplate(tp, amount) {
+    const before = snapshot();
+    M().tx.push({ id: mid(), type: tp.type, amount: Math.round(amount * 100) / 100, desc: tp.desc || tp.name, notes: null, date: today(), cat: tp.type === "transfer" ? null : tp.cat || null, acc: tp.acc || null, to: tp.type === "transfer" ? tp.to : null, inv: null, created: Date.now() });
+    tp.uses = (tp.uses || 0) + 1; tp.last = new Date().toISOString();
+    mForm = null; save(); render(); snackbar(`Added ${tp.name}: ${money(amount)}`, before);
+  }
+
+  // ---- screens
+  function renderBudget() {
+    const body = $("budget-body"); body.innerHTML = "";
+    const m = M(), ix = catIndex();
+    if (!m.cats.length && !m.tx.length && !m.accounts.length) { body.append(importPanel(false)); return; }
+    const tab = mTab();
+    const tabs = el("div", "people m-tabs"); tabs.setAttribute("role", "tablist");
+    for (const [k, label] of MTABS) {
+      const c = el("button", "chip sl" + (tab === k ? " on" : ""), label); c.type = "button";
+      c.setAttribute("role", "tab"); c.setAttribute("aria-selected", String(tab === k));
+      c.addEventListener("click", () => { mSetTab(k); mForm = null; render(); window.scrollTo(0, 0); });
+      tabs.append(c);
+    }
+    body.append(tabs);
+    if (mForm && mForm.kind === "tx" && !mForm.id) body.append(txForm(null, ix));
+    const wrap = el("div", "m-page m-" + tab); body.append(wrap);
+    if (tab === "home") mOverview(wrap, ix);
+    else if (tab === "activity") mActivity(wrap, ix);
+    else if (tab === "budgets") mBudgets(wrap, ix);
+    else if (tab === "invest") mInvest(wrap);
+    else if (tab === "analysis") mAnalysis(wrap, ix);
+    else mSetup(wrap, ix);
+  }
+  $("budget-add").addEventListener("click", () => {
+    if (!M().cats.length && !M().tx.length && !M().accounts.length) return;
+    mForm = { kind: "tx", id: null }; render(); window.scrollTo(0, 0);
   });
+
+  function txRow(t, ix, withDay) {
+    if (mForm && mForm.kind === "tx" && mForm.id === t.id) return txForm(t, ix);
+    const r = el("div", "row m-row sl"); r.tabIndex = 0; r.setAttribute("role", "button");
+    const c = t.cat ? ix.byId.get(t.cat) : null;
+    r.append(catBadge(c, t.type === "transfer"));
+    const tt = el("span", "t");
+    const where = t.type === "transfer" ? `${accNameOf(t.acc) || "?"} → ${accNameOf(t.to) || "?"}` : [ix.label(t.cat), accNameOf(t.acc)].filter(Boolean).join(" · ");
+    tt.append(el("div", "t1", t.desc), el("div", "t2", (withDay ? mDay(t.date) + " · " : "") + where));
+    const amt = el("span", "m-amt " + t.type, (t.type === "income" ? "+" : t.type === "expense" ? "−" : "") + money(t.amount));
+    r.append(tt, amt);
+    const open = () => { mForm = { kind: "tx", id: t.id }; render(); };
+    r.addEventListener("click", e => { if (!e.target.closest(".swipe-del")) open(); });
+    r.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
+    swipeDelete(r, "Delete " + t.desc, () => { const before = snapshot(); M().tx = M().tx.filter(x => x.id !== t.id); save(); render(); snackbar("Transaction deleted", before); });
+    return r;
+  }
+
+  function mOverview(body, ix) {
+    const m = M(), month = mStart(), s = mSummary(mRange(month)), last = mSummary(mRange(mShift(month, -1)));
+    const accs = activeAccounts(), bal = new Map(accs.map(a => [a.id, accBalance(a)]));
+    const counted = accs.filter(a => !m.exclude.includes(a.type));
+    const total = counted.reduce((x, a) => x + bal.get(a.id), 0);
+    const dues = counted.filter(a => a.type === "credit").reduce((x, a) => x + owedOn(bal.get(a.id)), 0);
+
+    const hero = el("section", "m-hero");
+    hero.append(el("div", "m-hero-l", "Total balance"), el("div", "m-hero-v", signed(total)));
+    let note = `Across ${counted.length} account${counted.length === 1 ? "" : "s"}`;
+    if (dues > 0) note += ` · after ${money(dues)} owed on cards`;
+    if (m.exclude.length) note += " · not counting " + m.exclude.map(t => (ACC_TYPES[t] || t).toLowerCase()).join(", ");
+    hero.append(el("div", "m-hero-s", note));
+    const strip = el("div", "m-hero-strip");
+    for (const [l, v, cls] of [["Income", money(s.income), "inc"], ["Spent", money(s.expense), "exp"], ["Net this month", (s.income - s.expense >= 0 ? "+" : "−") + money(Math.abs(s.income - s.expense)), ""]]) {
+      const c = el("div"); c.append(el("span", null, l), el("b", cls, v)); strip.append(c);
+    }
+    hero.append(strip);
+    body.append(hero);
+
+    // accounts
+    mSec(body, "Accounts", "Add", () => { mForm = { kind: "acc", id: null }; render(); });
+    if (mForm && mForm.kind === "acc" && !mForm.id) body.append(accForm(null));
+    const row = el("div", "m-accrow");
+    for (const a of accs) {
+      const b = bal.get(a.id);
+      const tile = el("button", "m-acc sl" + (mForm && mForm.kind === "acc" && mForm.id === a.id ? " on" : "")); tile.type = "button";
+      const top = el("span", "m-acc-top"); top.append(el("span", "m-acc-n", a.name), el("span", "m-acc-k", ACC_TYPES[a.type] || a.type));
+      tile.append(top);
+      if (a.type === "credit") {
+        const v = el("span", "m-acc-v"); v.append(el("small", null, "Owed "), document.createTextNode(money(owedOn(b)))); tile.append(v);
+        if (a.limit != null) tile.append(el("small", "m-acc-s", money(a.limit - owedOn(b)) + " available"));
+      } else tile.append(el("span", "m-acc-v", signed(b)));
+      tile.addEventListener("click", () => { mForm = mForm && mForm.kind === "acc" && mForm.id === a.id ? null : { kind: "acc", id: a.id }; render(); });
+      row.append(tile);
+    }
+    if (!accs.length) row.append(el("div", "empty", "Add an account to see balances."));
+    body.append(row);
+    if (mForm && mForm.kind === "acc" && mForm.id) { const a = m.accounts.find(x => x.id === mForm.id); if (a) body.append(accForm(a)); }
+
+    // one-tap templates
+    const tpls = mTemplates();
+    mSec(body, "Quick add", tpls.length ? "Manage" : "Create a template", () => { mSetTab("setup"); mForm = tpls.length ? null : { kind: "tpl", id: null }; render(); });
+    if (!tpls.length) body.append(el("p", "m-hint m-pad", "Save things you add often, like tea, rent or salary, as templates and add them here with one tap."));
+    else {
+      const qr = el("div", "m-quick");
+      for (const tp of tpls.slice(0, 8)) {
+        if (mForm && mForm.kind === "tplAmt" && mForm.id === tp.id) {
+          const f = el("form", "m-quickamt"); f.setAttribute("autocomplete", "off");
+          const i = mInput("number", "", { min: 0, step: "0.01", inputMode: "decimal", placeholder: tp.name + " amount" }); i.setAttribute("aria-label", tp.name + " amount");
+          f.append(i, mBtn("filled", "Add", null, "submit"), mBtn("text", "Cancel", closeForm));
+          f.addEventListener("submit", e => { e.preventDefault(); const v = parseFloat(i.value); if (v > 0) useTemplate(tp, v); else i.focus(); });
+          setTimeout(() => i.focus(), 50);
+          qr.append(f); continue;
+        }
+        const c = tp.cat ? ix.byId.get(tp.cat) : null;
+        const b = el("button", "m-tpl sl"); b.type = "button";
+        const tt = el("span", "m-opt-t"); tt.append(el("span", null, tp.name), el("small", null, tp.amount != null ? money(tp.amount) : "Enter amount"));
+        b.append(catBadge(c, tp.type === "transfer", true), tt);
+        b.addEventListener("click", () => { if (tp.amount != null) useTemplate(tp, tp.amount); else { mForm = { kind: "tplAmt", id: tp.id }; render(); } });
+        qr.append(b);
+      }
+      body.append(qr);
+    }
+
+    const grid = el("div", "m-grid"); body.append(grid);
+    // credit cards
+    const cards = accs.filter(a => a.type === "credit");
+    if (cards.length) {
+      const box = el("section", "m-card");
+      const h = el("div", "m-card-h"); h.append(el("h3", null, "Credit cards"), el("span", "m-muted", money(dues) + " owed")); box.append(h);
+      for (const c of cards) {
+        const o = owedOn(bal.get(c.id)), used = c.limit ? o / c.limit * 100 : null;
+        const it = el("div", "m-cc");
+        const l1 = el("div", "m-line"); l1.append(el("span", "m-strong", c.name), el("span", null, money(o) + (c.limit ? " / " + money(c.limit) : ""))); it.append(l1);
+        if (used !== null) it.append(mBar(used));
+        const l2 = el("div", "m-line m-muted"); l2.append(el("span", null, used === null ? "No limit set" : `${money(c.limit - o)} available · ${Math.round(used)}% used`));
+        if (o > 0) l2.append(mBtn("tonal m-small", "Pay bill", () => { mForm = { kind: "pay", id: c.id }; render(); }));
+        it.append(l2);
+        if (mForm && mForm.kind === "pay" && mForm.id === c.id) it.append(payForm(c));
+        box.append(it);
+      }
+      grid.append(box);
+    }
+    // spending this month
+    const sp = el("section", "m-card");
+    const sh = el("div", "m-card-h"); sh.append(el("h3", null, "Spending this month"), linkBtn("Analysis", "analysis")); sp.append(sh);
+    const big = el("div", "m-big"); big.append(el("b", null, money(s.expense)), mTrend(changePct(s.expense, last.expense), false)); sp.append(big);
+    const cats = mCatTotals(mRange(month), ix).slice(0, 5);
+    if (!cats.length) sp.append(el("p", "m-hint m-center", "No spending yet this month."));
+    for (const c of cats) {
+      const r = el("div", "m-catline"); r.append(catBadge(c, false, true));
+      const mm = el("div", "m-catline-m"); const l = el("div", "m-line"); l.append(el("span", "m-strong", c.name), el("span", null, money(c.total)));
+      const tr = el("div", "m-thin"); const fi = el("i"); fi.style.width = c.total / cats[0].total * 100 + "%"; fi.style.background = c.color; tr.append(fi);
+      mm.append(l, tr); r.append(mm); sp.append(r);
+    }
+    grid.append(sp);
+    // recent activity
+    const ra = el("section", "m-card m-flush");
+    const rh = el("div", "m-card-h"); rh.append(el("h3", null, "Recent activity"), linkBtn("See all", "activity")); ra.append(rh);
+    const recent = sortedTx(m.tx).slice(0, 6);
+    if (!recent.length) ra.append(el("p", "m-hint m-center", "No transactions yet. Press + to add your first."));
+    for (const t of recent) ra.append(txRow(t, ix, true));
+    grid.append(ra);
+    // budgets
+    const bs = budgetsSpent(ix).sort((a, b) => b.spent / b.amount - a.spent / a.amount).slice(0, 3);
+    const bb = el("section", "m-card");
+    const bh = el("div", "m-card-h"); bh.append(el("h3", null, "Budgets"), linkBtn("Manage", "budgets")); bb.append(bh);
+    if (!bs.length) bb.append(el("p", "m-hint m-center", "Set a monthly limit for a category and track it here."));
+    for (const b of bs) {
+      const it = el("div", "m-bline"); const l = el("div", "m-line"); l.append(el("span", "m-strong", ix.label(b.cat)), el("span", "m-muted", money(b.spent) + " / " + money(b.amount)));
+      it.append(l, mBar(b.spent / b.amount * 100)); bb.append(it);
+    }
+    grid.append(bb);
+  }
+  function linkBtn(text, tab) { const b = el("button", "btn text sl m-link", text + " ›"); b.type = "button"; b.addEventListener("click", () => { mSetTab(tab); mForm = null; render(); window.scrollTo(0, 0); }); return b; }
+
+  function monthNav(cur, set, allowAll) {
+    const w = el("div", "m-month");
+    const b = (txt, label, fn, dis) => { const x = el("button", "icon-btn sl", txt); x.type = "button"; x.setAttribute("aria-label", label); x.disabled = !!dis; x.addEventListener("click", fn); return x; };
+    w.append(b("‹", "Previous month", () => set(mShift(cur, -1)), !cur), el("span", "m-month-l", cur ? mLabel(cur) : "All time"), b("›", "Next month", () => set(mShift(cur, 1)), !cur || cur >= mStart()));
+    if (allowAll) { const a = el("button", "chip sl" + (cur ? "" : " on"), "All time"); a.type = "button"; a.setAttribute("aria-pressed", String(!cur)); a.addEventListener("click", () => set(cur ? null : mStart())); w.append(a); }
+    return w;
+  }
+
+  function mActivity(body, ix) {
+    const m = M();
+    if (mMonth === undefined) mMonth = mStart();
+    body.append(monthNav(mMonth, v => { mMonth = v; mShowN = 0; render(); }, true));
+    const filters = el("div", "m-filters");
+    const q = mInput("search", mSearch || "", { placeholder: "Search descriptions and notes" }); q.setAttribute("aria-label", "Search transactions");
+    const cats = [["", "All categories"]];
+    for (const kind of ["expense", "income"]) for (const c of ix.mains(kind)) { cats.push([c.id, c.name]); for (const k of ix.kids(c.id)) cats.push([k.id, "  " + c.name + " › " + k.name]); }
+    const catSel = mSelect(cats, mCatF || "", "Category");
+    const accSel = mSelect([["", "All accounts"], ...m.accounts.slice().sort(bySort).map(a => [a.id, a.name])], mAccF || "", "Account");
+    filters.append(q, catSel, accSel);
+    body.append(filters);
+    body.append(mSeg([["", "All"], ["expense", "Expenses"], ["income", "Income"], ["transfer", "Transfers"]], mTypeF || "", k => { mTypeF = k; mShowN = 0; render(); }, "m-typeseg"));
+    const totalsEl = el("div", "m-totals"), list = el("div", "m-list");
+    body.append(totalsEl, list);
+    const draw = () => {
+      const r = mMonth ? mRange(mMonth) : null, text = (mSearch || "").trim().toLowerCase();
+      const catIds = mCatF ? new Set(ix.withKids(mCatF)) : null;
+      const rows = sortedTx(m.tx.filter(t => (!r || (t.date >= r.from && t.date <= r.to)) && (!mTypeF || t.type === mTypeF)
+        && (!catIds || catIds.has(t.cat)) && (!mAccF || t.acc === mAccF || t.to === mAccF)
+        && (!text || (t.desc || "").toLowerCase().includes(text) || (t.notes || "").toLowerCase().includes(text))));
+      const tot = rows.reduce((s, t) => (s[t.type] = (s[t.type] || 0) + t.amount, s), {});
+      totalsEl.innerHTML = "";
+      for (const [l, v, cls] of [["Income", money(tot.income || 0), "inc"], ["Spent", money(tot.expense || 0), "exp"], ["Transactions", String(rows.length), ""]]) { const c = el("div"); c.append(el("span", null, l), el("b", cls, v)); totalsEl.append(c); }
+      list.innerHTML = "";
+      if (!rows.length) { list.append(el("div", "empty", m.tx.length ? "Nothing matches. Try another month or filter." : "No transactions yet. Press + to add your first.")); return; }
+      const limit = Math.max(mShowN || 0, 150); let shown = 0, day = null, card = null;
+      for (const t of rows) {
+        if (shown >= limit) break;
+        if (t.date !== day) {
+          day = t.date;
+          const dayNet = rows.filter(x => x.date === day).reduce((s, x) => s + (x.type === "income" ? x.amount : x.type === "expense" ? -x.amount : 0), 0);
+          const h = el("div", "sec m-sec m-day"); h.append(el("h3", null, mDay(day)), el("span", "m-muted", dayNet ? signed(dayNet) : "")); list.append(h);
+          card = el("div", "card list m-flush"); list.append(card);
+        }
+        card.append(txRow(t, ix)); shown++;
+      }
+      if (rows.length > shown) list.append(mBtn("tonal m-more", `Show more (${rows.length - shown} left)`, () => { mShowN = limit + 150; draw(); }));
+      if (WEB) list.append(mBtn("text m-export", "Export these as CSV", () => exportCsv(rows, ix, mMonth || "all")));
+    };
+    let timer;
+    q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { mSearch = q.value; mShowN = 0; draw(); }, 200); });
+    catSel.addEventListener("change", () => { mCatF = catSel.value; mShowN = 0; draw(); });
+    accSel.addEventListener("change", () => { mAccF = accSel.value; mShowN = 0; draw(); });
+    draw();
+  }
+  function exportCsv(rows, ix, name) {
+    const cell = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const lines = [["Date", "Type", "Description", "Category", "Account", "To account", "Amount", "Notes"]];
+    for (const t of rows) lines.push([t.date, t.type, t.desc, t.type === "transfer" ? "" : ix.label(t.cat), accNameOf(t.acc), accNameOf(t.to), t.amount.toFixed(2), t.notes || ""]);
+    const blob = new Blob([lines.map(l => l.map(cell).join(",")).join("\n")], { type: "text/csv" });
+    const a = el("a"); a.href = URL.createObjectURL(blob); a.download = `transactions_${name}.csv`; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(`Exported ${rows.length} transactions`);
+  }
+
+  function mBudgets(body, ix) {
+    const m = M(), list = budgetsSpent(ix), groups = groupBudgets(list, ix);
+    mSec(body, "Budgets", "New budget", () => { mForm = { kind: "budget", id: null }; render(); }, "Limits per category");
+    if (mForm && mForm.kind === "budget" && !mForm.id && !mForm.cat) body.append(budgetForm(null, ix));
+    if (!list.length) { body.append(el("div", "empty", "No budgets yet. Pick a category and a monthly limit; spending in its subcategories counts too.")); return; }
+    if (list.some(b => b.period === "monthly")) {
+      const { amount, spent } = monthlyOverview(groups), left = amount - spent;
+      const o = el("section", "m-card m-sumcard");
+      const g = el("div", "m-stats3");
+      const stat = (l, v, cls, sub) => { const d = el("div"); d.append(el("span", null, l), el("b", cls || null, v)); if (sub) d.append(el("small", null, sub)); g.append(d); };
+      stat("Monthly budget", money(amount)); stat("Spent so far", money(spent), "exp");
+      stat(left >= 0 ? "Left to spend" : "Over budget by", money(Math.abs(left)), null, left > 0 ? `≈ ${money(left / daysLeft("monthly"))} a day for the rest of the month` : "");
+      o.append(g, mBar(amount ? spent / amount * 100 : 0)); body.append(o);
+    }
+    const over = list.filter(b => b.spent > b.amount);
+    if (over.length) body.append(el("div", "m-alert", "Over budget: " + over.map(b => ix.label(b.cat)).join(", ")));
+    const wrap = el("div", "m-bgrid"); body.append(wrap);
+    const move = (i, by) => {
+      const order = groups.slice(); [order[i], order[i + by]] = [order[i + by], order[i]];
+      const before = snapshot(); let n = 0;
+      for (const g of order) for (const b of g.budgets) { const real = m.budgets.find(x => x.id === b.id); if (real) real.sort = n++; }
+      save(); render(); snackbar("Budgets reordered", before);
+    };
+    groups.forEach((g, i) => {
+      const root = ix.byId.get(g.rootId), single = g.budgets.length === 1 ? g.budgets[0] : null;
+      const open = !single && mOpen && mOpen.budget === g.rootId, t = g.total, left = t ? t.amount - t.spent : 0;
+      const card = el("section", "m-card m-budget");
+      const head = el("button", "m-bhead sl"); head.type = "button";
+      if (!single) head.setAttribute("aria-expanded", String(!!open));
+      head.append(catBadge(root));
+      const ht = el("span", "m-bhead-t");
+      const l1 = el("span", "m-line"); l1.append(el("span", "m-strong", single ? ix.label(single.cat) : root ? root.name : "Category"));
+      const pills = el("span", "m-pills");
+      if (t) pills.append(el("span", "m-pill", PERIODS[t.period]));
+      if (!single) pills.append(el("span", "m-pill on", g.budgets.length + " budgets"));
+      l1.append(pills); ht.append(l1, el("span", "m-muted", t ? `${money(t.spent)} of ${money(t.amount)}` : "Different reset periods: open to see each"));
+      head.append(ht);
+      head.addEventListener("click", () => {
+        if (single) mForm = mForm && mForm.kind === "budget" && mForm.id === single.id ? null : { kind: "budget", id: single.id };
+        else mOpen = { ...(mOpen || {}), budget: open ? null : g.rootId };
+        render();
+      });
+      card.append(head);
+      if (t) card.append(mBar(t.spent / t.amount * 100));
+      const foot = el("div", "m-line m-bfoot");
+      foot.append(el("span", left < 0 ? "m-overtxt" : "m-muted", !t ? "" : left < 0 ? `${money(-left)} over` : `${money(left)} left · ${daysLeft(t.period)} days to go`));
+      const arrows = el("span", "m-arrows");
+      const up = el("button", "icon-btn sl", "↑"); up.type = "button"; up.setAttribute("aria-label", "Move up"); up.disabled = i === 0; up.addEventListener("click", () => move(i, -1));
+      const dn = el("button", "icon-btn sl", "↓"); dn.type = "button"; dn.setAttribute("aria-label", "Move down"); dn.disabled = i === groups.length - 1; dn.addEventListener("click", () => move(i, 1));
+      arrows.append(up, dn); foot.append(arrows); card.append(foot);
+      if (single && mForm && mForm.kind === "budget" && mForm.id === single.id) card.append(budgetForm(m.budgets.find(x => x.id === single.id), ix));
+      if (open) {
+        const ul = el("div", "m-bsubs");
+        for (const b of g.budgets) {
+          const c = ix.byId.get(b.cat), name = b === g.main ? "All of " + (root ? root.name : "this category") : c ? c.name : "Subcategory";
+          if (mForm && mForm.kind === "budget" && mForm.id === b.id) { ul.append(budgetForm(m.budgets.find(x => x.id === b.id), ix)); continue; }
+          const r = el("button", "m-bsub sl"); r.type = "button";
+          const l = el("span", "m-line"); l.append(el("span", "m-strong", name + (t && t.period !== b.period ? ` (${PERIODS[b.period].toLowerCase()})` : "")), el("span", b.spent > b.amount ? "m-overtxt" : "m-muted", money(b.spent) + " / " + money(b.amount)));
+          r.append(l, mBar(b.spent / b.amount * 100));
+          r.addEventListener("click", () => { mForm = { kind: "budget", id: b.id }; render(); });
+          ul.append(r);
+        }
+        if (mForm && mForm.kind === "budget" && !mForm.id && mForm.cat === g.rootId) ul.append(budgetForm(null, ix, g.rootId));
+        else ul.append(mBtn("text", "+ Add a budget in " + (root ? root.name : "this category"), () => { mForm = { kind: "budget", id: null, cat: g.rootId }; render(); }));
+        card.append(ul);
+      }
+      wrap.append(card);
+    });
+  }
+
+  function mInvest(body) {
+    const m = M(), invs = m.invs;
+    const rateOf = i => i.invested ? (i.value - i.invested) / i.invested * 100 : 0;
+    mSec(body, "Investments", "Add", () => { mForm = { kind: "inv", id: null }; render(); }, "Your portfolio at a glance");
+    if (mForm && mForm.kind === "inv" && !mForm.id) body.append(invForm(null));
+    if (!invs.length) { body.append(el("div", "empty", "Record stocks, mutual funds, PPF, gold and more. Update the current value any time to see your returns.")); return; }
+    const invested = invs.reduce((s, i) => s + (i.invested || 0), 0), value = invs.reduce((s, i) => s + (i.value || 0), 0), gain = value - invested;
+    const best = invs.slice().sort((a, b) => rateOf(b) - rateOf(a))[0];
+    const stats = el("div", "m-stats");
+    const stat = (l, v, cls, sub) => { const d = el("div", "m-stat"); d.append(el("span", null, l), el("b", cls || null, v)); if (sub) d.append(el("small", null, sub)); stats.append(d); };
+    stat("Invested", money(invested)); stat("Current value", money(value));
+    stat("Returns", (gain >= 0 ? "+" : "−") + money(Math.abs(gain)), gain >= 0 ? "inc" : "exp", pctTxt(invested ? gain / invested * 100 : 0, 1) + " overall");
+    stat("Best performer", best ? best.name : "–", "m-trunc", best ? pctTxt(rateOf(best), 1) : "");
+    body.append(stats);
+    const byType = new Map(); for (const i of invs) byType.set(i.type, (byType.get(i.type) || 0) + (i.value || 0));
+    const dist = [...byType].map(([t, v]) => ({ name: INV_TYPES[t] || t, total: v, color: INV_COLORS[t] || "#64748b" })).sort((a, b) => b.total - a.total);
+    if (value > 0) {
+      const dc = el("section", "m-card m-distcard"); const dh = el("div", "m-card-h"); dh.append(el("h3", null, "Where it's invested")); dc.append(dh);
+      const inner = el("div", "m-donutwrap"); inner.append(donut(dist, money(value)));
+      const leg = el("div", "m-legend");
+      for (const d of dist) { const r = el("div", "m-line"); const n = el("span"); const dot = el("i", "m-dot"); dot.style.background = d.color; n.append(dot, document.createTextNode(d.name)); r.append(n, el("span", "m-muted", pctTxt(d.total / value * 100))); leg.append(r); }
+      inner.append(leg); dc.append(inner); body.append(dc);
+    }
+    const sh = el("div", "sec m-sec"); sh.append(el("h3", null, "Holdings"));
+    const typeSel = mSelect([["", "All types"], ...Object.entries(INV_TYPES)], mInvType || "", "Filter by type");
+    const sortSel = mSelect([["value", "Highest value"], ["return", "Best return"], ["newest", "Newest"], ["oldest", "Oldest"], ["name", "Name"]], mInvSort || "value", "Sort");
+    typeSel.addEventListener("change", () => { mInvType = typeSel.value; render(); });
+    sortSel.addEventListener("change", () => { mInvSort = sortSel.value; render(); });
+    const tools = el("div", "m-invtools"); tools.append(typeSel, sortSel); sh.append(tools);
+    body.append(sh);
+    const by = { newest: (a, b) => b.start.localeCompare(a.start), oldest: (a, b) => a.start.localeCompare(b.start), value: (a, b) => b.value - a.value, return: (a, b) => rateOf(b) - rateOf(a), name: (a, b) => a.name.localeCompare(b.name) };
+    const list = invs.filter(i => !mInvType || i.type === mInvType).sort(by[mInvSort || "value"]);
+    const grid = el("div", "m-invgrid"); body.append(grid);
+    if (!list.length) grid.append(el("div", "empty", "None of this type."));
+    for (const i of list) {
+      const card = el("section", "m-card m-inv");
+      const head = el("button", "m-invhead sl"); head.type = "button";
+      const r = (i.value || 0) - (i.invested || 0);
+      const l1 = el("div", "m-line"); const dot = el("i", "m-dot"); dot.style.background = INV_COLORS[i.type] || "#64748b"; l1.append(el("span", "m-strong m-trunc", i.name), dot);
+      head.append(l1, el("div", "m-muted m-small", `${INV_TYPES[i.type] || i.type} · ${RISKS[i.risk] || ""} · since ${fullDay(i.start)}`));
+      const l2 = el("div", "m-line m-invval"); const vv = el("div"); vv.append(el("b", null, money(i.value)), el("small", null, "Invested " + money(i.invested)));
+      l2.append(vv, el("span", "m-ret " + (r >= 0 ? "up" : "down"), (r >= 0 ? "▲ " : "▼ ") + pctTxt(Math.abs(rateOf(i)), 1)));
+      head.append(l2);
+      head.addEventListener("click", () => { mForm = mForm && mForm.kind === "inv" && mForm.id === i.id ? null : { kind: "inv", id: i.id }; render(); });
+      card.append(head, mBtn("tonal m-small m-topbtn", "+ Top up", () => { mForm = { kind: "topup", id: i.id }; render(); }));
+      if (mForm && mForm.kind === "inv" && mForm.id === i.id) card.append(invForm(i));
+      if (mForm && mForm.kind === "topup" && mForm.id === i.id) card.append(topupForm(i, catIndex()));
+      grid.append(card);
+    }
+  }
+
+  function donut(items, centre) {
+    const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 42 42"); s.setAttribute("class", "m-donut"); s.setAttribute("aria-hidden", "true");
+    const total = items.reduce((x, i) => x + i.total, 0) || 1; let at = 25;
+    const ring = document.createElementNS(ns, "circle"); ring.setAttribute("cx", 21); ring.setAttribute("cy", 21); ring.setAttribute("r", 15.915); ring.setAttribute("class", "m-ring"); s.append(ring);
+    for (const it of items) {
+      const p = it.total / total * 100; if (p <= 0) continue;
+      const len = items.length > 1 ? Math.max(p - 0.6, 0.4) : 100;
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", 21); c.setAttribute("cy", 21); c.setAttribute("r", 15.915); c.setAttribute("fill", "none"); c.setAttribute("stroke", it.color); c.setAttribute("stroke-width", 5.5);
+      c.setAttribute("stroke-dasharray", `${len} ${100 - len}`); c.setAttribute("stroke-dashoffset", String(at));
+      s.append(c); at -= p;
+    }
+    const w = el("div", "m-donutbox"); w.append(s);
+    if (centre) w.append(el("span", "m-donut-c", centre));
+    return w;
+  }
+  function barsChart(data) {
+    const max = Math.max(1, ...data.flatMap(d => [d.income, d.expense]));
+    const w = el("div", "m-chart");
+    for (const d of data) {
+      const col = el("div", "m-col"); col.title = `${mLabel(d.month)}: income ${money(d.income)}, spent ${money(d.expense)}`;
+      const bars = el("div", "m-colbars"); const i = el("i", "inc"); i.style.height = d.income / max * 100 + "%"; const x = el("i", "exp"); x.style.height = d.expense / max * 100 + "%";
+      bars.append(i, x); col.append(bars, el("span", null, mShortMonth(d.month))); w.append(col);
+    }
+    const leg = el("div", "m-keys"); leg.append(el("span", "inc", "Income"), el("span", "exp", "Spent"));
+    const box = el("div"); box.append(w, leg); return box;
+  }
+  function savingsChart(data) {
+    const vals = data.map(d => d.income - d.expense), max = Math.max(1, ...vals.map(Math.abs));
+    const w = el("div", "m-chart m-sav");
+    data.forEach((d, k) => {
+      const v = vals[k], col = el("div", "m-col"); col.title = `${mLabel(d.month)}: ${v >= 0 ? "saved" : "overspent"} ${money(Math.abs(v))}`;
+      const up = el("div", "m-half up"), dn = el("div", "m-half dn"), bar = el("i", v >= 0 ? "inc" : "exp");
+      bar.style.height = Math.abs(v) / max * 100 + "%"; (v >= 0 ? up : dn).append(bar);
+      col.append(up, dn, el("span", null, mShortMonth(d.month))); w.append(col);
+    });
+    return w;
+  }
+
+  function mAnalysis(body, ix) {
+    if (mAMonth === undefined) mAMonth = mStart();
+    body.append(monthNav(mAMonth, v => { mAMonth = v; render(); }, true));
+    const r = mAMonth ? mRange(mAMonth) : null, prev = mAMonth ? mRange(mShift(mAMonth, -1)) : null;
+    const s = mSummary(r), p = prev ? mSummary(prev) : null;
+    const cats = mCatTotals(r, ix), prevCats = prev ? mCatTotals(prev, ix) : null;
+    const monthly = mMonthly(mAMonth || mStart(), 12);
+    const savings = s.income - s.expense, rate = s.income ? savings / s.income * 100 : 0, prevRate = p && p.income ? (p.income - p.expense) / p.income * 100 : 0;
+    const elapsed = r ? Math.max(Math.round((Math.min(mDate(r.to), mDate(today())) - mDate(r.from)) / 864e5) + 1, 1) : Math.max(monthly.filter(x => x.income || x.expense).length * 30, 1);
+    const stats = el("div", "m-stats m-stats6");
+    const stat = (l, v, cls, tr) => { const d = el("div", "m-stat"); d.append(el("span", null, l), el("b", cls || null, v)); if (r && tr) d.append(tr); stats.append(d); };
+    stat("Income", money(s.income), "inc", mTrend(p ? changePct(s.income, p.income) : null, true));
+    stat("Expenses", money(s.expense), "exp", mTrend(p ? changePct(s.expense, p.expense) : null, false));
+    stat("Net savings", signed(savings), null, mTrend(p ? changePct(savings, p.income - p.expense) : null, true));
+    stat("Savings rate", pctTxt(rate), null, mTrend(p && p.income ? rate - prevRate : null, true, true));
+    stat("Avg. daily spend", money(s.expense / elapsed));
+    stat("Transactions", String(s.count));
+    body.append(stats);
+    const grid = el("div", "m-grid"); body.append(grid);
+    const card = (title, sub) => { const c = el("section", "m-card"); const h = el("div", "m-card-h"); h.append(el("h3", null, title)); if (sub) h.append(el("span", "m-muted", sub)); c.append(h); grid.append(c); return c; };
+    card("Income vs expenses", "Last 12 months").append(barsChart(monthly));
+    card("Monthly savings", "Last 12 months").append(savingsChart(monthly));
+    const where = card("Where the money went");
+    if (!cats.length) where.append(el("p", "m-hint m-center", "No spending in this period."));
+    else {
+      where.append(donut(cats, money(s.expense)));
+      for (const c of cats) {
+        const row = el("div", "m-catline"); row.append(catBadge(c, false, true));
+        const before = prevCats && prevCats.find(x => x.name === c.name);
+        const t = el("div", "m-catline-m"); const l = el("div", "m-line"); l.append(el("span", "m-strong", c.name), el("span", "m-strong", money(c.total)));
+        const l2 = el("div", "m-line m-muted m-small"); l2.append(el("span", null, `${c.count} transaction${c.count === 1 ? "" : "s"}` + (before ? ` · ${money(before.total)} last month` : "")), el("span", null, pctTxt(c.total / s.expense * 100)));
+        t.append(l, l2); row.append(t); where.append(row);
+      }
+    }
+    const pat = card("Spending patterns");
+    const most = cats.slice().sort((a, b) => b.count - a.count)[0], wk = s.expense ? s.weekend / s.expense * 100 : 0;
+    const dl = el("div", "m-stats2");
+    const pt = (l, v, sub) => { const d = el("div"); d.append(el("span", null, l), el("b", null, v)); if (sub) d.append(el("small", null, sub)); dl.append(d); };
+    pt("Biggest category", cats[0] ? cats[0].name : "–", cats[0] ? money(cats[0].total) : "");
+    pt("Most frequent", most ? most.name : "–", most ? most.count + " transactions" : "");
+    pt("Largest single expense", money(s.largest)); pt("Weekend share", pctTxt(wk), "of spending on Sat–Sun");
+    pat.append(dl);
+    const ins = card("Insights"), list = mInsights(s, cats, prevCats, budgetsSpent(ix));
+    if (!list.length) ins.append(el("p", "m-hint", "Add a few transactions and insights will appear here."));
+    for (const [tone, text] of list) { const d = el("div", "m-insight " + tone); d.append(el("i", null, tone === "good" ? "✓" : tone === "warn" ? "!" : "i"), el("span", null, text)); ins.append(d); }
+  }
+
+  function mSetup(body, ix) {
+    const m = M();
+    // categories
+    const kind = mCatKind || "expense";
+    mSec(body, "Categories", "Add category", () => { mForm = { kind: "cat", id: null, ckind: kind }; render(); });
+    body.append(mSeg([["expense", "Expense"], ["income", "Income"]], kind, k => { mCatKind = k; mForm = null; render(); }));
+    if (mForm && mForm.kind === "cat" && !mForm.id && !mForm.parent) body.append(catForm(null, mForm.ckind || kind, null));
+    const cc = el("div", "card list m-catslist");
+    for (const c of ix.mains(kind)) {
+      if (mForm && mForm.kind === "cat" && mForm.id === c.id) { cc.append(catForm(c, kind, null)); continue; }
+      const r = el("div", "m-catrow");
+      const head = el("button", "m-cathead sl"); head.type = "button"; head.append(catBadge(c), el("span", "m-strong", c.name));
+      head.addEventListener("click", () => { mForm = { kind: "cat", id: c.id }; render(); });
+      const subs = el("div", "m-catsubs");
+      for (const k of ix.kids(c.id)) {
+        const ch = el("button", "chip sl" + (mForm && mForm.id === k.id ? " on" : ""), k.name); ch.type = "button";
+        ch.addEventListener("click", () => { mForm = { kind: "cat", id: k.id }; render(); }); subs.append(ch);
+      }
+      const add = el("button", "chip sl m-addchip", "+ Sub"); add.type = "button"; add.addEventListener("click", () => { mForm = { kind: "cat", id: null, parent: c.id }; render(); }); subs.append(add);
+      r.append(head, subs);
+      const sub = mForm && mForm.kind === "cat" && mForm.id ? ix.byId.get(mForm.id) : null;
+      if (sub && sub.parent === c.id) r.append(catForm(sub, kind, c));
+      if (mForm && mForm.kind === "cat" && !mForm.id && mForm.parent === c.id) r.append(catForm(null, kind, c));
+      cc.append(r);
+    }
+    body.append(cc);
+    // accounts, hidden ones included
+    mSec(body, "Accounts", "Add", () => { mForm = { kind: "acc", id: null }; render(); });
+    if (mForm && mForm.kind === "acc" && !mForm.id) body.append(accForm(null));
+    const ac = el("div", "card list");
+    for (const a of m.accounts.slice().sort(bySort)) {
+      if (mForm && mForm.kind === "acc" && mForm.id === a.id) { ac.append(accForm(a)); continue; }
+      const r = el("button", "row m-row sl"); r.type = "button";
+      const tt = el("span", "t"); tt.append(el("div", "t1", a.name + (a.archived ? " (hidden)" : "")), el("div", "t2", ACC_TYPES[a.type] || a.type));
+      const b = accBalance(a);
+      r.append(tt, el("span", "m-amt", a.type === "credit" ? money(owedOn(b)) + " owed" : signed(b)));
+      r.addEventListener("click", () => { mForm = { kind: "acc", id: a.id }; render(); });
+      ac.append(r);
+    }
+    if (!m.accounts.length) ac.append(el("div", "empty", "No accounts yet."));
+    body.append(ac);
+    // what counts in the total balance
+    mSec(body, "Total balance");
+    body.append(el("p", "m-hint m-pad", "Account types counted in the total on Overview:"));
+    const ex = el("div", "people m-pad");
+    for (const [k, l] of Object.entries(ACC_TYPES)) {
+      const on = !m.exclude.includes(k);
+      const c = el("button", "chip sl" + (on ? " on" : ""), l); c.type = "button"; c.setAttribute("aria-pressed", String(on));
+      c.addEventListener("click", () => { m.exclude = on ? [...m.exclude, k] : m.exclude.filter(x => x !== k); save(); render(); });
+      ex.append(c);
+    }
+    body.append(ex);
+    // templates
+    mSec(body, "Quick add templates", "New template", () => { mForm = { kind: "tpl", id: null }; render(); });
+    if (mForm && mForm.kind === "tpl" && !mForm.id) body.append(tplForm(null, ix));
+    const tc = el("div", "card list");
+    for (const tp of mTemplates()) {
+      if (mForm && mForm.kind === "tpl" && mForm.id === tp.id) { tc.append(tplForm(tp, ix)); continue; }
+      const r = el("button", "row m-row sl"); r.type = "button";
+      r.append(catBadge(tp.cat ? ix.byId.get(tp.cat) : null, tp.type === "transfer"));
+      const tt = el("span", "t"); tt.append(el("div", "t1", tp.name), el("div", "t2", capFirst(tp.type) + (tp.uses ? ` · used ${tp.uses} time${tp.uses === 1 ? "" : "s"}` : "")));
+      r.append(tt, el("span", "m-amt", tp.amount != null ? money(tp.amount) : "Ask"));
+      r.addEventListener("click", () => { mForm = { kind: "tpl", id: tp.id }; render(); });
+      tc.append(r);
+    }
+    if (!m.templates.length) tc.append(el("div", "empty", "No templates yet."));
+    body.append(tc);
+    // data
+    mSec(body, "Your data");
+    if (WEB) { const dc = el("div", "m-pad m-datatools"); dc.append(mBtn("tonal", "Export all transactions (CSV)", () => exportCsv(sortedTx(m.tx), ix, "all"))); body.append(dc); }
+    body.append(importPanel(true));
+  }
+
+  // ---- one-time import from the Expense Tracker (its Supabase et_* tables)
+  function importPanel(again) {
+    const p = el("div", "panel m-import");
+    p.append(el("h3", null, again ? "Import from Expense Tracker" : "Bring in your Expense Tracker"));
+    p.append(el("p", null, again
+      ? "Replaces everything in Budget with what is in your Expense Tracker account now."
+      : "Copies your accounts, transactions, budgets, investments and categories into HomeDash once. After that everything lives here and syncs with your other HomeDash devices, with no sign-in."));
+    let user, pass;
+    if (mImportPw) {
+      const field = mFields(p);
+      user = field("Expense Tracker username", mInput("text", "", { autocomplete: "username", autocapitalize: "none", spellcheck: false }));
+      pass = field("Password", mInput("password", "", { autocomplete: "current-password" }));
+      p.append(el("p", null, "Used once to copy the data, then signed out. Not saved anywhere."));
+    }
+    if (mImportMsg) p.append(el("p", "m-err", mImportMsg));
+    const acts = el("div", "actions");
+    if (!again) acts.append(mBtn("text", "Start fresh", () => { const before = snapshot(); M().cats = defaultCats(); mImportMsg = ""; save(); render(); snackbar("Budget is ready", before); }));
+    acts.append(mBtn(again ? "tonal" : "filled", again && !mImportArmed ? "Import again" : again ? "Tap again to replace" : "Import", () => {
+      if (again && !mImportArmed) { mImportArmed = true; render(); return; }
+      mImportArmed = false;
+      runImport(user ? user.value.trim() : "", pass ? pass.value : "");
+    }));
+    p.append(acts);
+    return p;
+  }
+  async function etSession(user, pass) {
+    const hdr = { apikey: SUPA_KEY, "Content-Type": "application/json" }, url = SUPA_URL + "/auth/v1/token?grant_type=";
+    if (user && pass) {
+      const r = await fetch(url + "password", { method: "POST", headers: hdr, body: JSON.stringify({ email: user.toLowerCase() + "@expense-tracker.invalid", password: pass }) });
+      if (!r.ok) throw new Error(r.status === 400 ? "That username and password didn't match." : "Couldn't sign in (" + r.status + ").");
+      return { s: await r.json(), temp: true };
+    }
+    let s = null; try { s = JSON.parse(localStorage.getItem(ET_AUTH_KEY)); } catch {}
+    if (!s || !s.refresh_token) return null;
+    if (!s.expires_at || s.expires_at * 1000 < Date.now() + 60000) {
+      const r = await fetch(url + "refresh_token", { method: "POST", headers: hdr, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+      if (!r.ok) return null;
+      s = await r.json(); s.expires_at ||= Math.floor(Date.now() / 1000) + (s.expires_in || 3600);
+      try { localStorage.setItem(ET_AUTH_KEY, JSON.stringify(s)); } catch {}   // keeps the Expense Tracker itself signed in
+    }
+    return { s, temp: false };
+  }
+  async function etRows(s, table, order) {
+    const out = [];
+    for (let from = 0; ; from += 1000) {
+      const r = await fetch(`${SUPA_URL}/rest/v1/${table}?select=*&order=${order}`, { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + s.access_token, Range: `${from}-${from + 999}`, "Range-Unit": "items" } });
+      if (!r.ok) throw new Error(`Couldn't read ${table.replace("et_", "")} (${r.status}).`);
+      const rows = await r.json(); out.push(...rows);
+      if (rows.length < 1000) return out;
+    }
+  }
+  async function runImport(user, pass) {
+    mImportMsg = "Importing…"; render();
+    let got = null;
+    try {
+      got = await etSession(user, pass);
+      if (!got) { mImportPw = true; mImportMsg = "Sign in to your Expense Tracker account once to copy the data."; render(); return; }
+      const s = got.s, n = v => v == null ? null : Number(v), ts = v => v ? Date.parse(v) || Date.now() : Date.now();
+      const [accounts, cats, tx, budgets, templates, invs, contribs] = await Promise.all([
+        etRows(s, "et_accounts", "sort_order"), etRows(s, "et_categories", "sort_order"), etRows(s, "et_transactions", "occurred_on.desc,created_at.desc"),
+        etRows(s, "et_budgets", "sort_order"), etRows(s, "et_templates", "sort_order"), etRows(s, "et_investments", "started_on.desc"),
+        etRows(s, "et_investment_contributions", "contributed_on.desc"),
+      ]);
+      let exclude = [];
+      try {
+        const u = await fetch(SUPA_URL + "/auth/v1/user", { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + s.access_token } }).then(r => r.json());
+        if (u && u.user_metadata && Array.isArray(u.user_metadata.balance_excludes)) exclude = u.user_metadata.balance_excludes;
+      } catch {}
+      const before = snapshot();
+      db.money = {
+        accounts: accounts.map(a => ({ id: a.id, name: a.name, type: a.type, opening: n(a.opening_balance) || 0, limit: n(a.credit_limit), color: a.color || null, sort: a.sort_order ?? 0, archived: !!a.archived })),
+        cats: cats.map(c => ({ id: c.id, parent: c.parent_id || null, kind: c.kind, name: c.name, icon: c.icon || "Tag", color: c.color || "#94a3b8", sort: c.sort_order ?? 0 })),
+        tx: tx.map(t => ({ id: t.id, type: t.type, amount: n(t.amount), desc: t.description || "", notes: t.notes || null, date: t.occurred_on, cat: t.category_id || null, acc: t.account_id || null, to: t.to_account_id || null, inv: t.investment_id || null, created: ts(t.created_at) })),
+        budgets: budgets.map(b => ({ id: b.id, cat: b.category_id, amount: n(b.amount), period: b.period, sort: b.sort_order ?? 0 })),
+        templates: templates.map(t => ({ id: t.id, name: t.name, type: t.type, amount: n(t.amount), desc: t.description || "", cat: t.category_id || null, acc: t.account_id || null, to: t.to_account_id || null, sort: t.sort_order ?? 0, uses: t.use_count || 0, last: t.last_used_at || null })),
+        invs: invs.map(i => ({ id: i.id, name: i.name, type: i.type, risk: i.risk, invested: n(i.invested_amount) || 0, value: n(i.current_value) || 0, start: i.started_on, notes: i.notes || null, created: ts(i.created_at) })),
+        contribs: contribs.map(c => ({ id: c.id, inv: c.investment_id, amount: n(c.amount), date: c.contributed_on, notes: c.notes || null })),
+        exclude,
+      };
+      mImportPw = false; mImportMsg = ""; mForm = null; save(); render();
+      snackbar(`Imported ${tx.length} transactions, ${accounts.length} accounts and ${budgets.length} budgets`, before);
+    } catch (e) {
+      mImportMsg = (e && e.message) || "The import didn't work. Check the connection and try again."; render();
+    } finally {
+      if (got && got.temp) fetch(SUPA_URL + "/auth/v1/logout", { method: "POST", headers: { apikey: SUPA_KEY, Authorization: "Bearer " + got.s.access_token } }).catch(() => {});
+    }
+  }
+  function defaultCats() {
+    const out = []; let i = 0;
+    for (const [kind, name, icon, color, subs] of [
+      ["expense", "Home", "House", "#f97316", ["Rent", "EB", "Other"]], ["expense", "Food", "UtensilsCrossed", "#ef4444", ["Food", "Other"]],
+      ["expense", "Grocery", "ShoppingCart", "#22c55e", ["Other"]], ["expense", "Transport", "Car", "#3b82f6", ["Fuel", "Service", "Other"]],
+      ["expense", "Shopping", "ShoppingBag", "#ec4899", ["Other"]], ["expense", "Subscription", "Smartphone", "#8b5cf6", ["Mobile", "Wifi", "Other"]],
+      ["expense", "Snacks", "Cookie", "#eab308", ["Other"]], ["expense", "Health and Wellness", "HeartPulse", "#14b8a6", ["Other"]],
+      ["expense", "Investment", "TrendingUp", "#6366f1", ["PPF", "MF", "Other"]], ["expense", "EMI", "CreditCard", "#64748b", ["Other"]],
+      ["expense", "Other", "Package", "#94a3b8", []], ["income", "Salary", "Briefcase", "#10b981", ["Other"]], ["income", "Other income", "Coins", "#84cc16", []],
+    ]) {
+      const id = mid() + i; out.push({ id, parent: null, kind, name, icon, color, sort: ++i });
+      subs.forEach((sname, j) => out.push({ id: id + "s" + j, parent: id, kind, name: sname, icon, color, sort: j + 1 }));
+    }
+    return out;
+  }
 
   function renderSearch() {
     const q = $("search-input").value.trim().toLowerCase();
