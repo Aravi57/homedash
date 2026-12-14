@@ -2209,6 +2209,107 @@
   @media (hover: hover) and (pointer: fine) {
     .m-acc:hover, .m-tpl:hover, .m-opt:hover { border-color: var(--md-sys-color-outline); }
   }
+
+  /* ---------- Budget wears the Expense Tracker's own theme (not HomeDash's): indigo brand, cool slate
+     surfaces with bordered cards, the system font, gradient balance card and account cards. ---------- */
+  #p-budget {
+    --et-bg: #f5f6fb; --et-surface: #ffffff; --et-surface-2: #f1f3f9; --et-border: #e4e7f0; --et-text: #0f172a; --et-muted: #64748b;
+    --et-brand: #4f46e5; --et-brand-hover: #4338ca; --et-brand-text: #4f46e5; --et-brand-soft: rgba(99, 102, 241, .1);
+    --m-inc: #059669; --m-exp: #e11d48;
+    --md-ref-typeface: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --md-sys-color-primary: var(--et-brand-text); --md-sys-color-on-primary: #fff;
+    --md-sys-color-primary-container: var(--et-brand-soft); --md-sys-color-on-primary-container: var(--et-text);
+    --md-sys-color-secondary-container: var(--et-brand-soft); --md-sys-color-on-secondary-container: var(--et-brand-text);
+    --md-sys-color-surface: var(--et-bg); --md-sys-color-surface-container-low: var(--et-surface);
+    --md-sys-color-surface-container: var(--et-surface-2); --md-sys-color-surface-container-high: var(--et-surface-2);
+    --md-sys-color-surface-container-highest: var(--et-border);
+    --md-sys-color-on-surface: var(--et-text); --md-sys-color-on-surface-variant: var(--et-muted);
+    --md-sys-color-outline: #cbd5e1; --md-sys-color-outline-variant: var(--et-border);
+    --md-sys-color-error: var(--m-exp); --md-sys-color-on-error: #fff;
+    --md-sys-color-error-container: rgba(244, 63, 94, .1); --md-sys-color-on-error-container: #be123c;
+    --md-sys-color-tertiary: var(--m-inc);
+    --hd-line: var(--et-border); --hd-line-strong: var(--et-border); --hd-muted: var(--et-muted);
+    background: var(--et-bg); color: var(--et-text); font-family: var(--md-ref-typeface);
+    -webkit-font-smoothing: antialiased; color-scheme: light;
+  }
+  :root[data-theme="dark"] #p-budget {
+    --et-bg: #0b1020; --et-surface: #131a2e; --et-surface-2: #1b2340; --et-border: #263052; --et-text: #e8ecf8; --et-muted: #8f9bbd;
+    --et-brand-text: #818cf8; --et-brand-soft: rgba(99, 102, 241, .16); --m-inc: #34d399; --m-exp: #fb7185;
+    --md-sys-color-outline: #3a4670; --md-sys-color-on-error-container: #fda4af; color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #p-budget {
+    --et-bg: #0b1020; --et-surface: #131a2e; --et-surface-2: #1b2340; --et-border: #263052; --et-text: #e8ecf8; --et-muted: #8f9bbd;
+    --et-brand-text: #818cf8; --et-brand-soft: rgba(99, 102, 241, .16); --m-inc: #34d399; --m-exp: #fb7185;
+    --md-sys-color-outline: #3a4670; --md-sys-color-on-error-container: #fda4af; color-scheme: dark;
+  } }
+  #p-budget .bar h1 { font-family: var(--md-ref-typeface); font-weight: 700; letter-spacing: -.02em; color: var(--et-text); }
+  #p-budget #budget-add { background: var(--et-brand); color: #fff; border-radius: 12px; box-shadow: 0 1px 2px rgba(79, 70, 229, .3); }
+  /* tabs: the Expense Tracker's nav pills */
+  #p-budget .m-tabs .chip { height: 38px; padding: 0 14px; border-radius: 12px; border: 0; box-shadow: none; background: transparent; color: var(--et-muted);
+    font: 500 14px/20px var(--md-ref-typeface); }
+  #p-budget .m-tabs .chip.on, #p-budget .m-tabs .chip[aria-selected="true"] { background: var(--et-brand-soft); color: var(--et-brand-text); box-shadow: none; }
+  /* balance card: indigo → violet → fuchsia */
+  #p-budget .m-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 22px 22px 18px; color: #fff;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #c026d3); box-shadow: 0 10px 15px -3px rgba(79, 70, 229, .2), 0 4px 6px -4px rgba(79, 70, 229, .2); }
+  #p-budget .m-hero::before { content: ""; position: absolute; right: -64px; top: -64px; width: 224px; height: 224px; border-radius: 50%; background: rgba(255, 255, 255, .1); filter: blur(40px); pointer-events: none; }
+  #p-budget .m-hero-l { font: 400 14px/20px var(--md-ref-typeface); color: rgba(255, 255, 255, .75); opacity: 1; }
+  #p-budget .m-hero-v { font: 700 36px/40px var(--md-ref-typeface); letter-spacing: -.025em; margin-top: 4px; }
+  #p-budget .m-hero-s { font: 400 12px/16px var(--md-ref-typeface); color: rgba(255, 255, 255, .6); opacity: 1; margin-top: 4px; }
+  #p-budget .m-hero-strip { background: rgba(255, 255, 255, .1); backdrop-filter: blur(8px); border-radius: 16px; margin-top: 20px; }
+  #p-budget .m-hero-strip span { color: rgba(255, 255, 255, .7); opacity: 1; font: 400 12px/16px var(--md-ref-typeface); }
+  #p-budget .m-hero-strip b { color: #fff; }
+  /* account cards in the six gradients */
+  #p-budget .m-acc { width: 192px; min-height: 112px; padding: 16px; border-radius: 16px; border: 0; color: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+    background: linear-gradient(135deg, #6366f1, #7c3aed); }
+  #p-budget .m-acc:nth-child(6n+2) { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+  #p-budget .m-acc:nth-child(6n+3) { background: linear-gradient(135deg, #10b981, #0d9488); }
+  #p-budget .m-acc:nth-child(6n+4) { background: linear-gradient(135deg, #f43f5e, #db2777); }
+  #p-budget .m-acc:nth-child(6n+5) { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+  #p-budget .m-acc:nth-child(6n) { background: linear-gradient(135deg, #475569, #1e293b); }
+  #p-budget .m-acc.on { outline: 2px solid var(--et-brand-text); outline-offset: 2px; }
+  #p-budget .m-acc-n { font: 500 14px/20px var(--md-ref-typeface); }
+  #p-budget .m-acc-k { border-radius: 999px; padding: 1px 8px; background: rgba(255, 255, 255, .2); color: #fff; }
+  #p-budget .m-acc-v { font: 700 20px/26px var(--md-ref-typeface); color: #fff; }
+  #p-budget .m-acc-v small, #p-budget .m-acc-s { color: rgba(255, 255, 255, .75); }
+  /* cards: white with a border, 16px corners */
+  #p-budget .m-card, #p-budget .m-stat, #p-budget .m-budget, #p-budget .m-inv, #p-budget .card, #p-budget .m-totals, #p-budget .m-mini {
+    background: var(--et-surface); border: 1px solid var(--et-border); border-radius: 16px; box-shadow: none; }
+  #p-budget .m-card { padding: 18px 20px 20px; }
+  #p-budget .m-card.m-flush { padding: 18px 0 8px; }
+  #p-budget .m-card-h h3, #p-budget .sec h3, #p-budget .m-sec h3 { font: 600 16px/24px var(--md-ref-typeface); color: var(--et-text); }
+  #p-budget .m-big b, #p-budget .m-stat > b, #p-budget .m-stats3 b { font-weight: 700; }
+  #p-budget .m-tpl { background: var(--et-surface); border: 1px solid var(--et-border); border-radius: 16px; }
+  #p-budget .m-thin, #p-budget .m-bar { background: var(--et-surface-2); }
+  #p-budget .m-alert { border-radius: 16px; border: 1px solid rgba(244, 63, 94, .3); }
+  /* rows, buttons, inputs */
+  #p-budget .row { border-radius: 12px; }
+  #p-budget .list > .row + .row, #p-budget .m-rows > .row + .row { border-top: 0; }
+  #p-budget .row .t1 { font-weight: 500; color: var(--et-text); }
+  #p-budget .m-amt { font-weight: 600; }
+  #p-budget .btn { border-radius: 12px; font-family: var(--md-ref-typeface); }
+  #p-budget .btn.filled { background: var(--et-brand); color: #fff; box-shadow: 0 1px 2px rgba(79, 70, 229, .2); }
+  #p-budget .btn.tonal { background: var(--et-surface); color: var(--et-text); box-shadow: inset 0 0 0 1px var(--et-border); }
+  #p-budget .btn.text, #p-budget .m-link { color: var(--et-brand-text); }
+  #p-budget .chip { border-radius: 12px; font-family: var(--md-ref-typeface); }
+  #p-budget .chip.on:not(.m-tabs .chip) { background: var(--et-brand-soft); color: var(--et-brand-text); box-shadow: inset 0 0 0 1px var(--et-brand-text); }
+  #p-budget .inline-input, #p-budget input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), #p-budget select, #p-budget textarea {
+    border-radius: 12px; border: 1px solid var(--et-border); background-color: var(--et-surface); color: var(--et-text); font-family: var(--md-ref-typeface); box-shadow: none; }
+  #p-budget .m-amount input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { border: 0; border-bottom: 2px solid var(--et-border); border-radius: 0; background: none; }
+  #p-budget .inline-input:focus, #p-budget select:focus, #p-budget textarea:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, .2); outline: none; }
+  #p-budget .m-amount input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus { box-shadow: none; border-color: transparent; border-bottom-color: #6366f1; }
+  #p-budget .segmented { background: var(--et-surface-2); border: 0; border-radius: 12px; padding: 4px; box-shadow: none; }
+  #p-budget .segmented button { border: 0; border-radius: 8px; color: var(--et-muted); background: transparent; box-shadow: none; }
+  #p-budget .segmented button[aria-pressed="true"], #p-budget .segmented button.on { background: var(--et-surface); color: var(--et-text); box-shadow: 0 1px 2px rgba(15, 23, 42, .08); }
+  #p-budget .m-opt { border-radius: 12px; border-color: var(--et-border); background: var(--et-surface); }
+  #p-budget .m-opt.on { border-color: #6366f1; background: var(--et-brand-soft); color: var(--et-text); }
+  #p-budget :focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    #p-budget .row:hover { background: var(--et-surface-2); }
+    #p-budget .m-tabs .chip:not(.on):hover { background: var(--et-surface-2); color: var(--et-text); }
+    #p-budget .btn.filled:hover, #p-budget #budget-add:hover { background: var(--et-brand-hover); }
+    #p-budget .btn.tonal:hover { background: var(--et-surface-2); }
+    #p-budget .m-acc:hover { filter: brightness(1.05); }
+  }
 </style>
 </head>
 <body>
