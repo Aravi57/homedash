@@ -1607,10 +1607,19 @@
   /* ---------- work (web view) ---------- */
   .work-page { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
   .work-left { min-width: 0; }
-  /* the timer column is pinned where it starts: the board scrolls, the Pomodoro never moves */
-  .work-right { position: sticky; top: var(--wr-top, 76px); max-height: calc(100dvh - var(--wr-top, 76px) - 16px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   @media (max-width: 1099px) { .work-page { grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; } }
-  @media (max-width: 899px) { .work-page { grid-template-columns: minmax(0, 1fr); } .work-right { position: static; order: -1; max-height: none; overflow: visible; } }
+  @media (max-width: 899px) { .work-page { grid-template-columns: minmax(0, 1fr); } .work-right { order: -1; } }
+  /* 900px and wider: Work fills the screen and the page itself never scrolls. The board scrolls sideways,
+     each list scrolls down inside itself, and the Pomodoro column stays still. */
+  @media (min-width: 900px) {
+    html.web:has(#p-work.on), html.web:has(#p-work.on) body { height: 100dvh; overflow: hidden; }
+    html.web #p-work.on { height: calc(100dvh - 65px); min-height: 0; padding-bottom: 16px; box-sizing: border-box; overflow: hidden; }
+    html.web #p-work .work-page { flex: 1 1 auto; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+    html.web #p-work .work-left { display: flex; flex-direction: column; min-height: 0; }
+    html.web #p-work .wboard { flex: 1 1 auto; min-height: 0; align-items: flex-start; }
+    html.web #p-work .wlist { max-height: 100%; box-sizing: border-box; }
+    html.web #p-work .work-right { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  }
   .wb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
   .wb-chip svg.i, .wb-bar .chip svg.i { width: 16px; height: 16px; }
   .wb-name-in { width: 200px; height: 32px; }
@@ -8042,8 +8051,6 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     root.append(left, right);
     renderBoardSide(left);
     renderPomo(right);
-    // pin the timer at the height it first appears, so scrolling the board never moves it
-    if (!root.style.getPropertyValue("--wr-top")) requestAnimationFrame(() => { if (!right.isConnected || window.scrollY) return; const top = Math.round(right.getBoundingClientRect().top + window.scrollY); if (top > 0) root.style.setProperty("--wr-top", top + "px"); });
   }
 
   // ---------- boards ----------
