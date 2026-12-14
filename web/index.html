@@ -1838,7 +1838,7 @@
   .whg > .whc.home-off { display: none !important; }
   @media (max-width: 999px) {
     .whg { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
-    .whg > .whc { grid-column: 1 / -1; grid-row: auto; container-type: inline-size; overflow: visible; }
+    .whg > .whc { grid-column: 1 / -1; grid-row: auto; container-type: inline-size; overflow: visible; order: var(--mo) !important; }
     .whg-tools .hg-customize { display: none; }
   }
   /* Customize */
@@ -1870,6 +1870,7 @@
     html.web .whg .wk-day { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; padding: 4px 8px; }
     html.web .whg .wk-dh { padding: 6px 0 0 2px; }
     html.web .whg .wk-it.trip-row { display: flex; }
+    html.web .whg .wk-day.idle { display: none; }
   }
   @container (max-width: 440px) {
     html.web .whg .wm-table { font-size: 13px; }
@@ -1934,6 +1935,10 @@
   .tf.pay .tf-payic { display: none; }
   .wt-nav > [data-go] { touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .wt-nav > .nav-src { opacity: .3; }
+  /* more sections off to a side: fade that edge so it reads as scrollable */
+  .wt-nav.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+  .wt-nav.more-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 48px); mask-image: linear-gradient(to right, transparent, #000 48px); }
+  .wt-nav.more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
   .nav-float { z-index: 70; padding: 6px 12px; border-radius: 8px; font: 500 15px/20px var(--md-ref-typeface); display: flex; align-items: center;
     background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); box-shadow: 0 8px 22px rgba(0,0,0,.3); }
   .tf-gh svg.i { width: 20px; height: 20px; color: var(--hd-muted); }
@@ -7118,6 +7123,32 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     });
     renderQuickAdd();
     if (typeof applyNavOrder === "function") applyNavOrder();
+    navEdges(true);
+  }
+  // Top bar sections: mark the edges that have more to scroll to, and keep the current one in view
+  var navEdgesBound = false;
+  function navEdges(reveal) {
+    const nav = document.querySelector(".wt-nav"); if (!nav) return;
+    const mark = () => {
+      const max = nav.scrollWidth - nav.clientWidth;
+      nav.classList.toggle("more-l", max > 1 && nav.scrollLeft > 1);
+      nav.classList.toggle("more-r", max > 1 && nav.scrollLeft < max - 1);
+    };
+    if (!navEdgesBound) {
+      navEdgesBound = true;
+      nav.addEventListener("scroll", mark, { passive: true });
+      window.addEventListener("resize", mark);
+      if (document.fonts) document.fonts.ready.then(mark);
+    }
+    if (reveal) {
+      const on = nav.querySelector(":scope > .on");
+      if (on && nav.scrollWidth > nav.clientWidth) {
+        const a = on.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft, b = a + on.offsetWidth;
+        if (a < nav.scrollLeft + 48) nav.scrollLeft = Math.max(0, a - 48);
+        else if (b > nav.scrollLeft + nav.clientWidth - 48) nav.scrollLeft = b - nav.clientWidth + 48;
+      }
+    }
+    mark();
   }
   const dayPlus = (day, n) => { const [y, m, d] = day.split("-").map(Number); return iso(new Date(y, m - 1, d + n)); };
   const shortDay = day => { const [y, m, d] = day.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", day: "numeric" }); };
@@ -7147,9 +7178,10 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       for (const l of licences()) if (l.expires === day) out.push(l.name);
       return out;
     };
-    // Today and Tomorrow always show; other days only when something is on them
+    // All seven days show, so a wide card reads as the whole week. Days with nothing on them
+    // (after Today and Tomorrow) are marked idle and fold away in the narrow, one-column agenda.
     const busy = day => db.tasks.some(t => t.due === day) || vehDue(day).length || (db.trips || []).some(t => t.start && t.start <= day && (t.end || t.start) >= day);
-    const shown = days.filter((day, i) => i < 2 || busy(day));
+    const shown = days;
     grid.style.setProperty("--wk-n", shown.length);
     // trip lane (a trip's days are never hidden, so it stays one unbroken bar)
     const lane = el("div", "wk-lane"); lane.style.setProperty("--wk-n", shown.length);
@@ -7163,7 +7195,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (lane.children.length) box.append(lane);
     shown.forEach(day => {
       const i = days.indexOf(day);
-      const col = el("div", "wk-day" + (i === 0 ? " today" : ""));
+      const col = el("div", "wk-day" + (i === 0 ? " today" : "") + (i >= 2 && !busy(day) ? " idle" : ""));
       col.append(el("div", "wk-dh", i === 0 ? "Today" : i === 1 ? "Tomorrow" : shortDay(day)));
       const list = el("div", "wk-items");
       const tasks = db.tasks.filter(t => t.due === day).sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
@@ -8593,6 +8625,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       n.style.setProperty("--gx", q.x + 1); n.style.setProperty("--gy", q.y + 1);
       n.style.setProperty("--gw", q.w); n.style.setProperty("--gh", q.h);
       n.style.order = String(q.y * 20 + q.x);
+      n.style.setProperty("--mo", String(q.x * 1000 + q.y));   // one-column order: left column first, top to bottom
       let ov = n.querySelector(":scope > .whc-ov");
       if (hgEditing && !off) { if (!ov) n.append(hgOverlay(k, n)); } else if (ov) ov.remove();
     }
