@@ -42,19 +42,3 @@ Raises kept from declined challengers: state by line form (solid done, dashed pe
 FORM: assigned grounded direction, candidate 3 of 7 (kolam dot grid). seed:8e9131cdd37ab385
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
-
-## Budget: direction contract
-
-Scope: the Budget module (renderBudget and its six tabs: Overview, Activity, Budgets, Investments, Analysis, Setup). Mode: Operate. User answers: layout "Side index"; main use is all three equally (add an expense, check what is left, review where it went). Every existing feature and behaviour stays; only the look changes.
-
-THESIS: Budget as a bound account book with a thumb index: a fixed left column holds the money that is true right now (total balance, every account) and the section index; the chosen section fills the page to its right. It refuses the generic finance dashboard of hero card, stat tiles and same-size coloured cards.
-
-OWN-WORLD: the Kolam world unchanged: lime-wash page, rice-flour panels, slate ink, Catamaran, dotted rules, record-row furniture, guide words. Three hues only: turmeric for this month's pace and the live action, kumkum for overspend and money owed, leaf for income and gains. Category colour shrinks to an 8px identity dot; charts are slate tones with turmeric for the lead series. Amounts right-aligned in tabular figures.
-
-STORY: One look at the left column says how much money there is and where; the index moves between sections without losing it; every section reads as ruled lines, not tiles.
-
-FIRST VIEWPORT: PC 1440: left column (balance numeral, accounts as ruled rows, index); right: this month's spent / left / income line with one pace meter, quick-add templates, credit cards, spending by category, recent activity. Phone: balance, then the index as a scrolling strip, then the section. Primary action: the add button in the page bar.
-
-FORM: assigned grounded direction, dealt candidate 5 of 7 (side index), chosen by the user over the dealt lead. seed:68b3dc1bd44ce10e
-
-FINISH: unreviewed and undocumented is unfinished; ends with the finish review, the verdict and DESIGN.md.
