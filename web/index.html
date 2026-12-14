@@ -2310,6 +2310,45 @@
     #p-budget .btn.tonal:hover { background: var(--et-surface-2); }
     #p-budget .m-acc:hover { filter: brightness(1.05); }
   }
+
+  /* ---- add / edit transaction popup (Expense Tracker sheet style) */
+  .m-pop { width: min(520px, calc(100vw - 32px)); max-width: none; max-height: min(88dvh, 760px); padding: 0; border: 1px solid var(--et-border, var(--hd-line)); border-radius: 24px;
+    background: var(--et-surface, var(--md-sys-color-surface)); color: var(--et-text, var(--md-sys-color-on-surface)); box-shadow: 0 24px 48px -12px rgba(15, 23, 42, .35); overflow: hidden; }
+  .m-pop[open] { display: flex; flex-direction: column; animation: m-pop-in 180ms ease-out; }
+  .m-pop::backdrop { background: rgba(2, 6, 23, .55); backdrop-filter: blur(2px); }
+  @keyframes m-pop-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+  html:has(.m-pop[open]) { overflow: hidden; }
+  .m-txform { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  .m-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px 12px 20px; border-bottom: 1px solid var(--et-border, var(--hd-line)); }
+  .m-pop-head h2 { font: 600 18px/26px var(--md-ref-typeface); margin: 0; }
+  .m-pop-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 8px; }
+  .m-pop-body > .m-fill { margin: 0 0 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .m-pop-body > .m-fill .m-lab { margin: 0 4px 0 0; white-space: nowrap; align-self: center; }
+  .m-pop-body > .segmented { margin: 0; }
+  .m-pop-body .m-amount { margin: 18px 0 10px; }
+  .m-pop-body .m-amount input { font-size: 40px; }
+  .m-pop-body .m-lab { margin: 14px 0 8px; }
+  .m-pop-body .m-opts { padding: 0; gap: 6px; }
+  .m-pop-body .m-opts.m-cats { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+  .m-pop-body .m-opt { min-height: 42px; padding: 4px 10px; gap: 8px; }
+  .m-pop-body .m-cats .m-opt { padding-left: 6px; }
+  .m-pop-body .m-opt-t > span { font-size: 14px; }
+  .m-pop-body .m-subs { margin: 8px 0 0; }
+  .m-pop-body .fields:empty { display: none; }
+  .m-pop-body .fields { margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .m-pop-body .fields .field.wide { grid-column: 1 / -1; }
+  .m-pop-body .m-addnote { margin: 8px 0 0 -12px; }
+  .m-pop-body .m-hint, .m-pop-body .m-err, .m-pop-body .m-warn { margin-left: 0; margin-right: 0; }
+  .m-pop-foot { display: flex; align-items: center; gap: 8px; justify-content: flex-end; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); margin: 0;
+    border-top: 1px solid var(--et-border, var(--hd-line)); }
+  .m-pop-foot .btn.filled { min-width: 112px; }
+  @media (max-width: 599px) {
+    .m-pop { width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 24px 24px 0 0; border-bottom: 0; }
+    .m-pop[open] { animation-name: m-pop-up; }
+    @keyframes m-pop-up { from { transform: translateY(40px); } to { transform: none; } }
+    .m-pop-body .fields { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .m-pop[open] { animation: none; } }
 </style>
 </head>
 <body>
@@ -4237,6 +4276,23 @@
   }
   const closeForm = () => { mForm = null; render(); };
 
+  // Add / edit a transaction in a popup (a bottom sheet on phones). Escape, the close button or a
+  // click outside closes it. It lives inside the Budget page so it keeps Budget's theme.
+  function mTxPop(ix) {
+    const old = $("m-txpop");
+    const t = mForm && mForm.kind === "tx" && mForm.id ? M().tx.find(x => x.id === mForm.id) : null;
+    if (!(mForm && mForm.kind === "tx") || (mForm.id && !t)) { if (old) { if (old.open) old.close(); old.remove(); } return; }
+    let d = old;
+    if (!d) {
+      d = el("dialog", "m-pop"); d.id = "m-txpop"; d.setAttribute("aria-label", t ? "Edit transaction" : "Add transaction");
+      d.addEventListener("cancel", e => { e.preventDefault(); closeForm(); });
+      d.addEventListener("click", e => { if (e.target === d) closeForm(); });
+      $("p-budget").append(d);
+    }
+    d.innerHTML = ""; d.append(txForm(t, ix));
+    if (!d.open) d.showModal();
+  }
+
   // ---- forms (inline panels, like the rest of HomeDash)
   function txForm(t, ix) {
     const m = M(), editing = !!t;
@@ -4246,12 +4302,17 @@
       acc: t ? t.acc || "" : (accs.find(a => !a.archived) || {}).id || "", to: t ? t.to || "" : "", date: t ? t.date : today(),
       notes: t ? t.notes || "" : "", showNotes: !!(t && t.notes), err: "",
     };
-    const f = el("form", "panel wform m-form"); f.setAttribute("autocomplete", "off");
+    const f = el("form", "m-txform"); f.setAttribute("autocomplete", "off");
     const draw = focusAmount => {
+      const scrollTop = f.querySelector(".m-pop-body")?.scrollTop || 0;
       f.innerHTML = "";
-      f.append(el("h3", null, editing ? "Edit transaction" : "Add transaction"));
+      const head = el("header", "m-pop-head"); head.append(el("h2", null, editing ? "Edit transaction" : "Add transaction"));
+      const x = iconBtn("close", "Close", "m-pop-x"); x.type = "button"; x.addEventListener("click", closeForm); head.append(x);
+      const outer = f; outer.append(head);
+      const f2 = el("div", "m-pop-body"); outer.append(f2);
+      { const f = f2;
       if (!editing && m.templates.length) {
-        const row = el("div", "people m-fill"); row.append(el("span", "m-lab", "Fill from"));
+        const row = el("div", "people m-fill"); row.append(el("span", "m-lab", "Quick fill"));
         for (const tp of mTemplates()) {
           const c = el("button", "chip sl", tp.name); c.type = "button";
           c.addEventListener("click", () => { Object.assign(st, { type: tp.type, amount: tp.amount ? String(tp.amount) : st.amount, desc: tp.desc || tp.name, cat: tp.type === "transfer" ? null : tp.cat, acc: tp.acc || "", to: tp.to || "", err: "" }); draw(); });
@@ -4279,10 +4340,6 @@
       amt.addEventListener("input", () => { st.amount = amt.value; warn(); });
       amtW.append(amt); f.append(amtW);
       const field = mFields(f);
-      const desc = field("Description", mInput("text", st.desc, { maxLength: 80, placeholder: st.type === "transfer" ? "e.g. Move to savings" : "e.g. Groceries at Reliance" }));
-      desc.addEventListener("input", () => { st.desc = desc.value; });
-      const date = field("Date", mInput("date", st.date, { max: "2999-12-31", required: true }));
-      date.addEventListener("input", () => { st.date = date.value; });
       if (st.type === "transfer") {
         const opts = [["", "Choose…"], ...accs.map(a => [a.id, a.name])];
         const from = field("From account", mSelect(opts, st.acc));
@@ -4299,6 +4356,11 @@
           f.append(accPicker(accs, st.acc, id => { st.acc = id; draw(); }));
         }
       }
+      const field2 = mFields(f);
+      const desc = field2("Description", mInput("text", st.desc, { maxLength: 80, placeholder: st.type === "transfer" ? "e.g. Move to savings" : "Optional" }));
+      desc.addEventListener("input", () => { st.desc = desc.value; });
+      const date = field2("Date", mInput("date", st.date, { max: "2999-12-31", required: true }));
+      date.addEventListener("input", () => { st.date = date.value; });
       f.append(warnP); warn();
       if (st.showNotes) {
         const ff = mFields(f);
@@ -4309,10 +4371,14 @@
       }
       if (!accs.length) f.append(el("p", "m-hint", "Tip: add an account in Overview to track balances."));
       if (st.err) f.append(el("p", "m-err", st.err));
-      mFormActions(f, closeForm, editing ? "Save" : "Add", editing ? () => {
+      }
+      mFormActions(outer, closeForm, editing ? "Save" : "Add", editing ? () => {
         const before = snapshot(); m.tx = m.tx.filter(x => x.id !== t.id); mForm = null; save(); render(); snackbar("Transaction deleted", before);
       } : null);
-      if (focusAmount) setTimeout(() => amt.focus(), 50);
+      outer.lastChild.classList.add("m-pop-foot");
+      f2.scrollTop = scrollTop;
+      const amtIn = f2.querySelector(".m-amount input");
+      if (focusAmount && amtIn) { amtIn.autofocus = true; setTimeout(() => amtIn.focus(), 50); }
     };
     f.addEventListener("submit", e => {
       e.preventDefault();
@@ -4663,7 +4729,7 @@
       tabs.append(c);
     }
     body.append(tabs);
-    if (mForm && mForm.kind === "tx" && !mForm.id) body.append(txForm(null, ix));
+    mTxPop(ix);
     const wrap = el("div", "m-page m-" + tab); body.append(wrap);
     if (tab === "home") mOverview(wrap, ix);
     else if (tab === "activity") mActivity(wrap, ix);
@@ -4678,7 +4744,6 @@
   });
 
   function txRow(t, ix, withDay) {
-    if (mForm && mForm.kind === "tx" && mForm.id === t.id) return txForm(t, ix);
     const r = el("div", "row m-row sl"); r.tabIndex = 0; r.setAttribute("role", "button");
     const c = t.cat ? ix.byId.get(t.cat) : null;
     r.append(catBadge(c, t.type === "transfer"));
