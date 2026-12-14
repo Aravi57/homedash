@@ -1969,6 +1969,33 @@
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
 
 
+
+  /* web Home: Budget, Budget2 and Work cards */
+  .wb-big { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; padding: 2px 0 4px; }
+  .wb-l { font: 400 13px/18px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .wb-v { font: 600 30px/36px var(--md-ref-typeface); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .wb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dotted var(--md-sys-color-outline-variant); }
+  .wb-stats div { display: flex; flex-direction: column; min-width: 0; }
+  .wb-stats span { font: 400 12px/16px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .wb-stats b { font: 600 15px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wb-stats b.inc { color: var(--md-sys-color-tertiary); }
+  .wb-add { margin: 8px 0 0 -12px; }
+  .wb-bar { margin: 8px 0 0; height: 8px; }
+  .wb-left { margin-top: 6px; font: 500 13px/18px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+  .wb-left.over { color: var(--md-sys-color-error); }
+  .wb-quick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; margin: 12px 0 4px; }
+  .wb-quick .inline-input { height: 40px; min-width: 0; }
+  .wb-quick .btn { height: 40px; }
+  .wb-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 0; border-top: 1px dotted var(--md-sys-color-outline-variant); }
+  .wb-row .b2-ic { width: 30px; height: 30px; border-radius: 10px; font-size: 13px; }
+  .wb-rt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .wb-rn { font: 500 14px/20px var(--md-ref-typeface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wb-rm { font: 400 12px/16px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .wb-ra { flex: none; font: 600 14px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; }
+  .wb-pomo { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 4px 0 10px; }
+  .wb-pomo.on .wv-ic { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .wb-sum { margin-top: 8px; font: 400 12px/16px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  @media (hover: hover) and (pointer: fine) { .wb-row:hover .wb-rn, .wb-big:hover .wb-v, .wb-pomo:hover .wv-name { color: var(--md-sys-color-primary); } }
   /* ---------- Budget2: a very simple expense tracker (HomeDash look), one centred column ---------- */
   #b2-body { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 32px; }
   html.web #p-budget2 .bar { width: 100%; max-width: 600px; margin: 0 auto 4px; padding: 0; }
@@ -8985,11 +9012,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // Customize on Home lets you drag cards anywhere on a 12-column grid and resize them from the corner;
   // the others make room. Each card adapts its content to its size (container queries). Synced.
   var HG_COLS = 12, HG_ROW = 44;
-  var HG_KEYS = ["date", "today", "mustdo", "week", "meals", "trips", "vehicles"];
-  var HG_NAMES = { date: "Date", today: "Today", mustdo: "Must-Do", week: "Week ahead", meals: "Meals", trips: "Trips", vehicles: "Vehicles" };
+  var HG_KEYS = ["date", "today", "mustdo", "week", "meals", "trips", "vehicles", "budget", "budget2", "work"];
+  var HG_NAMES = { date: "Date", today: "Today", mustdo: "Must-Do", week: "Week ahead", meals: "Meals", trips: "Trips", vehicles: "Vehicles", budget: "Budget", budget2: "Budget2", work: "Work" };
   var HG_DEFAULT = { date: { x: 0, y: 0, w: 3, h: 2 }, today: { x: 0, y: 2, w: 3, h: 7 }, mustdo: { x: 0, y: 9, w: 3, h: 5 },
-    week: { x: 3, y: 0, w: 9, h: 7 }, meals: { x: 3, y: 7, w: 5, h: 7 }, trips: { x: 8, y: 7, w: 4, h: 4 }, vehicles: { x: 8, y: 11, w: 4, h: 3 } };
-  var HG_MIN = { date: { w: 2, h: 2 }, today: { w: 2, h: 3 }, mustdo: { w: 2, h: 3 }, week: { w: 3, h: 4 }, meals: { w: 3, h: 3 }, trips: { w: 2, h: 3 }, vehicles: { w: 2, h: 3 } };
+    week: { x: 3, y: 0, w: 9, h: 7 }, meals: { x: 3, y: 7, w: 5, h: 7 }, trips: { x: 8, y: 7, w: 4, h: 4 }, vehicles: { x: 8, y: 11, w: 4, h: 3 },
+    budget: { x: 0, y: 14, w: 4, h: 5 }, budget2: { x: 4, y: 14, w: 4, h: 7 }, work: { x: 8, y: 14, w: 4, h: 6 } };
+  var HG_MIN = { date: { w: 2, h: 2 }, today: { w: 2, h: 3 }, mustdo: { w: 2, h: 3 }, week: { w: 3, h: 4 }, meals: { w: 3, h: 3 }, trips: { w: 2, h: 3 }, vehicles: { w: 2, h: 3 }, budget: { w: 2, h: 3 }, budget2: { w: 2, h: 3 }, work: { w: 2, h: 3 } };
   var hgEditing = false;
   function hgLayout() {
     const h = db.homeWeb ||= {};
@@ -9000,7 +9028,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       h.gridHidden = HG_KEYS.filter(k => off.includes(k));
     }
     h.gridHidden ||= [];
-    for (const k of HG_KEYS) if (!h.grid[k]) h.grid[k] = { ...HG_DEFAULT[k] };
+    // cards added in a later version go in below everything already on Home, side by side
+    const fresh = HG_KEYS.filter(k => !h.grid[k]);
+    if (fresh.length) {
+      const bottom = Math.max(0, ...HG_KEYS.filter(k => h.grid[k] && !h.gridHidden.includes(k)).map(k => h.grid[k].y + h.grid[k].h));
+      for (const k of fresh) h.grid[k] = { ...HG_DEFAULT[k], y: bottom };
+    }
     return h;
   }
   var hgVisible = () => { const h = hgLayout(); return HG_KEYS.filter(k => !h.gridHidden.includes(k)); };
@@ -9023,13 +9056,15 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }
   function initHomeGrid(wrap) {
     const pg = $("p-home");
+    for (const k of ["budget", "budget2", "work"]) { const b = el("section", "wpanel w" + k); b.id = "web-" + k; b.dataset.web = k; pg.append(b); }
     const tools = el("div", "whg-tools"); tools.id = "home-grid-tools";
     const g = el("div", "whg"); g.id = "home-grid";
     for (const k of HG_KEYS) { const n = pg.querySelector(`[data-web="${k}"]`); if (n) { n.classList.add("whc", "whc-" + k); g.append(n); } }
     wrap.replaceWith(tools); tools.after(g);
   }
+  function hgEnsure() { if (!$("home-grid")) { const w = document.querySelector("#p-home > .wh"); if (w) initHomeGrid(w); } }   // built on the first Home draw
   function applyHomeGrid() {
-    if (!$("home-grid")) { const w = document.querySelector("#p-home > .wh"); if (!w) return; initHomeGrid(w); }   // built on the first Home draw
+    hgEnsure();
     const g = $("home-grid"); if (!g) return;
     const h = hgLayout();
     for (const k of HG_KEYS) {
@@ -9124,7 +9159,93 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }
   // Home renders, then the grid places the cards (and, in Customize, their move/resize handles).
   const renderHomeBase = renderHome;
-  renderHome = function () { renderHomeBase(); applyHomeGrid(); };
+  renderHome = function () { renderHomeBase(); hgEnsure(); renderWebBudget(); renderWebBudget2(); renderWebWork(); applyHomeGrid(); };
+
+  // Budget: total balance and this month's income and spending.
+  function renderWebBudget() {
+    const box = $("web-budget"); if (!box) return;
+    box.innerHTML = "";
+    const m = M(), accs = activeAccounts();
+    if (!accs.length && !m.tx.length) {
+      box.append(panelHead("Budget", "not set up", "budget"));
+      const e = el("button", "wp-empty sl", "Add your accounts to start"); e.type = "button"; e.addEventListener("click", () => go("budget")); box.append(e); return;
+    }
+    const s = mSummary(mRange(mStart())), counted = accs.filter(a => !m.exclude.includes(a.type));
+    const total = counted.reduce((x, a) => x + accBalance(a), 0), net = s.income - s.expense;
+    box.append(panelHead("Budget", new Date().toLocaleDateString(undefined, { month: "long" }), "budget"));
+    const big = el("button", "wb-big sl"); big.type = "button"; big.addEventListener("click", () => go("budget"));
+    big.append(el("span", "wb-l", "Total balance"), el("span", "wb-v", signed(total)));
+    box.append(big);
+    const st = el("div", "wb-stats");
+    for (const [l, v, c] of [["Income", money(s.income), "inc"], ["Spent", money(s.expense), "exp"], ["Net", (net >= 0 ? "+" : "−") + money(Math.abs(net)), ""]]) {
+      const d = el("div"); d.append(el("span", null, l), el("b", c, v)); st.append(d);
+    }
+    box.append(st);
+    const add = el("button", "btn text sl wb-add"); add.type = "button"; add.append(svg("add"), document.createTextNode("Add a transaction"));
+    add.addEventListener("click", () => { go("budget"); mForm = { kind: "tx", id: null }; render(); });
+    box.append(add);
+  }
+  // Budget2: this month's spend, the limit, a one-line add and the latest expenses.
+  function renderWebBudget2() {
+    const box = $("web-budget2"); if (!box) return;
+    box.innerHTML = "";
+    const s = b2(), ym = b2Ym(b2Today()), items = s.items.filter(x => b2Ym(x.date) === ym);
+    const total = items.reduce((n, x) => n + x.amt, 0);
+    box.append(panelHead("Budget2", items.length ? `${items.length} this month` : "this month", "budget2"));
+    const big = el("button", "wb-big sl"); big.type = "button"; big.addEventListener("click", () => { b2Month = null; go("budget2"); });
+    big.append(el("span", "wb-l", "Spent in " + new Date().toLocaleDateString(undefined, { month: "long" })), el("span", "wb-v", b2Money(total)));
+    box.append(big);
+    if (s.limit) {
+      const left = s.limit - total, pct = Math.min(100, total / s.limit * 100);
+      const bar = el("div", "b2-bar wb-bar" + (left < 0 ? " over" : pct >= 85 ? " warn" : "")); const f = el("i"); f.style.width = pct + "%"; bar.append(f);
+      box.append(bar, el("div", "wb-left" + (left < 0 ? " over" : ""), left < 0 ? b2Money(-left) + " over the limit" : b2Money(left) + " left of " + b2Money(s.limit)));
+    }
+    const f = el("form", "wb-quick"); f.setAttribute("autocomplete", "off");
+    const a = el("input", "inline-input"); a.type = "number"; a.min = 0; a.step = "0.01"; a.inputMode = "decimal"; a.placeholder = "₹ Amount"; a.setAttribute("aria-label", "Amount");
+    const c = el("select", "inline-input"); c.setAttribute("aria-label", "Category");
+    for (const k of B2_CATS) { const o = el("option", null, k); o.value = k; if (k === b2Cat) o.selected = true; c.append(o); }
+    const ok = el("button", "btn filled sl", "Add"); ok.type = "submit";
+    f.append(a, c, ok);
+    f.addEventListener("submit", e => {
+      e.preventDefault(); const v = parseFloat(a.value); if (!(v > 0)) { a.focus(); return; }
+      b2Cat = c.value;
+      s.items.push({ id: newId(), amt: Math.round(v * 100) / 100, note: "", cat: c.value, date: b2Today(), created: Date.now() });
+      save(); render(); toast(`${b2Money(v)} on ${c.value} added`);
+    });
+    box.append(f);
+    const recent = items.slice().sort((x, y) => y.date.localeCompare(x.date) || (y.created || 0) - (x.created || 0)).slice(0, 3);
+    for (const x of recent) {
+      const r = el("button", "wb-row sl"); r.type = "button"; r.addEventListener("click", () => { b2Month = null; b2Edit = x.id; go("budget2"); });
+      const ic = el("span", "b2-ic"); ic.style.setProperty("--c", B2_COLORS[x.cat] || "#8a8a8a"); ic.textContent = x.cat.slice(0, 1);
+      const t = el("span", "wb-rt"); t.append(el("span", "wb-rn", x.note || x.cat), el("span", "wb-rm", b2Day(x.date) + (x.note ? " · " + x.cat : "")));
+      r.append(ic, t, el("span", "wb-ra", b2Money(x.amt))); box.append(r);
+    }
+  }
+  // Work: the timer's state and the Today list, ticked in place.
+  function renderWebWork() {
+    const box = $("web-work"); if (!box) return;
+    box.innerHTML = "";
+    const w = work(), open = w.ptasks.filter(t => !t.done), p = pomo();
+    box.append(panelHead("Work", open.length ? `${open.length} for today` : "Today is clear", "work"));
+    const cur = p.taskId ? w.ptasks.find(t => t.id === p.taskId) : null;
+    const st = el("button", "wb-pomo sl" + (p.running ? " on" : "")); st.type = "button"; st.addEventListener("click", () => go("work"));
+    const ic = el("span", "wv-ic"); ic.append(svg("timer"));
+    const label = (POMO_MODES.find(x => x[0] === p.mode) || [, "Pomodoro"])[1];
+    const tx = el("span", "wv-t");
+    tx.append(el("span", "wv-name", p.running ? `${label} · ends ${new Date(p.endAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}` : `${label} · ${Math.round(pomoLeft() / 60)} min`),
+      el("span", "wv-meta", cur && !cur.done ? "Focusing on " + cur.title : p.running ? "Timer running" : "Timer paused"));
+    st.append(ic, tx); box.append(st);
+    if (!open.length) { const e = el("button", "wp-empty sl", "Nothing on the Today list"); e.type = "button"; e.addEventListener("click", () => go("work")); box.append(e); return; }
+    for (const t of open.slice(0, 5)) {
+      const r = el("div", "wk-it task wm-row");
+      const dot = el("button", "wk-dot"); dot.type = "button"; dot.setAttribute("role", "checkbox"); dot.setAttribute("aria-checked", "false"); dot.setAttribute("aria-label", "Done: " + t.title);
+      dot.addEventListener("click", () => { const before = snapshot(); t.done = true; if (p.taskId === t.id) { p.taskId = null; pomoSave(); } save(); render(); snackbar(`Done: “${t.title}”`, before); });
+      const lab = el("button", "wk-lab sl", t.title + (t.est ? `  ${t.act || 0}/${t.est}` : "")); lab.type = "button"; lab.addEventListener("click", () => go("work"));
+      r.append(dot, lab); box.append(r);
+    }
+    if (open.length > 5) { const more = el("button", "wp-more sl", `+${open.length - 5} more`); more.type = "button"; more.addEventListener("click", () => go("work")); box.append(more); }
+    const sum = pomoSummary(); if (sum) box.append(el("div", "wb-sum", sum));
+  }
   // The old area-based layout gives way to the grid; only the quick-add box keeps its own switch.
   applyWebHomeLayout = function () {
     const h = webHomeLayout(), q = (h.top || []).find(x => x.k === "quick");
