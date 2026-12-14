@@ -1968,6 +1968,51 @@
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
 
+
+  /* ---------- Budget2: a very simple expense tracker (HomeDash look) ---------- */
+  #b2-body { max-width: 640px; display: flex; flex-direction: column; gap: 18px; padding-bottom: 24px; }
+  .b2-month { display: flex; align-items: center; gap: 4px; }
+  .b2-month .b2-prev svg.i { transform: scaleX(-1); }
+  .b2-month .icon-btn:disabled { opacity: .3; }
+  .b2-month-l { font: 600 16px/24px var(--md-ref-typeface); min-width: 150px; text-align: center; }
+  .b2-total { font: 600 40px/46px var(--md-ref-typeface); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .b2-sub { font: 400 14px/20px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
+  .b2-bar { height: 8px; border-radius: 4px; margin-top: 14px; background: var(--md-sys-color-surface-container-highest); overflow: hidden; }
+  .b2-bar i { display: block; height: 100%; border-radius: 4px; background: var(--md-sys-color-tertiary); }
+  .b2-bar.warn i { background: var(--md-sys-color-primary); }
+  .b2-bar.over i { background: var(--md-sys-color-error); }
+  .b2-left { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; padding: 2px 0; font: 600 15px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; text-align: left; }
+  .b2-of { font-weight: 400; color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
+  .b2-over { color: var(--md-sys-color-error); }
+  .b2-setlimit { margin: 6px 0 0 -12px; }
+  .b2-limitf { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .b2-limitf .inline-input { width: 180px; height: 44px; }
+  .b2-add { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line, transparent); }
+  .b2-add-row { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 8px; }
+  .b2-add-row .inline-input { height: 48px; min-width: 0; }
+  .b2-amt { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .b2-amt.b2-bad { border-color: var(--md-sys-color-error); }
+  .b2-go { height: 48px; min-width: 88px; }
+  .b2-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .b2-cats .chip { height: 32px; padding: 0 12px; }
+  .b2-empty { color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); font: 400 15px/22px var(--md-ref-typeface); margin: 4px 0; }
+  .b2-catsum { display: flex; flex-direction: column; gap: 10px; }
+  .b2-line { display: flex; justify-content: space-between; gap: 8px; font: 500 14px/20px var(--md-ref-typeface); }
+  .b2-num { font-variant-numeric: tabular-nums; color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); font-weight: 400; }
+  .b2-thin { height: 6px; border-radius: 3px; margin-top: 4px; background: var(--md-sys-color-surface-container-highest); overflow: hidden; }
+  .b2-thin i { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 60%, transparent); }
+  .b2-list { display: flex; flex-direction: column; }
+  .b2-dayh { display: flex; justify-content: space-between; padding: 14px 4px 6px; font: 600 13px/18px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
+  .b2-row { cursor: pointer; }
+  .b2-row .t2:empty { display: none; }
+  .b2-amtv { flex: none; font: 600 15px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; padding-left: 8px; }
+  .b2-edit { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .b2-edit-grid { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
+  .b2-edit-grid .inline-input { height: 44px; min-width: 0; }
+  .b2-edit-acts { display: flex; align-items: center; gap: 6px; }
+  .b2-gap { flex: 1; }
+  .b2-del { color: var(--md-sys-color-error); }
+  @media (max-width: 520px) { .b2-add-row { grid-template-columns: 1fr auto; } .b2-add-row .b2-note { grid-column: 1 / -1; grid-row: 2; } .b2-edit-grid { grid-template-columns: 1fr 1fr; } }
   /* ---------- Budget (the Expense Tracker inside HomeDash) ---------- */
   :root { --m-inc: #146c43; --m-exp: #b3261e; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --m-inc: #8fd6a8; --m-exp: #f2b8b5; } }
@@ -2363,6 +2408,7 @@
     <button class="sl" data-go="meals" type="button">Meals</button>
     <button class="sl" data-go="mustdo" type="button">Must-Do</button>
     <button class="sl" data-go="budget" type="button">Budget</button>
+    <button class="sl" data-go="budget2" type="button">Budget2</button>
     <!-- WEB-ONLY:start -->
     <button class="sl" data-go="work" type="button">Work</button>
     <!-- WEB-ONLY:end -->
@@ -2415,6 +2461,7 @@
     <button class="tile sl" data-go="meals"><span class="tile-ic" data-icon="meal"></span><span class="tile-l">Meals</span><span class="badge" id="nav-meals"></span></button>
     <button class="tile sl" data-go="mustdo"><span class="tile-ic" data-icon="star"></span><span class="tile-l">Must-Do</span><span class="badge" id="nav-mustdo"></span></button>
     <button class="tile sl" data-go="budget"><span class="tile-ic" data-icon="wallet"></span><span class="tile-l">Budget</span><span class="badge" id="nav-budget"></span></button>
+    <button class="tile sl" data-go="budget2"><span class="tile-ic" data-icon="wallet"></span><span class="tile-l">Budget2</span><span class="badge" id="nav-budget2"></span></button>
     <button class="tile sl" data-go="bin"><span class="tile-ic" data-icon="delete"></span><span class="tile-l">Bin</span><span class="badge" id="nav-bin"></span></button>
   </nav>
   </div>
@@ -2495,6 +2542,12 @@
   <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Budget</h1>
     <div class="tools"><button class="icon-btn sl" id="budget-add" type="button" aria-label="Add a transaction" title="Add a transaction"><span data-icon="add"></span></button></div></header>
   <div id="budget-body"></div>
+</section>
+
+<!-- Budget2: a very simple expense tracker -->
+<section class="page" id="p-budget2" aria-label="Budget2">
+  <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Budget2</h1></header>
+  <div id="b2-body"></div>
 </section>
 
 <!-- Must-Do -->
@@ -2899,7 +2952,7 @@
     packOpen = false; packMsg = ""; qaMsg = ""; aiStatus = ""; aiShowKey = false;
     syncJoin = false; syncMsg = ""; syncShowCode = false; syncArmed = null;
     mealEdit = null; mealAdd = null; mealMsg = "";
-    mForm = null; mImportArmed = false;
+    mForm = null; mImportArmed = false; b2Edit = null; b2LimitEdit = false;
     hideSnack();
     document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
     window.scrollTo(0, 0);
@@ -2944,6 +2997,7 @@
     if (page === "meals") renderMeals();
     if (page === "mustdo") renderMustdo();
     if (page === "budget") renderBudget();
+    if (page === "budget2") renderB2();
     if (page === "apps") renderApps();
   }
 
@@ -4713,6 +4767,141 @@
     M().tx.push({ id: mid(), type: tp.type, amount: Math.round(amount * 100) / 100, desc: tp.desc || tp.name, notes: null, date: today(), cat: tp.type === "transfer" ? null : tp.cat || null, acc: tp.acc || null, to: tp.type === "transfer" ? tp.to : null, inv: null, created: Date.now() });
     tp.uses = (tp.uses || 0) + 1; tp.last = new Date().toISOString();
     mForm = null; save(); render(); snackbar(`Added ${tp.name}: ${money(amount)}`, before);
+  }
+
+
+  // ------------------------------------------------------------------ Budget2: a very simple expense tracker
+  // db.spend = { limit: monthly limit or null, items: [{ id, amt, note, cat, date, created }] }
+  const B2_CATS = ["Food", "Groceries", "Transport", "Shopping", "Bills", "Health", "Fun", "Other"];
+  var b2Month = null, b2Edit = null, b2LimitEdit = false, b2Cat = "Food";
+  const b2 = () => { const s = db.spend ||= {}; s.items ||= []; if (!("limit" in s)) s.limit = null; return s; };
+  const b2Money = v => "₹" + (Math.round(v * 100) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  const b2Ym = d => d.slice(0, 7);
+  const b2Today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const b2Label = ym => new Date(ym + "-01T00:00").toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const b2Shift = (ym, n) => { const d = new Date(ym + "-01T00:00"); d.setMonth(d.getMonth() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+  const b2Day = ds => { const t = b2Today(), y = new Date(Date.now() - 864e5); const ys = y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
+    return ds === t ? "Today" : ds === ys ? "Yesterday" : new Date(ds + "T00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); };
+
+  function renderB2() {
+    const body = $("b2-body"); body.innerHTML = "";
+    const s = b2(), now = b2Ym(b2Today()), ym = b2Month || now;
+    const items = s.items.filter(x => b2Ym(x.date) === ym).sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
+    const total = items.reduce((n, x) => n + x.amt, 0);
+
+    // month
+    const nav = el("div", "b2-month");
+    const prev = iconBtn("chevron", "Previous month", "b2-prev"); prev.addEventListener("click", () => { b2Month = b2Shift(ym, -1); b2Edit = null; render(); });
+    const next = iconBtn("chevron", "Next month", "b2-next"); next.disabled = ym >= now; next.addEventListener("click", () => { b2Month = b2Shift(ym, 1); b2Edit = null; render(); });
+    nav.append(prev, el("span", "b2-month-l", b2Label(ym)), next);
+    body.append(nav);
+
+    // the number
+    const sum = el("section", "b2-sum");
+    sum.append(el("div", "b2-total", b2Money(total)), el("div", "b2-sub", `spent${items.length ? " · " + items.length + " expense" + (items.length > 1 ? "s" : "") : ""}`));
+    if (b2LimitEdit) {
+      const f = el("form", "b2-limitf"); const i = el("input", "inline-input"); i.type = "number"; i.min = 0; i.inputMode = "decimal"; i.placeholder = "Monthly limit"; i.value = s.limit || ""; i.setAttribute("aria-label", "Monthly limit");
+      const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
+      const x = el("button", "btn text sl", s.limit ? "Remove limit" : "Cancel"); x.type = "button";
+      x.addEventListener("click", () => { if (s.limit) { s.limit = null; save(); } b2LimitEdit = false; render(); });
+      f.addEventListener("submit", e => { e.preventDefault(); const v = parseFloat(i.value); s.limit = v > 0 ? Math.round(v) : null; b2LimitEdit = false; save(); render(); });
+      f.append(i, ok, x); sum.append(f); setTimeout(() => i.focus(), 30);
+    } else if (s.limit) {
+      const left = s.limit - total, pct = Math.min(100, total / s.limit * 100);
+      const bar = el("div", "b2-bar" + (left < 0 ? " over" : pct >= 85 ? " warn" : "")); const fill = el("i"); fill.style.width = pct + "%"; bar.append(fill);
+      const l = el("button", "b2-left sl"); l.type = "button"; l.title = "Change the monthly limit";
+      l.append(el("span", left < 0 ? "b2-over" : null, left < 0 ? b2Money(-left) + " over" : b2Money(left) + " left"), el("span", "b2-of", "of " + b2Money(s.limit)));
+      l.addEventListener("click", () => { b2LimitEdit = true; render(); });
+      sum.append(bar, l);
+    } else {
+      const l = el("button", "btn text sl b2-setlimit", "Set a monthly limit"); l.type = "button"; l.addEventListener("click", () => { b2LimitEdit = true; render(); }); sum.append(l);
+    }
+    body.append(sum);
+
+    // quick add
+    const add = el("form", "b2-add"); add.setAttribute("autocomplete", "off");
+    const amt = el("input", "inline-input b2-amt"); amt.type = "number"; amt.min = 0; amt.step = "0.01"; amt.inputMode = "decimal"; amt.placeholder = "₹ Amount"; amt.setAttribute("aria-label", "Amount");
+    const note = el("input", "inline-input b2-note"); note.type = "text"; note.maxLength = 60; note.placeholder = "What for? (optional)"; note.setAttribute("aria-label", "What for");
+    const go2 = el("button", "btn filled sl b2-go", "Add"); go2.type = "submit";
+    const row = el("div", "b2-add-row"); row.append(amt, note, go2);
+    const cats = el("div", "b2-cats"); cats.setAttribute("role", "radiogroup"); cats.setAttribute("aria-label", "Category");
+    for (const c of B2_CATS) {
+      const b = el("button", "chip sl" + (b2Cat === c ? " on" : ""), c); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(b2Cat === c));
+      b.addEventListener("click", () => { b2Cat = c; cats.querySelectorAll(".chip").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); }); amt.focus(); });
+      cats.append(b);
+    }
+    add.append(row, cats);
+    add.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = parseFloat(amt.value);
+      if (!(v > 0)) { amt.focus(); amt.classList.add("b2-bad"); return; }
+      const date = ym === now ? b2Today() : ym + "-01";
+      s.items.push({ id: newId(), amt: Math.round(v * 100) / 100, note: note.value.trim(), cat: b2Cat, date, created: Date.now() });
+      save(); render(); toast(`${b2Money(v)} on ${b2Cat} added`);
+      setTimeout(() => { const a = document.querySelector("#b2-body .b2-amt"); if (a) a.focus(); }, 0);
+    });
+    body.append(add);
+
+    if (!items.length) { body.append(el("p", "b2-empty", ym === now ? "No expenses yet this month. Add one above." : "No expenses in " + b2Label(ym) + ".")); return; }
+
+    // by category
+    const byCat = new Map(); for (const x of items) byCat.set(x.cat, (byCat.get(x.cat) || 0) + x.amt);
+    const top = [...byCat].sort((a, b) => b[1] - a[1]);
+    const cs = el("section", "b2-catsum");
+    for (const [c, v] of top) {
+      const r = el("div", "b2-catrow"); const l = el("div", "b2-line"); l.append(el("span", null, c), el("span", "b2-num", b2Money(v) + " · " + Math.round(v / total * 100) + "%"));
+      const t = el("div", "b2-thin"); const f = el("i"); f.style.width = v / top[0][1] * 100 + "%"; t.append(f); r.append(l, t); cs.append(r);
+    }
+    body.append(cs);
+
+    // the list, by day
+    const list = el("section", "b2-list"); let day = null, card = null;
+    for (const x of items) {
+      if (x.date !== day) {
+        day = x.date; const dt = items.filter(y => y.date === day).reduce((n, y) => n + y.amt, 0);
+        const h = el("div", "b2-dayh"); h.append(el("span", null, b2Day(day)), el("span", "b2-num", b2Money(dt))); list.append(h);
+        card = el("div", "card list b2-day"); list.append(card);
+      }
+      card.append(b2Edit === x.id ? b2Editor(x) : b2Row(x));
+    }
+    body.append(list);
+  }
+  function b2Row(x) {
+    const r = el("div", "row b2-row sl"); r.tabIndex = 0; r.setAttribute("role", "button");
+    const t = el("span", "t"); t.append(el("div", "t1", x.note || x.cat), el("div", "t2", x.note ? x.cat : ""));
+    r.append(t, el("span", "b2-amtv", b2Money(x.amt)));
+    const open = () => { b2Edit = x.id; render(); };
+    r.addEventListener("click", e => { if (!e.target.closest(".swipe-del")) open(); });
+    r.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
+    swipeDelete(r, "Delete " + (x.note || x.cat), () => b2Delete(x));
+    return r;
+  }
+  function b2Delete(x) {
+    const s = b2(), before = snapshot();
+    s.items = s.items.filter(y => y.id !== x.id); b2Edit = null; save(); render(); snackbar("Expense deleted", before);
+  }
+  function b2Editor(x) {
+    const f = el("form", "b2-edit"); f.setAttribute("autocomplete", "off");
+    const amt = el("input", "inline-input"); amt.type = "number"; amt.min = 0; amt.step = "0.01"; amt.inputMode = "decimal"; amt.value = x.amt; amt.setAttribute("aria-label", "Amount");
+    const note = el("input", "inline-input"); note.type = "text"; note.maxLength = 60; note.value = x.note || ""; note.placeholder = "What for?"; note.setAttribute("aria-label", "What for");
+    const cat = el("select", "inline-input"); cat.setAttribute("aria-label", "Category");
+    for (const c of B2_CATS) { const o = el("option", null, c); o.value = c; if (c === x.cat) o.selected = true; cat.append(o); }
+    const date = el("input", "inline-input"); date.type = "date"; date.value = x.date; date.setAttribute("aria-label", "Date");
+    const grid = el("div", "b2-edit-grid"); grid.append(amt, note, cat, date);
+    const acts = el("div", "b2-edit-acts");
+    const del = el("button", "btn text sl b2-del", "Delete"); del.type = "button"; del.addEventListener("click", () => b2Delete(x));
+    const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button"; cancel.addEventListener("click", () => { b2Edit = null; render(); });
+    const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
+    acts.append(del, el("span", "b2-gap"), cancel, ok);
+    f.append(grid, acts);
+    f.addEventListener("submit", e => {
+      e.preventDefault(); const v = parseFloat(amt.value); if (!(v > 0)) { amt.focus(); return; }
+      Object.assign(x, { amt: Math.round(v * 100) / 100, note: note.value.trim(), cat: cat.value, date: date.value || x.date });
+      b2Edit = null; save(); render();
+    });
+    f.addEventListener("keydown", e => { if (e.key === "Escape") { b2Edit = null; render(); } });
+    setTimeout(() => amt.focus(), 30);
+    return f;
   }
 
   // ---- screens
@@ -6867,7 +7056,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
 
   // ------------------------------------------------------------------ home screen layout
   const HOME_SECTIONS = [["quick", "Quick add"], ["today", "Today"], ["trip", "Next trip"], ["vehicles", "Vehicle alerts"], ["meals", "Today's meals"], ["mustdo", "Must-Do"], ["lists", "Lists"], ["apps", "Apps button"]];
-  const HOME_TILES = [["todo", "To-do"], ["notes", "Notes"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["budget", "Budget"], ["bin", "Bin"]];
+  const HOME_TILES = [["todo", "To-do"], ["notes", "Notes"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["budget", "Budget"], ["budget2", "Budget2"], ["bin", "Bin"]];
   function homeLayout() {
     const h = db.home ||= {};
     const fix = (list, defs, offByDefault) => {
@@ -9027,7 +9216,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         navJustDragged = false;
       }, true);
     }
-    const def = ["home", "todo", "notes", "trips", "vehicles", "meals", "mustdo", "budget", "work"];
+    const def = ["home", "todo", "notes", "trips", "vehicles", "meals", "mustdo", "budget", "budget2", "work"];
     const saved = (db.webNav && db.webNav.length) ? db.webNav : def;
     const rank = k => { const i = saved.indexOf(k); return i < 0 ? 100 + def.indexOf(k) : i; };
     const want = btns.slice().sort((a, b) => rank(a.dataset.go) - rank(b.dataset.go));
