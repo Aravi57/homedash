@@ -1658,6 +1658,10 @@
   .wcard.done .wc-title { color: var(--hd-muted); text-decoration: line-through; }
   .wc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; color: var(--hd-muted); font: 500 12px/16px var(--md-ref-typeface); }
   .wc-m { display: inline-flex; align-items: center; gap: 3px; } .wc-m svg.i { width: 14px; height: 14px; }
+  .wc-m.wc-active { color: var(--md-sys-color-primary); }
+  .wl-head-fixed { cursor: default; }
+  .wl-title-fixed { cursor: default; }
+  .wl-today { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent); }
   .wcard.editing { display: block; padding: 8px; cursor: auto; box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); user-select: text; -webkit-user-select: text; }
   .wc-title-in, .wc-desc-in, .wc-new { display: block; width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--md-sys-color-on-surface); font-family: var(--md-ref-typeface); }
   .wc-title-in { font-size: 15px; line-height: 20px; font-weight: 600; padding: 2px 4px 6px; }
@@ -8357,6 +8361,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
 
     // lists
     const wrap = el("div", "wboard");
+    wrap.append(renderTodayList(board, wrap));
     for (const list of board.lists) wrap.append(renderList(board, list, wrap));
     // add a list
     const addCol = el("div", "wlist wl-add");
@@ -8421,6 +8426,65 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   window.addEventListener("resize", () => { if (document.querySelector(".wl-pop")) closeListPop(); });
   window.addEventListener("scroll", () => { if (document.querySelector(".wl-pop")) closeListPop(); }, { passive: true });
 
+  // "Today": a fixed list on every board. Its cards ARE the Pomodoro tasks, so anything added,
+  // edited, ticked or removed in one place shows in the other.
+  const TODAY_ID = "today";
+  const todayList = () => ({ id: TODAY_ID, name: "Today", cards: work().ptasks, today: true });
+  function addToday(title) {
+    const w = work(), t = { id: newId(), title, est: 1, act: 0, done: false, created: Date.now() };
+    w.ptasks.push(t);
+    if (!pomo().taskId) { pomo().taskId = t.id; pomoSave(); }
+  }
+  function clearToday() {
+    const w = work(), n = w.ptasks.length; if (!n) return;
+    const before = snapshot();
+    w.ptasks.forEach((t, i) => toBin("ptask", t.title, "Pomodoro tasks", [t], { t: "ptasks" }, i));
+    w.ptasks = []; pomo().taskId = null; pomoSave();
+    workEditCard = null; if (workAddCard === TODAY_ID) workAddCard = null;
+    save(); render(); snackbar(`Today cleared (${n} task${n > 1 ? "s" : ""})`, before);
+  }
+  function renderTodayList(board, wrap) {
+    const list = todayList(), col = el("div", "wlist wl-today"); col.dataset.id = TODAY_ID;
+    const head = el("div", "wl-head wl-head-fixed");
+    head.append(el("span", "wl-title wl-title-fixed", "Today"), el("span", "wl-count", String(list.cards.length)));
+    if (list.cards.length) {
+      const clr = iconBtn("delete", "Clear the Today list", "wl-more wl-clear");
+      clr.title = "Clear Today";
+      clr.addEventListener("click", clearToday);
+      head.append(clr);
+    }
+    col.append(head);
+    const cards = el("div", "wl-cards"); cards.dataset.list = TODAY_ID;
+    for (const card of list.cards) cards.append(workEditCard === card.id ? cardEditor(board, list, card) : renderCard(board, list, card, wrap));
+    col.append(cards);
+    if (workAddCard === TODAY_ID) {
+      const i = el("textarea", "inline-input wc-new"); i.placeholder = "What's on for today?"; i.rows = 2;
+      const done = keep => { const v = i.value.trim().slice(0, 200); if (v) addToday(v); workAddCard = keep && v ? TODAY_ID : null; save(); render(); };
+      i.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); done(true); } if (e.key === "Escape") { workAddCard = null; render(); } });
+      const row = el("div", "wl-add-row");
+      const ok = el("button", "btn filled sl", "Add card"); ok.type = "button"; ok.addEventListener("click", () => done(true));
+      const x = el("button", "btn text sl", "Cancel"); x.type = "button"; x.addEventListener("click", () => { workAddCard = null; render(); });
+      row.append(ok, x); col.append(i, row);
+      saveOnOutside(col, () => done(false), i);
+      requestAnimationFrame(() => { i.focus(); cards.scrollTop = cards.scrollHeight; });
+    } else {
+      const b = el("button", "wl-add-card sl"); b.type = "button"; b.append(svg("add"), document.createTextNode("Add a card"));
+      b.addEventListener("click", () => { workAddCard = TODAY_ID; workEditCard = null; workAddList = false; render(); });
+      col.append(b);
+    }
+    return col;
+  }
+
+  // An open editor on the Work page saves and closes when you press anywhere outside it.
+  let workOutside = null;
+  function saveOnOutside(box, fn, first) { workOutside = { box, fn, first }; }
+  document.addEventListener("pointerdown", e => {
+    const o = workOutside; if (!o) return;
+    if (!o.box.isConnected) { workOutside = null; return; }
+    if (o.box.contains(e.target) || e.target.closest(".snackbar, .wl-pop")) return;
+    workOutside = null; o.fn();
+  }, true);
+
   function renderList(board, list, wrap) {
     const col = el("div", "wlist"); col.dataset.id = list.id;
     const head = el("div", "wl-head");
@@ -8453,6 +8517,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const ok = el("button", "btn filled sl", "Add card"); ok.type = "button"; ok.addEventListener("click", () => done(true));
       const x = el("button", "btn text sl", "Cancel"); x.type = "button"; x.addEventListener("click", () => { workAddCard = null; render(); });
       row.append(ok, x); col.append(i, row);
+      saveOnOutside(col, () => done(false), i);
       requestAnimationFrame(() => { i.focus(); cards.scrollTop = cards.scrollHeight; });
     } else {
       const b = el("button", "wl-add-card sl"); b.type = "button"; b.append(svg("add"), document.createTextNode("Add a card"));
@@ -8467,10 +8532,11 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", "Open card " + card.title);
     const tick = tickBtn(!!card.done, (card.done ? "Mark not done: " : "Mark done: ") + card.title);
     tick.classList.add("wc-tick");
-    tick.addEventListener("click", e => { e.stopPropagation(); card.done = !card.done; save(); render(); });
+    tick.addEventListener("click", e => { e.stopPropagation(); card.done = !card.done; if (card.done && pomo().taskId === card.id) { pomo().taskId = null; pomoSave(); } save(); render(); });
     const body = el("div", "wc-body");
     body.append(el("div", "wc-title", card.title));
     const meta = el("div", "wc-meta");
+    if (list.today) { const m = el("span", "wc-m", `${card.act || 0}/${card.est || 1} pomodoros`); if (pomo().taskId === card.id && !card.done) { m.classList.add("wc-active"); m.textContent = "Active · " + m.textContent; } meta.append(m); }
     if (card.desc) { const m = el("span", "wc-m"); m.append(svg("subject")); m.title = "Has a description"; meta.append(m); }
     if (meta.children.length) body.append(meta);
     c.append(tick, body);
@@ -8494,7 +8560,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const del = iconBtn("delete", "Delete card", "wc-del");
     del.addEventListener("click", () => {
       const before = snapshot(), i = list.cards.indexOf(card);
-      toBin("card", card.title, board.name + " · " + list.name, [card], { t: "cards", board: board.id, list: list.id }, i);
+      if (list.today) { toBin("ptask", card.title, "Pomodoro tasks", [card], { t: "ptasks" }, i); if (pomo().taskId === card.id) { pomo().taskId = null; pomoSave(); } }
+      else toBin("card", card.title, board.name + " · " + list.name, [card], { t: "cards", board: board.id, list: list.id }, i);
       list.cards.splice(i, 1);
       workEditCard = null; save(); render(); snackbar("Card deleted", before);
     });
@@ -8505,6 +8572,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const done = el("button", "btn filled sl", "Save"); done.type = "button"; done.addEventListener("click", finish);
     acts.append(del, mark, done);
     box.append(t, d, acts);
+    saveOnOutside(box, finish);
     requestAnimationFrame(() => { grow(t); grow(d); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
     return box;
   }
@@ -8550,9 +8618,11 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         const t = cancelled ? null : target, at = index; clear();
         wrap._sx = wrap.scrollLeft;
         if (t) {
-          const to = board.lists.find(l => String(l.id) === t.dataset.id);
+          const to = t.dataset.id === TODAY_ID ? todayList() : board.lists.find(l => String(l.id) === t.dataset.id);
           if (to) {
             const i = fromList.cards.indexOf(card); if (i >= 0) fromList.cards.splice(i, 1);
+            if (to.today) { card.est ||= 1; card.act ||= 0; card.done = !!card.done; }
+            else if (fromList.today && pomo().taskId === card.id) { pomo().taskId = null; pomoSave(); }
             to.cards.splice(Math.min(at, to.cards.length), 0, card);
             save();
           }
@@ -8573,7 +8643,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
       clear(); target = null;
       let best = null, bd = Infinity;
-      for (const c of wrap.querySelectorAll(".wlist[data-id]")) {
+      for (const c of wrap.querySelectorAll(".wlist[data-id]:not(.wl-today)")) {
         if (c === col) continue;
         const r = c.getBoundingClientRect(), d = Math.abs(lastX - (r.left + r.width / 2));
         if (d < bd) { bd = d; best = c; }
@@ -8801,19 +8871,20 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const i = el("input", "inline-input"); i.type = "text"; i.placeholder = "What are you working on?"; i.maxLength = 200; i.value = t ? t.title : "";
     const est = el("input", "inline-input pt-est"); est.type = "number"; est.min = 1; est.max = 20; est.value = t ? t.est || 1 : 1; est.inputMode = "numeric";
     const el2 = el("label", "pt-est-l"); el2.append(el("span", null, "Est pomodoros"), est);
-    const save2 = () => {
+    const save2 = close => {
       const v = i.value.trim().slice(0, 200); const e = Math.max(1, Math.min(20, Math.round(Number(est.value) || 1)));
       if (t) { if (v) { t.title = v; t.est = e; } ptaskEdit = null; }
-      else { if (v) { w.ptasks.push({ id: newId(), title: v, est: e, act: 0, done: false, created: Date.now() }); if (!pomo().taskId) { pomo().taskId = w.ptasks[w.ptasks.length - 1].id; pomoSave(); } } ptaskAdd = !!v; }
+      else { if (v) { w.ptasks.push({ id: newId(), title: v, est: e, act: 0, done: false, created: Date.now() }); if (!pomo().taskId) { pomo().taskId = w.ptasks[w.ptasks.length - 1].id; pomoSave(); } } ptaskAdd = !close && !!v; }
       save(); render();
     };
     i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); save2(); } if (e.key === "Escape") { ptaskAdd = false; ptaskEdit = null; render(); } });
     est.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); save2(); } });
     const acts = el("div", "pt-form-acts");
     const c = el("button", "btn text sl", "Cancel"); c.type = "button"; c.addEventListener("click", () => { ptaskAdd = false; ptaskEdit = null; render(); });
-    const ok = el("button", "btn filled sl", "Save"); ok.type = "button"; ok.addEventListener("click", save2);
+    const ok = el("button", "btn filled sl", "Save"); ok.type = "button"; ok.addEventListener("click", () => save2());
     acts.append(c, ok);
     f.append(i, el2, acts);
+    saveOnOutside(f, () => save2(true));
     requestAnimationFrame(() => i.focus());
     return f;
   }
