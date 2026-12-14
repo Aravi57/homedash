@@ -1780,8 +1780,14 @@
   const KEY = "homedash.v1";
   const blank = () => ({ tasks: [], lists: { to: [], from: [] }, nextId: 1 });
   let db = load();
+  // Repeats made before the fix lost the Payment flag; a series with any payment occurrence is a payment series.
+  function payRepeats(d) {
+    const pay = new Set(d.tasks.filter(t => t.payment && t.series).map(t => t.series));
+    for (const t of d.tasks) if (!t.payment && t.series && pay.has(t.series)) t.payment = true;
+    return d;
+  }
   function load() {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.tasks) return d; } catch {}
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.tasks) return payRepeats(d); } catch {}
     return blank();
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} try { syncReminders(); } catch {} try { syncChanged(); } catch {} }
@@ -2979,7 +2985,7 @@
     if (t.done && t.repeat && t.repeat !== "none" && !t.spawned) {
       t.series ||= t.id;   // links every occurrence, so the series can be deleted together
       db.tasks.push({ id: newId(), title: t.title, due: nextDue(t.due, t.repeat), done: false, created: Date.now(),
-        repeat: t.repeat, remind: t.remind || "", series: t.series });
+        repeat: t.repeat, remind: t.remind || "", series: t.series, ...(t.payment ? { payment: true } : {}) });
       t.spawned = true;
     }
     save(); render();
