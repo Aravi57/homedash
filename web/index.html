@@ -1658,7 +1658,13 @@
   .wcard.done .wc-title { color: var(--hd-muted); text-decoration: line-through; }
   .wc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; color: var(--hd-muted); font: 500 12px/16px var(--md-ref-typeface); }
   .wc-m { display: inline-flex; align-items: center; gap: 3px; } .wc-m svg.i { width: 14px; height: 14px; }
-  .wc-m.wc-active { color: var(--md-sys-color-primary); }
+  .wc-focus { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: -4px 0 -6px -6px; padding: 0 8px 0 6px; border-radius: 8px;
+    font: 500 12px/16px var(--md-ref-typeface); color: var(--hd-muted); }
+  .wc-focus svg.i { width: 14px; height: 14px; }
+  .wc-focus.on { color: var(--md-sys-color-primary); background: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent); }
+  .wc-focus:disabled { opacity: .6; }
+  @media (hover: hover) and (pointer: fine) { .wc-focus:not(:disabled):not(.on):hover { color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface-container-high); } }
+  .wc-est { margin: 4px 0 2px; }
   .wl-head-fixed { cursor: default; }
   .wl-title-fixed { cursor: default; }
   .wl-today { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent); }
@@ -8536,14 +8542,22 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const body = el("div", "wc-body");
     body.append(el("div", "wc-title", card.title));
     const meta = el("div", "wc-meta");
-    if (list.today) { const m = el("span", "wc-m", `${card.act || 0}/${card.est || 1} pomodoros`); if (pomo().taskId === card.id && !card.done) { m.classList.add("wc-active"); m.textContent = "Active · " + m.textContent; } meta.append(m); }
+    if (list.today) {
+      const on = pomo().taskId === card.id && !card.done, cnt = `${card.act || 0}/${card.est || 1}`;
+      const m = el("button", "wc-focus sl" + (on ? " on" : "")); m.type = "button"; m.disabled = !!card.done;
+      m.setAttribute("aria-pressed", String(on));
+      m.append(svg("timer"), el("span", null, on ? `Focusing · ${cnt}` : `${cnt} · Focus`));
+      m.title = on ? "The timer is on this task. Tap to stop" : "Work on this with the timer";
+      m.addEventListener("click", e => { e.stopPropagation(); const p = pomo(); p.taskId = on ? null : card.id; pomoSave(); render(); });
+      meta.append(m);
+    }
     if (card.desc) { const m = el("span", "wc-m"); m.append(svg("subject")); m.title = "Has a description"; meta.append(m); }
     if (meta.children.length) body.append(meta);
     c.append(tick, body);
     const open = () => { workEditCard = card.id; workAddCard = null; render(); };
-    c.addEventListener("click", e => { if (e.target.closest(".wc-tick")) return; open(); });
+    c.addEventListener("click", e => { if (e.target.closest(".wc-tick, .wc-focus")) return; open(); });
     c.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === c) { e.preventDefault(); open(); } });
-    bindDrag(c, c, (x, y) => workCardDrag(board, list, card, c, wrap, x, y), { mouseOnly: true, skip: ".wc-tick" });
+    bindDrag(c, c, (x, y) => workCardDrag(board, list, card, c, wrap, x, y), { mouseOnly: true, skip: ".wc-tick, .wc-focus" });
     return c;
   }
 
@@ -8553,7 +8567,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const d = el("textarea", "wc-desc-in"); d.value = card.desc || ""; d.rows = 3; d.placeholder = "Add a more detailed description…"; d.setAttribute("aria-label", "Description");
     const grow = x => { x.style.height = "auto"; x.style.height = Math.min(x.scrollHeight, 360) + "px"; };
     t.addEventListener("input", () => grow(t)); d.addEventListener("input", () => grow(d));
-    const finish = () => { const v = t.value.trim(); if (v) card.title = v.slice(0, 300); card.desc = d.value.replace(/\s+$/, "").slice(0, 5000); workEditCard = null; save(); render(); };
+    let est = null;
+    if (list.today) { est = el("input", "inline-input pt-est"); est.type = "number"; est.min = 1; est.max = 20; est.value = card.est || 1; est.inputMode = "numeric"; }
+    const finish = () => { const v = t.value.trim(); if (v) card.title = v.slice(0, 300); card.desc = d.value.replace(/\s+$/, "").slice(0, 5000);
+      if (est) card.est = Math.max(1, Math.min(20, Math.round(Number(est.value) || 1)));
+      if (card.done && pomo().taskId === card.id) { pomo().taskId = null; pomoSave(); }
+      workEditCard = null; save(); render(); };
     t.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); d.focus(); } if (e.key === "Escape") finish(); });
     d.addEventListener("keydown", e => { if (e.key === "Escape") finish(); });
     const acts = el("div", "wc-acts");
@@ -8571,7 +8590,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     mark.addEventListener("click", () => { card.done = !card.done; mark.classList.toggle("on", card.done); mark.setAttribute("aria-pressed", card.done); mark.lastChild.textContent = card.done ? "Done" : "Mark done"; });
     const done = el("button", "btn filled sl", "Save"); done.type = "button"; done.addEventListener("click", finish);
     acts.append(del, mark, done);
-    box.append(t, d, acts);
+    box.append(t, d);
+    if (est) { const l = el("label", "pt-est-l wc-est"); l.append(el("span", null, "Est pomodoros"), est); est.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); finish(); } }); box.append(l); }
+    box.append(acts);
     saveOnOutside(box, finish);
     requestAnimationFrame(() => { grow(t); grow(d); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
     return box;
@@ -8802,92 +8823,20 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       f.append(grid, tg); panel.append(f);
     }
     box.append(panel);
-    box.append(renderPomoTasks());
+    const sum = pomoSummary(); if (sum) box.append(el("div", "pt-sum", sum));
   }
 
-  // pomofocus-style tasks: estimate pomodoros, pick the active one, each finished focus counts on it.
-  var ptaskAdd = false, ptaskEdit = null;
-  function renderPomoTasks() {
-    const w = work(), p = pomo(), list = w.ptasks;
-    const box = el("section", "ptasks");
-    const head = el("div", "pt-head");
-    head.append(el("h3", null, "Tasks"));
-    const fin = list.filter(t => t.done).length;
-    if (fin) {
-      const clr = el("button", "btn text sl", "Clear finished"); clr.type = "button";
-      clr.addEventListener("click", () => {
-        const before = snapshot();
-        list.filter(t => t.done).forEach(t => toBin("ptask", t.title, "Pomodoro tasks", [t], { t: "ptasks" }, list.indexOf(t)));
-        w.ptasks = list.filter(t => !t.done); save(); render(); snackbar(`${fin} finished task${fin > 1 ? "s" : ""} cleared`, before);
-      });
-      head.append(clr);
-    }
-    box.append(head);
-    const ul = el("div", "pt-list");
-    for (const t of list) {
-      if (ptaskEdit === t.id) { ul.append(ptaskForm(t)); continue; }
-      const r = el("div", "pt-row" + (t.done ? " done" : "") + (p.taskId === t.id && !t.done ? " on" : ""));
-      r.setAttribute("role", "button"); r.tabIndex = 0;
-      r.setAttribute("aria-label", (p.taskId === t.id ? "Active task: " : "Make active: ") + t.title);
-      const tick = tickBtn(!!t.done, (t.done ? "Mark not done: " : "Mark done: ") + t.title);
-      tick.addEventListener("click", e => { e.stopPropagation(); t.done = !t.done; if (t.done && p.taskId === t.id) { p.taskId = null; pomoSave(); } save(); render(); });
-      const name = el("span", "pt-name", t.title);
-      const cnt = el("span", "pt-cnt", `${t.act || 0}/${t.est || 1}`); cnt.title = `${t.act || 0} done of ${t.est || 1} estimated`;
-      const ed = iconBtn("edit", "Edit " + t.title, "pt-edit");
-      ed.addEventListener("click", e => { e.stopPropagation(); ptaskEdit = t.id; ptaskAdd = false; render(); });
-      r.append(tick, name, cnt, ed);
-      r.addEventListener("click", e => { if (e.target.closest(".tick, .pt-edit, .swipe-del")) return; if (t.done) return; p.taskId = p.taskId === t.id ? null : t.id; pomoSave(); render(); });
-      r.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === r) { e.preventDefault(); r.click(); } });
-      swipeDelete(r, "Delete task " + t.title, () => {
-        const before = snapshot(), i = list.indexOf(t);
-        toBin("ptask", t.title, "Pomodoro tasks", [t], { t: "ptasks" }, i);
-        list.splice(i, 1); if (p.taskId === t.id) { p.taskId = null; pomoSave(); }
-        save(); render(); snackbar("Task deleted", before);
-      });
-      ul.append(r);
-    }
-    box.append(ul);
-    if (ptaskAdd) box.append(ptaskForm(null));
-    else {
-      const add = el("button", "pt-add sl"); add.type = "button"; add.append(svg("add"), document.createTextNode("Add task"));
-      add.addEventListener("click", () => { ptaskAdd = true; ptaskEdit = null; render(); });
-      box.append(add);
-    }
-    // pomofocus-style summary: pomodoros left and when you'd finish
-    const open = list.filter(t => !t.done);
-    if (open.length) {
-      const set = w.pomo, leftP = open.reduce((n, t) => n + Math.max(0, (t.est || 1) - (t.act || 0)), 0);
-      const done = open.reduce((n, t) => n + (t.act || 0), 0), est = open.reduce((n, t) => n + (t.est || 1), 0);
-      const every = Number(set.every) || 4;
-      const breaks = Math.max(0, leftP - 1), longs = Math.floor(breaks / every);
-      const mins = leftP * (Number(set.focus) || 25) + (breaks - longs) * (Number(set.short) || 5) + longs * (Number(set.long) || 15);
-      const end = new Date(Date.now() + mins * 60000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-      box.append(el("div", "pt-sum", `Pomos: ${done}/${est}` + (leftP ? ` · Finish at ${end} (${mins >= 60 ? Math.floor(mins / 60) + "h " : ""}${mins % 60}m)` : " · all estimates done")));
-    }
-    return box;
+  // Pomodoros left on Today's open tasks, and when you'd finish them.
+  function pomoSummary() {
+    const w = work(), open = w.ptasks.filter(t => !t.done); if (!open.length) return "";
+    const set = w.pomo, leftP = open.reduce((n, t) => n + Math.max(0, (t.est || 1) - (t.act || 0)), 0);
+    const done = open.reduce((n, t) => n + (t.act || 0), 0), est = open.reduce((n, t) => n + (t.est || 1), 0);
+    const every = Number(set.every) || 4, breaks = Math.max(0, leftP - 1), longs = Math.floor(breaks / every);
+    const mins = leftP * (Number(set.focus) || 25) + (breaks - longs) * (Number(set.short) || 5) + longs * (Number(set.long) || 15);
+    const end = new Date(Date.now() + mins * 60000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    return `Plan: ${done}/${est} pomodoros` + (leftP ? ` · Finish at ${end} (${mins >= 60 ? Math.floor(mins / 60) + "h " : ""}${mins % 60}m)` : " · all estimates done");
   }
-  function ptaskForm(t) {
-    const w = work(), f = el("div", "pt-form");
-    const i = el("input", "inline-input"); i.type = "text"; i.placeholder = "What are you working on?"; i.maxLength = 200; i.value = t ? t.title : "";
-    const est = el("input", "inline-input pt-est"); est.type = "number"; est.min = 1; est.max = 20; est.value = t ? t.est || 1 : 1; est.inputMode = "numeric";
-    const el2 = el("label", "pt-est-l"); el2.append(el("span", null, "Est pomodoros"), est);
-    const save2 = close => {
-      const v = i.value.trim().slice(0, 200); const e = Math.max(1, Math.min(20, Math.round(Number(est.value) || 1)));
-      if (t) { if (v) { t.title = v; t.est = e; } ptaskEdit = null; }
-      else { if (v) { w.ptasks.push({ id: newId(), title: v, est: e, act: 0, done: false, created: Date.now() }); if (!pomo().taskId) { pomo().taskId = w.ptasks[w.ptasks.length - 1].id; pomoSave(); } } ptaskAdd = !close && !!v; }
-      save(); render();
-    };
-    i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); save2(); } if (e.key === "Escape") { ptaskAdd = false; ptaskEdit = null; render(); } });
-    est.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); save2(); } });
-    const acts = el("div", "pt-form-acts");
-    const c = el("button", "btn text sl", "Cancel"); c.type = "button"; c.addEventListener("click", () => { ptaskAdd = false; ptaskEdit = null; render(); });
-    const ok = el("button", "btn filled sl", "Save"); ok.type = "button"; ok.addEventListener("click", () => save2());
-    acts.append(c, ok);
-    f.append(i, el2, acts);
-    saveOnOutside(f, () => save2(true));
-    requestAnimationFrame(() => i.focus());
-    return f;
-  }
+  var ptaskAdd = false, ptaskEdit = null;   // kept so older resets stay harmless
   // WEB-ONLY:end
 
   // WEB-ONLY:start
