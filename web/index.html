@@ -1969,50 +1969,81 @@
   .row, .tile, .icon-btn, .chip { transition: background-color 150ms var(--hd-ease), color 150ms var(--hd-ease), transform 120ms var(--hd-ease); }
 
 
-  /* ---------- Budget2: a very simple expense tracker (HomeDash look) ---------- */
-  #b2-body { max-width: 640px; display: flex; flex-direction: column; gap: 18px; padding-bottom: 24px; }
-  .b2-month { display: flex; align-items: center; gap: 4px; }
+  /* ---------- Budget2: a very simple expense tracker (HomeDash look), one centred column ---------- */
+  #b2-body { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 32px; }
+  html.web #p-budget2 .bar { width: 100%; max-width: 600px; margin: 0 auto 4px; padding: 0; }
+  .b2-card { background: var(--md-sys-color-surface-container-low); border-radius: 20px; box-shadow: inset 0 0 0 1px var(--hd-line, transparent); padding: 18px 20px; }
+  .b2-hero { text-align: center; padding: 14px 20px 20px; }
+  .b2-month { display: flex; align-items: center; justify-content: center; gap: 2px; margin-bottom: 6px; }
   .b2-month .b2-prev svg.i { transform: scaleX(-1); }
-  .b2-month .icon-btn:disabled { opacity: .3; }
-  .b2-month-l { font: 600 16px/24px var(--md-ref-typeface); min-width: 150px; text-align: center; }
-  .b2-total { font: 600 40px/46px var(--md-ref-typeface); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .b2-sub { font: 400 14px/20px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
-  .b2-bar { height: 8px; border-radius: 4px; margin-top: 14px; background: var(--md-sys-color-surface-container-highest); overflow: hidden; }
-  .b2-bar i { display: block; height: 100%; border-radius: 4px; background: var(--md-sys-color-tertiary); }
+  .b2-month .icon-btn { width: 36px; height: 36px; }
+  .b2-month .icon-btn:disabled { opacity: .25; }
+  .b2-month-l { min-width: 150px; padding: 6px 10px; border-radius: 10px; font: 600 15px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .b2-month-l:disabled { cursor: default; }
+  .b2-total { font: 600 52px/58px var(--md-ref-typeface); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .b2-sub { margin-top: 2px; font: 400 14px/20px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
+  .b2-bar { position: relative; height: 10px; border-radius: 5px; margin: 18px 0 0; background: var(--md-sys-color-surface-container-highest); }
+  .b2-bar i { display: block; height: 100%; border-radius: 5px; background: var(--md-sys-color-tertiary); transition: width .3s var(--hd-ease, ease); }
   .b2-bar.warn i { background: var(--md-sys-color-primary); }
   .b2-bar.over i { background: var(--md-sys-color-error); }
-  .b2-left { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; padding: 2px 0; font: 600 15px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; text-align: left; }
+  .b2-tick { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--md-sys-color-on-surface); opacity: .55; }
+  .b2-left { display: inline-flex; align-items: baseline; gap: 6px; margin-top: 10px; padding: 2px 6px; border-radius: 8px; font: 600 16px/22px var(--md-ref-typeface); font-variant-numeric: tabular-nums; }
+  .b2-ok { color: var(--md-sys-color-tertiary); }
   .b2-of { font-weight: 400; color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
   .b2-over { color: var(--md-sys-color-error); }
-  .b2-setlimit { margin: 6px 0 0 -12px; }
-  .b2-limitf { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
-  .b2-limitf .inline-input { width: 180px; height: 44px; }
-  .b2-add { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line, transparent); }
-  .b2-add-row { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 8px; }
+  .b2-perday { margin-top: 2px; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
+  .b2-setlimit { margin-top: 10px; }
+  .b2-limitf { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+  .b2-limitf .inline-input { width: 220px; height: 44px; }
+  .b2-add { display: flex; flex-direction: column; gap: 14px; }
+  .b2-amtw { display: flex; align-items: baseline; justify-content: center; gap: 4px; padding: 4px 0 6px; border-bottom: 2px solid var(--md-sys-color-outline-variant); transition: border-color 150ms; }
+  .b2-amtw:focus-within { border-bottom-color: var(--md-sys-color-primary); }
+  .b2-amtw.b2-bad { border-bottom-color: var(--md-sys-color-error); }
+  .b2-cur { font: 500 26px/1 var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
+  html.web .b2-amt, .b2-amt { width: 1.6ch; max-width: 12ch; border: 0; background: none; outline: none; padding: 0; text-align: left; color: var(--md-sys-color-on-surface);
+    font: 600 40px/48px var(--md-ref-typeface); font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+  .b2-amt::-webkit-inner-spin-button, .b2-amt::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .b2-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .b2-cat { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 11px; border-radius: 17px; font: 500 14px/20px var(--md-ref-typeface);
+    color: var(--md-sys-color-on-surface-variant); box-shadow: inset 0 0 0 1px var(--hd-line-strong, var(--md-sys-color-outline-variant)); }
+  .b2-cat.on { background: var(--md-sys-color-on-surface); color: var(--md-sys-color-surface); box-shadow: none; }
+  .b2-dot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .b2-add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .b2-add-row .inline-input { height: 48px; min-width: 0; }
-  .b2-amt { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .b2-amt.b2-bad { border-color: var(--md-sys-color-error); }
-  .b2-go { height: 48px; min-width: 88px; }
-  .b2-cats { display: flex; flex-wrap: wrap; gap: 6px; }
-  .b2-cats .chip { height: 32px; padding: 0 12px; }
-  .b2-empty { color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); font: 400 15px/22px var(--md-ref-typeface); margin: 4px 0; }
-  .b2-catsum { display: flex; flex-direction: column; gap: 10px; }
-  .b2-line { display: flex; justify-content: space-between; gap: 8px; font: 500 14px/20px var(--md-ref-typeface); }
-  .b2-num { font-variant-numeric: tabular-nums; color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); font-weight: 400; }
-  .b2-thin { height: 6px; border-radius: 3px; margin-top: 4px; background: var(--md-sys-color-surface-container-highest); overflow: hidden; }
-  .b2-thin i { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 60%, transparent); }
+  .b2-go { height: 48px; min-width: 96px; }
+  .b2-hint { margin: -4px 0 0; text-align: center; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
+  .b2-empty { text-align: center; color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); font: 400 15px/22px var(--md-ref-typeface); margin: 8px 0; }
+  .b2-where h3 { font: 600 15px/20px var(--md-ref-typeface); margin: 0 0 12px; }
+  .b2-share { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; }
+  .b2-share i { display: block; min-width: 4px; height: 100%; }
+  .b2-legend { display: flex; flex-direction: column; margin-top: 10px; }
+  .b2-legrow { display: grid; grid-template-columns: minmax(0, 1fr) 48px auto; align-items: center; gap: 10px; padding: 7px 0; font: 400 14px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; }
+  .b2-legrow + .b2-legrow { border-top: 1px solid var(--hd-line, var(--md-sys-color-outline-variant)); }
+  .b2-legn { display: flex; align-items: center; gap: 8px; font-weight: 500; min-width: 0; }
+  .b2-pct { text-align: right; color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
+  .b2-legv { text-align: right; min-width: 80px; font-weight: 600; }
   .b2-list { display: flex; flex-direction: column; }
-  .b2-dayh { display: flex; justify-content: space-between; padding: 14px 4px 6px; font: 600 13px/18px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
-  .b2-row { cursor: pointer; }
+  .b2-dayh { display: flex; justify-content: space-between; padding: 12px 8px 6px; font: 600 13px/18px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
+  .b2-num { font-variant-numeric: tabular-nums; }
+  .b2-day { padding: 4px; }
+  .b2-row { cursor: pointer; border-radius: 14px; gap: 12px; padding-left: 10px; }
   .b2-row .t2:empty { display: none; }
+  .b2-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; font: 600 14px/1 var(--md-ref-typeface);
+    color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
   .b2-amtv { flex: none; font: 600 15px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; padding-left: 8px; }
-  .b2-edit { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .b2-edit { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
   .b2-edit-grid { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
   .b2-edit-grid .inline-input { height: 44px; min-width: 0; }
   .b2-edit-acts { display: flex; align-items: center; gap: 6px; }
   .b2-gap { flex: 1; }
   .b2-del { color: var(--md-sys-color-error); }
-  @media (max-width: 520px) { .b2-add-row { grid-template-columns: 1fr auto; } .b2-add-row .b2-note { grid-column: 1 / -1; grid-row: 2; } .b2-edit-grid { grid-template-columns: 1fr 1fr; } }
+  .b2-list .b2-day > .row + .row { border-top: 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .b2-row:hover { background: var(--md-sys-color-surface-container-high); }
+    .b2-cat:not(.on):hover { color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface-container-high); }
+    .b2-left:hover, .b2-month-l:not(:disabled):hover { background: var(--md-sys-color-surface-container-high); }
+  }
+  @media (max-width: 520px) { .b2-total { font-size: 44px; line-height: 50px; } .b2-card { padding: 16px; } .b2-edit-grid { grid-template-columns: 1fr 1fr; } }
   /* ---------- Budget (the Expense Tracker inside HomeDash) ---------- */
   :root { --m-inc: #146c43; --m-exp: #b3261e; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --m-inc: #8fd6a8; --m-exp: #f2b8b5; } }
@@ -4783,84 +4814,104 @@
   const b2Day = ds => { const t = b2Today(), y = new Date(Date.now() - 864e5); const ys = y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
     return ds === t ? "Today" : ds === ys ? "Yesterday" : new Date(ds + "T00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); };
 
+  // each category gets a calm identity colour (used only for dots and the share bar)
+  const B2_COLORS = { Food: "#e07a3f", Groceries: "#3f9e6e", Transport: "#3f7fc4", Shopping: "#b0569c", Bills: "#c79a2e", Health: "#d0504f", Fun: "#7a64c8", Other: "#8a8a8a" };
+  const b2Dot = c => { const d = el("i", "b2-dot"); d.style.background = B2_COLORS[c] || "#8a8a8a"; return d; };
   function renderB2() {
     const body = $("b2-body"); body.innerHTML = "";
-    const s = b2(), now = b2Ym(b2Today()), ym = b2Month || now;
-    const items = s.items.filter(x => b2Ym(x.date) === ym).sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
+    const s = b2(), now = b2Ym(b2Today()), ym = b2Month || now, isNow = ym === now;
+    const inMonth = m => s.items.filter(x => b2Ym(x.date) === m);
+    const items = inMonth(ym).sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
     const total = items.reduce((n, x) => n + x.amt, 0);
+    const lastTotal = inMonth(b2Shift(ym, -1)).reduce((n, x) => n + x.amt, 0);
 
-    // month
+    // 1. the month: navigation, the total, the limit
+    const hero = el("section", "b2-card b2-hero");
     const nav = el("div", "b2-month");
-    const prev = iconBtn("chevron", "Previous month", "b2-prev"); prev.addEventListener("click", () => { b2Month = b2Shift(ym, -1); b2Edit = null; render(); });
-    const next = iconBtn("chevron", "Next month", "b2-next"); next.disabled = ym >= now; next.addEventListener("click", () => { b2Month = b2Shift(ym, 1); b2Edit = null; render(); });
-    nav.append(prev, el("span", "b2-month-l", b2Label(ym)), next);
-    body.append(nav);
-
-    // the number
-    const sum = el("section", "b2-sum");
-    sum.append(el("div", "b2-total", b2Money(total)), el("div", "b2-sub", `spent${items.length ? " · " + items.length + " expense" + (items.length > 1 ? "s" : "") : ""}`));
+    const prev = iconBtn("chevron", "Previous month", "b2-prev"); prev.addEventListener("click", () => { b2Month = b2Shift(ym, -1); b2Edit = null; b2LimitEdit = false; render(); });
+    const next = iconBtn("chevron", "Next month", "b2-next"); next.disabled = isNow; next.addEventListener("click", () => { b2Month = b2Shift(ym, 1); b2Edit = null; b2LimitEdit = false; render(); });
+    const ml = el("button", "b2-month-l sl", b2Label(ym)); ml.type = "button"; ml.title = "Back to this month"; ml.disabled = isNow;
+    ml.addEventListener("click", () => { b2Month = null; b2Edit = null; render(); });
+    nav.append(prev, ml, next); hero.append(nav);
+    hero.append(el("div", "b2-total", b2Money(total)));
+    let sub = items.length ? `spent on ${items.length} expense${items.length > 1 ? "s" : ""}` : "spent so far";
+    if (lastTotal && total) { const d = total - lastTotal; sub += ` · ${b2Money(Math.abs(d))} ${d > 0 ? "more" : "less"} than last month`; }
+    hero.append(el("div", "b2-sub", sub));
     if (b2LimitEdit) {
-      const f = el("form", "b2-limitf"); const i = el("input", "inline-input"); i.type = "number"; i.min = 0; i.inputMode = "decimal"; i.placeholder = "Monthly limit"; i.value = s.limit || ""; i.setAttribute("aria-label", "Monthly limit");
+      const f = el("form", "b2-limitf"); const i = el("input", "inline-input"); i.type = "number"; i.min = 0; i.inputMode = "decimal"; i.placeholder = "Monthly limit, e.g. 20000"; i.value = s.limit || ""; i.setAttribute("aria-label", "Monthly limit");
       const ok = el("button", "btn filled sl", "Save"); ok.type = "submit";
-      const x = el("button", "btn text sl", s.limit ? "Remove limit" : "Cancel"); x.type = "button";
+      const x = el("button", "btn text sl", s.limit ? "Remove" : "Cancel"); x.type = "button";
       x.addEventListener("click", () => { if (s.limit) { s.limit = null; save(); } b2LimitEdit = false; render(); });
       f.addEventListener("submit", e => { e.preventDefault(); const v = parseFloat(i.value); s.limit = v > 0 ? Math.round(v) : null; b2LimitEdit = false; save(); render(); });
-      f.append(i, ok, x); sum.append(f); setTimeout(() => i.focus(), 30);
+      f.addEventListener("keydown", e => { if (e.key === "Escape") { b2LimitEdit = false; render(); } });
+      f.append(i, ok, x); hero.append(f); setTimeout(() => i.focus(), 30);
     } else if (s.limit) {
       const left = s.limit - total, pct = Math.min(100, total / s.limit * 100);
+      const d = new Date(), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), daysLeft = dim - d.getDate() + 1;
       const bar = el("div", "b2-bar" + (left < 0 ? " over" : pct >= 85 ? " warn" : "")); const fill = el("i"); fill.style.width = pct + "%"; bar.append(fill);
+      if (isNow) { const tick = el("b", "b2-tick"); tick.style.left = (d.getDate() / dim * 100) + "%"; tick.title = "Today"; bar.append(tick); }
       const l = el("button", "b2-left sl"); l.type = "button"; l.title = "Change the monthly limit";
-      l.append(el("span", left < 0 ? "b2-over" : null, left < 0 ? b2Money(-left) + " over" : b2Money(left) + " left"), el("span", "b2-of", "of " + b2Money(s.limit)));
-      l.addEventListener("click", () => { b2LimitEdit = true; render(); });
-      sum.append(bar, l);
+      l.append(el("span", left < 0 ? "b2-over" : "b2-ok", left < 0 ? b2Money(-left) + " over" : b2Money(left) + " left"), el("span", "b2-of", "of " + b2Money(s.limit)));
+      hero.append(bar, l);
+      if (isNow && left > 0) hero.append(el("div", "b2-perday", `About ${b2Money(Math.floor(left / daysLeft))} a day for the next ${daysLeft} day${daysLeft > 1 ? "s" : ""}`));
     } else {
-      const l = el("button", "btn text sl b2-setlimit", "Set a monthly limit"); l.type = "button"; l.addEventListener("click", () => { b2LimitEdit = true; render(); }); sum.append(l);
+      const l = el("button", "btn text sl b2-setlimit", "+ Set a monthly limit"); l.type = "button"; l.addEventListener("click", () => { b2LimitEdit = true; render(); }); hero.append(l);
     }
-    body.append(sum);
+    body.append(hero);
 
-    // quick add
-    const add = el("form", "b2-add"); add.setAttribute("autocomplete", "off");
-    const amt = el("input", "inline-input b2-amt"); amt.type = "number"; amt.min = 0; amt.step = "0.01"; amt.inputMode = "decimal"; amt.placeholder = "₹ Amount"; amt.setAttribute("aria-label", "Amount");
+    // 2. add an expense
+    const add = el("form", "b2-card b2-add"); add.setAttribute("autocomplete", "off");
+    const amtW = el("label", "b2-amtw"); amtW.append(el("span", "b2-cur", "₹"));
+    const amt = el("input", "b2-amt"); amt.type = "number"; amt.min = 0; amt.step = "0.01"; amt.inputMode = "decimal"; amt.placeholder = "0"; amt.setAttribute("aria-label", "Amount");
+    amtW.append(amt);
     const note = el("input", "inline-input b2-note"); note.type = "text"; note.maxLength = 60; note.placeholder = "What for? (optional)"; note.setAttribute("aria-label", "What for");
     const go2 = el("button", "btn filled sl b2-go", "Add"); go2.type = "submit";
-    const row = el("div", "b2-add-row"); row.append(amt, note, go2);
+    const row = el("div", "b2-add-row"); row.append(note, go2);
     const cats = el("div", "b2-cats"); cats.setAttribute("role", "radiogroup"); cats.setAttribute("aria-label", "Category");
     for (const c of B2_CATS) {
-      const b = el("button", "chip sl" + (b2Cat === c ? " on" : ""), c); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(b2Cat === c));
-      b.addEventListener("click", () => { b2Cat = c; cats.querySelectorAll(".chip").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); }); amt.focus(); });
+      const b = el("button", "b2-cat sl" + (b2Cat === c ? " on" : "")); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(b2Cat === c));
+      b.append(b2Dot(c), document.createTextNode(c));
+      b.addEventListener("click", () => { b2Cat = c; cats.querySelectorAll(".b2-cat").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); }); amt.focus(); });
       cats.append(b);
     }
-    add.append(row, cats);
+    add.append(amtW, cats, row);
+    if (!isNow) add.append(el("p", "b2-hint", `Adds to ${b2Label(ym)} (dated the 1st). Change the date by tapping it afterwards.`));
+    const fit = () => { amt.style.width = Math.max(1, (amt.value || amt.placeholder).length) + 0.6 + "ch"; };
+    fit(); amt.addEventListener("input", () => { amtW.classList.remove("b2-bad"); fit(); });
     add.addEventListener("submit", e => {
       e.preventDefault();
       const v = parseFloat(amt.value);
-      if (!(v > 0)) { amt.focus(); amt.classList.add("b2-bad"); return; }
-      const date = ym === now ? b2Today() : ym + "-01";
+      if (!(v > 0)) { amt.focus(); amtW.classList.add("b2-bad"); return; }
+      const date = isNow ? b2Today() : ym + "-01";
       s.items.push({ id: newId(), amt: Math.round(v * 100) / 100, note: note.value.trim(), cat: b2Cat, date, created: Date.now() });
       save(); render(); toast(`${b2Money(v)} on ${b2Cat} added`);
       setTimeout(() => { const a = document.querySelector("#b2-body .b2-amt"); if (a) a.focus(); }, 0);
     });
     body.append(add);
 
-    if (!items.length) { body.append(el("p", "b2-empty", ym === now ? "No expenses yet this month. Add one above." : "No expenses in " + b2Label(ym) + ".")); return; }
+    if (!items.length) { body.append(el("p", "b2-empty", isNow ? "Nothing spent yet this month." : "No expenses in " + b2Label(ym) + ".")); return; }
 
-    // by category
+    // 3. where it went: one share bar and a short legend
     const byCat = new Map(); for (const x of items) byCat.set(x.cat, (byCat.get(x.cat) || 0) + x.amt);
     const top = [...byCat].sort((a, b) => b[1] - a[1]);
-    const cs = el("section", "b2-catsum");
+    const cs = el("section", "b2-card b2-where"); cs.append(el("h3", null, "Where it went"));
+    const share = el("div", "b2-share");
+    for (const [c, v] of top) { const seg = el("i"); seg.style.flexGrow = v; seg.style.background = B2_COLORS[c] || "#8a8a8a"; seg.title = `${c}: ${b2Money(v)}`; share.append(seg); }
+    cs.append(share);
+    const leg = el("div", "b2-legend");
     for (const [c, v] of top) {
-      const r = el("div", "b2-catrow"); const l = el("div", "b2-line"); l.append(el("span", null, c), el("span", "b2-num", b2Money(v) + " · " + Math.round(v / total * 100) + "%"));
-      const t = el("div", "b2-thin"); const f = el("i"); f.style.width = v / top[0][1] * 100 + "%"; t.append(f); r.append(l, t); cs.append(r);
+      const r = el("div", "b2-legrow"); const n = el("span", "b2-legn"); n.append(b2Dot(c), document.createTextNode(c));
+      r.append(n, el("span", "b2-pct", Math.round(v / total * 100) + "%"), el("span", "b2-legv", b2Money(v))); leg.append(r);
     }
-    body.append(cs);
+    cs.append(leg); body.append(cs);
 
-    // the list, by day
+    // 4. the expenses, by day
     const list = el("section", "b2-list"); let day = null, card = null;
     for (const x of items) {
       if (x.date !== day) {
         day = x.date; const dt = items.filter(y => y.date === day).reduce((n, y) => n + y.amt, 0);
         const h = el("div", "b2-dayh"); h.append(el("span", null, b2Day(day)), el("span", "b2-num", b2Money(dt))); list.append(h);
-        card = el("div", "card list b2-day"); list.append(card);
+        card = el("div", "b2-card b2-day"); list.append(card);
       }
       card.append(b2Edit === x.id ? b2Editor(x) : b2Row(x));
     }
@@ -4868,8 +4919,9 @@
   }
   function b2Row(x) {
     const r = el("div", "row b2-row sl"); r.tabIndex = 0; r.setAttribute("role", "button");
+    const ic = el("span", "b2-ic"); ic.style.setProperty("--c", B2_COLORS[x.cat] || "#8a8a8a"); ic.textContent = (x.cat || "?").slice(0, 1);
     const t = el("span", "t"); t.append(el("div", "t1", x.note || x.cat), el("div", "t2", x.note ? x.cat : ""));
-    r.append(t, el("span", "b2-amtv", b2Money(x.amt)));
+    r.append(ic, t, el("span", "b2-amtv", b2Money(x.amt)));
     const open = () => { b2Edit = x.id; render(); };
     r.addEventListener("click", e => { if (!e.target.closest(".swipe-del")) open(); });
     r.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
