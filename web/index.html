@@ -2667,6 +2667,52 @@
   @media (pointer: coarse) { html.web .row.task .icon-btn.task-del { opacity: .55; } }
   html.web .chip.task-del-chip { color: var(--md-sys-color-error); }
   html.web .chip.task-del-chip svg.i { color: inherit; fill: currentColor; }
+  /* Break reminders (Work page, right column) */
+  html.web .wr { margin-top: 16px; padding: 18px; border-radius: var(--pl-r, 24px); background: var(--md-sys-color-surface-container-low); box-shadow: var(--pl-card-shadow, none); text-align: left; }
+  html.web .wr-head { display: flex; align-items: center; gap: 10px; }
+  html.web .wr-head h3 { margin: 0; font: 600 18px/24px var(--md-ref-typeface); flex: 1; }
+  html.web .wr-state { font: 600 12px/16px var(--md-ref-typeface); padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--md-sys-color-tertiary) 16%, transparent); color: var(--md-sys-color-tertiary); }
+  html.web .wr-state.off { background: var(--md-sys-color-surface-container-high); color: var(--hd-muted); }
+  html.web .wr-sub, html.web .wr-note { margin: 6px 0 0; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
+  html.web .wr-tally { margin: 10px 0 0; font: 600 14px/20px var(--md-ref-typeface); }
+  html.web .wr-list { display: flex; flex-direction: column; margin-top: 12px; }
+  html.web .wr-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; border-top: 1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+  html.web .wr-row:first-child { border-top: 0; }
+  html.web .wr-row.off .wr-name { color: var(--hd-muted); }
+  html.web .wr-sw { flex: none; padding: 0; border: 0; background: none; cursor: pointer; display: inline-flex; }
+  html.web .wr-sw.on .ps-track { background: var(--md-sys-color-tertiary); box-shadow: none; }
+  html.web .wr-sw.on .ps-knob { transform: translateX(18px); background: #fff; }
+  html.web .wr-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font: 500 14px/20px var(--md-ref-typeface); }
+  html.web .wr-ic { font-size: 17px; line-height: 1; }
+  html.web .wr-every { flex: none; display: inline-flex; align-items: center; gap: 6px; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
+  html.web .wr-every input { width: 52px; height: 32px; padding: 0 6px; text-align: center; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font: 500 14px/20px var(--md-ref-typeface); }
+  html.web .wr-next { flex: none; min-width: 64px; text-align: right; font: 500 12px/16px var(--md-ref-typeface); color: var(--md-sys-color-tertiary); }
+  html.web .icon-btn.wr-del, html.web .icon-btn.wr-stop-clr { width: 28px; height: 28px; flex: none; }
+  html.web .wr-add { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  html.web .wr-add .inline-input { flex: 1; min-width: 0; height: 38px; }
+  html.web .wr-add .wr-add-min { flex: none; width: 60px; text-align: center; }
+  html.web .wr-min { font-size: 13px; color: var(--hd-muted); }
+  html.web .wr-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+  html.web .chip.wr-stop { position: relative; gap: 6px; }
+  html.web .chip.wr-stop input { border: 0; background: transparent; color: inherit; font: inherit; padding: 0; width: auto; }
+  html.web .wr-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  /* the card that asks */
+  .wr-card { position: fixed; left: 20px; bottom: 20px; z-index: 60; width: min(360px, calc(100vw - 40px)); padding: 18px; border-radius: 22px;
+    background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); box-shadow: 0 2px 6px rgba(0,0,0,.08), 0 24px 48px -12px rgba(0,0,0,.28);
+    animation: wr-in 240ms cubic-bezier(.2,.8,.2,1); }
+  @keyframes wr-in { from { transform: translateY(12px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .wr-card { animation: none; } }
+  .wr-card-k { font: 600 12px/16px var(--md-ref-typeface); letter-spacing: .02em; color: var(--md-sys-color-tertiary); }
+  .wr-card-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .wr-card-it { display: flex; align-items: center; gap: 10px; font: 600 18px/24px var(--md-ref-typeface); }
+  .wr-card-it .wr-ic { font-size: 22px; }
+  .wr-card-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  /* the pill in the top bar */
+  html.web .wr-pill { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap; font: 500 13px/18px var(--md-ref-typeface);
+    background: color-mix(in srgb, var(--md-sys-color-tertiary) 14%, transparent); color: var(--md-sys-color-on-surface); }
+  html.web .wr-pill[hidden] { display: none; }
+  html.web .wr-pill.due { background: var(--md-sys-color-tertiary); color: #fff; }
+  @media (max-width: 760px) { .wr-card { left: 12px; right: 12px; bottom: 12px; width: auto; } }
   /* WEB-ONLY:end */
 </style>
 </head>
@@ -9091,6 +9137,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     root.append(left, right);
     renderBoardSide(left);
     renderPomo(right);
+    renderWorkRem(right);
   }
 
   // ---------- boards ----------
@@ -9530,8 +9577,251 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (p.running && left <= 0) { pomoComplete(true); return; }
     const t = $("pomo-time"); if (t) t.textContent = fmtClock(left);
     const bar = $("pomo-bar"); if (bar) bar.style.transform = `scaleX(${1 - left / pomoLen(p.mode)})`;
-    document.title = p.running ? `${fmtClock(left)} · ${p.mode === "focus" ? "Focus" : "Break"}` : baseTitle;
+    document.title = (typeof wrTitle === "string" && wrTitle) || (p.running ? `${fmtClock(left)} · ${p.mode === "focus" ? "Focus" : "Break"}` : baseTitle);
   }, 250);
+
+  // ---------- break reminders (web) ----------
+  // The reminder list and options live in db.workRem (synced). A running session lives only in this
+  // tab (sessionStorage): other tabs, browsers and devices never show it; a reload keeps it going.
+  const WR_SKEY = "homedash.wrsession";
+  const WR_DEFAULT = [
+    { id: "water", icon: "💧", name: "Drink water", every: 30, on: true },
+    { id: "stand", icon: "🧍", name: "Stand up", every: 45, on: true },
+    { id: "walk", icon: "🚶", name: "Walk a bit", every: 60, on: true },
+    { id: "shoulders", icon: "💆", name: "Relax your shoulders", every: 20, on: true },
+    { id: "eyes", icon: "👀", name: "Look 20 ft away for 20 seconds", every: 20, on: false },
+  ];
+  function wrCfg() {
+    const c = db.workRem ||= {};
+    if (!Array.isArray(c.items)) c.items = WR_DEFAULT.map(x => Object.assign({}, x));
+    if (c.sound === undefined) c.sound = true;
+    if (c.away === undefined) c.away = true;
+    if (c.hold === undefined) c.hold = true;
+    c.notify = !!c.notify; c.stopAt ||= "";
+    return c;
+  }
+  let wrS = null; try { wrS = JSON.parse(sessionStorage.getItem(WR_SKEY)) || null; } catch {}
+  const wrSave = () => { try { wrS ? sessionStorage.setItem(WR_SKEY, JSON.stringify(wrS)) : sessionStorage.removeItem(WR_SKEY); } catch {} };
+  let wrCardIds = [], wrTitle = "", wrFlash = 0, wrIdleCtl = null, wrIdleNote = "";
+  const wrMin = ms => Math.max(1, Math.round(ms / 60000));
+  const wrItem = id => wrCfg().items.find(x => x.id === id);
+  const wrLabel = it => (it.icon ? it.icon + " " : "") + it.name;
+  function wrShift(ms) { for (const k of Object.keys(wrS.next)) wrS.next[k] += ms; }
+  function wrSchedule(it, from) { if (wrS) { if (it.on) wrS.next[it.id] = (from || Date.now()) + Math.max(1, Number(it.every) || 30) * 60000; else delete wrS.next[it.id]; wrSave(); } }
+
+  async function wrIdleStart(ask) {   // "pause when I'm away": uses the browser's idle detection (Chrome / Edge)
+    if (wrIdleCtl) { wrIdleCtl.abort(); wrIdleCtl = null; }
+    if (!wrS || !wrCfg().away) return;
+    if (!("IdleDetector" in window)) { wrIdleNote = "Pausing when you're away needs Chrome or Edge."; return; }
+    try {
+      if (ask && (await IdleDetector.requestPermission()) !== "granted") { wrIdleNote = "Allow idle detection to pause while you're away."; return; }
+      const det = new IdleDetector(), ctl = new AbortController();
+      det.addEventListener("change", () => {
+        if (!wrS) return;
+        const away = det.userState === "idle" || det.screenState === "locked";
+        if (away && !wrS.away) { wrS.away = true; wrS.awayAt = Date.now(); wrSave(); wrPill(); }
+        else if (!away && wrS.away) { if (!wrS.paused) wrShift(Date.now() - wrS.awayAt); wrS.away = false; wrS.awayAt = null; wrSave(); toast("Welcome back. Break reminders picked up where they left off"); wrPill(); }
+      });
+      await det.start({ threshold: 5 * 60000, signal: ctl.signal });
+      wrIdleCtl = ctl; wrIdleNote = "";
+    } catch { wrIdleNote = "Pausing when you're away isn't available here."; }
+  }
+  async function wrStart() {
+    const c = wrCfg();
+    if (!c.items.some(x => x.on)) { toast("Turn on at least one reminder first"); return; }
+    pomoBeepCtx();   // unlock sound on this click
+    wrS = { start: Date.now(), next: {}, tally: {}, paused: false, pausedAt: null, away: false, lastTick: Date.now() };
+    for (const it of c.items) if (it.on) wrS.next[it.id] = Date.now() + Math.max(1, Number(it.every) || 30) * 60000;
+    wrSave(); render(); toast("Break reminders started in this tab");
+    if (c.notify && "Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} }
+    wrIdleStart(true).then(() => { if (page === "work") render(); });
+  }
+  function wrStop(quiet) {
+    if (wrIdleCtl) { wrIdleCtl.abort(); wrIdleCtl = null; }
+    const tally = wrS ? wrS.tally : {};
+    wrS = null; wrSave(); wrCardIds = []; wrCard(); wrTitle = "";
+    if (!quiet) { const t = wrCfg().items.filter(x => tally[x.id]).map(x => (x.icon || x.name) + " " + tally[x.id]).join(" · "); toast("Break reminders stopped" + (t ? " · " + t : "")); }
+    wrPill(); render();
+  }
+  function wrPause() {
+    if (!wrS) return;
+    if (wrS.paused) { wrShift(Date.now() - wrS.pausedAt); wrS.paused = false; wrS.pausedAt = null; }
+    else { wrS.paused = true; wrS.pausedAt = Date.now(); wrCardIds = []; wrCard(); }
+    wrSave(); wrPill(); render();
+  }
+  function wrAnswer(kind) {
+    if (!wrS) return;
+    const now = Date.now();
+    for (const id of wrCardIds) {
+      const it = wrItem(id); if (!it) continue;
+      if (kind === "done") wrS.tally[id] = (wrS.tally[id] || 0) + 1;
+      if (kind === "snooze") wrS.next[id] = now + 5 * 60000; else wrSchedule(it, now);
+    }
+    wrCardIds = []; wrSave(); wrCard(); wrPill();
+    if (page === "work") render();
+  }
+  // the card that asks; it stays until answered
+  function wrCard() {
+    let card = $("wr-card");
+    if (!wrCardIds.length) { if (card) card.remove(); wrTitle = ""; clearInterval(wrFlash); wrFlash = 0; return; }
+    if (!card) { card = el("div", "wr-card"); card.id = "wr-card"; card.setAttribute("role", "alertdialog"); card.setAttribute("aria-label", "Break reminder"); document.body.append(card); }
+    card.innerHTML = "";
+    const its = wrCardIds.map(wrItem).filter(Boolean);
+    card.append(el("div", "wr-card-k", "Time for a break"));
+    const list = el("div", "wr-card-list");
+    for (const it of its) { const r = el("div", "wr-card-it"); if (it.icon) r.append(el("span", "wr-ic", it.icon)); r.append(el("span", null, it.name)); list.append(r); }
+    card.append(list);
+    const acts = el("div", "wr-card-acts");
+    const done = el("button", "btn filled sl", "Done"); done.type = "button"; done.addEventListener("click", () => wrAnswer("done"));
+    const snz = el("button", "btn tonal sl", "Snooze 5 min"); snz.type = "button"; snz.addEventListener("click", () => wrAnswer("snooze"));
+    const skip = el("button", "btn text sl", "Skip"); skip.type = "button"; skip.addEventListener("click", () => wrAnswer("skip"));
+    acts.append(skip, snz, done); card.append(acts);
+    // the tab title blinks so the tab is easy to spot
+    const msg = its.map(wrLabel).join(" + ");
+    clearInterval(wrFlash); let on = true; wrTitle = msg;
+    wrFlash = setInterval(() => { on = !on; wrTitle = on ? msg : "• " + its.map(x => x.name).join(" + "); }, 1000);
+  }
+  function wrNotify(its) {
+    const c = wrCfg();
+    if (c.sound) pomoChime();
+    if (c.notify && "Notification" in window && Notification.permission === "granted") {
+      try {
+        const n = new Notification(its.length > 1 ? "Time for a break" : wrLabel(its[0]), { body: its.map(wrLabel).join("\n"), tag: "homedash-break", renotify: true, requireInteraction: true });
+        n.onclick = () => { window.focus(); n.close(); };
+      } catch {}
+    }
+  }
+  // the pill in the top bar
+  function wrPill() {
+    let b = $("wr-pill");
+    if (!WEB) return;
+    if (!b) {
+      const tools = document.querySelector(".wt-tools"); if (!tools) return;
+      b = el("button", "wr-pill sl"); b.id = "wr-pill"; b.type = "button";
+      b.addEventListener("click", () => go("work"));
+      tools.prepend(b);
+    }
+    b.hidden = !wrS;
+    if (!wrS) return;
+    let txt;
+    if (wrS.paused) txt = "Reminders paused";
+    else if (wrS.away) txt = "Away · reminders paused";
+    else if (wrCardIds.length) txt = "Break time";
+    else if (wrS.held) txt = "Reminders wait for your break";
+    else {
+      const ids = Object.keys(wrS.next).filter(wrItem); ids.sort((a, b2) => wrS.next[a] - wrS.next[b2]);
+      const it = ids.length && wrItem(ids[0]);
+      txt = it ? `${it.icon || "•"} in ${wrMin(wrS.next[it.id] - Date.now())} min` : "Reminders on";
+    }
+    b.textContent = txt; b.title = "Break reminders: " + txt + ". Open Work";
+    b.classList.toggle("due", !!wrCardIds.length);
+  }
+  function wrTick() {
+    if (!WEB) return;
+    if (!wrS) { wrPill(); return; }
+    const now = Date.now(), c = wrCfg();
+    const gap = now - (wrS.lastTick || now); wrS.lastTick = now;
+    if (gap > 2 * 60000 && !wrS.paused && !wrS.away) { wrShift(gap); toast("Welcome back. Break reminders picked up where they left off"); }   // the computer slept
+    if (c.stopAt && wrS.start) {
+      const [h, m] = c.stopAt.split(":").map(Number), cut = new Date(); cut.setHours(h, m, 0, 0);
+      if (now >= cut.getTime() && wrS.start < cut.getTime()) { wrStop(true); toast("Break reminders stopped for today"); return; }
+    }
+    wrSave();
+    if (!wrS.paused && !wrS.away) {
+      const p = pomo();
+      wrS.held = !!(c.hold && p.running && p.mode === "focus");
+      if (!wrS.held && !wrCardIds.length) {
+        const due = c.items.filter(it => it.on && wrS.next[it.id] && wrS.next[it.id] <= now);
+        if (due.length) { wrCardIds = due.map(x => x.id); wrCard(); wrNotify(due); }
+      }
+    }
+    wrPill();
+    document.querySelectorAll("[data-wrn]").forEach(e => { const t = wrS.next[e.dataset.wrn]; e.textContent = t ? (wrCardIds.includes(e.dataset.wrn) ? "now" : "in " + wrMin(t - now) + " min") : ""; });
+  }
+  if (WEB) { setInterval(wrTick, 2000); setTimeout(() => { wrPill(); if (wrS) { wrS.lastTick = Date.now(); wrIdleStart(false); } }, 0); }
+
+  function renderWorkRem(box) {
+    const c = wrCfg(), run = !!wrS;
+    const p = el("section", "wr"); p.setAttribute("aria-label", "Break reminders");
+    const head = el("div", "wr-head");
+    head.append(el("h3", null, "Break reminders"));
+    if (run) head.append(el("span", "wr-state" + (wrS.paused || wrS.away ? " off" : ""), wrS.paused ? "Paused" : wrS.away ? "Away" : "Running"));
+    p.append(head);
+    p.append(el("p", "wr-sub", run
+      ? "Running in this tab since " + new Date(wrS.start).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) + ". Keep the tab open; other tabs and devices don't show these."
+      : "Nudges to drink water, move and loosen up while you work. They run only in the browser tab where you start them."));
+    const tally = run ? c.items.filter(x => wrS.tally[x.id]).map(x => (x.icon || "") + " " + wrS.tally[x.id]) : [];
+    if (tally.length) p.append(el("p", "wr-tally", "Done so far: " + tally.join("  ·  ")));
+    const list = el("div", "wr-list");
+    for (const it of c.items) {
+      const r = el("div", "wr-row" + (it.on ? "" : " off"));
+      const sw = el("button", "wr-sw sl" + (it.on ? " on" : "")); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", it.on); sw.setAttribute("aria-label", it.name);
+      sw.append(el("span", "ps-track"));
+      sw.firstChild.append(el("span", "ps-knob"));
+      sw.addEventListener("click", () => { it.on = !it.on; wrSchedule(it); save(); render(); });
+      const nm = el("span", "wr-name"); if (it.icon) nm.append(el("span", "wr-ic", it.icon)); nm.append(document.createTextNode(it.name));
+      const ev = el("label", "wr-every"); ev.append(document.createTextNode("every"));
+      const n = el("input"); n.type = "number"; n.min = 1; n.max = 480; n.value = it.every; n.inputMode = "numeric"; n.setAttribute("aria-label", "Minutes between " + it.name + " reminders");
+      n.addEventListener("change", () => { const v = Math.min(480, Math.max(1, Math.round(Number(n.value) || it.every))); it.every = v; n.value = v; wrSchedule(it); save(); render(); });
+      ev.append(n, document.createTextNode("min"));
+      r.append(sw, nm, ev);
+      if (run && it.on) { const nx = el("span", "wr-next"); nx.dataset.wrn = it.id; r.append(nx); }
+      if (!WR_DEFAULT.some(d => d.id === it.id)) {
+        const x = iconBtn("close", "Remove " + it.name, "wr-del");
+        x.addEventListener("click", () => { const before = snapshot(); c.items = c.items.filter(y => y !== it); if (wrS) { delete wrS.next[it.id]; wrSave(); } save(); render(); snackbar("Reminder removed", before); });
+        r.append(x);
+      }
+      list.append(r);
+    }
+    p.append(list);
+    // add your own
+    const add = el("div", "wr-add");
+    const an = el("input", "inline-input"); an.placeholder = "Add your own, e.g. Check posture"; an.maxLength = 60; an.setAttribute("aria-label", "New reminder");
+    const am = el("input", "inline-input wr-add-min"); am.type = "number"; am.min = 1; am.max = 480; am.value = 30; am.setAttribute("aria-label", "Every how many minutes");
+    const ab = el("button", "btn tonal sl", "Add"); ab.type = "button";
+    const doAdd = () => { const v = an.value.trim(); if (!v) { an.focus(); return; } const it = { id: "c" + newId(), icon: "", name: v, every: Math.min(480, Math.max(1, Math.round(Number(am.value) || 30))), on: true }; c.items.push(it); wrSchedule(it); save(); render(); };
+    ab.addEventListener("click", doAdd); an.addEventListener("keydown", e => { if (e.key === "Enter") doAdd(); });
+    add.append(an, am, el("span", "wr-min", "min"), ab); p.append(add);
+    // options
+    const opts = el("div", "wr-opts");
+    const chip = (label, key, after) => {
+      const b = el("button", "chip sl" + (c[key] ? " on" : ""), label); b.type = "button"; b.setAttribute("aria-pressed", !!c[key]);
+      b.addEventListener("click", async () => { c[key] = !c[key]; save(); if (after) await after(c[key]); render(); });
+      opts.append(b);
+    };
+    chip("Sound", "sound", v => { if (v) { pomoBeepCtx(); pomoChime(); } });
+    chip("Desktop notifications", "notify", async v => {
+      if (!v) return;
+      if (!("Notification" in window)) { toast("This browser can't show notifications"); return; }
+      if (Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} }
+      if (Notification.permission === "denied") toast("Notifications are blocked for this site in the browser's settings");
+    });
+    chip("Pause when I'm away", "away", v => wrIdleStart(v));
+    chip("Hold during focus", "hold");
+    const st = el("label", "chip sl wr-stop" + (c.stopAt ? " on" : ""));
+    const sti = el("input"); sti.type = "time"; sti.value = c.stopAt; sti.setAttribute("aria-label", "Stop reminders at");
+    st.append(document.createTextNode(c.stopAt ? "Stop at" : "Stop at a time"), sti);
+    sti.addEventListener("change", () => { c.stopAt = sti.value || ""; save(); render(); });
+    st.addEventListener("click", e => { if (e.target !== sti) { try { sti.showPicker(); e.preventDefault(); } catch {} } });
+    opts.append(st);
+    if (c.stopAt) { const clr = iconBtn("close", "Don't stop at a set time", "wr-stop-clr"); clr.addEventListener("click", () => { c.stopAt = ""; save(); render(); }); opts.append(clr); }
+    p.append(opts);
+    const notes = [];
+    if (c.notify && "Notification" in window && Notification.permission === "denied") notes.push("Notifications are blocked for this site; reminders still show here.");
+    if (run && c.away && wrIdleNote) notes.push(wrIdleNote);
+    if (c.hold) notes.push("While a Pomodoro focus block runs, reminders wait and show at the break.");
+    for (const t of notes) p.append(el("p", "wr-note", t));
+    const acts = el("div", "wr-acts");
+    if (!run) { const s = el("button", "btn filled sl", "Start reminders"); s.type = "button"; s.addEventListener("click", wrStart); acts.append(s); }
+    else {
+      const ps = el("button", "btn tonal sl", wrS.paused ? "Resume" : "Pause"); ps.type = "button"; ps.addEventListener("click", wrPause);
+      const sp = el("button", "btn text sl", "Stop"); sp.type = "button"; sp.addEventListener("click", () => wrStop());
+      acts.append(sp, ps);
+    }
+    p.append(acts);
+    box.append(p);
+    requestAnimationFrame(wrTick);
+  }
 
   function renderPomo(box) {
     const p = pomo(), w = work(), set = w.pomo;
