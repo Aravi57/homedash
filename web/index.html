@@ -2599,6 +2599,48 @@
   }
   html.web .home-row .home-state { margin-left: auto; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
   html.web .home-row.off .t { color: var(--hd-muted); }
+
+  /* Notebook (web Notes): pages on the left, lined paper on the right */
+  html.web #p-notes #notes-fab, html.web #p-notes .web-fab { display: none; }   /* the + in Pages replaces it */
+  html.web #p-notes #notes-body { width: 100%; max-width: 1240px; margin: 0 auto; }
+  html.web .nb { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+  html.web .nb-side { background: var(--md-sys-color-surface-container); border-radius: var(--pl-r, 24px); box-shadow: var(--pl-card-shadow, none); padding: 16px 12px 12px; position: sticky; top: 84px; max-height: calc(100dvh - 110px); display: flex; flex-direction: column; }
+  html.web .nb-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 12px; }
+  html.web .nb-head h2 { margin: 0; font: 600 20px/28px var(--md-ref-typeface); letter-spacing: -0.01em; }
+  html.web .nb-head .icon-btn.add { width: 36px; height: 36px; }
+  html.web .nb-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+  html.web .nb-item { position: relative; display: block; padding: 12px 40px 12px 14px; border-radius: 16px; cursor: pointer; background: var(--md-sys-color-surface-container-low); outline: none; user-select: none; -webkit-user-select: none; transition: background 120ms ease-out; }
+  html.web .nb-item:focus-visible { box-shadow: 0 0 0 2px var(--md-sys-color-primary); }
+  @media (hover: hover) and (pointer: fine) { html.web .nb-item:not(.on):hover { background: var(--md-sys-color-surface-container-high); } }
+  html.web .nb-item.on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  html.web .nb-it-top { display: flex; align-items: baseline; gap: 10px; }
+  html.web .nb-it-t { flex: 1; min-width: 0; font: 600 15px/20px var(--md-ref-typeface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.web .nb-it-d { flex: none; font: 400 12px/16px var(--md-ref-typeface); opacity: .65; }
+  html.web .nb-it-s { margin-top: 4px; font: 400 13px/18px var(--md-ref-typeface); opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.web .nb-item .drag { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); opacity: 0; color: inherit; }
+  html.web .nb-item:hover .drag, html.web .nb-item:focus-within .drag, html.web .nb-item.on .drag { opacity: .55; }
+  html.web .nb-none { margin: 8px 6px; color: var(--hd-muted); font-size: 14px; }
+  html.web .nb-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  html.web .nb-bar { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; background: var(--md-sys-color-surface-container-low); border-radius: 999px; box-shadow: var(--pl-card-shadow, none); }
+  html.web .nb-meta { flex: 1; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
+  html.web .nb-del { color: var(--md-sys-color-error); }
+  html.web .nb-paper {
+    --nb-line: 32px;
+    position: relative; min-height: 560px; padding: 36px 56px 48px; border-radius: var(--pl-r, 24px); box-shadow: var(--pl-card-shadow, none);
+    --nb-rule: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+    background: var(--md-sys-color-surface-container-low);
+  }
+  html.web .nb-title { display: block; width: 100%; height: 64px; margin: 0 0 6px; padding: 0; border: 0; border-bottom: 1px solid var(--nb-rule); outline: 0; background: transparent; color: var(--md-sys-color-on-surface); font: 700 34px/64px var(--md-ref-typeface); letter-spacing: -0.02em; border-radius: 0; box-shadow: none; }
+  html.web .nb-text { display: block; width: 100%; min-height: 480px; margin: 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--nb-line) - 6px), var(--nb-rule) calc(var(--nb-line) - 6px) calc(var(--nb-line) - 5px), transparent calc(var(--nb-line) - 5px) var(--nb-line)); color: var(--md-sys-color-on-surface); font: 400 17px/var(--nb-line) var(--md-ref-typeface); border-radius: 0; box-shadow: none; }
+  html.web .nb-title::placeholder, html.web .nb-text::placeholder { color: var(--hd-muted); opacity: .8; }
+  html.web .nb-blank { display: grid; place-items: center; color: var(--hd-muted); text-align: center; }
+  @media (max-width: 760px) {
+    html.web .nb { grid-template-columns: 1fr; }
+    html.web .nb-side { position: static; max-height: 260px; }
+    html.web .nb-paper { padding: 24px 20px 32px; min-height: 420px; }
+    html.web .nb-title { font-size: 26px; }
+    html.web .nb-text { font-size: 16px; }
+  }
   /* WEB-ONLY:end */
 </style>
 </head>
@@ -8398,9 +8440,111 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }, true);
 
   function renderNotesPage() {
-    const body = $("notes-body"); body.innerHTML = "";
+    const body = $("notes-body");
+    /* WEB-ONLY:start */
+    if (WEB) { renderNotebook(body); return; }
+    /* WEB-ONLY:end */
+    body.innerHTML = "";
     renderTripNotes(body, db);
   }
+  /* WEB-ONLY:start */
+  // Notebook (web): a list of pages on the left, the open page on lined paper on the right. Saves as you type.
+  let nbSel = null, nbTimer = 0, nbShown = null;
+  const nbDate = ts => new Date(ts || Date.now()).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const nbSnippet = n => (n.text || "").split("\n").map(x => x.trim()).find(Boolean) || "";
+  function nbDropEmpty(keep) {   // a page left with no title and no text is removed quietly
+    const notes = db.notes || [];
+    const i = notes.findIndex(n => n.id !== keep && !(n.title || "").trim() && !(n.text || "").trim());
+    if (i >= 0) { notes.splice(i, 1); save(); }
+  }
+  function nbNew() {
+    nbDropEmpty(null);
+    const n = { id: newId(), title: "", text: "", created: Date.now(), updated: Date.now() };
+    (db.notes ||= []).unshift(n); nbSel = n.id; noteFocus = "title"; save(); render();
+  }
+  function renderNotebook(body) {
+    // keep the caret where it was if something re-renders while typing
+    const act = document.activeElement, keepF = act && act.closest && act.closest(".nb-paper") ? { cls: act.className, a: act.selectionStart, b: act.selectionEnd } : null;
+    if (noteRO) { noteRO.disconnect(); noteRO = null; }
+    noteFinish = null;
+    if (noteAdd) { noteAdd = false; nbNew(); return; }
+    body.innerHTML = "";
+    const notes = db.notes ||= [];
+    if (!notes.some(n => n.id === nbSel)) nbSel = notes[0] ? notes[0].id : null;
+    const wrap = el("div", "nb"); body.append(wrap);
+
+    // left: the pages
+    const side = el("aside", "nb-side");
+    const head = el("div", "nb-head"); head.append(el("h2", null, "Pages"));
+    const add = el("button", "icon-btn add sl"); add.type = "button"; add.setAttribute("aria-label", "New page"); add.title = "New page"; add.append(svg("add"));
+    add.addEventListener("click", nbNew); head.append(add); side.append(head);
+    const list = el("div", "nb-list");
+    for (const n of notes) {
+      const it = el("div", "nb-item sl" + (n.id === nbSel ? " on" : "")); it.dataset.sort = ""; it.dataset.id = n.id;
+      it.setAttribute("role", "button"); it.tabIndex = 0; it.setAttribute("aria-label", "Open " + (n.title || "Untitled"));
+      if (n.id === nbSel) it.setAttribute("aria-current", "true");
+      const top = el("div", "nb-it-top"); top.append(el("span", "nb-it-t", n.title || "Untitled"), el("span", "nb-it-d", nbDate(n.updated || n.created)));
+      it.append(top);
+      const sn = nbSnippet(n); if (sn) it.append(el("div", "nb-it-s", sn));
+      it.append(dragHandle(n.title || "page"));
+      const open = () => { if (nbSel === n.id) return; nbDropEmpty(n.id); nbSel = n.id; noteFocus = "text"; render(); };
+      it.addEventListener("click", e => { if (!e.target.closest(".drag")) open(); });
+      it.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === it) { e.preventDefault(); open(); } });
+      list.append(it);
+    }
+    sortable(list, (from, to) => { const before = snapshot(); moveIn(notes, from, to); save(); render(); snackbar("Pages reordered", before); });
+    if (!notes.length) list.append(el("p", "nb-none", "No pages yet. Tap + to start one."));
+    side.append(list); wrap.append(side);
+
+    // right: the open page
+    const main = el("section", "nb-main");
+    const n = notes.find(x => x.id === nbSel);
+    const samePage = nbShown === nbSel; nbShown = nbSel;
+    if (!n) {
+      const e = el("div", "nb-paper nb-blank"); e.append(el("p", null, "Ideas, addresses, codes, plans: start a page with +."));
+      main.append(e); wrap.append(main); return;
+    }
+    const bar = el("div", "nb-bar");
+    const meta = el("span", "nb-meta");
+    const words = () => ((n.title || "") + " " + (n.text || "")).trim().split(/\s+/).filter(Boolean).length;
+    const setMeta = () => { const w = words(); meta.textContent = `Edited ${nbDate(n.updated)} · ${w} word${w === 1 ? "" : "s"}`; };
+    setMeta();
+    const del = el("button", "btn text sl nb-del"); del.type = "button"; del.append(svg("delete"), document.createTextNode("Delete"));
+    del.setAttribute("aria-label", "Delete this page");
+    del.addEventListener("click", () => {
+      const before = snapshot(); const i = notes.indexOf(n); if (i < 0) return;
+      if ((n.title || "").trim() || (n.text || "").trim()) toBin("note", n.title || nbSnippet(n).slice(0, 60) || "Note", "Notes", [n], { t: "notes", trip: null }, i);
+      notes.splice(i, 1); nbSel = (notes[i] || notes[i - 1] || {}).id || null; save(); render(); snackbar("Page deleted", before);
+    });
+    bar.append(meta, del); main.append(bar);
+
+    const paper = el("div", "nb-paper");
+    const t = el("input", "nb-title"); t.type = "text"; t.placeholder = "Untitled"; t.value = n.title || ""; t.maxLength = 120; t.setAttribute("aria-label", "Page title"); t.enterKeyHint = "next";
+    const x = el("textarea", "nb-text"); x.placeholder = "Start writing…"; x.value = n.text || ""; x.setAttribute("aria-label", "Page");
+    const grow = () => { x.style.height = "auto"; x.style.height = Math.max(x.scrollHeight, 480) + "px"; };
+    const item = () => list.querySelector(`.nb-item[data-id="${n.id}"]`);
+    const sync = () => {
+      n.title = t.value.slice(0, 120); n.text = x.value.slice(0, 10000); n.updated = Date.now(); setMeta();
+      const it = item();
+      if (it) {
+        it.querySelector(".nb-it-t").textContent = n.title || "Untitled"; it.querySelector(".nb-it-d").textContent = nbDate(n.updated);
+        let s2 = it.querySelector(".nb-it-s"); const sn = nbSnippet(n);
+        if (sn) { if (!s2) { s2 = el("div", "nb-it-s"); it.querySelector(".nb-it-top").after(s2); } s2.textContent = sn; } else if (s2) s2.remove();
+      }
+      clearTimeout(nbTimer); nbTimer = setTimeout(save, 400);
+    };
+    t.addEventListener("input", sync); x.addEventListener("input", () => { sync(); grow(); });
+    t.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); x.focus(); x.setSelectionRange(0, 0); } });
+    x.addEventListener("blur", () => { clearTimeout(nbTimer); save(); });
+    paper.append(t, x); main.append(paper); wrap.append(main);
+    requestAnimationFrame(() => {
+      grow();
+      if (keepF && samePage && !noteFocus) { const f = keepF.cls.includes("nb-title") ? t : x; f.focus(); try { f.setSelectionRange(keepF.a, keepF.b); } catch {} }
+      else if (noteFocus) { const f = noteFocus === "title" && !t.value ? t : x; f.focus(); if (f === x) x.setSelectionRange(x.value.length, x.value.length); }
+      noteFocus = null;
+    });
+  }
+  /* WEB-ONLY:end */
   function renderTripNotes(body, trip) {
     const notes = trip.notes ||= [];
     if (noteRO) { noteRO.disconnect(); noteRO = null; }
