@@ -2452,6 +2452,127 @@
     .m-pop-body .fields { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) { .m-pop[open] { animation: none; } }
+
+  /* WEB-ONLY:start */
+  /* =====================================================================
+     PLANNER LOOK (web, last wins): warm grey page, soft white cards with big
+     corners, black as the one accent (current tab, add buttons, primary
+     action), green ticks, a greeting with today's % on Home.
+     Budget keeps its own Expense Tracker theme (scoped to #p-budget).
+     ===================================================================== */
+  html.web {
+    --md-ref-typeface: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+    --md-sys-color-surface: #ecebe7;
+    --md-sys-color-surface-container-low: #f9f8f6;
+    --md-sys-color-surface-container: #f2f1ee;
+    --md-sys-color-surface-container-high: #e8e7e3;
+    --md-sys-color-surface-container-highest: #dddcd7;
+    --md-sys-color-on-surface: #141414;
+    --md-sys-color-on-surface-variant: #5d5b57;
+    --hd-muted: #8b8984;
+    --hd-line: rgba(20, 20, 20, .07);
+    --hd-line-strong: rgba(20, 20, 20, .12);
+    --md-sys-color-outline-variant: rgba(20, 20, 20, .10);
+    --md-sys-color-primary: #151515;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #e4e3df;
+    --md-sys-color-on-primary-container: #151515;
+    --md-sys-color-secondary-container: #e8e7e3;
+    --md-sys-color-on-secondary-container: #151515;
+    --md-sys-color-tertiary: #3b7d52;
+    --kolam-line: #151515;
+    --kolam-done: #3b7d52;
+    --pl-card-shadow: 0 1px 2px rgba(20, 20, 20, .04), 0 12px 32px -16px rgba(20, 20, 20, .14);
+    --pl-r: 24px;
+  }
+  @media (prefers-color-scheme: dark) { html.web:not([data-theme="light"]) {
+    --md-sys-color-surface: #111111; --md-sys-color-surface-container-low: #1b1b1b; --md-sys-color-surface-container: #202020;
+    --md-sys-color-surface-container-high: #282828; --md-sys-color-surface-container-highest: #323232;
+    --md-sys-color-on-surface: #f2f1ee; --md-sys-color-on-surface-variant: #a9a7a2; --hd-muted: #85837e;
+    --hd-line: rgba(255, 255, 255, .07); --hd-line-strong: rgba(255, 255, 255, .12); --md-sys-color-outline-variant: rgba(255, 255, 255, .10);
+    --md-sys-color-primary: #f2f1ee; --md-sys-color-on-primary: #111111; --md-sys-color-primary-container: #2c2c2c; --md-sys-color-on-primary-container: #f2f1ee;
+    --md-sys-color-secondary-container: #282828; --md-sys-color-on-secondary-container: #f2f1ee;
+    --md-sys-color-tertiary: #5cc283; --kolam-line: #f2f1ee; --kolam-done: #5cc283;
+    --pl-card-shadow: 0 1px 2px rgba(0, 0, 0, .3); } }
+  html.web[data-theme="dark"] {
+    --md-sys-color-surface: #111111; --md-sys-color-surface-container-low: #1b1b1b; --md-sys-color-surface-container: #202020;
+    --md-sys-color-surface-container-high: #282828; --md-sys-color-surface-container-highest: #323232;
+    --md-sys-color-on-surface: #f2f1ee; --md-sys-color-on-surface-variant: #a9a7a2; --hd-muted: #85837e;
+    --hd-line: rgba(255, 255, 255, .07); --hd-line-strong: rgba(255, 255, 255, .12); --md-sys-color-outline-variant: rgba(255, 255, 255, .10);
+    --md-sys-color-primary: #f2f1ee; --md-sys-color-on-primary: #111111; --md-sys-color-primary-container: #2c2c2c; --md-sys-color-on-primary-container: #f2f1ee;
+    --md-sys-color-secondary-container: #282828; --md-sys-color-on-secondary-container: #f2f1ee;
+    --md-sys-color-tertiary: #5cc283; --kolam-line: #f2f1ee; --kolam-done: #5cc283;
+    --pl-card-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  }
+  html.web body { background: var(--md-sys-color-surface); }
+
+  /* type: bold, tight headings */
+  html.web .bar h1 { font: 700 32px/38px var(--md-ref-typeface); letter-spacing: -.025em; }
+  html.web .wp-title, html.web .wpanel h2, html.web .card-head h2, html.web .card .sec-name h2 { font: 650 18px/24px var(--md-ref-typeface); letter-spacing: -.01em; }
+  html.web .wt-brand { font: 700 18px/24px var(--md-ref-typeface); letter-spacing: -.02em; }
+
+  /* top bar: tabs in one rounded tray, the current one a black pill */
+  html.web .web-top { background: color-mix(in srgb, var(--md-sys-color-surface) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: none; }
+  html.web .wt-nav { gap: 2px; padding: 4px; border-radius: 999px; background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line), var(--pl-card-shadow); }
+  html.web .wt-nav button { padding: 7px 15px; border-radius: 999px; font: 500 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  html.web .wt-nav button.on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); box-shadow: none; }
+  html.web .wt-tools .icon-btn { border-radius: 999px; background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line); }
+
+  /* cards: soft white, big corners, a whisper of shadow */
+  html.web .card, html.web .wpanel { background: var(--md-sys-color-surface-container-low); border-radius: var(--pl-r); box-shadow: inset 0 0 0 1px var(--hd-line), var(--pl-card-shadow); }
+  html.web .wpanel { padding: 22px 22px 18px; }
+  html.web .b2-card { border-radius: var(--pl-r); box-shadow: inset 0 0 0 1px var(--hd-line), var(--pl-card-shadow); }
+  html.web .hero, html.web .next-trip { border-radius: var(--pl-r); }
+
+  /* controls: pills; black primary; black round add buttons */
+  html.web .btn { border-radius: 999px; font-weight: 600; }
+  html.web .btn.filled { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  html.web .btn.tonal { background: var(--md-sys-color-surface-container-low); box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
+  html.web .chip { border-radius: 999px; }
+  html.web .chip.on, html.web .chip[aria-pressed="true"], html.web .b2-cat.on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-color: transparent; box-shadow: none; }
+  html.web .icon-btn.add, html.web .web-fab { border-radius: 999px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  html.web .icon-btn.add { width: 34px; height: 34px; }
+  html.web .icon-btn.add svg.i { width: 20px; height: 20px; }
+  html.web .fab { border-radius: 999px; }
+  html.web .inline-input, html.web input[type="text"], html.web input[type="date"], html.web input[type="number"], html.web textarea, html.web select { border-radius: 14px; }
+  html.web .segmented { border-radius: 999px; }
+  html.web .segmented button { border-radius: 999px; }
+
+  /* ticks: round, filled green with a white check when done */
+  html.web .wk-dot::before { width: 18px; height: 18px; border: 1.5px solid var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
+  html.web .wk-it.done .wk-dot::before { background: var(--kolam-done) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 12px no-repeat; border-color: var(--kolam-done); }
+  html.web .wk-dot { width: 30px; }
+  html.web .tick .box { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
+  html.web .row.done .tick .box, html.web .row.task.done .tick .box { background: var(--kolam-done); border-color: var(--kolam-done); }
+  html.web .tick .box svg { fill: #fff; }
+
+  /* week ahead: today's column is the black tile */
+  html.web .wk-day { border-radius: 18px; }
+  html.web .wk-day.today { box-shadow: none; background: var(--md-sys-color-surface-container); }
+  html.web .wk-day.today .wk-dh { display: inline-block; align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  html.web .wk-day.today .wk-dh::before { display: none; }
+  html.web .card.today .sec-name h2::before { display: none; }
+
+  /* Home greeting: big bold hello, the date under it, today's % on the right */
+  html.web #p-home .hero, html.web .whg > .whc-date { position: relative; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px;
+    background: var(--md-sys-color-surface-container-low); border-radius: var(--pl-r); box-shadow: inset 0 0 0 1px var(--hd-line), var(--pl-card-shadow); overflow: hidden; }
+  html.web #p-home .hero .hero-text { min-width: 0; }
+  html.web #p-home .hero .date, html.web .whg > .whc-date .date { font: 700 clamp(22px, 9cqi, 34px)/1.1 var(--md-ref-typeface); letter-spacing: -.03em; }
+  html.web #p-home .hero .greet { display: block; margin-top: 4px; font: 400 14px/20px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  html.web #p-home .hero .greet:empty { display: none; }
+  html.web .hero-pct { flex: none; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+  html.web .hero-pct b { font: 800 clamp(26px, 12cqi, 44px)/1 var(--md-ref-typeface); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  html.web .hero-pct span { font: 400 13px/18px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  html.web .hero-pct[hidden] { display: none; }
+  @container (max-width: 260px) { html.web .hero-pct b { font-size: 30px; line-height: 32px; } html.web #p-home .hero .date { font-size: 24px; line-height: 28px; } }
+
+  /* settings and lists: rows sit on the card, hairlines between */
+  html.web .panel { border-radius: var(--pl-r); }
+  @media (hover: hover) and (pointer: fine) {
+    html.web .wt-nav button:not(.on):hover { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); }
+    html.web .btn.filled:hover { background: color-mix(in srgb, var(--md-sys-color-primary) 85%, var(--md-sys-color-surface)); }
+  }
+  /* WEB-ONLY:end */
 </style>
 </head>
 <body>
@@ -3065,6 +3186,16 @@
     const h = new Date().getHours();
     $("greet").textContent = "";
     $("date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    if (WEB) {   // web: a greeting, the date under it, and how much of today is done
+      $("date").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+      $("greet").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+      const all = db.tasks.filter(t => t.due === today()), n = all.filter(t => t.done).length;
+      let pc = document.querySelector("#p-home .hero-pct");
+      if (!pc) { pc = el("div", "hero-pct"); document.querySelector("#p-home .hero").append(pc); }
+      pc.innerHTML = "";
+      if (all.length) pc.append(el("b", null, Math.round(n / all.length * 100) + "%"), el("span", null, `${n} of ${all.length} done`));
+      pc.hidden = !all.length;
+    }
     const list = $("today-list"); list.innerHTML = "";
     const todays = () => db.tasks.filter(t => t.due === today());
     const tasks = todays().sort((a, b) => a.done - b.done || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
