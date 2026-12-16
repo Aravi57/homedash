@@ -2659,6 +2659,14 @@
   html.web .icon-btn.hp-clr svg.i { width: 16px; height: 16px; }
   html.web .t2.due-today { color: var(--md-sys-color-error); font-weight: 600; }
   html.web .row.hp-late .tick .box { border-color: var(--md-sys-color-error); }
+  /* tasks: a trash button on each row (shows on hover with a mouse, always faintly on touch) and Delete in the editor */
+  html.web .row.task .icon-btn.task-del { flex: none; width: 32px; height: 32px; color: var(--hd-muted); opacity: 0; transition: opacity 120ms ease-out, color 120ms ease-out; }
+  html.web .row.task .icon-btn.task-del svg.i { width: 18px; height: 18px; color: inherit; fill: currentColor; }
+  html.web .row.task:hover .icon-btn.task-del, html.web .row.task:focus-within .icon-btn.task-del { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { html.web .row.task .icon-btn.task-del:hover { color: var(--md-sys-color-error); } }
+  @media (pointer: coarse) { html.web .row.task .icon-btn.task-del { opacity: .55; } }
+  html.web .chip.task-del-chip { color: var(--md-sys-color-error); }
+  html.web .chip.task-del-chip svg.i { color: inherit; fill: currentColor; }
   /* WEB-ONLY:end */
 </style>
 </head>
@@ -3043,7 +3051,11 @@
     }
     name.addEventListener("click", () => { taskEdit = t.id; taskAdd = null; render(); });
     r.dataset.sort = "";
-    r.append(box, name, dragHandle(t.title));
+    r.append(box, name);
+    // WEB-ONLY:start
+    if (WEB) { const tdel = iconBtn("delete", "Delete " + t.title, "task-del"); tdel.addEventListener("click", e => { e.stopPropagation(); deleteTask(t); }); r.append(tdel); }
+    // WEB-ONLY:end
+    r.append(dragHandle(t.title));
     swipeDelete(r, "Delete " + t.title, () => deleteTask(t));
     return r;
   }
@@ -3134,6 +3146,13 @@
       imp.addEventListener("pointerdown", () => { keepOpen = true; });
       imp.addEventListener("click", () => { important = !important; imp.classList.toggle("on", important); imp.setAttribute("aria-pressed", important); keepOpen = false; input.focus(); });
       chips.append(imp);
+      if (t) {   // delete this task (a repeating one goes as a whole series; Undo brings it back)
+        const dl = el("button", "chip sl task-del-chip"); dl.type = "button";
+        dl.append(svg("delete"), el("span", null, "Delete"));
+        dl.addEventListener("pointerdown", () => { keepOpen = true; });
+        dl.addEventListener("click", () => { finished = true; keepOpen = false; deleteTask(t); });
+        chips.append(dl);
+      }
     }
     // WEB-ONLY:end
     if (t) {
