@@ -2572,6 +2572,16 @@
   html.web .hero-pct[hidden] { display: none; }
   @container (max-width: 260px) { html.web .hero-pct b { font-size: 30px; line-height: 32px; } html.web #p-home .hero .date { font-size: 24px; line-height: 28px; } }
 
+  /* red is for what needs you: overdue, due soon, expiring, near or over a limit (black stays the accent) */
+  html.web .wv-meta.soon, html.web .wv-meta.bad, html.web .wp-guide.alert { color: var(--md-sys-color-error); font-weight: 600; }
+  html.web .pill.soon, html.web .work-ic.soon { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+  html.web .pill.bad, html.web .work-ic.bad { background: var(--md-sys-color-error); color: #fff; }
+  html.web .b2-bar.warn i { background: color-mix(in srgb, var(--md-sys-color-error) 75%, var(--md-sys-color-surface-container-low)); }
+  html.web .b2-bar.over i, html.web .b2-over, html.web .wb-left.over { color: var(--md-sys-color-error); }
+  html.web .b2-bar.over i { background: var(--md-sys-color-error); }
+  html.web .row:has(.t2.late) .tick .box { border-color: var(--md-sys-color-error); border-width: 2px; }
+  html.web .row .t2.late, html.web .row .t2.late .meta, html.web .late-div, html.web .wk-it.due .wk-lab, html.web .tf-group.late .tf-gt { color: var(--md-sys-color-error); font-weight: 600; }
+
   /* settings and lists: rows sit on the card, hairlines between */
   html.web .panel { border-radius: var(--pl-r); }
   @media (hover: hover) and (pointer: fine) {
@@ -7928,6 +7938,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     }
     const alerts = vehicleAlerts();
     box.append(panelHead("Vehicles", alerts.length ? `${alerts.length} need attention` : "all in order", "vehicles"));
+    if (alerts.length) box.querySelector(".wp-guide").classList.add("alert");
     for (const v of list) {
       const s2 = serviceInfo(v);
       const docs = (v.docs || []).filter(d => d.expires).map(d => ({ d, i: docInfo(d) })).sort((a, b) => a.i.days - b.i.days);
