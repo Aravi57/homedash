@@ -2713,6 +2713,7 @@
   html.web .wr-pill { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap; font: 500 13px/18px var(--md-ref-typeface);
     background: color-mix(in srgb, var(--md-sys-color-tertiary) 14%, transparent); color: var(--md-sys-color-on-surface); }
   html.web .wr-pill[hidden] { display: none; }
+  html.web .wr-pill.off { background: var(--md-sys-color-surface-container-high); color: var(--hd-muted); }
   html.web .wr-pill.due { background: var(--md-sys-color-tertiary); color: #fff; }
   @media (max-width: 760px) { .wr-card { left: 12px; right: 12px; bottom: 12px; width: auto; } }
   /* Notebook: formatted page, tools, pins, search, tags */
@@ -9982,17 +9983,20 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     b.hidden = !wrS;
     if (!wrS) return;
     let txt;
-    if (wrS.paused) txt = "Reminders paused";
+    const allOff = !wrCfg().items.some(x => x.on);
+    if (allOff) txt = "All reminders off";
+    else if (wrS.paused) txt = "Reminders paused";
     else if (wrS.away) txt = "Away · reminders paused";
     else if (wrCardIds.length) txt = "Break time";
     else if (wrS.held) txt = "Reminders wait for your break";
     else {
       const ids = Object.keys(wrS.next).filter(wrItem); ids.sort((a, b2) => wrS.next[a] - wrS.next[b2]);
       const it = ids.length && wrItem(ids[0]);
-      txt = it ? `${it.icon || "•"} in ${wrMin(wrS.next[it.id] - Date.now())} min` : "Reminders on";
+      txt = it ? `${it.icon || "•"} in ${wrMin(wrS.next[it.id] - Date.now())} min` : "All reminders off";
     }
     b.textContent = txt; b.title = "Break reminders: " + txt + ". Open on Home";
     b.classList.toggle("due", !!wrCardIds.length);
+    b.classList.toggle("off", allOff || !!wrS.paused || !!wrS.away);
   }
   function wrTick() {
     if (!WEB) return;
@@ -10023,7 +10027,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const p = el("section", "wr"); p.setAttribute("aria-label", "Break reminders");
     const head = el("div", "wr-head");
     head.append(el("h3", null, "Break reminders"));
-    if (run) head.append(el("span", "wr-state" + (wrS.paused || wrS.away ? " off" : ""), wrS.paused ? "Paused" : wrS.away ? "Away" : "Running"));
+    const allOff = !wrCfg().items.some(x => x.on);
+    if (run) head.append(el("span", "wr-state" + (allOff || wrS.paused || wrS.away ? " off" : ""), allOff ? "All off" : wrS.paused ? "Paused" : wrS.away ? "Away" : "Running"));
     p.append(head);
     p.append(el("p", "wr-sub", run
       ? "Running in this tab since " + new Date(wrS.start).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) + ". Keep the tab open; other tabs and devices don't show these."
