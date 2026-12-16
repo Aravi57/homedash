@@ -1617,6 +1617,8 @@
     html.web #p-work .work-page { flex: 1 1 auto; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
     html.web #p-work .work-left { display: flex; flex-direction: column; min-height: 0; }
     html.web #p-work .wboard { flex: 1 1 auto; min-height: 0; align-items: flex-start; }
+  html.web #p-work .wb-bar { flex: none; }   /* the board tabs keep their height; only the board shrinks */
+  html.web #p-work .wl-cards { padding-top: 2px; }
     html.web #p-work .wlist { max-height: 100%; box-sizing: border-box; }
     html.web #p-work .work-right { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   }
@@ -1980,7 +1982,7 @@
   .wb-stats b { font: 600 15px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .wb-stats b.inc { color: var(--md-sys-color-tertiary); }
   .wb-add { margin: 8px 0 0 -12px; }
-  .wb-bar { margin: 8px 0 0; height: 8px; }
+  .whb-bar { margin: 8px 0 0; height: 8px; }
   .wb-left { margin-top: 6px; font: 500 13px/18px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
   .wb-left.over { color: var(--md-sys-color-error); }
   .wb-quick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; margin: 12px 0 4px; }
@@ -9328,7 +9330,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     box.append(big);
     if (s.limit) {
       const left = s.limit - total, pct = Math.min(100, total / s.limit * 100);
-      const bar = el("div", "b2-bar wb-bar" + (left < 0 ? " over" : pct >= 85 ? " warn" : "")); const f = el("i"); f.style.width = pct + "%"; bar.append(f);
+      const bar = el("div", "b2-bar whb-bar" + (left < 0 ? " over" : pct >= 85 ? " warn" : "")); const f = el("i"); f.style.width = pct + "%"; bar.append(f);
       box.append(bar, el("div", "wb-left" + (left < 0 ? " over" : ""), left < 0 ? b2Money(-left) + " over the limit" : b2Money(left) + " left of " + b2Money(s.limit)));
     }
     const f = el("form", "wb-quick"); f.setAttribute("autocomplete", "off");
