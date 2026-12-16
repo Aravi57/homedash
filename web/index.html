@@ -2641,6 +2641,9 @@
     html.web .nb-title { font-size: 26px; }
     html.web .nb-text { font-size: 16px; }
   }
+  html.web .wt-nav [data-go="mustdo"] { display: none; }   /* Must-Do lives in To-do as High Priority */
+  html.web .tf-must { display: flex; flex-direction: column; gap: 14px; }
+  html.web .tf-must-sec { align-self: flex-start; }
   /* WEB-ONLY:end */
 </style>
 </head>
@@ -3203,6 +3206,9 @@
     workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false; ptaskAdd = false; ptaskEdit = null; document.querySelectorAll(".wl-pop").forEach(e => e.remove()); taskAddDay = null; hgEditing = false;
     // WEB-ONLY:end
     noteEdit = null; noteAdd = false;
+    // WEB-ONLY:start
+    if (WEB && p === "mustdo") { try { localStorage.setItem("homedash.todoview", "must"); } catch {} p = "todo"; }
+    // WEB-ONLY:end
     page = p;
     addingTo = editing = taskEdit = taskAdd = sectionEdit = armedSection = addingSection = null;
     tripEdit = null; tripAdd = false; restoreList = null; restoreArmed = null; copyOpen = false; tripDatesOpen = false; tripMenuOpen = false;
@@ -3767,6 +3773,7 @@
   $("todo-fab").addEventListener("click", () => { taskAdd = "todo"; taskEdit = null; render(); });
   // ------------------------------------------------------------------ Must-Do
   // db.mustdo = {items: [...], sections: [{id, name, items}]}: a main list plus optional sections.
+  const MUST_NAME = WEB ? "High Priority" : "Must-Do";   // the website shows Must-Do as High Priority inside To-do
   function mustdo() { const m = db.mustdo ||= {}; m.items ||= []; m.sections ||= []; return m; }
   function renderMustdo() {
     const body = $("mustdo-body"); body.innerHTML = "";
@@ -5837,7 +5844,7 @@
     for (const [slot, label] of [["lunch", "Lunch"], ["dinner", "Dinner"]])
       for (const [g, gl] of [["protein", "protein"], ["fiber", "fiber"], ["carbs", "carbs"]])
         for (const d of (((db.meals || {})[slot] || {})[g] || [])) if (has(d.name)) hits.push({ icon: "meal", h: d.name, s: label + " · " + gl, go: () => { mealTab = "menu"; go("meals"); } });
-    if (db.mustdo) for (const [items, where] of [[db.mustdo.items || [], "Must-Do"], ...(db.mustdo.sections || []).map(x => [x.items, "Must-Do · " + x.name])])
+    if (db.mustdo) for (const [items, where] of [[db.mustdo.items || [], MUST_NAME], ...(db.mustdo.sections || []).map(x => [x.items, MUST_NAME + " · " + x.name])])
       for (const it of items) if (has(it.title)) hits.push({ icon: "star", h: it.title, s: where, go: () => go("mustdo") });
     for (const v of db.vehicles || []) {
       const open = () => { db.currentVehicle = v.id; go("vehicles"); };
@@ -7380,8 +7387,8 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   }
 
   // Sections (web): show or hide each section in the top bar; a hidden section's Home card goes too.
-  const SECTION_LIST = [["todo", "To-do"], ["notes", "Notes"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["budget", "Budget old"], ["budget2", "Budget"], ["work", "Work"]];
-  const SECTION_CARDS = { todo: ["today"], trips: ["trips"], vehicles: ["vehicles"], meals: ["meals"], mustdo: ["mustdo"], budget: ["budget"], budget2: ["budget2"], work: ["work"] };
+  const SECTION_LIST = [["todo", "To-do"], ["notes", "Notes"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["budget", "Budget old"], ["budget2", "Budget"], ["work", "Work"]];
+  const SECTION_CARDS = { todo: ["today", "mustdo"], trips: ["trips"], vehicles: ["vehicles"], meals: ["meals"], budget: ["budget"], budget2: ["budget2"], work: ["work"] };
   const sectionOff = k => (db.navHidden || []).includes(k);
   function renderSectionSettings(body) {
     const p = el("div", "panel home-panel");
@@ -8014,7 +8021,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const m = mustdo();
     const all = [...m.items.map(i => [i, m.items]), ...m.sections.flatMap(x => x.items.map(i => [i, x.items]))];
     const open = all.filter(([i]) => !i.checked);
-    box.append(panelHead("Must-Do", !all.length ? "none yet" : open.length ? `${open.length} open` : "all done", "mustdo"));
+    box.append(panelHead(MUST_NAME, !all.length ? "none yet" : open.length ? `${open.length} open` : "all done", "mustdo"));
     if (!all.length) {
       const e = el("button", "wp-empty sl", "Nothing added yet"); e.type = "button";
       e.addEventListener("click", () => go("mustdo")); box.append(e); return;
@@ -8729,13 +8736,13 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }
   const listName = key => {
     const [kind, id] = key.split(":");
-    if (kind === "mustdo") return "Must-Do";
+    if (kind === "mustdo") return MUST_NAME;
     if (kind === "mustsec") return "Must-Do · " + ((sectionOf(key) || {}).name || "section");
     if (kind === "tripsec") { for (const t of db.trips || []) { const x = t.sections.find(y => String(y.id) === id); if (x) return t.name + " · " + x.name; } }
     if (kind === "travel") return "Travel · " + ((sectionOf(key) || {}).name || "section");
     return (sectionOf(key) || {}).name || "List";
   };
-  const containerName = c => c === "mustdo" ? "Must-Do" : c === "travel" ? "Travel" : c.startsWith("trip:") ? ((tripById(Number(c.slice(5))) || {}).name || "Trip") : "List";
+  const containerName = c => c === "mustdo" ? MUST_NAME : c === "travel" ? "Travel" : c.startsWith("trip:") ? ((tripById(Number(c.slice(5))) || {}).name || "Trip") : "List";
   // Where a deleted thing goes back to (an array), or null if that place no longer exists.
   function binHome(h) {
     if (!h) return null;
@@ -9376,7 +9383,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // the others make room. Each card adapts its content to its size (container queries). Synced.
   var HG_COLS = 12, HG_ROW = 44;
   var HG_KEYS = ["date", "today", "mustdo", "week", "meals", "trips", "vehicles", "budget", "budget2", "work"];
-  var HG_NAMES = { date: "Date", today: "Today", mustdo: "Must-Do", week: "Week ahead", meals: "Meals", trips: "Trips", vehicles: "Vehicles", budget: "Budget old", budget2: "Budget", work: "Work" };
+  var HG_NAMES = { date: "Date", today: "Today", mustdo: "High Priority", week: "Week ahead", meals: "Meals", trips: "Trips", vehicles: "Vehicles", budget: "Budget old", budget2: "Budget", work: "Work" };
   var HG_DEFAULT = { date: { x: 0, y: 0, w: 3, h: 2 }, today: { x: 0, y: 2, w: 3, h: 7 }, mustdo: { x: 0, y: 9, w: 3, h: 5 },
     week: { x: 3, y: 0, w: 9, h: 7 }, meals: { x: 3, y: 7, w: 5, h: 7 }, trips: { x: 8, y: 7, w: 4, h: 4 }, vehicles: { x: 8, y: 11, w: 4, h: 3 },
     budget: { x: 0, y: 14, w: 4, h: 5 }, budget2: { x: 4, y: 14, w: 4, h: 7 }, work: { x: 8, y: 14, w: 4, h: 6 } };
@@ -9787,7 +9794,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }
   const FOCUS_FOLD = "homedash.todofold";
   function focusShowPay() { try { return localStorage.getItem("homedash.todoshowpay") !== "0"; } catch { return true; } }
-  function focusView() { try { return localStorage.getItem("homedash.todoview") === "pay" ? "pay" : "all"; } catch { return "all"; } }
+  function focusView() { try { const v = localStorage.getItem("homedash.todoview"); return v === "pay" || v === "must" ? v : "all"; } catch { return "all"; } }
   const focusFolded = () => { try { return new Set(JSON.parse(localStorage.getItem(FOCUS_FOLD)) || ["later", "done"]); } catch { return new Set(["later", "done"]); } };
   function focusToggle(k) { const f = focusFolded(); f.has(k) ? f.delete(k) : f.add(k); try { localStorage.setItem(FOCUS_FOLD, JSON.stringify([...f])); } catch {} render(); }
   function renderTodoFocus() {
@@ -9819,13 +9826,34 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     // All tasks | Payments
     const tabs = el("div", "tf-views"); tabs.setAttribute("role", "tablist");
     const payOpen = db.tasks.filter(t => t.payment && !t.done).length;
-    for (const [k, label, ic, n] of [["all", "All tasks", "checklist", 0], ["pay", "Payments", "card", payOpen]]) {
+    const mm = mustdo(), mustOpen = [...mm.items, ...mm.sections.flatMap(x => x.items)].filter(i => !i.checked).length;
+    const pgTodo = $("p-todo"), fa = pgTodo && pgTodo.querySelector(".bar .fold-all"); if (fa) fa.hidden = true;
+    for (const [k, label, ic, n] of [["all", "All tasks", "checklist", 0], ["must", "High Priority", "star", mustOpen], ["pay", "Payments", "card", payOpen]]) {
       const b = el("button", "tf-view sl" + (focusView() === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", focusView() === k);
       b.append(svg(ic), el("span", null, label)); if (n) b.append(el("span", "tf-gc", String(n)));
       b.addEventListener("click", () => { try { localStorage.setItem("homedash.todoview", k); } catch {} taskEdit = null; render(); });
       tabs.append(b);
     }
     const vrow = el("div", "tf-viewrow"); vrow.append(tabs);
+    if (focusView() === "must") {   // High Priority: the old Must-Do lists, moved in here
+      head.replaceChildren(el("div", "tf-ht"));
+      head.firstChild.append(el("h2", null, "High Priority"), el("div", "tf-date", mustOpen ? `${mustOpen} still to do` : "All done"));
+      wrap.append(vrow);
+      const hp = el("div", "tf-must"); wrap.append(hp);
+      clipBar(hp, [{ label: "Paste as section", sections: mm.sections }]);
+      checklistSection(hp, "mustdo:main", "High Priority", {
+        emptyText: mm.sections.length ? "Nothing loose here. Tap + to add one." : "Nothing yet. Tap + to add something important, or add a section to group them.",
+      });
+      renderSectionList(hp, "mustdo", mm.sections, "mustsec", false);
+      if (addingSection !== "mustdo") {
+        const add = el("button", "btn tonal sl tf-must-sec"); add.type = "button"; add.append(svg("folder"), document.createTextNode("Add a section"));
+        add.addEventListener("click", () => { addingSection = "mustdo"; addingTo = editing = sectionEdit = null; render(); });
+        hp.append(add);
+      }
+      foldAllTool("todo");
+      focusInline();
+      return;
+    }
     if (!payView) {   // All tasks: show or hide the payment tasks
       const sw = el("button", "tf-sw sl" + (showPay ? " on" : "")); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", showPay);
       const track = el("span", "ps-track"); track.append(el("span", "ps-knob"));
