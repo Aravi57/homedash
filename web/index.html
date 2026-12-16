@@ -2668,6 +2668,8 @@
   html.web .chip.task-del-chip { color: var(--md-sys-color-error); }
   html.web .chip.task-del-chip svg.i { color: inherit; fill: currentColor; }
   /* Break reminders (Work page, right column) */
+  html.web #web-breaks { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  html.web #web-breaks .wr { margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
   html.web .wr { margin-top: 16px; padding: 18px; border-radius: var(--pl-r, 24px); background: var(--md-sys-color-surface-container-low); box-shadow: var(--pl-card-shadow, none); text-align: left; }
   html.web .wr-head { display: flex; align-items: center; gap: 10px; }
   html.web .wr-head h3 { margin: 0; font: 600 18px/24px var(--md-ref-typeface); flex: 1; }
@@ -9137,7 +9139,6 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     root.append(left, right);
     renderBoardSide(left);
     renderPomo(right);
-    renderWorkRem(right);
   }
 
   // ---------- boards ----------
@@ -9698,7 +9699,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (!b) {
       const tools = document.querySelector(".wt-tools"); if (!tools) return;
       b = el("button", "wr-pill sl"); b.id = "wr-pill"; b.type = "button";
-      b.addEventListener("click", () => go("work"));
+      b.addEventListener("click", () => { go("home"); requestAnimationFrame(() => { const c = $("web-breaks"); if (c) c.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); });
       tools.prepend(b);
     }
     b.hidden = !wrS;
@@ -9713,7 +9714,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const it = ids.length && wrItem(ids[0]);
       txt = it ? `${it.icon || "•"} in ${wrMin(wrS.next[it.id] - Date.now())} min` : "Reminders on";
     }
-    b.textContent = txt; b.title = "Break reminders: " + txt + ". Open Work";
+    b.textContent = txt; b.title = "Break reminders: " + txt + ". Open on Home";
     b.classList.toggle("due", !!wrCardIds.length);
   }
   function wrTick() {
@@ -9908,12 +9909,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // Customize on Home lets you drag cards anywhere on a 12-column grid and resize them from the corner;
   // the others make room. Each card adapts its content to its size (container queries). Synced.
   var HG_COLS = 12, HG_ROW = 44;
-  var HG_KEYS = ["date", "today", "mustdo", "week", "meals", "trips", "vehicles", "budget", "budget2", "work"];
-  var HG_NAMES = { date: "Date", today: "Today", mustdo: "High Priority", week: "Week ahead", meals: "Meals", trips: "Trips", vehicles: "Vehicles", budget: "Budget old", budget2: "Budget", work: "Work" };
+  var HG_KEYS = ["date", "today", "mustdo", "week", "meals", "trips", "vehicles", "budget", "budget2", "work", "breaks"];
+  var HG_NAMES = { date: "Date", today: "Today", mustdo: "High Priority", week: "Week ahead", meals: "Meals", trips: "Trips", vehicles: "Vehicles", budget: "Budget old", budget2: "Budget", work: "Work", breaks: "Break reminders" };
   var HG_DEFAULT = { date: { x: 0, y: 0, w: 3, h: 2 }, today: { x: 0, y: 2, w: 3, h: 7 }, mustdo: { x: 0, y: 9, w: 3, h: 5 },
     week: { x: 3, y: 0, w: 9, h: 7 }, meals: { x: 3, y: 7, w: 5, h: 7 }, trips: { x: 8, y: 7, w: 4, h: 4 }, vehicles: { x: 8, y: 11, w: 4, h: 3 },
-    budget: { x: 0, y: 14, w: 4, h: 5 }, budget2: { x: 4, y: 14, w: 4, h: 7 }, work: { x: 8, y: 14, w: 4, h: 6 } };
-  var HG_MIN = { date: { w: 2, h: 2 }, today: { w: 2, h: 3 }, mustdo: { w: 2, h: 3 }, week: { w: 3, h: 4 }, meals: { w: 3, h: 3 }, trips: { w: 2, h: 3 }, vehicles: { w: 2, h: 3 }, budget: { w: 2, h: 3 }, budget2: { w: 2, h: 3 }, work: { w: 2, h: 3 } };
+    budget: { x: 0, y: 14, w: 4, h: 5 }, budget2: { x: 4, y: 14, w: 4, h: 7 }, work: { x: 8, y: 14, w: 4, h: 6 }, breaks: { x: 0, y: 21, w: 4, h: 12 } };
+  var HG_MIN = { date: { w: 2, h: 2 }, today: { w: 2, h: 3 }, mustdo: { w: 2, h: 3 }, week: { w: 3, h: 4 }, meals: { w: 3, h: 3 }, trips: { w: 2, h: 3 }, vehicles: { w: 2, h: 3 }, budget: { w: 2, h: 3 }, budget2: { w: 2, h: 3 }, work: { w: 2, h: 3 }, breaks: { w: 3, h: 6 } };
   var hgEditing = false;
   function hgLayout() {
     const h = db.homeWeb ||= {};
@@ -9952,7 +9953,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }
   function initHomeGrid(wrap) {
     const pg = $("p-home");
-    for (const k of ["budget", "budget2", "work"]) { const b = el("section", "wpanel w" + k); b.id = "web-" + k; b.dataset.web = k; pg.append(b); }
+    for (const k of ["budget", "budget2", "work", "breaks"]) { const b = el("section", "wpanel w" + k); b.id = "web-" + k; b.dataset.web = k; pg.append(b); }
     const tools = el("div", "whg-tools"); tools.id = "home-grid-tools";
     const g = el("div", "whg"); g.id = "home-grid";
     for (const k of HG_KEYS) { const n = pg.querySelector(`[data-web="${k}"]`); if (n) { n.classList.add("whc", "whc-" + k); g.append(n); } }
@@ -10055,7 +10056,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }
   // Home renders, then the grid places the cards (and, in Customize, their move/resize handles).
   const renderHomeBase = renderHome;
-  renderHome = function () { renderHomeBase(); hgEnsure(); renderWebBudget(); renderWebBudget2(); renderWebWork(); applyHomeGrid(); };
+  renderHome = function () { renderHomeBase(); hgEnsure(); renderWebBudget(); renderWebBudget2(); renderWebWork(); renderWebBreaks(); applyHomeGrid(); };
+  function renderWebBreaks() { const box = $("web-breaks"); if (!box) return; box.innerHTML = ""; renderWorkRem(box); }
 
   // Budget: total balance and this month's income and spending.
   function renderWebBudget() {
