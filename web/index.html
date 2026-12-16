@@ -2644,6 +2644,20 @@
   html.web .wt-nav [data-go="mustdo"] { display: none; }   /* Must-Do lives in To-do as High Priority */
   html.web .tf-must { display: flex; flex-direction: column; gap: 14px; }
   html.web .tf-must-sec { align-self: flex-start; }
+  /* checklist section +: white plus on the black circle (the older outline rule made the plus black) */
+  html.web .sec .tools .icon-btn.add { color: var(--md-sys-color-on-primary); }
+  html.web .sec .tools .icon-btn.add::after { border: 0; }
+  /* High Priority: optional deadline per item */
+  html.web .hp-due { position: relative; flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; color: var(--hd-muted); cursor: pointer; opacity: .55; transition: opacity 120ms ease-out, background 120ms ease-out; }
+  html.web .hp-due svg.i { width: 18px; height: 18px; color: inherit; fill: currentColor; }
+  html.web .hp-due input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; }
+  html.web .hp-due.set { opacity: 1; color: var(--md-sys-color-on-surface); }
+  @media (hover: hover) and (pointer: fine) { html.web .hp-due:hover { opacity: 1; background: var(--md-sys-color-surface-container-high); } }
+  html.web .row:hover .hp-due, html.web .hp-due:focus-within { opacity: 1; }
+  html.web .icon-btn.hp-clr { width: 28px; height: 28px; flex: none; opacity: .6; }
+  html.web .icon-btn.hp-clr svg.i { width: 16px; height: 16px; }
+  html.web .t2.due-today { color: var(--md-sys-color-error); font-weight: 600; }
+  html.web .row.hp-late .tick .box { border-color: var(--md-sys-color-error); }
   /* WEB-ONLY:end */
 </style>
 </head>
@@ -3187,7 +3201,31 @@
     name.append(el("div", "t1", it.title));
     name.addEventListener("click", () => { editing = it.id; addingTo = null; render(); });
     r.dataset.sort = "";
-    r.append(box, name, dragHandle(it.title));
+    r.append(box, name);
+    // WEB-ONLY:start
+    // High Priority items can carry an optional deadline
+    if (WEB && /^must(do|sec):/.test(key)) {
+      const t0 = today();
+      if (it.due) {
+        const late = !it.checked && it.due < t0, due0 = !it.checked && it.due === t0;
+        name.append(el("div", "t2" + (late ? " late" : due0 ? " due-today" : ""), late ? "Overdue · was due " + friendly(it.due) : due0 ? "Due today" : "Due " + friendly(it.due)));
+        if (late || due0) r.classList.add("hp-late");
+      }
+      const dl = el("label", "hp-due sl" + (it.due ? " set" : ""));
+      dl.title = it.due ? "Change the deadline" : "Add a deadline (optional)";
+      const di = el("input"); di.type = "date"; di.value = it.due || ""; di.setAttribute("aria-label", (it.due ? "Change the deadline for " : "Add a deadline to ") + it.title);
+      dl.append(svg("event"), di);
+      di.addEventListener("change", () => { if (di.value) it.due = di.value; else delete it.due; save(); render(); });
+      dl.addEventListener("click", e => { try { di.showPicker(); e.preventDefault(); } catch {} });
+      r.append(dl);
+      if (it.due) {
+        const clr = iconBtn("close", "Remove the deadline from " + it.title, "hp-clr");
+        clr.addEventListener("click", () => { delete it.due; save(); render(); });
+        r.append(clr);
+      }
+    }
+    // WEB-ONLY:end
+    r.append(dragHandle(it.title));
     swipeDelete(r, "Delete " + it.title, () => {
       const i = items ? items.indexOf(it) : -1; if (i < 0) return;
       const before = snapshot();
