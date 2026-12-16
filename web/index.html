@@ -2580,6 +2580,15 @@
   html.web .b2-bar.over i, html.web .b2-over, html.web .wb-left.over { color: var(--md-sys-color-error); }
   html.web .b2-bar.over i { background: var(--md-sys-color-error); }
   html.web .row:has(.t2.late) .tick .box { border-color: var(--md-sys-color-error); border-width: 2px; }
+  /* tasks you mark Important: red flag, red title, red ring (until done) */
+  html.web .imp-ic { display: inline-flex; vertical-align: -2px; margin-right: 6px; color: var(--md-sys-color-error); }
+  html.web .imp-ic svg.i { width: 15px; height: 15px; fill: currentColor; }
+  html.web .row.imp:not(.done) .t1 { color: var(--md-sys-color-error); font-weight: 600; }
+  html.web .row.imp:not(.done) .tick .box { border-color: var(--md-sys-color-error); border-width: 2px; }
+  html.web .row.imp:not(.done) { box-shadow: inset 3px 0 0 var(--md-sys-color-error); }
+  html.web .wk-it.imp:not(.done) .wk-lab { color: var(--md-sys-color-error); font-weight: 600; }
+  html.web .wk-it.imp:not(.done) .wk-dot::before { border-color: var(--md-sys-color-error); border-width: 2px; }
+  html.web .chip.imp-chip.on { background: var(--md-sys-color-error); color: #fff; }
   html.web .row .t2.late, html.web .row .t2.late .meta, html.web .late-div, html.web .wk-it.due .wk-lab, html.web .tf-group.late .tf-gt { color: var(--md-sys-color-error); font-weight: 600; }
 
   /* settings and lists: rows sit on the card, hairlines between */
@@ -2876,6 +2885,7 @@
     settings: "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z",
     share: "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z",
     contrast: "M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10zm1-17.93c3.94.49 7 3.85 7 7.93s-3.05 7.44-7 7.93V4.07z",
+    flag: "M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z",
     wallet: "M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z",
     card: "M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z",
     sparkle: "M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z",
@@ -2950,7 +2960,7 @@
   // Task: the circle ticks it, tapping the name edits it in place.
   let taskEdit = null, taskAdd = null;   // id being edited / where a new task is being typed ("home" | "todo")
   function taskRow(t, showDate) {
-    const r = el("div", "row task" + (t.done ? " done" : ""));
+    const r = el("div", "row task" + (t.done ? " done" : "") + (t.important ? " imp" : ""));
     const box = tickBtn(t.done, (t.done ? "Untick " : "Tick ") + t.title);
     box.addEventListener("click", () => completeTask(t));
     const name = el("button", "t name");
@@ -2959,6 +2969,7 @@
     name.append(el("div", "t1", t.title));
     // WEB-ONLY:start
     if (WEB && t.payment) { const pi = el("span", "tf-payic"); pi.title = "Payment"; pi.append(svg("card")); name.querySelector(".t1").append(pi); }
+    if (WEB && t.important) { const fi = el("span", "imp-ic"); fi.title = "Important"; fi.append(svg("flag")); name.querySelector(".t1").prepend(fi); name.setAttribute("aria-label", "Edit " + t.title + " (important)"); }
     // WEB-ONLY:end
     const meta = taskMeta(t);
     if (showDate || meta.length) {
@@ -3017,6 +3028,7 @@
     // Repeat chip cycles None → Daily → Weekly → Monthly; time chip sets a reminder.
     let repeat = (t && t.repeat) || "none", remind = (t && t.remind) || "";
     let payment = t ? !!t.payment : (place === "todo" && typeof focusView === "function" && focusView() === "pay");
+    let important = !!(t && t.important);
     const chips = el("div", "chips");
     const rep = el("button", "chip sl" + (repeat !== "none" ? " on" : "")); rep.type = "button";
     const repText = el("span", null, REPEAT_LABEL[repeat]);
@@ -3055,6 +3067,11 @@
       pay.addEventListener("pointerdown", () => { keepOpen = true; });
       pay.addEventListener("click", () => { payment = !payment; pay.classList.toggle("on", payment); pay.setAttribute("aria-pressed", payment); keepOpen = false; input.focus(); });
       chips.append(pay);
+      const imp = el("button", "chip sl imp-chip" + (important ? " on" : "")); imp.type = "button"; imp.setAttribute("aria-pressed", important);
+      imp.append(svg("flag"), el("span", null, "Important"));
+      imp.addEventListener("pointerdown", () => { keepOpen = true; });
+      imp.addEventListener("click", () => { important = !important; imp.classList.toggle("on", important); imp.setAttribute("aria-pressed", important); keepOpen = false; input.focus(); });
+      chips.append(imp);
     }
     // WEB-ONLY:end
     if (t) {
@@ -3064,10 +3081,10 @@
       finished = true;
       const text = input.value.trim();
       if (t) {
-        if (text) { t.title = text; t.due = day; t.repeat = repeat; t.remind = remind; if (payment) t.payment = true; else delete t.payment; }
+        if (text) { t.title = text; t.due = day; t.repeat = repeat; t.remind = remind; if (payment) t.payment = true; else delete t.payment; if (important) t.important = true; else delete t.important; }
         taskEdit = null;
       } else {
-        if (text) db.tasks.push(Object.assign({ id: newId(), title: text, due: day, done: false, created: Date.now(), repeat, remind }, payment ? { payment: true } : {}));
+        if (text) db.tasks.push(Object.assign({ id: newId(), title: text, due: day, done: false, created: Date.now(), repeat, remind }, payment ? { payment: true } : {}, important ? { important: true } : {}));
         taskAdd = keepAdding && text ? place : null;
       }
       save(); render();
@@ -3216,7 +3233,7 @@
     }
     const list = $("today-list"); list.innerHTML = "";
     const todays = () => db.tasks.filter(t => t.due === today());
-    const tasks = todays().sort((a, b) => a.done - b.done || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
+    const tasks = todays().sort((a, b) => a.done - b.done || !!b.important - !!a.important || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
     const done = tasks.filter(t => t.done).length;
     $("today-count").textContent = tasks.length ? `${done} of ${tasks.length} done` : "";
     taskTools($("home-tools"), todays, "home");
@@ -4034,7 +4051,7 @@
     if (t.done && t.repeat && t.repeat !== "none" && !t.spawned) {
       t.series ||= t.id;   // links every occurrence, so the series can be deleted together
       db.tasks.push({ id: newId(), title: t.title, due: nextDue(t.due, t.repeat), done: false, created: Date.now(),
-        repeat: t.repeat, remind: t.remind || "", series: t.series, ...(t.payment ? { payment: true } : {}) });
+        repeat: t.repeat, remind: t.remind || "", series: t.series, ...(t.payment ? { payment: true } : {}), ...(t.important ? { important: true } : {}) });
       t.spawned = true;
     }
     save(); render();
@@ -7797,12 +7814,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const col = el("div", "wk-day" + (i === 0 ? " today" : "") + (i >= 2 && !busy(day) ? " idle" : ""));
       col.append(el("div", "wk-dh", i === 0 ? "Today" : i === 1 ? "Tomorrow" : shortDay(day)));
       const list = el("div", "wk-items");
-      const tasks = db.tasks.filter(t => t.due === day).sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
+      const tasks = db.tasks.filter(t => t.due === day).sort((a, b) => !!b.important - !!a.important || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created);
       const tripsHere = (db.trips || []).filter(t => t.start && t.start <= day && (t.end || t.start) >= day);
       for (const t of tasks) {
-        const r = el("div", "wk-it task" + (t.done ? " done" : ""));
+        const r = el("div", "wk-it task" + (t.done ? " done" : "") + (t.important ? " imp" : ""));
         const dot = el("button", "wk-dot"); dot.type = "button";
-        dot.setAttribute("role", "checkbox"); dot.setAttribute("aria-checked", !!t.done); dot.setAttribute("aria-label", (t.done ? "Untick " : "Tick ") + t.title);
+        dot.setAttribute("role", "checkbox"); dot.setAttribute("aria-checked", !!t.done); dot.setAttribute("aria-label", (t.done ? "Untick " : "Tick ") + t.title + (t.important ? " (important)" : ""));
         dot.addEventListener("click", () => completeTask(t));
         const lab = el("button", "wk-lab sl", t.title); lab.type = "button"; lab.title = t.title;
         lab.addEventListener("click", () => go("todo"));
@@ -9588,7 +9605,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const body = $("todo-body"); body.innerHTML = "";
     taskTools($("todo-tools"), () => db.tasks, "todo", true);
     const t0 = today(), next3 = [1, 2, 3].map(n => dayPlus(t0, n)), t3 = next3[2];
-    const ord = (a, b) => a.due.localeCompare(b.due) || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created;
+    const ord = (a, b) => a.due.localeCompare(b.due) || !!b.important - !!a.important || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created;
     const payView = focusView() === "pay";
     const showPay = focusShowPay();
     const src = payView ? db.tasks.filter(t => t.payment) : showPay ? db.tasks : db.tasks.filter(t => !t.payment);
