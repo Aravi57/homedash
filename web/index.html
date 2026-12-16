@@ -7335,7 +7335,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     }
   }
   function renderHomeSettings(body) {
-    if (WEB) renderWebHomeSettings(body);
+    if (WEB) return;   // the website arranges Home with Customize on Home; the phone app keeps this panel in its own Settings
     const h = homeLayout();
     const p = el("div", "panel home-panel");
     p.append(el("h3", null, WEB ? "Home screen · phone app" : "Home screen"));
