@@ -9686,7 +9686,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (c.sound) pomoChime();
     if (c.notify && "Notification" in window && Notification.permission === "granted") {
       try {
-        const n = new Notification(its.length > 1 ? "Time for a break" : wrLabel(its[0]), { body: its.map(wrLabel).join("\n"), tag: "homedash-break", renotify: true, requireInteraction: true });
+        const n = new Notification(its.map(wrLabel).join("  ·  "), { body: "HomeDash break reminder · open the tab to mark it done or snooze", tag: "homedash-break", renotify: true, requireInteraction: true });
         n.onclick = () => { window.focus(); n.close(); };
       } catch {}
     }
