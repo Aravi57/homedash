@@ -7344,10 +7344,14 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   function renderSectionSettings(body) {
     const p = el("div", "panel home-panel");
     p.append(el("h3", null, "Sections"));
-    p.append(el("p", null, "Choose which sections show in the top bar. Hiding one also hides its card on Home; nothing is deleted."));
+    p.append(el("p", null, "Choose which sections show in the top bar, and drag ⠿ to change their order. Hiding one also hides its card on Home; nothing is deleted."));
     const box = el("div", "list");
-    for (const [k, label] of SECTION_LIST) {
-      if (!document.querySelector(`.wt-nav [data-go="${k}"]`)) continue;
+    // the same order as the top bar (db.webNav, which dragging in the top bar also sets)
+    const navKeys = [...document.querySelectorAll(".wt-nav [data-go]")].map(b => b.dataset.go);
+    const names = Object.fromEntries(SECTION_LIST);
+    const shown = navKeys.filter(k => names[k]);
+    for (const k of shown) {
+      const label = names[k];
       const on = !sectionOff(k);
       const r = el("div", "row home-row" + (on ? "" : " off"));
       const eye = el("button", "icon-btn sl"); eye.type = "button";
@@ -7356,9 +7360,15 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
         const set = new Set(db.navHidden || []); on ? set.add(k) : set.delete(k);
         db.navHidden = [...set]; save(); render(); toast(label + (on ? " hidden" : " shown"));
       });
-      r.append(eye, el("span", "t", label), el("span", "home-state", on ? "Shown" : "Hidden"));
+      r.dataset.sort = "";
+      r.append(eye, el("span", "t", label), el("span", "home-state", on ? "Shown" : "Hidden"), dragHandle(label));
       box.append(r);
     }
+    sortable(box, (from, to) => {
+      const order = shown.slice(); moveIn(order, from, to);
+      let i = 0; const full = navKeys.map(k => names[k] ? order[i++] : k);   // Home keeps its place
+      const before = snapshot(); db.webNav = full; save(); render(); snackbar("Sections reordered", before);
+    });
     p.append(box);
     if ((db.navHidden || []).length) {
       const acts = el("div", "actions"); const all = el("button", "btn text sl", "Show all sections"); all.type = "button";
