@@ -2597,6 +2597,8 @@
     html.web .wt-nav button:not(.on):hover { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); }
     html.web .btn.filled:hover { background: color-mix(in srgb, var(--md-sys-color-primary) 85%, var(--md-sys-color-surface)); }
   }
+  html.web .home-row .home-state { margin-left: auto; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
+  html.web .home-row.off .t { color: var(--hd-muted); }
   /* WEB-ONLY:end */
 </style>
 </head>
@@ -7334,8 +7336,39 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       if (n) { nav.append(n); n.classList.toggle("home-off", !t.on); }
     }
   }
+
+  // Sections (web): show or hide each section in the top bar; a hidden section's Home card goes too.
+  const SECTION_LIST = [["todo", "To-do"], ["notes", "Notes"], ["trips", "Trips"], ["vehicles", "Vehicles"], ["meals", "Meals"], ["mustdo", "Must-Do"], ["budget", "Budget"], ["budget2", "Budget2"], ["work", "Work"]];
+  const SECTION_CARDS = { todo: ["today"], trips: ["trips"], vehicles: ["vehicles"], meals: ["meals"], mustdo: ["mustdo"], budget: ["budget"], budget2: ["budget2"], work: ["work"] };
+  const sectionOff = k => (db.navHidden || []).includes(k);
+  function renderSectionSettings(body) {
+    const p = el("div", "panel home-panel");
+    p.append(el("h3", null, "Sections"));
+    p.append(el("p", null, "Choose which sections show in the top bar. Hiding one also hides its card on Home; nothing is deleted."));
+    const box = el("div", "list");
+    for (const [k, label] of SECTION_LIST) {
+      if (!document.querySelector(`.wt-nav [data-go="${k}"]`)) continue;
+      const on = !sectionOff(k);
+      const r = el("div", "row home-row" + (on ? "" : " off"));
+      const eye = el("button", "icon-btn sl"); eye.type = "button";
+      eye.setAttribute("aria-label", (on ? "Hide " : "Show ") + label); eye.setAttribute("aria-pressed", String(on)); eye.append(svg(on ? "eye" : "eyeOff"));
+      eye.addEventListener("click", () => {
+        const set = new Set(db.navHidden || []); on ? set.add(k) : set.delete(k);
+        db.navHidden = [...set]; save(); render(); toast(label + (on ? " hidden" : " shown"));
+      });
+      r.append(eye, el("span", "t", label), el("span", "home-state", on ? "Shown" : "Hidden"));
+      box.append(r);
+    }
+    p.append(box);
+    if ((db.navHidden || []).length) {
+      const acts = el("div", "actions"); const all = el("button", "btn text sl", "Show all sections"); all.type = "button";
+      all.addEventListener("click", () => { delete db.navHidden; save(); render(); toast("All sections shown"); });
+      acts.append(all); p.append(acts);
+    }
+    body.append(p);
+  }
   function renderHomeSettings(body) {
-    if (WEB) return;   // the website arranges Home with Customize on Home; the phone app keeps this panel in its own Settings
+    if (WEB) { renderSectionSettings(body); return; }   // the website arranges Home with Customize; the phone app keeps this panel in its own Settings
     const h = homeLayout();
     const p = el("div", "panel home-panel");
     p.append(el("h3", null, WEB ? "Home screen · phone app" : "Home screen"));
@@ -7739,6 +7772,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     });
     renderQuickAdd();
     if (typeof applyNavOrder === "function") applyNavOrder();
+    const off = new Set(db.navHidden || []);   // sections hidden in Settings (synced)
+    document.querySelectorAll(".wt-nav [data-go]").forEach(b => { b.hidden = b.dataset.go !== "home" && off.has(b.dataset.go) && b.dataset.go !== cur; });
     navEdges(true);
   }
   // Top bar sections: mark the edges that have more to scroll to, and keep the current one in view
@@ -9210,7 +9245,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     }
     return h;
   }
-  var hgVisible = () => { const h = hgLayout(); return HG_KEYS.filter(k => !h.gridHidden.includes(k)); };
+  var hgVisible = () => { const h = hgLayout(); return HG_KEYS.filter(k => !h.gridHidden.includes(k) && !Object.entries(SECTION_CARDS).some(([sk, cards]) => cards.includes(k) && sectionOff(sk))); };
   var hgHit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   // Put `k` at `pos`; whatever overlaps moves down; then everything else floats up as far as it can.
   function hgResolve(grid, k, pos, settleAll) {
@@ -9243,7 +9278,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const h = hgLayout();
     for (const k of HG_KEYS) {
       const n = g.querySelector(`:scope > .whc-${k}`); if (!n) continue;
-      const off = h.gridHidden.includes(k), q = h.grid[k];
+      const off = h.gridHidden.includes(k) || Object.entries(SECTION_CARDS).some(([sk, cards]) => cards.includes(k) && sectionOff(sk)), q = h.grid[k];
       n.classList.toggle("home-off", off);
       n.style.setProperty("--gx", q.x + 1); n.style.setProperty("--gy", q.y + 1);
       n.style.setProperty("--gw", q.w); n.style.setProperty("--gh", q.h);
@@ -9266,7 +9301,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     }
     t.append(el("span", "hg-hint", "Drag a card to move it · drag its corner to resize"));
     const h = hgLayout();
-    for (const k of h.gridHidden) {
+    for (const k of h.gridHidden.filter(k => !Object.entries(SECTION_CARDS).some(([sk, cards]) => cards.includes(k) && sectionOff(sk)))) {
       const c = el("button", "chip sl"); c.type = "button"; c.append(svg("add"), document.createTextNode(HG_NAMES[k]));
       c.title = "Show " + HG_NAMES[k];
       c.addEventListener("click", () => {
