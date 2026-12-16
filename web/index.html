@@ -2668,7 +2668,7 @@
   html.web .chip.task-del-chip { color: var(--md-sys-color-error); }
   html.web .chip.task-del-chip svg.i { color: inherit; fill: currentColor; }
   /* Break reminders (Work page, right column) */
-  html.web #web-breaks { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  html.web #web-breaks { overflow: hidden; }
   html.web #web-breaks .wr { margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
   html.web .wr { margin-top: 16px; padding: 18px; border-radius: var(--pl-r, 24px); background: var(--md-sys-color-surface-container-low); box-shadow: var(--pl-card-shadow, none); text-align: left; }
   html.web .wr-head { display: flex; align-items: center; gap: 10px; }
@@ -10057,7 +10057,16 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // Home renders, then the grid places the cards (and, in Customize, their move/resize handles).
   const renderHomeBase = renderHome;
   renderHome = function () { renderHomeBase(); hgEnsure(); renderWebBudget(); renderWebBudget2(); renderWebWork(); renderWebBreaks(); applyHomeGrid(); };
-  function renderWebBreaks() { const box = $("web-breaks"); if (!box) return; box.innerHTML = ""; renderWorkRem(box); }
+  function renderWebBreaks() {
+    const box = $("web-breaks"); if (!box) return; box.innerHTML = ""; renderWorkRem(box);
+    // no scroller: the card grows to fit what's in it
+    requestAnimationFrame(() => {
+      const g = $("home-grid"); if (!g || box.classList.contains("home-off") || getComputedStyle(g).gridAutoRows !== HG_ROW + "px") return;
+      const gap = parseFloat(getComputedStyle(g).rowGap) || 16, need = Math.ceil((box.scrollHeight + gap) / (HG_ROW + gap));
+      const h = hgLayout(), q = h.grid.breaks; if (!q || q.h >= need) return;
+      h.grid = hgResolve(h.grid, "breaks", { ...q, h: need }); save(); applyHomeGrid();
+    });
+  }
 
   // Budget: total balance and this month's income and spending.
   function renderWebBudget() {
