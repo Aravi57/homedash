@@ -1504,6 +1504,7 @@
 
   /* ---------- web home: parts can be hidden; the grid closes the gaps ---------- */
   .wt-qa.home-off + .wt-tools { margin-left: auto; }
+  html.web .gt-status { color: var(--hd-muted); }
   .wh-side:not(:has(> :not(.home-off))) { display: none; }
   .wh-row:not(:has(> :not(.home-off):not(.wh-side), > .wh-side > :not(.home-off))) { display: none; }
   .wh-row:has(> .wmeals.home-off) { grid-template-columns: minmax(0, 1fr); }
@@ -2869,7 +2870,7 @@
     try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.tasks) return payRepeats(d); } catch {}
     return blank();
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} try { syncReminders(); } catch {} try { syncChanged(); } catch {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} try { syncReminders(); } catch {} try { syncChanged(); } catch {} try { if (typeof gtSoon === "function") gtSoon(); } catch {} }
   const newId = () => { try { return syncId(); } catch { return db.nextId++; } };
 
   // One-time import from the old native app (only present inside the APK).
@@ -4107,6 +4108,9 @@
     }
     renderSyncSettings(body);
     renderHomeSettings(body);
+    // WEB-ONLY:start
+    if (WEB) renderGtSettings(body);
+    // WEB-ONLY:end
     renderAiSettings(body);
   }
   // Results from Android's file pickers.
@@ -6293,6 +6297,181 @@
 
   // ---------- settings panel
   let aiStatus = "", aiShowKey = false, aiBusy = false;
+  /* WEB-ONLY:start */
+  // ------------------------------------------------------------------ Google Tasks (web)
+  // Two-way sync through the gtasks bridge (a Supabase edge function that holds the Google sign-in).
+  //   To-do tasks       <-> the default list (My Tasks)
+  //   Payment tasks     <-> the existing "Payments" list
+  //   High Priority     <-> a "High Priority" list (made if missing)
+  // Each linked item keeps g = {id, list, ls, rs}: the Google ids plus the local and remote
+  // state at the last sync, so each side's own changes can be told apart. db.gtLinks remembers
+  // every linked Google id, so a task deleted on one side is deleted on the other.
+  const GT_KEY = "homedash.gtkey";   // the bridge key: this device only, never in backups or sync
+  const gtKey = () => { try { return localStorage.getItem(GT_KEY) || ""; } catch { return ""; } };
+  const gtUrl = () => { const k = gtKey(); return !k ? "" : /^https:\/\//.test(k) ? k : SUPA_URL + "/functions/v1/gtasks-mcp/" + encodeURIComponent(k); };
+  let gtBusy = false, gtMsg = "", gtTimer = 0, gtRpc = 0;
+  async function gtCall(name, args) {
+    const r = await fetch(gtUrl(), { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: ++gtRpc, method: "tools/call", params: { name, arguments: args || {} } }) });
+    if (r.status === 401) throw new Error("The Google Tasks key was not accepted");
+    if (!r.ok) throw new Error("Google Tasks bridge error " + r.status);
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message);
+    const txt = j.result && j.result.content && j.result.content[0] ? j.result.content[0].text : "{}";
+    if (j.result.isError) throw new Error(txt.replace(/^Error:\s*/, ""));
+    return JSON.parse(txt);
+  }
+  const gtTaskSig = t => [t.title, t.due || "", t.done ? 1 : 0].join("\u0001");
+  const gtItemSig = i => [i.title, i.due || "", i.checked ? 1 : 0].join("\u0001");
+  const gtRemoteSig = g => [g.title || "", g.due || "", g.status === "completed" ? 1 : 0].join("\u0001");
+  const gtNotes = t => [t.important ? "★ Important" : "", t.repeat && t.repeat !== "none" ? "Repeats " + (REPEAT_LABEL[t.repeat] || t.repeat).toLowerCase() + " (HomeDash makes the next one)" : "", t.remind ? "Reminder " + t.remind : ""].filter(Boolean).join("\n");
+
+  async function gtSync(manual) {
+    if (gtBusy || !gtKey()) return;
+    gtBusy = true; gtMsg = "Syncing…"; if (page === "settings") render();
+    let pulled = 0, pushed = 0, removed = 0, changed = false;
+    try {
+      // 1. the three lists
+      let lists = (await gtCall("list_task_lists")).lists || [];
+      const find = n => lists.find(l => l.title.toLowerCase() === n.toLowerCase());
+      if (!find("High Priority")) { const c = await gtCall("create_task_list", { title: "High Priority" }); lists.push(c); }
+      const L = { todo: lists[0] && lists[0].id, pay: (find("Payments") || find("Payment") || {}).id, hp: find("High Priority").id };
+      if (!L.todo) throw new Error("No Google Tasks list found");
+      if (!L.pay) { const c = await gtCall("create_task_list", { title: "Payments" }); L.pay = c.id; }
+      // 2. everything in them
+      const remote = new Map();
+      for (const id of new Set([L.todo, L.pay, L.hp])) for (const t of (await gtCall("list_tasks", { list: id, include_completed: true })).tasks || []) if (!t.parent) remote.set(t.id, t);
+      const links = db.gtLinks ||= {};
+      // 3. local items, each with the list it belongs in
+      const m = mustdo();
+      const local = [
+        ...db.tasks.map(t => ({ kind: "task", o: t, list: t.payment ? L.pay : L.todo, sig: gtTaskSig(t) })),
+        ...m.items.map(i => ({ kind: "hp", o: i, arr: m.items, list: L.hp, sig: gtItemSig(i) })),
+        ...m.sections.flatMap(s => s.items.map(i => ({ kind: "hp", o: i, arr: s.items, sec: s.name, list: L.hp, sig: gtItemSig(i) }))),
+      ];
+      const seen = new Set();
+      const creates = [], updates = [], deletes = [], drops = [];
+      for (const x of local) {
+        const g = x.o.g;
+        if (!g) { if (!(x.kind === "task" ? x.o.done : x.o.checked)) creates.push(x); continue; }   // new here: push it (finished ones stay local)
+        seen.add(g.id);
+        const r = remote.get(g.id);
+        if (!r) { drops.push(x); continue; }   // deleted in Google
+        if (g.list !== x.list) { deletes.push({ id: g.id, list_id: g.list }); delete x.o.g; creates.push(x); continue; }   // moved list (e.g. Payment turned on)
+        const lc = x.sig !== g.ls, rc = gtRemoteSig(r) !== g.rs;
+        if (lc) updates.push({ x, r });   // HomeDash wins when both changed
+        else if (rc) {   // take Google's version
+          const done = r.status === "completed";
+          if (x.kind === "task") {
+            x.o.title = r.title || x.o.title;
+            if (r.due) x.o.due = r.due;
+            if (done !== !!x.o.done) { if (done) completeTask(x.o); else x.o.done = false; }
+          } else {
+            x.o.title = r.title || x.o.title; if (r.due) x.o.due = r.due; else delete x.o.due; x.o.checked = done;
+          }
+          g.ls = x.kind === "task" ? gtTaskSig(x.o) : gtItemSig(x.o); g.rs = gtRemoteSig(r); pulled++; changed = true;
+        }
+      }
+      // deleted here -> delete in Google; new in Google -> add here
+      for (const [id, r] of remote) {
+        if (seen.has(id)) continue;
+        if (links[id]) { deletes.push({ id, list_id: r.list_id }); delete links[id]; continue; }
+        if (r.status === "completed") continue;   // old finished Google tasks are not imported
+        const g = { id, list: r.list_id, rs: gtRemoteSig(r) };
+        if (r.list_id === L.hp) {
+          const it = { id: newId(), title: r.title || "Untitled", checked: false, created: Date.now(), g };
+          if (r.due) it.due = r.due;
+          m.items.push(it); g.ls = gtItemSig(it);
+        } else {
+          const t = { id: newId(), title: r.title || "Untitled", due: r.due || today(), done: false, created: Date.now(), repeat: "none", remind: "", g };
+          if (r.list_id === L.pay) t.payment = true;
+          db.tasks.push(t); g.ls = gtTaskSig(t);
+        }
+        links[id] = true; pulled++; changed = true;
+      }
+      for (const x of drops) {
+        if (x.kind === "task") { const i = db.tasks.indexOf(x.o); if (i >= 0) db.tasks.splice(i, 1); }
+        else { const i = x.arr.indexOf(x.o); if (i >= 0) x.arr.splice(i, 1); }
+        delete links[x.o.g.id]; removed++; changed = true;
+      }
+      // 4. push
+      for (const d of deletes) { try { await gtCall("delete_task", d); } catch {} delete links[d.id]; pushed++; }
+      for (const { x, r } of updates) {
+        const done = x.kind === "task" ? !!x.o.done : !!x.o.checked;
+        const a = { id: r.id, list_id: r.list_id, title: x.o.title, due: x.o.due || "" };
+        if (x.kind === "task") a.notes = gtNotes(x.o);
+        if (!done && r.status === "completed") a.reopen = true;
+        let res = (await gtCall("update_task", a)).updated;
+        if (done && r.status !== "completed") { await gtCall("complete_tasks", { tasks: [{ id: r.id, list_id: r.list_id }] }); res = Object.assign({}, res, { status: "completed" }); }
+        x.o.g.ls = x.sig; x.o.g.rs = gtRemoteSig(res); pushed++; changed = true;
+      }
+      for (let i = 0; i < creates.length; i += 20) {
+        const batch = creates.slice(i, i + 20);
+        const out = await gtCall("add_tasks", { tasks: batch.map(x => {
+          const a = { title: x.o.title, list: x.list };
+          if (x.o.due) a.due = x.o.due;
+          const n = x.kind === "task" ? gtNotes(x.o) : x.sec ? "Section: " + x.sec : "";
+          if (n) a.notes = n;
+          return a;
+        }) });
+        (out.created || []).forEach((c, k) => { const x = batch[k]; if (!x) return; x.o.g = { id: c.id, list: c.list_id, ls: x.sig, rs: gtRemoteSig(c) }; links[c.id] = true; pushed++; changed = true; });
+        if ((out.failures || []).length) gtMsg = out.failures.length + " could not be sent";
+      }
+      db.gtLast = Date.now();
+      gtMsg = (pulled || pushed || removed) ? `Synced: ${pulled} from Google, ${pushed} to Google${removed ? `, ${removed} removed` : ""}` : "Up to date";
+      gtSaving = true; save(); gtSaving = false;
+      gtBusy = false;
+      if (changed || page === "settings") render();
+      if (manual) toast(gtMsg);
+    } catch (e) {
+      gtBusy = false;
+      gtMsg = "Google Tasks: " + e.message;
+      if (manual || page === "settings") { toast(gtMsg); render(); }
+    } finally { gtBusy = false; }
+  }
+  // after a change here, sync a few seconds later; also every few minutes and when the tab comes back
+  let gtSaving = false;
+  function gtSoon() { if (!gtKey() || gtSaving) return; clearTimeout(gtTimer); gtTimer = setTimeout(() => gtSync(false), 6000); }
+  if (WEB) {
+    setTimeout(() => gtSync(false), 2500);
+    setInterval(() => { if (!document.hidden) gtSync(false); }, 3 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) gtSync(false); });
+  }
+  function renderGtSettings(body) {
+    const p = el("div", "panel gt-panel");
+    p.append(el("h3", null, "Google Tasks"));
+    const on = !!gtKey();
+    p.append(el("p", null, on
+      ? "Connected. To-do syncs with My Tasks, payments with your Payments list and High Priority with a High Priority list, both ways. Google keeps dates only, so times and repeats stay in HomeDash."
+      : "Connect to sync To-do with Google Tasks both ways: tasks with My Tasks, payments with your Payments list, High Priority with its own list. Paste the key of your gtasks bridge (Supabase). It stays on this device and is left out of backups."));
+    if (!on) {
+      const row = el("div", "key-row");
+      const ki = el("input", "inline-input"); ki.type = "password"; ki.autocomplete = "off"; ki.spellcheck = false; ki.placeholder = "Bridge key"; ki.setAttribute("aria-label", "Google Tasks bridge key");
+      const go2 = el("button", "btn filled sl", "Connect"); go2.type = "button";
+      const connect = async () => {
+        const v = ki.value.trim(); if (!v) { ki.focus(); return; }
+        try { localStorage.setItem(GT_KEY, v); } catch {}
+        go2.disabled = true; go2.textContent = "Checking…";
+        try { await gtCall("list_task_lists"); toast("Google Tasks connected"); gtSync(true); }
+        catch (e) { try { localStorage.removeItem(GT_KEY); } catch {} toast(e.message); }
+        render();
+      };
+      go2.addEventListener("click", connect);
+      ki.addEventListener("keydown", e => { if (e.key === "Enter") connect(); });
+      row.append(ki, go2); p.append(row);
+    } else {
+      const st = gtBusy ? "Syncing…" : gtMsg || (db.gtLast ? "Last synced " + new Date(db.gtLast).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Not synced yet");
+      p.append(el("p", "gt-status", st));
+      const acts = el("div", "actions");
+      const now = el("button", "btn tonal sl", "Sync now"); now.type = "button"; now.disabled = gtBusy;
+      now.addEventListener("click", () => gtSync(true));
+      const off = el("button", "btn text sl", "Disconnect"); off.type = "button";
+      off.addEventListener("click", () => { try { localStorage.removeItem(GT_KEY); } catch {} gtMsg = ""; render(); toast("Google Tasks disconnected on this device"); });
+      acts.append(off, now); p.append(acts);
+    }
+    body.append(p);
+  }
+  /* WEB-ONLY:end */
   function renderAiSettings(body) {
     const p = el("div", "panel ai-panel");
     p.append(el("h3", null, "AI"));
