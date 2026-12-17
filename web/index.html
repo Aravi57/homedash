@@ -2785,6 +2785,72 @@
   .kb-what { font: 400 14px/20px var(--md-ref-typeface); text-align: right; }
   html.web .nb-tool:disabled { opacity: .35; cursor: default; background: transparent; }
   html.web .nb-tsep { width: 1px; height: 18px; margin: 0 4px; background: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent); }
+  /* ---------- Vehicles (web) ---------- */
+  html.web #veh-edit { display: none; }   /* the pencil lives on the vehicle's own panel */
+  html.web #veh-body.vh { columns: auto; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; }
+  html.web .vh-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  html.web .vh-tab { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); font: 600 14px/20px var(--md-ref-typeface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); transition: background-color 140ms cubic-bezier(.22,1,.36,1); }
+  html.web .vh-tab svg.i { width: 20px; height: 20px; fill: currentColor; color: inherit; }
+  html.web .vh-tab.on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); box-shadow: none; }
+  html.web .vh-tab.vh-add { background: transparent; color: var(--md-sys-color-on-surface-variant); font-weight: 500; padding-left: 10px; }
+  @media (hover: hover) and (pointer: fine) { html.web .vh-tab:not(.on):hover { background: var(--md-sys-color-surface-container-high); } }
+  html.web .vh-dot { width: 8px; height: 8px; border-radius: 50%; margin-left: 2px; background: var(--md-sys-color-error); }
+  html.web .vh-dot.soon { background: color-mix(in srgb, var(--md-sys-color-error) 55%, var(--md-sys-color-surface)); }
+  html.web .vh-tab.on .vh-dot { box-shadow: 0 0 0 2px var(--md-sys-color-primary); }
+  html.web .vh-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  html.web .vh-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  html.web .vh-panel { background: var(--md-sys-color-surface-container-low); border-radius: var(--pl-r, 24px); box-shadow: var(--pl-card-shadow, none); padding: 20px 22px; }
+  html.web .vh-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+  html.web .vh-head h2 { margin: 0; font: 600 17px/24px var(--md-ref-typeface); }
+  html.web .vh-empty p { margin: 0; color: var(--hd-muted); font: 400 15px/22px var(--md-ref-typeface); }
+  /* the vehicle */
+  html.web .vh-id { display: flex; align-items: center; gap: 14px; }
+  html.web .vh-ic { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--md-sys-color-surface-container-high); }
+  html.web .vh-ic svg.i { width: 28px; height: 28px; fill: currentColor; color: var(--md-sys-color-on-surface); }
+  html.web .vh-name { flex: 1; min-width: 0; }
+  html.web .vh-name h2 { margin: 0; font: 700 24px/30px var(--md-ref-typeface); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  html.web .vh-type { font: 500 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
+  html.web .vh-edit { color: var(--md-sys-color-on-surface-variant); }
+  html.web .vh-odo { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 16px 0; border-top: 1px solid var(--hd-line); }
+  html.web .vh-odo-t { flex: 1; min-width: 0; }
+  html.web .vh-fig { display: flex; align-items: baseline; gap: 6px; }
+  html.web .vh-num { font: 700 32px/38px var(--md-ref-typeface); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  html.web .vh-num.none { font: 600 18px/26px var(--md-ref-typeface); color: var(--hd-muted); }
+  html.web .vh-unit { font: 600 15px/20px var(--md-ref-typeface); color: var(--hd-muted); }
+  html.web .vh-meta { font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); margin-top: 2px; }
+  html.web .vh-km-in { flex: 1; min-width: 0; height: 44px; font-size: 18px; }
+  html.web .vh-svc { padding-top: 16px; border-top: 1px solid var(--hd-line); }
+  html.web .vh-svc-h { display: flex; align-items: center; gap: 8px; }
+  html.web .vh-svc-ic { display: inline-flex; color: var(--md-sys-color-on-surface-variant); }
+  html.web .vh-svc-ic svg.i { width: 18px; height: 18px; fill: currentColor; color: inherit; }
+  html.web .vh-svc-l { font: 600 13px/18px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); flex: 1; }
+  html.web .vh-svc-t { margin-top: 6px; font: 600 18px/26px var(--md-ref-typeface); font-variant-numeric: tabular-nums; }
+  html.web .vh-svc.bad .vh-svc-t { color: var(--md-sys-color-error); }
+  html.web .vh-meter { margin: 12px 0 8px; height: 8px; border-radius: 999px; overflow: hidden; background: var(--md-sys-color-surface-container-highest); }
+  html.web .vh-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--md-sys-color-primary); transition: width 400ms cubic-bezier(.22,1,.36,1); }
+  html.web .vh-svc.soon .vh-meter > span { background: color-mix(in srgb, var(--md-sys-color-error) 65%, var(--md-sys-color-primary)); }
+  html.web .vh-svc.bad .vh-meter > span { background: var(--md-sys-color-error); }
+  html.web .vh-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  /* history */
+  html.web .vh-list { display: flex; flex-direction: column; }
+  html.web .vh-hrow { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--hd-line); background: var(--md-sys-color-surface-container-low); }
+  html.web .vh-hrow:first-child { border-top: 0; }
+  html.web .vh-ht { flex: 1; min-width: 0; }
+  html.web .vh-hd { font: 600 15px/22px var(--md-ref-typeface); }
+  html.web .vh-hn { font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
+  html.web .vh-hkm { font: 500 14px/22px var(--md-ref-typeface); font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
+  /* documents: the shared list, flattened into the panel */
+  html.web .vh-docs .card.list { background: transparent; box-shadow: none; border-radius: 0; margin: 0 -10px; }
+  html.web .vh-docs .row.veh-row { border-radius: 14px; padding: 10px; min-height: 60px; }
+  html.web .vh-docs .row.veh-row .t1 { font: 600 15px/22px var(--md-ref-typeface); }
+  html.web .vh-docs .row.veh-row .t2 { font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); }
+  @media (hover: hover) and (pointer: fine) { html.web .vh-docs .row.veh-row:hover { background: var(--md-sys-color-surface-container); } }
+  html.web .vh-docs .add-docs { margin-top: 10px; }
+  html.web #veh-body.vh > .vform, html.web .vh-col > .vform { margin: 0; }
+  @media (max-width: 860px) { html.web .vh-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { html.web .vh-panel { padding: 16px; } html.web .vh-num { font-size: 28px; line-height: 34px; } html.web .vh-svc-t { font-size: 16px; line-height: 23px; } }
   /* WEB-ONLY:end */
 </style>
 </head>
@@ -7168,6 +7234,137 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     focusInline();
   }
 
+  /* WEB-ONLY:start */
+  // Vehicles on the website: one panel for the chosen vehicle (odometer, service with how far through the
+  // interval it is, actions), its service history, and documents + licences on the right. Same forms,
+  // swipe-to-delete and data as the phone layout.
+  if (WEB) {
+    const renderVehiclesBase = renderVehicles;
+    const svcFrac = v => {   // how much of the service interval is used, by date or km, whichever is further
+      const s = v.service || {}, fr = [];
+      if (s.lastDate && s.everyMonths) {
+        const a = new Date(s.lastDate).getTime(), b = new Date(addMonths(s.lastDate, s.everyMonths)).getTime();
+        if (b > a) fr.push((Date.now() - a) / (b - a));
+      }
+      if (s.lastKm >= 0 && s.lastKm !== null && s.everyKm && v.km) fr.push((v.km - s.lastKm) / s.everyKm);
+      return fr.length ? Math.max(0, Math.min(1, Math.max(...fr))) : null;
+    };
+    const panel = (cls, title, extra) => {
+      const p = el("section", "vh-panel " + cls);
+      if (title) { const h = el("div", "vh-head"); h.append(el("h2", null, title)); if (extra) h.append(extra); p.append(h); }
+      return p;
+    };
+    renderVehicles = function () {
+      if (!document.documentElement.classList.contains("web")) return renderVehiclesBase();
+      const body = $("veh-body"); body.innerHTML = ""; body.classList.add("vh");
+      const v = currentVehicle();
+
+      // switcher
+      const tabs = el("div", "vh-tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Vehicles");
+      for (const x of vehicles()) {
+        const on = !!(v && x.id === v.id);
+        const c = el("button", "vh-tab sl" + (on ? " on" : "")); c.type = "button"; c.setAttribute("role", "tab"); c.setAttribute("aria-selected", on);
+        c.append(svg(x.type === "bike" ? "bike" : "car"), el("span", null, x.name));
+        const a = vehicleAlerts().filter(al => al.v === x);
+        if (a.length) { const dot = el("span", "vh-dot " + (a.some(al => al.level === "bad") ? "bad" : "soon")); dot.title = a.length + " need" + (a.length === 1 ? "s" : "") + " attention"; c.append(dot); }
+        c.addEventListener("click", () => { db.currentVehicle = x.id; resetVehicleForms(); save(); render(); });
+        tabs.append(c);
+      }
+      if (!vAdd) {
+        const add = el("button", "vh-tab vh-add sl"); add.type = "button"; add.append(svg("add"), el("span", null, "Vehicle"));
+        add.addEventListener("click", () => { resetVehicleForms(); vAdd = true; render(); });
+        tabs.append(add);
+      }
+      body.append(tabs);
+      if (vAdd) body.append(vehicleForm(null));
+      else if (vEdit && v) body.append(vehicleForm(v));
+      if (!v && !vAdd) { const e = panel("vh-empty"); e.append(el("p", null, "Add your car or bike to track its service and when its papers expire.")); body.append(e); }
+
+      const grid = el("div", "vh-grid"), left = el("div", "vh-col"), right = el("div", "vh-col");
+      grid.append(left, right); body.append(grid);
+
+      if (v && !vEdit) {
+        // the vehicle
+        const main = panel("vh-main");
+        const top = el("div", "vh-id");
+        const ic = el("span", "vh-ic"); ic.append(svg(v.type === "bike" ? "bike" : "car"));
+        const nm = el("div", "vh-name"); nm.append(el("h2", null, v.name), el("span", "vh-type", v.type === "bike" ? "Bike" : "Car"));
+        const ed = iconBtn("edit", "Edit " + v.name, "vh-edit"); ed.addEventListener("click", () => { resetVehicleForms(); vEdit = true; render(); });
+        top.append(ic, nm, ed); main.append(top);
+
+        const odo = el("div", "vh-odo");
+        if (vKmEdit) {
+          const i = el("input", "inline-input vh-km-in"); i.type = "number"; i.inputMode = "numeric"; i.min = 0; i.placeholder = "Odometer km"; i.value = v.km || "";
+          i.setAttribute("aria-label", "Odometer reading in km");
+          const cancel = el("button", "btn text sl", "Cancel"); cancel.type = "button"; cancel.addEventListener("click", () => { vKmEdit = false; render(); });
+          const ok = el("button", "btn filled sl", "Save"); ok.type = "button";
+          const commit = () => { const k = Math.round(num(i.value)); if (k) { v.km = k; v.kmDate = today(); } vKmEdit = false; save(); render(); };
+          i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); commit(); } if (e.key === "Escape") { vKmEdit = false; render(); } });
+          ok.addEventListener("click", commit);
+          odo.append(i, cancel, ok); setTimeout(() => i.focus(), 50);
+        } else {
+          const fig = el("div", "vh-fig");
+          if (v.km) fig.append(el("span", "vh-num", Math.round(v.km).toLocaleString("en-IN")), el("span", "vh-unit", "km"));
+          else fig.append(el("span", "vh-num none", "No reading yet"));
+          const meta = el("div", "vh-meta", v.kmDate ? "Odometer, updated " + friendly(v.kmDate) : "Needed for km-based service");
+          const w = el("div", "vh-odo-t"); w.append(fig, meta);
+          const b = el("button", "btn tonal sl", "Update km"); b.type = "button";
+          b.addEventListener("click", () => { resetVehicleForms(); vKmEdit = true; render(); });
+          odo.append(w, b);
+        }
+        main.append(odo);
+
+        // service
+        const s = serviceInfo(v), fr = svcFrac(v);
+        const svc = el("div", "vh-svc " + s.level);
+        const sh = el("div", "vh-svc-h"); const wi = el("span", "vh-svc-ic"); wi.append(svg("wrench"));
+        sh.append(wi, el("span", "vh-svc-l", "Service"));
+        if (s.level === "bad" || s.level === "soon") sh.append(el("span", "pill " + s.level, s.level === "bad" ? "Overdue" : "Due soon"));
+        svc.append(sh);
+        svc.append(el("div", "vh-svc-t", s.level === "none" ? "Not set up yet" : "Next " + s.text));
+        if (fr != null) {
+          const m = el("div", "vh-meter"); m.setAttribute("role", "meter"); m.setAttribute("aria-label", "Service interval used");
+          m.setAttribute("aria-valuemin", 0); m.setAttribute("aria-valuemax", 100); m.setAttribute("aria-valuenow", Math.round(fr * 100));
+          const f = el("span"); f.style.width = (fr * 100).toFixed(1) + "%"; m.append(f); svc.append(m);
+        }
+        svc.append(el("div", "vh-meta", s.level === "none" ? "Log a service or set the schedule to start tracking." : s.sub || ""));
+        const sa = el("div", "vh-acts");
+        const plan = el("button", "btn text sl", "Schedule"); plan.type = "button";
+        plan.addEventListener("click", () => { resetVehicleForms(); vSvcForm = "plan"; render(); });
+        const done = el("button", "btn tonal sl", "Serviced"); done.type = "button";
+        done.addEventListener("click", () => { resetVehicleForms(); vSvcForm = "done"; render(); });
+        sa.append(plan, done); svc.append(sa);
+        main.append(svc);
+        left.append(main);
+        if (vSvcForm) left.append(serviceForm(v, vSvcForm));
+
+        // history
+        const hist = (v.history || []).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+        if (hist.length) {
+          const hp = panel("vh-hist", "Service history");
+          const list = el("div", "vh-list");
+          for (const h of hist) {
+            const hr = el("div", "vh-hrow");
+            const ht = el("div", "vh-ht"); ht.append(el("div", "vh-hd", fullDay(h.date)), ...(h.note ? [el("div", "vh-hn", h.note)] : []));
+            hr.append(ht, el("span", "vh-hkm", h.km ? kmFmt(h.km) : ""));
+            list.append(hr);
+            swipeDelete(hr, "Delete this service entry", () => { const before = snapshot(); toBin("service", "Service " + fullDay(h.date), v.name, [h], { t: "service", v: v.id }); v.history = v.history.filter(y => y.id !== h.id); save(); render(); snackbar("Service entry deleted", before); });
+          }
+          hp.append(list); left.append(hp);
+        }
+
+        // documents
+        const dp = panel("vh-docs", "Documents");
+        dp.append(docList(v.docs ||= [], DOC_KINDS[v.type] || DOC_KINDS.car, "v" + v.id));
+        right.append(dp);
+      }
+      const lp = panel("vh-docs", "Driving licences");
+      lp.append(docList(licences(), null, "lic"));
+      (v && !vEdit ? right : left).append(lp);
+      focusInline();
+    };
+  }
+  /* WEB-ONLY:end */
   // A list of documents with expiry rows, inline editor and add chips.
   function docList(list, kinds, key) {
     const wrap = el("div");
