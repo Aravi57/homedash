@@ -1992,7 +1992,7 @@
   .wb-left.over { color: var(--md-sys-color-error); }
   .wb-quick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; margin: 12px 0 4px; }
   .wb-quick .wb-note { grid-column: 2; grid-row: 1; }   /* amount + what for line up with the category box below */
-  .wb-quick > select { grid-column: 1 / 3; }
+  .wb-quick > select { grid-column: 1; }   /* category | date | Add */
   .wb-quick .inline-input { height: 40px; min-width: 0; }
   .wb-quick .btn { height: 40px; }
   .wb-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 0; border-top: 1px dotted var(--md-sys-color-outline-variant); }
@@ -2044,7 +2044,9 @@
     color: var(--md-sys-color-on-surface-variant); box-shadow: inset 0 0 0 1px var(--hd-line-strong, var(--md-sys-color-outline-variant)); }
   .b2-cat.on { background: var(--md-sys-color-on-surface); color: var(--md-sys-color-surface); box-shadow: none; }
   .b2-dot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
-  .b2-add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .b2-add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+  .b2-add-row .b2-date { width: 150px; }
+  @media (max-width: 480px) { .b2-add-row { grid-template-columns: minmax(0, 1fr) auto; } .b2-add-row .b2-note { grid-column: 1 / -1; } .b2-add-row .b2-date { width: 100%; } }
   .b2-add-row .inline-input { height: 48px; min-width: 0; }
   .b2-go { height: 48px; min-width: 96px; }
   .b2-hint { margin: -4px 0 0; text-align: center; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
@@ -5344,7 +5346,17 @@
   const b2Cats = () => b2CatList().map(c => c.name);
   const b2Color = n => (b2CatList().find(c => c.name === n) || {}).color || B2_COLORS[n] || "#8a8a8a";
   const b2Own = () => { const s = b2(); if (!s.cats || !s.cats.length) s.cats = b2CatList().map(c => ({ ...c })); return s.cats; };
-  var b2CatEdit = false, b2CatRm = null;
+  var b2CatEdit = false, b2CatRm = null, b2Date = null, b2DateAt = 0;
+  // the last picked past date stays for 5 minutes (for logging several at once), then it's back to today
+  const b2Picked = () => b2Date && Date.now() - b2DateAt < 3e5 ? b2Date : null;
+  // A date box for adding an expense: today by default, any past day allowed (no future dates).
+  const b2DateIn = (def, cls) => {
+    const d = el("input", "inline-input " + cls); d.type = "date"; d.max = b2Today(); d.value = b2Picked() || def;
+    d.setAttribute("aria-label", "Date"); d.title = "Date of the expense";
+    d.addEventListener("change", () => { b2Date = d.value && d.value !== b2Today() ? d.value : null; b2DateAt = Date.now(); });
+    return d;
+  };
+  const b2When = ds => ds === b2Today() ? "" : " · " + b2Day(ds);
   const b2Dot = c => { const d = el("i", "b2-dot"); d.style.background = b2Color(c); return d; };
   function renderB2() {
     const body = $("b2-body"); body.innerHTML = "";
@@ -5395,7 +5407,8 @@
     amtW.append(amt);
     const note = el("input", "inline-input b2-note"); note.type = "text"; note.maxLength = 60; note.placeholder = "What for? (optional)"; note.setAttribute("aria-label", "What for");
     const go2 = el("button", "btn filled sl b2-go", "Add"); go2.type = "submit";
-    const row = el("div", "b2-add-row"); row.append(note, go2);
+    const when = b2DateIn(isNow ? b2Today() : (b2Picked() && b2Ym(b2Picked()) === ym ? b2Picked() : ym + "-01"), "b2-date");
+    const row = el("div", "b2-add-row"); row.append(note, when, go2);
     const cats = el("div", "b2-cats"); cats.setAttribute("role", "radiogroup"); cats.setAttribute("aria-label", "Category");
     if (!b2Cats().includes(b2Cat)) b2Cat = b2Cats()[0];
     for (const c of b2Cats()) {
@@ -5411,16 +5424,16 @@
     add.append(amtW, cats);
     if (b2CatEdit) add.append(b2CatEditor());
     add.append(row);
-    if (!isNow) add.append(el("p", "b2-hint", `Adds to ${b2Label(ym)} (dated the 1st). Change the date by tapping it afterwards.`));
     const fit = () => { amt.style.width = Math.max(1, (amt.value || amt.placeholder).length) + 0.6 + "ch"; };
     fit(); amt.addEventListener("input", () => { amtW.classList.remove("b2-bad"); fit(); });
     add.addEventListener("submit", e => {
       e.preventDefault();
       const v = parseFloat(amt.value);
       if (!(v > 0)) { amt.focus(); amtW.classList.add("b2-bad"); return; }
-      const date = isNow ? b2Today() : ym + "-01";
+      const date = when.value && when.value <= b2Today() ? when.value : b2Today(); if (b2Date) b2DateAt = Date.now();
       s.items.push({ id: newId(), amt: Math.round(v * 100) / 100, note: note.value.trim(), cat: b2Cat, date, created: Date.now() });
-      save(); render(); toast(`${b2Money(v)} on ${b2Cat} added`);
+      if (b2Ym(date) !== ym) b2Month = b2Ym(date) === b2Ym(b2Today()) ? null : b2Ym(date);   // show the month it went into
+      save(); render(); toast(`${b2Money(v)} on ${b2Cat} added${b2When(date)}`);
       setTimeout(() => { const a = document.querySelector("#b2-body .b2-amt"); if (a) a.focus(); }, 0);
     });
     body.append(add);
@@ -10804,12 +10817,14 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     for (const k of b2Cats()) { const o = el("option", null, k); o.value = k; if (k === b2Cat) o.selected = true; c.append(o); }
     const ok = el("button", "btn filled sl", "Add"); ok.type = "submit";
     const n = el("input", "inline-input wb-note"); n.type = "text"; n.maxLength = 60; n.placeholder = "What for?"; n.setAttribute("aria-label", "What for");
-    f.append(a, n, c, ok);
+    const dt = b2DateIn(b2Today(), "wb-date");
+    f.append(a, n, c, dt, ok);
     f.addEventListener("submit", e => {
       e.preventDefault(); const v = parseFloat(a.value); if (!(v > 0)) { a.focus(); return; }
       b2Cat = c.value;
-      s.items.push({ id: newId(), amt: Math.round(v * 100) / 100, note: n.value.trim(), cat: c.value, date: b2Today(), created: Date.now() });
-      save(); render(); toast(`${b2Money(v)} on ${c.value} added`);
+      const date = dt.value && dt.value <= b2Today() ? dt.value : b2Today(); if (b2Date) b2DateAt = Date.now();
+      s.items.push({ id: newId(), amt: Math.round(v * 100) / 100, note: n.value.trim(), cat: c.value, date, created: Date.now() });
+      save(); render(); toast(`${b2Money(v)} on ${c.value} added${b2When(date)}`);
     });
     box.append(f);
     const recent = items.slice().sort((x, y) => y.date.localeCompare(x.date) || (y.created || 0) - (x.created || 0)).slice(0, 3);
