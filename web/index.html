@@ -1992,7 +1992,9 @@
   .wb-left.over { color: var(--md-sys-color-error); }
   .wb-quick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; margin: 12px 0 4px; }
   .wb-quick .wb-note { grid-column: 2; grid-row: 1; }   /* amount + what for line up with the category box below */
-  .wb-quick > select { grid-column: 1; }   /* category | date | Add */
+  .wb-quick > select { grid-column: 1 / 3; }
+  .wb-quick > .b2-ds { grid-column: 1 / -1; }
+  .wb-quick .b2-dc { height: 42px; min-width: 54px; }
   .wb-quick .inline-input { height: 40px; min-width: 0; }
   .wb-quick .btn { height: 40px; }
   .wb-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 0; border-top: 1px dotted var(--md-sys-color-outline-variant); }
@@ -2044,9 +2046,19 @@
     color: var(--md-sys-color-on-surface-variant); box-shadow: inset 0 0 0 1px var(--hd-line-strong, var(--md-sys-color-outline-variant)); }
   .b2-cat.on { background: var(--md-sys-color-on-surface); color: var(--md-sys-color-surface); box-shadow: none; }
   .b2-dot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
-  .b2-add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
-  .b2-add-row .b2-date { width: 150px; }
-  @media (max-width: 480px) { .b2-add-row { grid-template-columns: minmax(0, 1fr) auto; } .b2-add-row .b2-note { grid-column: 1 / -1; } .b2-add-row .b2-date { width: 100%; } }
+  .b2-add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  /* day strip */
+  .b2-ds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; min-width: 0; padding: 2px 0; }
+  .b2-ds::-webkit-scrollbar { display: none; }
+  .b2-dc { flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 58px; height: 48px; padding: 0 8px;
+    border-radius: 12px; border: 1px solid var(--hd-line, var(--md-sys-color-outline-variant)); background: transparent; color: var(--md-sys-color-on-surface); cursor: pointer; scroll-snap-align: start;
+    font: inherit; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .b2-dc small { font: 500 11px/14px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
+  .b2-dc b { font: 600 13px/16px var(--md-ref-typeface); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .b2-dc.on { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .b2-dc.on small { color: inherit; opacity: .8; }
+  .b2-dc-more input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+  .b2-add > .b2-ds { margin: 0 0 12px; }
   .b2-add-row .inline-input { height: 48px; min-width: 0; }
   .b2-go { height: 48px; min-width: 96px; }
   .b2-hint { margin: -4px 0 0; text-align: center; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
@@ -5349,12 +5361,39 @@
   var b2CatEdit = false, b2CatRm = null, b2Date = null, b2DateAt = 0;
   // the last picked past date stays for 5 minutes (for logging several at once), then it's back to today
   const b2Picked = () => b2Date && Date.now() - b2DateAt < 3e5 ? b2Date : null;
-  // A date box for adding an expense: today by default, any past day allowed (no future dates).
-  const b2DateIn = (def, cls) => {
-    const d = el("input", "inline-input " + cls); d.type = "date"; d.max = b2Today(); d.value = b2Picked() || def;
-    d.setAttribute("aria-label", "Date"); d.title = "Date of the expense";
-    d.addEventListener("change", () => { b2Date = d.value && d.value !== b2Today() ? d.value : null; b2DateAt = Date.now(); });
-    return d;
+  // The day of a new expense: a sideways-scrolling strip of days, newest first (no future days).
+  // 60 days back from `end` (today, or the last day of a past month); "Older" opens a calendar for anything earlier.
+  const b2Iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const b2DateIn = (def, cls, end) => {
+    const strip = el("div", "b2-ds " + cls); strip.setAttribute("role", "radiogroup"); strip.setAttribute("aria-label", "Date");
+    const t = b2Today(), y = b2Iso(new Date(Date.now() - 864e5));
+    strip.value = def;
+    const pick = v => { strip.value = v; b2Date = v !== t ? v : null; b2DateAt = Date.now(); build(); };
+    const old = el("input"); old.type = "date"; old.max = t; old.tabIndex = -1; old.setAttribute("aria-hidden", "true");
+    old.addEventListener("change", () => { if (old.value && old.value <= t) pick(old.value); });
+    function build() {
+      strip.innerHTML = "";
+      const last = new Date((end || t) + "T00:00"), days = [];
+      for (let i = 0; i < 60; i++) { const d = new Date(last); d.setDate(d.getDate() - i); days.push(b2Iso(d)); }
+      if (!days.includes(strip.value)) days.push(strip.value);
+      for (const ds of days) {
+        const d = new Date(ds + "T00:00"), on = ds === strip.value;
+        const b = el("button", "b2-dc sl" + (on ? " on" : "")); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(on));
+        b.append(el("small", null, ds === t ? "Today" : ds === y ? "Yest." : d.toLocaleDateString(undefined, { weekday: "short" })),
+          el("b", null, d.getDate() + " " + d.toLocaleDateString(undefined, { month: "short" })));
+        b.setAttribute("aria-label", b2Day(ds)); b.addEventListener("click", () => pick(ds));
+        strip.append(b);
+      }
+      const more = el("button", "b2-dc b2-dc-more sl"); more.type = "button"; more.title = "Pick an older date";
+      more.append(el("small", null, "Older"), el("b", null, "…"), old);
+      more.addEventListener("click", e => { if (e.target === old) return; old.value = strip.value; try { old.showPicker(); } catch { old.focus(); old.click(); } });
+      strip.append(more);
+      requestAnimationFrame(() => { const c = strip.querySelector(".b2-dc.on"); if (c && strip.isConnected) strip.scrollLeft = Math.max(0, c.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + c.offsetWidth / 2); });
+    }
+    build();
+    // a mouse wheel scrolls the strip sideways
+    strip.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && strip.scrollWidth > strip.clientWidth) { e.preventDefault(); strip.scrollLeft += e.deltaY; } }, { passive: false });
+    return strip;
   };
   const b2When = ds => ds === b2Today() ? "" : " · " + b2Day(ds);
   const b2Dot = c => { const d = el("i", "b2-dot"); d.style.background = b2Color(c); return d; };
@@ -5407,8 +5446,9 @@
     amtW.append(amt);
     const note = el("input", "inline-input b2-note"); note.type = "text"; note.maxLength = 60; note.placeholder = "What for? (optional)"; note.setAttribute("aria-label", "What for");
     const go2 = el("button", "btn filled sl b2-go", "Add"); go2.type = "submit";
-    const when = b2DateIn(isNow ? b2Today() : (b2Picked() && b2Ym(b2Picked()) === ym ? b2Picked() : ym + "-01"), "b2-date");
-    const row = el("div", "b2-add-row"); row.append(note, when, go2);
+    const mEnd = isNow ? b2Today() : b2Iso(new Date(new Date(ym + "-01T00:00").getFullYear(), new Date(ym + "-01T00:00").getMonth() + 1, 0));
+    const when = b2DateIn(isNow ? b2Picked() || b2Today() : (b2Picked() && b2Ym(b2Picked()) === ym ? b2Picked() : mEnd), "b2-date", mEnd);
+    const row = el("div", "b2-add-row"); row.append(note, go2);
     const cats = el("div", "b2-cats"); cats.setAttribute("role", "radiogroup"); cats.setAttribute("aria-label", "Category");
     if (!b2Cats().includes(b2Cat)) b2Cat = b2Cats()[0];
     for (const c of b2Cats()) {
@@ -5421,7 +5461,7 @@
     ce.append(svg("edit"), document.createTextNode(b2CatEdit ? "Done" : "Edit")); ce.title = "Add, rename, recolour, reorder or remove categories";
     ce.addEventListener("click", () => { b2CatEdit = !b2CatEdit; b2CatRm = null; render(); });
     cats.append(ce);
-    add.append(amtW, cats);
+    add.append(amtW, cats, when);
     if (b2CatEdit) add.append(b2CatEditor());
     add.append(row);
     const fit = () => { amt.style.width = Math.max(1, (amt.value || amt.placeholder).length) + 0.6 + "ch"; };
@@ -10817,8 +10857,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     for (const k of b2Cats()) { const o = el("option", null, k); o.value = k; if (k === b2Cat) o.selected = true; c.append(o); }
     const ok = el("button", "btn filled sl", "Add"); ok.type = "submit";
     const n = el("input", "inline-input wb-note"); n.type = "text"; n.maxLength = 60; n.placeholder = "What for?"; n.setAttribute("aria-label", "What for");
-    const dt = b2DateIn(b2Today(), "wb-date");
-    f.append(a, n, c, dt, ok);
+    const dt = b2DateIn(b2Picked() || b2Today(), "wb-date");
+    f.append(a, n, dt, c, ok);
     f.addEventListener("submit", e => {
       e.preventDefault(); const v = parseFloat(a.value); if (!(v > 0)) { a.focus(); return; }
       b2Cat = c.value;
