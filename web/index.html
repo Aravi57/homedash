@@ -9979,7 +9979,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     wrS = { start: Date.now(), next: {}, tally: {}, paused: false, pausedAt: null, away: false, lastTick: Date.now() };
     for (const it of c.items) if (it.on) wrS.next[it.id] = Date.now() + Math.max(1, Number(it.every) || 30) * 60000;
     wrSave(); render(); toast("Break reminders started in this tab");
-    if (c.notify && "Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} }
+    // needed to reach you while this tab is minimized or behind other windows
+    if ("Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} if (page === "home") render(); }
     wrIdleStart(true).then(() => { if (page === "work") render(); });
   }
   function wrStop(quiet) {
@@ -10030,7 +10031,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   function wrNotify(its) {
     const c = wrCfg();
     if (c.sound) pomoChime();
-    if (c.notify && "Notification" in window && Notification.permission === "granted") {
+    if ((c.notify || document.hidden || !document.hasFocus()) && "Notification" in window && Notification.permission === "granted") {
       try {
         const n = new Notification(its.map(wrLabel).join("  ·  "), { body: "HomeDash break reminder · open the tab to mark it done or snooze", tag: "homedash-break", renotify: true, requireInteraction: true });
         n.onclick = () => { window.focus(); n.close(); };
@@ -10070,7 +10071,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (!wrS) { wrPill(); return; }
     const now = Date.now(), c = wrCfg();
     const gap = now - (wrS.lastTick || now); wrS.lastTick = now;
-    if (gap > 2 * 60000 && !wrS.paused && !wrS.away) { wrShift(gap); toast("Welcome back. Break reminders picked up where they left off"); }   // the computer slept
+    if (gap > 4 * 60000 && !wrS.paused && !wrS.away) { wrShift(gap); toast("Welcome back. Break reminders picked up where they left off"); }   // the computer slept
     if (c.stopAt && wrS.start) {
       const [h, m] = c.stopAt.split(":").map(Number), cut = new Date(); cut.setHours(h, m, 0, 0);
       if (now >= cut.getTime() && wrS.start < cut.getTime()) { wrStop(true); toast("Break reminders stopped for today"); return; }
@@ -10087,7 +10088,17 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     wrPill();
     document.querySelectorAll("[data-wrn]").forEach(e => { const t = wrS.next[e.dataset.wrn]; e.textContent = t ? (wrCardIds.includes(e.dataset.wrn) ? "now" : "in " + wrMin(t - now) + " min") : ""; });
   }
-  if (WEB) { setInterval(wrTick, 2000); setTimeout(() => { wrPill(); if (wrS) { wrS.lastTick = Date.now(); wrIdleStart(false); } }, 0); }
+  // Tick from a small worker: a minimized or background tab's own timers get slowed to once a minute or
+  // less, a worker's keep running. Falls back to a normal timer if workers aren't allowed.
+  if (WEB) {
+    let ticking = false;
+    try {
+      const url = URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 2000);"], { type: "text/javascript" }));
+      const w = new Worker(url); w.onmessage = () => wrTick(); ticking = true;
+    } catch {}
+    if (!ticking) setInterval(wrTick, 2000);
+  }
+  if (WEB) { setTimeout(() => { wrPill(); if (wrS) { wrS.lastTick = Date.now(); wrIdleStart(false); } }, 0); }
 
   function renderWorkRem(box) {
     const c = wrCfg(), run = !!wrS;
@@ -10140,7 +10151,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       opts.append(b);
     };
     chip("Sound", "sound", v => { if (v) { pomoBeepCtx(); pomoChime(); } });
-    chip("Desktop notifications", "notify", async v => {
+    chip("Notify when tab is in view too", "notify", async v => {
       if (!v) return;
       if (!("Notification" in window)) { toast("This browser can't show notifications"); return; }
       if (Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} }
@@ -10157,7 +10168,10 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (c.stopAt) { const clr = iconBtn("close", "Don't stop at a set time", "wr-stop-clr"); clr.addEventListener("click", () => { c.stopAt = ""; save(); render(); }); opts.append(clr); }
     p.append(opts);
     const notes = [];
-    if (c.notify && "Notification" in window && Notification.permission === "denied") notes.push("Notifications are blocked for this site; reminders still show here.");
+    if (!("Notification" in window)) notes.push("This browser can't show desktop notifications, so keep this tab in view to see reminders.");
+    else if (Notification.permission === "granted") notes.push("When this tab is minimized or behind other windows, reminders pop up as desktop notifications.");
+    else if (Notification.permission === "denied") notes.push("Notifications are blocked for this site, so reminders only show in this tab. Allow them in the browser's site settings to get them while it's minimized.");
+    else notes.push("Allow notifications when asked so reminders reach you while this tab is minimized.");
     if (run && c.away && wrIdleNote) notes.push(wrIdleNote);
     if (c.hold) notes.push("While a Pomodoro focus block runs, reminders wait and show at the break.");
     for (const t of notes) p.append(el("p", "wr-note", t));
