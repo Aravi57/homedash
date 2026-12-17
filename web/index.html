@@ -2542,6 +2542,9 @@
   html.web .chip svg.i, html.web .b2-cat svg.i { color: inherit; fill: currentColor; }   /* icons follow the text, so they show on the black (or white) selected pill */
   html.web .chip.on, html.web .chip[aria-pressed="true"], html.web .b2-cat.on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-color: transparent; box-shadow: none; }
   html.web .icon-btn.add, html.web .web-fab { border-radius: 999px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  /* the add buttons (+ Trip, + Section…) are also .btn.tonal, whose softer background was winning over the dark one */
+  html.web .btn.tonal.web-fab { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  @media (hover: hover) and (pointer: fine) { html.web .btn.tonal.web-fab:hover { background: color-mix(in srgb, var(--md-sys-color-primary) 88%, var(--md-sys-color-on-primary)); } }
   html.web .icon-btn.add { width: 34px; height: 34px; }
   html.web .icon-btn.add svg.i { width: 20px; height: 20px; }
   html.web .fab { border-radius: 999px; }
