@@ -1821,6 +1821,7 @@
   .sdock-h { font: 500 15px/20px var(--md-ref-typeface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sdock-h mark { background: none; color: var(--md-sys-color-primary); font-weight: 700; }
   .sdock-s { font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sdock:not(.open) { display: none; }
   html.has-sdock body { padding-bottom: 56px; }
   html.web.has-sdock .snackbar { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
   html.web.has-sdock .fab { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
@@ -10590,7 +10591,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         searchDockOpen(false);
       }, true);
       sdock.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); searchDockOpen(false); } });
-      document.body.append(sdock); document.documentElement.classList.add("has-sdock");
+      document.body.append(sdock);   // hidden until opened (search button, / or Ctrl K), so it takes no room
       // the top bar's search icon opens this instead of the old search page
       document.querySelectorAll('.wt-tools [data-go="search"], [data-go="search"]').forEach(b => {
         const nb = b.cloneNode(true); b.replaceWith(nb); nb.addEventListener("click", () => searchDockOpen(true));
