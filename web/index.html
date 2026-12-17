@@ -1993,8 +1993,9 @@
   .wb-quick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; margin: 12px 0 4px; }
   .wb-quick .wb-note { grid-column: 2; grid-row: 1; }   /* amount + what for line up with the category box below */
   .wb-quick > select { grid-column: 1 / 3; }
-  .wb-quick > .b2-ds { grid-column: 1 / -1; }
-  .wb-quick .b2-dc { height: 42px; min-width: 54px; }
+  .wb-quick > .b2-dp { grid-column: 1 / -1; }
+  .wb-quick .b2-dp-part, .wb-quick .b2-dp-today { height: 40px; }
+  .wb-quick .b2-dp-btn { width: 26px; }
   .wb-quick .inline-input { height: 40px; min-width: 0; }
   .wb-quick .btn { height: 40px; }
   .wb-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 0; border-top: 1px dotted var(--md-sys-color-outline-variant); }
@@ -2047,18 +2048,19 @@
   .b2-cat.on { background: var(--md-sys-color-on-surface); color: var(--md-sys-color-surface); box-shadow: none; }
   .b2-dot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
   .b2-add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  /* day strip */
-  .b2-ds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; min-width: 0; padding: 2px 0; }
-  .b2-ds::-webkit-scrollbar { display: none; }
-  .b2-dc { flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 58px; height: 48px; padding: 0 8px;
-    border-radius: 12px; border: 1px solid var(--hd-line, var(--md-sys-color-outline-variant)); background: transparent; color: var(--md-sys-color-on-surface); cursor: pointer; scroll-snap-align: start;
-    font: inherit; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-  .b2-dc small { font: 500 11px/14px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
-  .b2-dc b { font: 600 13px/16px var(--md-ref-typeface); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .b2-dc.on { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
-  .b2-dc.on small { color: inherit; opacity: .8; }
-  .b2-dc-more input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
-  .b2-add > .b2-ds { margin: 0 0 12px; }
+  /* date: day / month / year with arrows */
+  .b2-dp { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .b2-dp-part { display: flex; align-items: center; flex: 1 1 0; min-width: 0; height: 44px; border-radius: 12px; border: 1px solid var(--hd-line, var(--md-sys-color-outline-variant)); }
+  .b2-dp-y { flex-grow: 1.25; }
+  .b2-dp-btn { flex: none; width: 30px; height: 100%; border: 0; background: transparent; color: var(--md-sys-color-on-surface-variant); font: 500 20px/1 var(--md-ref-typeface); cursor: pointer;
+    border-radius: 11px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .b2-dp-btn:disabled { opacity: .3; cursor: default; }
+  @media (hover: hover) and (pointer: fine) { .b2-dp-btn:not(:disabled):hover { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); } }
+  .b2-dp-btn:not(:disabled):active { background: var(--md-sys-color-surface-container-highest); }
+  .b2-dp-v { flex: 1; min-width: 0; text-align: center; font: 600 14px/20px var(--md-ref-typeface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .b2-dp-today { flex: none; height: 44px; padding: 0 10px; }
+  .b2-dp-today.off { visibility: hidden; }   /* keeps its space, so the arrows never move */
+  .b2-add > .b2-dp { margin: 0 0 12px; }
   .b2-add-row .inline-input { height: 48px; min-width: 0; }
   .b2-go { height: 48px; min-width: 96px; }
   .b2-hint { margin: -4px 0 0; text-align: center; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted, var(--md-sys-color-on-surface-variant)); }
@@ -5361,39 +5363,47 @@
   var b2CatEdit = false, b2CatRm = null, b2Date = null, b2DateAt = 0;
   // the last picked past date stays for 5 minutes (for logging several at once), then it's back to today
   const b2Picked = () => b2Date && Date.now() - b2DateAt < 3e5 ? b2Date : null;
-  // The day of a new expense: a sideways-scrolling strip of days, newest first (no future days).
-  // 60 days back from `end` (today, or the last day of a past month); "Older" opens a calendar for anything earlier.
+  // The day of a new expense: day / month / year, each with ‹ › arrows (a mouse wheel over a part works too).
+  // Starts on today (or the given day); an arrow that would go past today is greyed out.
   const b2Iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  const b2DateIn = (def, cls, end) => {
-    const strip = el("div", "b2-ds " + cls); strip.setAttribute("role", "radiogroup"); strip.setAttribute("aria-label", "Date");
-    const t = b2Today(), y = b2Iso(new Date(Date.now() - 864e5));
-    strip.value = def;
-    const pick = v => { strip.value = v; b2Date = v !== t ? v : null; b2DateAt = Date.now(); build(); };
-    const old = el("input"); old.type = "date"; old.max = t; old.tabIndex = -1; old.setAttribute("aria-hidden", "true");
-    old.addEventListener("change", () => { if (old.value && old.value <= t) pick(old.value); });
-    function build() {
-      strip.innerHTML = "";
-      const last = new Date((end || t) + "T00:00"), days = [];
-      for (let i = 0; i < 60; i++) { const d = new Date(last); d.setDate(d.getDate() - i); days.push(b2Iso(d)); }
-      if (!days.includes(strip.value)) days.push(strip.value);
-      for (const ds of days) {
-        const d = new Date(ds + "T00:00"), on = ds === strip.value;
-        const b = el("button", "b2-dc sl" + (on ? " on" : "")); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(on));
-        b.append(el("small", null, ds === t ? "Today" : ds === y ? "Yest." : d.toLocaleDateString(undefined, { weekday: "short" })),
-          el("b", null, d.getDate() + " " + d.toLocaleDateString(undefined, { month: "short" })));
-        b.setAttribute("aria-label", b2Day(ds)); b.addEventListener("click", () => pick(ds));
-        strip.append(b);
-      }
-      const more = el("button", "b2-dc b2-dc-more sl"); more.type = "button"; more.title = "Pick an older date";
-      more.append(el("small", null, "Older"), el("b", null, "…"), old);
-      more.addEventListener("click", e => { if (e.target === old) return; old.value = strip.value; try { old.showPicker(); } catch { old.focus(); old.click(); } });
-      strip.append(more);
-      requestAnimationFrame(() => { const c = strip.querySelector(".b2-dc.on"); if (c && strip.isConnected) strip.scrollLeft = Math.max(0, c.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + c.offsetWidth / 2); });
+  const b2DateIn = (def, cls) => {
+    const box = el("div", "b2-dp " + cls); box.setAttribute("role", "group"); box.setAttribute("aria-label", "Date");
+    box.value = def;
+    const t = b2Today();
+    const dim = (y, m) => new Date(y, m + 1, 0).getDate();
+    // the day one step away (months and years keep the day, capped to the month's length)
+    const peek = (k, n) => {
+      const d = new Date(box.value + "T00:00");
+      if (k === "d") { d.setDate(d.getDate() + n); return b2Iso(d); }
+      let y = d.getFullYear(), m = d.getMonth();
+      if (k === "m") { m += n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; } else y += n;
+      return b2Iso(new Date(y, m, Math.min(d.getDate(), dim(y, m))));
+    };
+    const step = (k, n) => { const v = peek(k, n); if (v > t) return; box.value = v; b2Date = v !== t ? v : null; b2DateAt = Date.now(); paint(); };
+    const parts = {};
+    for (const [k, name] of [["d", "day"], ["m", "month"], ["y", "year"]]) {
+      const w = el("div", "b2-dp-part b2-dp-" + k);
+      const prev = el("button", "b2-dp-btn sl", "‹"); prev.type = "button"; prev.setAttribute("aria-label", "Previous " + name);
+      const next = el("button", "b2-dp-btn sl", "›"); next.type = "button"; next.setAttribute("aria-label", "Next " + name);
+      const val = el("span", "b2-dp-v"); val.setAttribute("aria-live", "polite");
+      prev.addEventListener("click", () => step(k, -1)); next.addEventListener("click", () => step(k, 1));
+      w.addEventListener("wheel", e => { if (!e.deltaY) return; e.preventDefault(); step(k, e.deltaY > 0 ? -1 : 1); }, { passive: false });
+      w.append(prev, val, next); box.append(w); parts[k] = { val, next };
     }
-    build();
-    // a mouse wheel scrolls the strip sideways
-    strip.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && strip.scrollWidth > strip.clientWidth) { e.preventDefault(); strip.scrollLeft += e.deltaY; } }, { passive: false });
-    return strip;
+    const today = el("button", "btn text sl b2-dp-today", "Today"); today.type = "button";
+    today.addEventListener("click", () => { box.value = t; b2Date = null; paint(); });
+    box.append(today);
+    function paint() {
+      const d = new Date(box.value + "T00:00");
+      parts.d.val.textContent = d.getDate();
+      parts.m.val.textContent = d.toLocaleDateString(undefined, { month: "short" });
+      parts.y.val.textContent = d.getFullYear();
+      for (const k in parts) parts[k].next.disabled = peek(k, 1) > t;
+      today.classList.toggle("off", box.value === t); today.tabIndex = box.value === t ? -1 : 0;
+      box.title = b2Day(box.value);
+    }
+    paint();
+    return box;
   };
   const b2When = ds => ds === b2Today() ? "" : " · " + b2Day(ds);
   const b2Dot = c => { const d = el("i", "b2-dot"); d.style.background = b2Color(c); return d; };
@@ -5447,7 +5457,7 @@
     const note = el("input", "inline-input b2-note"); note.type = "text"; note.maxLength = 60; note.placeholder = "What for? (optional)"; note.setAttribute("aria-label", "What for");
     const go2 = el("button", "btn filled sl b2-go", "Add"); go2.type = "submit";
     const mEnd = isNow ? b2Today() : b2Iso(new Date(new Date(ym + "-01T00:00").getFullYear(), new Date(ym + "-01T00:00").getMonth() + 1, 0));
-    const when = b2DateIn(isNow ? b2Picked() || b2Today() : (b2Picked() && b2Ym(b2Picked()) === ym ? b2Picked() : mEnd), "b2-date", mEnd);
+    const when = b2DateIn(isNow ? b2Picked() || b2Today() : (b2Picked() && b2Ym(b2Picked()) === ym ? b2Picked() : mEnd), "b2-date");
     const row = el("div", "b2-add-row"); row.append(note, go2);
     const cats = el("div", "b2-cats"); cats.setAttribute("role", "radiogroup"); cats.setAttribute("aria-label", "Category");
     if (!b2Cats().includes(b2Cat)) b2Cat = b2Cats()[0];
