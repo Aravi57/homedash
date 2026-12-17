@@ -2852,6 +2852,27 @@
   @media (max-width: 860px) { html.web .vh-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 480px) { html.web .vh-panel { padding: 16px; } html.web .vh-num { font-size: 28px; line-height: 34px; } html.web .vh-svc-t { font-size: 16px; line-height: 23px; } }
   /* WEB-ONLY:end */
+  /* Budget: category editor */
+  .b2-cat-edit { color: var(--md-sys-color-on-surface-variant); }
+  .b2-cat-edit svg.i { width: 16px; height: 16px; fill: currentColor; color: inherit; }
+  .b2-ced { margin: 4px 0 12px; padding: 12px; border-radius: 16px; background: var(--md-sys-color-surface-container); }
+  .b2-ced-list { display: flex; flex-direction: column; gap: 4px; }
+  .b2-ced-row { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 0; border-radius: 12px; background: var(--md-sys-color-surface-container); }
+  .b2-ced-row .drag { flex: none; color: var(--md-sys-color-on-surface-variant); }
+  .b2-ced-sw { position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .b2-ced-sw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+  .b2-ced-sw:focus-within { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .b2-ced-name { flex: 1; min-width: 0; height: 38px; }
+  .b2-ced-n { flex: none; min-width: 84px; text-align: right; font: 400 13px/18px var(--md-ref-typeface); color: var(--hd-muted); font-variant-numeric: tabular-nums; }
+  .b2-ced-rm { flex: none; color: var(--md-sys-color-on-surface-variant); }
+  .b2-ced-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 8px 36px; padding: 10px 12px; border-radius: 12px; font: 500 14px/20px var(--md-ref-typeface);
+    background: var(--md-sys-color-surface-container-high); }
+  .b2-ced-confirm select { height: 36px; }
+  .b2-ced-confirm .b2-ced-yes { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
+  .b2-ced-add { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; padding-left: 34px; border-top: 1px solid var(--hd-line); }
+  .b2-ced-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  .b2-ced-tip { font: 400 12px/16px var(--md-ref-typeface); color: var(--hd-muted); margin-left: auto; }
+  @media (max-width: 480px) { .b2-ced-n { display: none; } .b2-ced-add { padding-left: 0; } .b2-ced-confirm { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -5315,7 +5336,14 @@
 
   // each category gets a calm identity colour (used only for dots and the share bar)
   const B2_COLORS = { Food: "#e07a3f", Groceries: "#3f9e6e", Transport: "#3f7fc4", Shopping: "#b0569c", Bills: "#c79a2e", Health: "#d0504f", Fun: "#7a64c8", Other: "#8a8a8a" };
-  const b2Dot = c => { const d = el("i", "b2-dot"); d.style.background = B2_COLORS[c] || "#8a8a8a"; return d; };
+  // Your own categories (db.spend.cats = [{name, color}]); until you change them, the defaults above.
+  const B2_PALETTE = ["#e07a3f", "#3f9e6e", "#3f7fc4", "#b0569c", "#c79a2e", "#d0504f", "#7a64c8", "#2e9aa0", "#8a6d4a", "#5d8a2e", "#c0577a", "#8a8a8a"];
+  const b2CatList = () => { const s = b2(); return s.cats && s.cats.length ? s.cats : B2_CATS.map(n => ({ name: n, color: B2_COLORS[n] })); };
+  const b2Cats = () => b2CatList().map(c => c.name);
+  const b2Color = n => (b2CatList().find(c => c.name === n) || {}).color || B2_COLORS[n] || "#8a8a8a";
+  const b2Own = () => { const s = b2(); if (!s.cats || !s.cats.length) s.cats = b2CatList().map(c => ({ ...c })); return s.cats; };
+  var b2CatEdit = false, b2CatRm = null;
+  const b2Dot = c => { const d = el("i", "b2-dot"); d.style.background = b2Color(c); return d; };
   function renderB2() {
     const body = $("b2-body"); body.innerHTML = "";
     const s = b2(), now = b2Ym(b2Today()), ym = b2Month || now, isNow = ym === now;
@@ -5367,13 +5395,20 @@
     const go2 = el("button", "btn filled sl b2-go", "Add"); go2.type = "submit";
     const row = el("div", "b2-add-row"); row.append(note, go2);
     const cats = el("div", "b2-cats"); cats.setAttribute("role", "radiogroup"); cats.setAttribute("aria-label", "Category");
-    for (const c of B2_CATS) {
+    if (!b2Cats().includes(b2Cat)) b2Cat = b2Cats()[0];
+    for (const c of b2Cats()) {
       const b = el("button", "b2-cat sl" + (b2Cat === c ? " on" : "")); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(b2Cat === c));
       b.append(b2Dot(c), document.createTextNode(c));
       b.addEventListener("click", () => { b2Cat = c; cats.querySelectorAll(".b2-cat").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); }); amt.focus(); });
       cats.append(b);
     }
-    add.append(amtW, cats, row);
+    const ce = el("button", "b2-cat b2-cat-edit sl" + (b2CatEdit ? " on" : "")); ce.type = "button"; ce.setAttribute("aria-expanded", b2CatEdit);
+    ce.append(svg("edit"), document.createTextNode(b2CatEdit ? "Done" : "Edit")); ce.title = "Add, rename, recolour, reorder or remove categories";
+    ce.addEventListener("click", () => { b2CatEdit = !b2CatEdit; b2CatRm = null; render(); });
+    cats.append(ce);
+    add.append(amtW, cats);
+    if (b2CatEdit) add.append(b2CatEditor());
+    add.append(row);
     if (!isNow) add.append(el("p", "b2-hint", `Adds to ${b2Label(ym)} (dated the 1st). Change the date by tapping it afterwards.`));
     const fit = () => { amt.style.width = Math.max(1, (amt.value || amt.placeholder).length) + 0.6 + "ch"; };
     fit(); amt.addEventListener("input", () => { amtW.classList.remove("b2-bad"); fit(); });
@@ -5395,7 +5430,7 @@
     const top = [...byCat].sort((a, b) => b[1] - a[1]);
     const cs = el("section", "b2-card b2-where"); cs.append(el("h3", null, "Where it went"));
     const share = el("div", "b2-share");
-    for (const [c, v] of top) { const seg = el("i"); seg.style.flexGrow = v; seg.style.background = B2_COLORS[c] || "#8a8a8a"; seg.title = `${c}: ${b2Money(v)}`; share.append(seg); }
+    for (const [c, v] of top) { const seg = el("i"); seg.style.flexGrow = v; seg.style.background = b2Color(c); seg.title = `${c}: ${b2Money(v)}`; share.append(seg); }
     cs.append(share);
     const leg = el("div", "b2-legend");
     for (const [c, v] of top) {
@@ -5416,9 +5451,91 @@
     }
     body.append(list);
   }
+  // Category editor, inline under the chips: colour, name, how many expenses use it, drag to reorder, remove.
+  function b2CatEditor() {
+    const s = b2(), wrap = el("div", "b2-ced");
+    const used = n => s.items.filter(x => x.cat === n).length;
+    const list = el("div", "b2-ced-list");
+    b2CatList().forEach((c, i) => {
+      const r = el("div", "b2-ced-row"); r.dataset.sort = "";
+      const sw = el("label", "b2-ced-sw"); sw.style.background = c.color; sw.title = "Change colour";
+      const ci = el("input"); ci.type = "color"; ci.value = c.color; ci.setAttribute("aria-label", "Colour of " + c.name);
+      ci.addEventListener("input", () => { sw.style.background = ci.value; });
+      ci.addEventListener("change", () => { b2Own()[i].color = ci.value; save(); render(); });
+      sw.append(ci);
+      const ni = el("input", "inline-input b2-ced-name"); ni.type = "text"; ni.value = c.name; ni.maxLength = 24; ni.setAttribute("aria-label", "Name of " + c.name);
+      const commitName = () => {
+        const v = ni.value.trim(); if (!v || v === c.name) { ni.value = c.name; return; }
+        if (b2Cats().some(n => n.toLowerCase() === v.toLowerCase() && n !== c.name)) { toast(`There's already a ${v} category`); ni.value = c.name; return; }
+        const before = snapshot(), old = c.name;
+        b2Own()[i].name = v; for (const x of s.items) if (x.cat === old) x.cat = v; if (b2Cat === old) b2Cat = v;
+        save(); render(); snackbar(`Renamed ${old} to ${v}`, before);
+      };
+      ni.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ni.blur(); } if (e.key === "Escape") { ni.value = c.name; ni.blur(); } });
+      ni.addEventListener("blur", commitName);
+      const n = used(c.name);
+      r.append(dragHandle(c.name), sw, ni, el("span", "b2-ced-n", n ? n + " expense" + (n > 1 ? "s" : "") : "unused"));
+      const rm = iconBtn("delete", "Remove " + c.name, "b2-ced-rm");
+      rm.addEventListener("click", () => { if (b2CatList().length <= 1) { toast("Keep at least one category"); return; } b2CatRm = b2CatRm === c.name ? null : c.name; render(); });
+      r.append(rm); list.append(r);
+      if (b2CatRm === c.name) {   // what happens to its expenses
+        const cf = el("div", "b2-ced-confirm");
+        const others = b2Cats().filter(x => x !== c.name);
+        let to = null;
+        if (n) {
+          to = el("select", "inline-input"); to.setAttribute("aria-label", "Move its expenses to");
+          for (const o of others) { const op = el("option", null, o); op.value = o; to.append(op); }
+          if (others.includes("Other")) to.value = "Other";
+          cf.append(el("span", null, `Move its ${n} expense${n > 1 ? "s" : ""} to`), to);
+        } else cf.append(el("span", null, `Remove ${c.name}?`));
+        const no = el("button", "btn text sl", "Keep"); no.type = "button"; no.addEventListener("click", () => { b2CatRm = null; render(); });
+        const yes = el("button", "btn filled sl b2-ced-yes", "Remove"); yes.type = "button";
+        yes.addEventListener("click", () => {
+          const before = snapshot(), dest = to ? to.value : null;
+          if (dest) for (const x of s.items) if (x.cat === c.name) x.cat = dest;
+          s.cats = b2Own().filter(x => x.name !== c.name); if (b2Cat === c.name) b2Cat = s.cats[0].name;
+          b2CatRm = null; save(); render(); snackbar(`${c.name} removed` + (dest ? ` · expenses moved to ${dest}` : ""), before);
+        });
+        cf.append(el("span", "b2-gap"), no, yes); list.append(cf);
+      }
+    });
+    sortable(list, (from, to) => { const before = snapshot(); moveIn(b2Own(), from, to); save(); render(); snackbar("Categories reordered", before); });
+    wrap.append(list);
+    // add one
+    const af = el("div", "b2-ced-add");
+    const color = B2_PALETTE.find(p => !b2CatList().some(c => c.color.toLowerCase() === p)) || B2_PALETTE[b2CatList().length % B2_PALETTE.length];
+    const asw = el("label", "b2-ced-sw"); asw.style.background = color; asw.title = "Colour";
+    const aci = el("input"); aci.type = "color"; aci.value = color; aci.setAttribute("aria-label", "Colour of the new category");
+    aci.addEventListener("input", () => { asw.style.background = aci.value; }); asw.append(aci);
+    const an = el("input", "inline-input b2-ced-name"); an.type = "text"; an.maxLength = 24; an.placeholder = "New category, e.g. Kids"; an.setAttribute("aria-label", "New category name");
+    const ab = el("button", "btn tonal sl", "Add"); ab.type = "button";
+    const addIt = () => {
+      const v = an.value.trim(); if (!v) { an.focus(); return; }
+      if (b2Cats().some(n => n.toLowerCase() === v.toLowerCase())) { toast(`There's already a ${v} category`); an.select(); return; }
+      b2Own().push({ name: v, color: aci.value }); b2Cat = v; save(); render();
+      setTimeout(() => { const i = document.querySelector("#b2-body .b2-ced-add .b2-ced-name"); if (i) i.focus(); }, 0);
+    };
+    ab.addEventListener("click", addIt);
+    an.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addIt(); } });
+    af.append(asw, an, ab); wrap.append(af);
+    const foot = el("div", "b2-ced-foot");
+    if (s.cats && s.cats.length) {
+      const reset = el("button", "btn text sl", "Back to the default categories"); reset.type = "button";
+      reset.addEventListener("click", () => {
+        const before = snapshot(); const keep = new Set(B2_CATS);
+        const moved = s.items.filter(x => !keep.has(x.cat)); for (const x of moved) x.cat = "Other";
+        delete s.cats; if (!B2_CATS.includes(b2Cat)) b2Cat = B2_CATS[0]; save(); render();
+        snackbar("Default categories back" + (moved.length ? ` · ${moved.length} expense${moved.length > 1 ? "s" : ""} moved to Other` : ""), before);
+      });
+      foot.append(reset);
+    }
+    foot.append(el("span", "b2-ced-tip", "Renaming updates past expenses too. Drag ⠿ to reorder."));
+    wrap.append(foot);
+    return wrap;
+  }
   function b2Row(x) {
     const r = el("div", "row b2-row sl"); r.tabIndex = 0; r.setAttribute("role", "button");
-    const ic = el("span", "b2-ic"); ic.style.setProperty("--c", B2_COLORS[x.cat] || "#8a8a8a"); ic.textContent = (x.cat || "?").slice(0, 1);
+    const ic = el("span", "b2-ic"); ic.style.setProperty("--c", b2Color(x.cat)); ic.textContent = (x.cat || "?").slice(0, 1);
     const t = el("span", "t"); t.append(el("div", "t1", x.note || x.cat), el("div", "t2", x.note ? x.cat : ""));
     r.append(ic, t, el("span", "b2-amtv", b2Money(x.amt)));
     const open = () => { b2Edit = x.id; render(); };
@@ -5436,7 +5553,7 @@
     const amt = el("input", "inline-input"); amt.type = "number"; amt.min = 0; amt.step = "0.01"; amt.inputMode = "decimal"; amt.value = x.amt; amt.setAttribute("aria-label", "Amount");
     const note = el("input", "inline-input"); note.type = "text"; note.maxLength = 60; note.value = x.note || ""; note.placeholder = "What for?"; note.setAttribute("aria-label", "What for");
     const cat = el("select", "inline-input"); cat.setAttribute("aria-label", "Category");
-    for (const c of B2_CATS) { const o = el("option", null, c); o.value = c; if (c === x.cat) o.selected = true; cat.append(o); }
+    for (const c of [...new Set([...b2Cats(), x.cat].filter(Boolean))]) { const o = el("option", null, c); o.value = c; if (c === x.cat) o.selected = true; cat.append(o); }
     const date = el("input", "inline-input"); date.type = "date"; date.value = x.date; date.setAttribute("aria-label", "Date");
     const grid = el("div", "b2-edit-grid"); grid.append(amt, note, cat, date);
     const acts = el("div", "b2-edit-acts");
@@ -10682,7 +10799,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const f = el("form", "wb-quick"); f.setAttribute("autocomplete", "off");
     const a = el("input", "inline-input"); a.type = "number"; a.min = 0; a.step = "0.01"; a.inputMode = "decimal"; a.placeholder = "₹ Amount"; a.setAttribute("aria-label", "Amount");
     const c = el("select", "inline-input"); c.setAttribute("aria-label", "Category");
-    for (const k of B2_CATS) { const o = el("option", null, k); o.value = k; if (k === b2Cat) o.selected = true; c.append(o); }
+    for (const k of b2Cats()) { const o = el("option", null, k); o.value = k; if (k === b2Cat) o.selected = true; c.append(o); }
     const ok = el("button", "btn filled sl", "Add"); ok.type = "submit";
     f.append(a, c, ok);
     f.addEventListener("submit", e => {
@@ -10695,7 +10812,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const recent = items.slice().sort((x, y) => y.date.localeCompare(x.date) || (y.created || 0) - (x.created || 0)).slice(0, 3);
     for (const x of recent) {
       const r = el("button", "wb-row sl"); r.type = "button"; r.addEventListener("click", () => { b2Month = null; b2Edit = x.id; go("budget2"); });
-      const ic = el("span", "b2-ic"); ic.style.setProperty("--c", B2_COLORS[x.cat] || "#8a8a8a"); ic.textContent = x.cat.slice(0, 1);
+      const ic = el("span", "b2-ic"); ic.style.setProperty("--c", b2Color(x.cat)); ic.textContent = x.cat.slice(0, 1);
       const t = el("span", "wb-rt"); t.append(el("span", "wb-rn", x.note || x.cat), el("span", "wb-rm", b2Day(x.date) + (x.note ? " · " + x.cat : "")));
       r.append(ic, t, el("span", "wb-ra", b2Money(x.amt))); box.append(r);
     }
