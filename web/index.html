@@ -10803,7 +10803,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const c = el("select", "inline-input"); c.setAttribute("aria-label", "Category");
     for (const k of b2Cats()) { const o = el("option", null, k); o.value = k; if (k === b2Cat) o.selected = true; c.append(o); }
     const ok = el("button", "btn filled sl", "Add"); ok.type = "submit";
-    const n = el("input", "inline-input wb-note"); n.type = "text"; n.maxLength = 60; n.placeholder = "What for? (optional)"; n.setAttribute("aria-label", "What for");
+    const n = el("input", "inline-input wb-note"); n.type = "text"; n.maxLength = 60; n.placeholder = "What for?"; n.setAttribute("aria-label", "What for");
     f.append(a, n, c, ok);
     f.addEventListener("submit", e => {
       e.preventDefault(); const v = parseFloat(a.value); if (!(v > 0)) { a.focus(); return; }
