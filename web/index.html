@@ -2614,6 +2614,7 @@
   html.web .nb-head .icon-btn.add { width: 36px; height: 36px; }
   html.web .nb-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
   html.web .nb-item { position: relative; display: block; padding: 12px 40px 12px 14px; border-radius: 16px; cursor: pointer; background: var(--md-sys-color-surface-container-low); outline: none; user-select: none; -webkit-user-select: none; transition: background 120ms ease-out; }
+  html.web .nb-item { flex: none; }   /* never squeezed: the list scrolls instead */
   html.web .nb-item:focus-visible { box-shadow: 0 0 0 2px var(--md-sys-color-primary); }
   @media (hover: hover) and (pointer: fine) { html.web .nb-item:not(.on):hover { background: var(--md-sys-color-surface-container-high); } }
   html.web .nb-item.on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
@@ -2640,7 +2641,7 @@
   html.web .nb-blank { display: grid; place-items: center; color: var(--hd-muted); text-align: center; }
   @media (max-width: 760px) {
     html.web .nb { grid-template-columns: 1fr; }
-    html.web .nb-side { position: static; max-height: 260px; }
+    html.web .nb-side { position: static; max-height: 400px; }   /* room for the search, tags and about four pages */
     html.web .nb-paper { padding: 24px 20px 32px; min-height: 420px; }
     html.web .nb-title { font-size: 26px; }
     html.web .nb-text { font-size: 16px; }
@@ -2756,7 +2757,12 @@
   html.web .nb-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px 10px; }
   html.web .nb-tags .chip { height: 28px; padding: 0 10px; font-size: 12px; }
   html.web .nb-clear { align-self: flex-start; margin-top: 4px; }
-  @media (max-width: 760px) { html.web .nb-tool .nb-tb-l { display: none; } }
+  @media (max-width: 760px) {
+    html.web .nb-tools { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; justify-content: space-between; }
+    html.web .nb-tool { padding: 0 8px; }
+    html.web .nb-tool .nb-tb-l { display: none; }
+    html.web .nb-tb-dot { font-size: 22px; line-height: 1; }
+  }
   /* keyboard shortcuts sheet */
   .kb-sheet { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.32); animation: kb-fade 140ms ease-out; }
   @keyframes kb-fade { from { opacity: 0; } }
@@ -9088,8 +9094,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     }
     tools.append(el("span", "nb-tsep"));
     const hb = el("span", "nb-tb-h", "H");
-    const lb = el("span"); lb.append(el("span", "nb-tb-dot", "•"), document.createTextNode(" List"));
-    const cb = el("span"); cb.append(svg("checklist"), document.createTextNode(" Checklist"));
+    const lb = el("span"); lb.append(el("span", "nb-tb-dot", "•"), el("span", "nb-tb-l", " List"));
+    const cb = el("span"); cb.append(svg("checklist"), el("span", "nb-tb-l", " Checklist"));
     const tb = el("span"); tb.append(svg("check"), document.createTextNode(" To task"));
     tools.append(tool(hb, "Heading", x => nbPrefix(x, "h")), tool(el("strong", null, "B"), "Bold (Ctrl+B)", nbBold), tool(lb, "Bulleted list", x => nbPrefix(x, "list")),
       tool(cb, "Checklist", x => nbPrefix(x, "check")), tool(tb, "Make a To-do task from this line", nbToTask, "nb-totask"));
