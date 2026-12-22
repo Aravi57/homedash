@@ -3,6 +3,8 @@
 keystore.pass
 # Build output
 build/
+_site/
+node_modules/
 *.apk
 *.apk.idsig
 # Old copies of the page kept while working

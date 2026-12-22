@@ -1,4 +1,4 @@
-# Publishes the web/ folder to GitHub Pages on every push to main.
+# Publishes the web/ folder (minified) to GitHub Pages on every push to main.
 name: Deploy website
 on:
   push:
@@ -20,9 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Minified copy of web/ in _site/
+      - run: npm install --no-save esbuild@0.28.2 && node tools/build_site.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: _site
       # GitHub sometimes can't find the just-uploaded artifact for a moment
       # ("No artifacts named github-pages"), so wait and try again, three tries in all.
       - id: deploy1

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ecebe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <title>HomeDash</title>
 <meta name="description" content="To-do, notes, trips, meals and vehicle reminders in one place.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2341,7 +2341,7 @@
   /* ---------- Budget wears the Expense Tracker's own theme (not HomeDash's): indigo brand, cool slate
      surfaces with bordered cards, the system font, gradient balance card and account cards. ---------- */
   #p-budget {
-    --et-bg: #f5f6fb; --et-surface: #ffffff; --et-surface-2: #f1f3f9; --et-border: #e4e7f0; --et-text: #0f172a; --et-muted: #64748b;
+    --et-bg: #f5f6fb; --et-surface: #ffffff; --et-surface-2: #f1f3f9; --et-border: #e4e7f0; --et-text: #0f172a; --et-muted: #56657a;
     --et-brand: #4f46e5; --et-brand-hover: #4338ca; --et-brand-text: #4f46e5; --et-brand-soft: rgba(99, 102, 241, .1);
     --m-inc: #059669; --m-exp: #e11d48;
     --md-ref-typeface: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -2494,7 +2494,7 @@
     --md-sys-color-surface-container-highest: #dddcd7;
     --md-sys-color-on-surface: #141414;
     --md-sys-color-on-surface-variant: #5d5b57;
-    --hd-muted: #8b8984;
+    --hd-muted: #676560;
     --hd-line: rgba(20, 20, 20, .07);
     --hd-line-strong: rgba(20, 20, 20, .12);
     --md-sys-color-outline-variant: rgba(20, 20, 20, .10);
@@ -2513,7 +2513,7 @@
   @media (prefers-color-scheme: dark) { html.web:not([data-theme="light"]) {
     --md-sys-color-surface: #111111; --md-sys-color-surface-container-low: #1b1b1b; --md-sys-color-surface-container: #202020;
     --md-sys-color-surface-container-high: #282828; --md-sys-color-surface-container-highest: #323232;
-    --md-sys-color-on-surface: #f2f1ee; --md-sys-color-on-surface-variant: #a9a7a2; --hd-muted: #85837e;
+    --md-sys-color-on-surface: #f2f1ee; --md-sys-color-on-surface-variant: #a9a7a2; --hd-muted: #95938e;
     --hd-line: rgba(255, 255, 255, .07); --hd-line-strong: rgba(255, 255, 255, .12); --md-sys-color-outline-variant: rgba(255, 255, 255, .10);
     --md-sys-color-primary: #f2f1ee; --md-sys-color-on-primary: #111111; --md-sys-color-primary-container: #2c2c2c; --md-sys-color-on-primary-container: #f2f1ee;
     --md-sys-color-secondary-container: #282828; --md-sys-color-on-secondary-container: #f2f1ee;
@@ -2522,7 +2522,7 @@
   html.web[data-theme="dark"] {
     --md-sys-color-surface: #111111; --md-sys-color-surface-container-low: #1b1b1b; --md-sys-color-surface-container: #202020;
     --md-sys-color-surface-container-high: #282828; --md-sys-color-surface-container-highest: #323232;
-    --md-sys-color-on-surface: #f2f1ee; --md-sys-color-on-surface-variant: #a9a7a2; --hd-muted: #85837e;
+    --md-sys-color-on-surface: #f2f1ee; --md-sys-color-on-surface-variant: #a9a7a2; --hd-muted: #95938e;
     --hd-line: rgba(255, 255, 255, .07); --hd-line-strong: rgba(255, 255, 255, .12); --md-sys-color-outline-variant: rgba(255, 255, 255, .10);
     --md-sys-color-primary: #f2f1ee; --md-sys-color-on-primary: #111111; --md-sys-color-primary-container: #2c2c2c; --md-sys-color-on-primary-container: #f2f1ee;
     --md-sys-color-secondary-container: #282828; --md-sys-color-on-secondary-container: #f2f1ee;
@@ -2571,10 +2571,10 @@
   html.web .segmented button { border-radius: 999px; }
 
   /* ticks: round, filled green with a white check when done */
-  html.web .wk-dot::before { width: 18px; height: 18px; border: 1.5px solid var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
+  html.web .wk-dot::before { width: 18px; height: 18px; border: 1.5px solid color-mix(in srgb, var(--md-sys-color-on-surface) 50%, transparent); background: var(--md-sys-color-surface-container-low); }
   html.web .wk-it.done .wk-dot::before { background: var(--kolam-done) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 12px no-repeat; border-color: var(--kolam-done); }
   html.web .wk-dot { width: 30px; }
-  html.web .tick .box { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--hd-line-strong); background: var(--md-sys-color-surface-container-low); }
+  html.web .tick .box { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--md-sys-color-on-surface) 50%, transparent); background: var(--md-sys-color-surface-container-low); }
   html.web .row.done .tick .box, html.web .row.task.done .tick .box { background: var(--kolam-done); border-color: var(--kolam-done); }
   html.web .tick .box svg { fill: #fff; }
 
@@ -2891,6 +2891,17 @@
   .b2-ced-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
   .b2-ced-tip { font: 400 12px/16px var(--md-ref-typeface); color: var(--hd-muted); margin-left: auto; }
   @media (max-width: 480px) { .b2-ced-n { display: none; } .b2-ced-add { padding-left: 0; } .b2-ced-confirm { margin-left: 0; } }
+  /* WEB-ONLY:start */
+  /* readability and touch fixes from the December review */
+  html.web .b2-ic { color: color-mix(in srgb, var(--c) 55%, var(--md-sys-color-on-surface)); }
+  html.web .nb-tagchip { color: color-mix(in srgb, var(--md-sys-color-tertiary) 78%, var(--md-sys-color-on-surface)); }
+  html.web .nb-ph, html.web .nb-title::placeholder, html.web .nb-text::placeholder, html.web .inline-input::placeholder { opacity: 1; }
+  html.web .swipe-del { background: color-mix(in srgb, var(--md-sys-color-error) 86%, var(--md-sys-color-on-surface)); }
+  html.web .pomo-round { color: var(--md-sys-color-on-surface-variant); }
+  html.web .nb-side > .nb-search, html.web .nb-side > .nb-tags { flex: none; }   /* a long page list squashed them */
+  html.web .nb-box { position: relative; }
+  html.web .nb-box::after { content: ""; position: absolute; inset: -8px; }        /* easier to hit with a finger */
+  /* WEB-ONLY:end */
 </style>
 </head>
 <body>
@@ -3101,7 +3112,12 @@
     try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.tasks) return payRepeats(d); } catch {}
     return blank();
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} try { syncReminders(); } catch {} try { syncChanged(); } catch {} try { if (typeof gtSoon === "function") gtSoon(); } catch {} }
+  // the copy this tab last read or wrote, so changes made in another tab can be merged (see "other tabs")
+  let lastStored = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })(), saveWarned = 0;
+  function save() {
+    try { const j = JSON.stringify(db); localStorage.setItem(KEY, j); lastStored = j; }
+    catch { try { if (Date.now() - saveWarned > 60000) { saveWarned = Date.now(); setTimeout(() => toast("Couldn't save: this browser's storage is full or blocked"), 0); } } catch {} }
+    try { syncReminders(); } catch {} try { syncChanged(); } catch {} try { if (typeof gtSoon === "function") gtSoon(); } catch {} }
   const newId = () => { try { return syncId(); } catch { return db.nextId++; } };
 
   // One-time import from the old native app (only present inside the APK).
@@ -3431,8 +3447,9 @@
   }
 
   function focusInline() {
-    // The first editing box on screen gets focus. The ✨ quick add box never does; it focuses only when tapped.
-    const i = document.querySelector(".page.on .inline-input:not(.qa-input)");
+    // The first editing box on screen gets focus. Boxes that are always there (✨ quick add, the Budget and
+    // Break reminders cards) never do: focusing them would scroll the page there and open the keyboard on a phone.
+    const i = document.querySelector(".page.on .inline-input:not(.qa-input, .wb-quick *, .b2-add *, .wr-card *, #web-breaks *)");
     if (i && document.activeElement !== i) { i.focus(); i.select(); }
   }
 
@@ -3547,6 +3564,32 @@
     if (page === "budget") renderBudget();
     if (page === "budget2") renderB2();
     if (page === "apps") renderApps();
+  }
+
+  // Redraws nobody asked for (a sync, another tab, coming back to the page) must not eat half-typed text.
+  const typed = new WeakSet();
+  document.addEventListener("input", e => typed.add(e.target), true);
+  const FIELDS = ".page.on input:not([type=checkbox]):not([type=color]):not([type=file]), .page.on textarea, .page.on select";
+  const fieldKey = f => [f.tagName, f.type, f.getAttribute("aria-label") || f.placeholder || f.className].join("|");
+  const ownState = f => f.matches(".nb-text, .nb-title, .nb-search, #search-input");   // these keep their own value as you type
+  function halfTyped() { return [...document.querySelectorAll(FIELDS)].some(f => typed.has(f) && f.value && f.offsetParent); }
+  function softRender() {
+    const at = document.activeElement, seen = {}, keep = [];
+    const nth = f => { const k = fieldKey(f); return k + "#" + (seen[k] = (seen[k] || 0) + 1); };
+    for (const f of document.querySelectorAll(FIELDS)) {
+      const k = nth(f); if (!typed.has(f) && f !== at) continue;
+      let sel = null; try { sel = [f.selectionStart, f.selectionEnd]; } catch {}
+      keep.push({ k, v: typed.has(f) && !ownState(f) ? f.value : null, focus: f === at, sel });
+    }
+    render();
+    if (!keep.length) return;
+    for (const k in seen) delete seen[k];
+    const now = new Map([...document.querySelectorAll(FIELDS)].map(f => [nth(f), f]));
+    for (const o of keep) {
+      const f = now.get(o.k); if (!f) continue;
+      if (o.v !== null && f.value !== o.v) { f.value = o.v; f.dispatchEvent(new Event("input", { bubbles: true })); }
+      if (o.focus) { f.focus({ preventScroll: true }); try { if (o.sel && o.sel[0] !== null) f.setSelectionRange(...o.sel); } catch {} }
+    }
   }
 
   function renderHome() {
@@ -4248,6 +4291,7 @@
     else document.documentElement.dataset.theme = t;
     const dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
     if (hasBridge("setDarkBars")) Android.setDarkBars(dark);
+    if (WEB) document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", dark ? "#111111" : "#ecebe7"));
     const tb = document.getElementById("theme-btn");
     if (tb) { const l = dark ? "Switch to light mode" : "Switch to dark mode"; tb.setAttribute("aria-label", l); tb.title = l; tb.classList.toggle("is-dark", dark); }
   }
@@ -7786,6 +7830,13 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
 
   // What goes to the cloud: everything except settings that belong to this device.
   function syncPayload() { const o = { ...db }; DEVICE_ONLY.forEach(k => delete o[k]); return o; }
+  // A frozen copy for uploading. An edit made while the upload runs must still count as "to be uploaded".
+  const syncFreeze = () => JSON.parse(JSON.stringify(syncPayload()));
+  function syncUploaded(rev, payload) {
+    sync.rev = rev; saveBase(payload);
+    sync.dirty = JSON.stringify(syncPayload()) !== JSON.stringify(payload);
+    if (sync.dirty) syncAgain = true;
+  }
 
   // Three-way merge: compare both copies with the last synced copy (base) and keep every real change.
   // - Only one side changed something: take that side (edits, additions and deletions all survive).
@@ -7889,8 +7940,27 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     db = { ...data, ...keep };
     syncApplying = true; save(); syncApplying = false;
     try { applyTheme(); } catch {}
-    render();
+    softRender();
   }
+
+  // ------------------------------------------------------------------ other tabs
+  // HomeDash open in two tabs: when one saves, the other takes the change in at once, merging it with
+  // anything it hasn't stored yet. Otherwise the older tab's next save would undo the newer tab's work.
+  window.addEventListener("storage", e => {
+    if (e.key === SYNC_KEY) { try { sync = JSON.parse(e.newValue) || {}; } catch { sync = {}; } updateSyncBtns(); return; }
+    if (e.key !== KEY || !e.newValue || e.newValue === lastStored) return;
+    let theirs; try { theirs = JSON.parse(e.newValue); } catch { return; }
+    if (!theirs || !theirs.tasks) return;
+    const mine = JSON.stringify(db);
+    if (mine === lastStored || !lastStored) { db = theirs; lastStored = e.newValue; }
+    else {
+      const m = merge3(JSON.parse(lastStored), JSON.parse(mine), theirs);
+      m.nextId = Math.max(db.nextId || 1, theirs.nextId || 1); db = m; save();
+    }
+    applyTheme();
+    if (!document.hidden) softRender();
+    else shownDay = "";          // redraw when this tab is shown again, even over half-typed text
+  });
 
   // Called from save(): remember there are changes and upload a moment later.
   function syncChanged() {
@@ -7973,15 +8043,15 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
         if (sync.dirty) {   // both changed: three-way merge against the last synced copy, then upload the merge
           const merged = mergeSync(loadBase(), syncPayload(), remote);
           applyRemote(merged);
-          const payload = syncPayload();
+          const payload = syncFreeze();
           const rev = await putCloud(id, await encrypt(sync.code, payload), row.rev);
-          if (rev > 0) { sync.rev = rev; sync.dirty = false; saveBase(payload); pushed = true; }
+          if (rev > 0) { syncUploaded(rev, payload); pushed = true; }
           else { sync.rev = row.rev; saveBase(remote); }
         } else { applyRemote(remote); sync.rev = row.rev; saveBase(remote); }
       } else if (sync.dirty) {
-        const payload = syncPayload();
+        const payload = syncFreeze();
         const rev = await putCloud(id, await encrypt(sync.code, payload), sync.rev);
-        if (rev > 0) { sync.rev = rev; sync.dirty = false; saveBase(payload); pushed = true; }
+        if (rev > 0) { syncUploaded(rev, payload); pushed = true; }
         else { syncBusy = false; sync.rev = sync.rev ?? 0; setTimeout(syncNow, 300); return; }   // someone saved in between: go round again
       }
       if (!sync.dirty && !loadBase()) saveBase(syncPayload());
@@ -7995,7 +8065,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     syncSave(); syncBusy = false; updateSyncBtns();
     if (pushed) liveNudge(sync.rev);                  // tell the other open devices to pull now
     if (syncAgain) { syncAgain = false; setTimeout(syncNow, 60); }
-    if (!syncFirstDone) { syncFirstDone = true; render(); }   // automatic changes may run now
+    if (!syncFirstDone) { syncFirstDone = true; softRender(); }   // automatic changes may run now
     else if (page === "settings") render();
   }
 
@@ -8621,10 +8691,6 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       b.addEventListener("click", () => f.click());
       bar.append(b);
     });
-    const dark = matchMedia("(prefers-color-scheme: dark)");
-    const tint = () => document.querySelectorAll('meta[name="theme-color"]').forEach(m =>
-      m.setAttribute("content", (m.media || "").includes("dark") ? "#141413" : "#f5f4f1"));
-    tint(); dark.addEventListener("change", tint);
   }
   function webChrome() {
     const cur = page === "trip" ? "trips" : page;
@@ -11131,7 +11197,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const vrow = el("div", "tf-viewrow"); vrow.append(tabs);
     if (focusView() === "must") {   // High Priority: the old Must-Do lists, moved in here
       head.replaceChildren(el("div", "tf-ht"));
-      head.firstChild.append(el("h2", null, "High Priority"), el("div", "tf-date", mustOpen ? `${mustOpen} still to do` : "All done"));
+      head.firstChild.append(el("h2", null, "High Priority"), el("div", "tf-date", mustOpen ? `${mustOpen} still to do` : mm.items.length || mm.sections.some(x => x.items.length) ? "All done" : "Nothing added yet"));
       wrap.append(vrow);
       const hp = el("div", "tf-must"); wrap.append(hp);
       clipBar(hp, [{ label: "Paste as section", sections: mm.sections }]);
@@ -11259,14 +11325,19 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   document.addEventListener("visibilitychange", () => { if (!document.hidden) applyAwake(); });
   applyAwake();
 
+  // WEB-ONLY:start
+  // Opens without internet (sw.js keeps a copy); online it always loads the newest version.
+  if (WEB && "serviceWorker" in navigator && window.isSecureContext) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  // WEB-ONLY:end
+
   applyTheme();
   autoBackup();
   syncReminders();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { autoBackup(); } });
 
   // A new day starts: refresh what "today" means.
-  setInterval(() => { if (today() !== shownDay) render(); }, 30000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+  setInterval(() => { if (today() !== shownDay) softRender(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && (today() !== shownDay || !halfTyped())) softRender(); });
   render();
 })();
 </script>
