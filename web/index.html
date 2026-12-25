@@ -2899,6 +2899,43 @@
   html.web .swipe-del { background: color-mix(in srgb, var(--md-sys-color-error) 86%, var(--md-sys-color-on-surface)); }
   html.web .pomo-round { color: var(--md-sys-color-on-surface-variant); }
   html.web .nb-side > .nb-search, html.web .nb-side > .nb-tags { flex: none; }   /* a long page list squashed them */
+  html.web .nb-back { display: none; }
+  /* phones: the list and the open page are separate screens */
+  @media (max-width: 760px) {
+    html.web .nb.open .nb-side, html.web .nb:not(.open) .nb-main { display: none; }
+    html.web:has(#p-notes.on .nb.open) .web-top, html.web #p-notes:has(.nb.open) > .bar { display: none; }
+    /* the list */
+    html.web .nb-side { max-height: none; padding: 0 0 96px; background: none; box-shadow: none; border-radius: 0; }
+    html.web .nb-list { overflow: visible; padding: 0; gap: 8px; }
+    html.web .nb-head { padding: 0; }
+    html.web .nb-head h2 { display: none; }
+    html.web .nb-head .icon-btn.add { position: fixed; z-index: 20; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: 60px; height: 60px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+    html.web .nb-search { height: 48px; font-size: 16px; }
+    html.web .nb-side > .nb-tags { flex-wrap: nowrap; gap: 8px; margin: 0 -16px 12px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+    html.web .nb-tags .chip { flex: none; height: 40px; padding: 0 14px; font-size: 14px; }
+    html.web .nb-item, html.web .nb-item.on { padding: 14px 16px; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
+    html.web .nb-item .drag { display: none; }   /* press and hold a page to move it */
+    html.web .nb-it-t { font-size: 16px; line-height: 22px; }
+    html.web .nb-it-s { font-size: 14px; line-height: 20px; }
+    html.web .nb-clear { min-height: 44px; }
+    /* the open page */
+    html.web .nb.open { margin: 0 -16px; }
+    html.web #p-notes:has(.nb.open) { padding-top: 0; }
+    html.web .nb-main { gap: 0; }
+    html.web .nb-bar { position: sticky; top: 0; z-index: 10; gap: 0; row-gap: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 6px 4px; border-radius: 0; box-shadow: none; background: var(--md-sys-color-surface); border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent); }
+    html.web .nb-back { display: grid; }
+    html.web .nb-bar > .icon-btn, html.web .nb-bar > .nb-del { flex: none; width: 48px; min-width: 48px; height: 48px; padding: 0; }
+    html.web .nb-del .nb-tb-l { display: none; }
+    html.web .nb-meta { text-align: left; padding-left: 4px; }
+    html.web .nb-tools { display: none; order: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    html.web .nb.editing .nb-tools { display: flex; }
+    html.web .nb-tool { flex: none; height: 44px; min-width: 44px; }
+    html.web .nb-tsep { display: none; }
+    html.web .nb-paper { padding: 8px 20px 40px; min-height: calc(100dvh - 60px); border-radius: 0; box-shadow: none; background: none; }
+    html.web #p-notes .nb-title { font-size: 24px; border-radius: 0; }
+    html.web .nb-view, html.web .nb-text { min-height: calc(100dvh - 180px); }   /* tap anywhere below the text to write */
+    html.web .nb-text, html.web .nb-title { scroll-margin-top: 110px; }
+  }
   html.web .nb-box { position: relative; }
   html.web .nb-box::after { content: ""; position: absolute; inset: -8px; }        /* easier to hit with a finger */
   /* WEB-ONLY:end */
@@ -6304,7 +6341,10 @@
       if (has(c.title) || has(c.desc)) hits.push({ icon: "board", h: c.title, s: "Work · " + b.name + " · " + l.name, go: () => { db.work.current = b.id; go("work"); } });
     // WEB-ONLY:end
     for (const n of db.notes || []) if (has(n.title) || has(n.text))
-      hits.push({ icon: "note", h: n.title || (n.text || "").split("\n")[0].slice(0, 60), s: "Note", go: () => go("notes") });
+      hits.push({ icon: "note", h: n.title || (n.text || "").split("\n")[0].slice(0, 60), s: "Note", note: n.id, go: () => go("notes") });
+    // WEB-ONLY:start
+    if (WEB) for (const h of hits) if (h.note) h.go = () => { nbSel = h.note; nbEditing = false; nbQuery = nbTag = ""; nbListY = 0; nbOpenNext = true; go("notes"); nbShow(); };
+    // WEB-ONLY:end
     for (const trip of db.trips || []) {
       const open = () => { currentTrip = trip.id; go("trip"); };
       if (has(trip.name)) hits.push({ icon: "map", h: trip.name, s: "Trip" + (trip.start ? " · " + tripWhen(trip) : ""), go: open });
@@ -9328,6 +9368,23 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // Pages stay plain text (they sync and show in the phone app as is) with a few light marks that the
   // page shows formatted:  "# Heading", "- item", "- [ ] to do" / "- [x] done", "**bold**", "#tag", links.
   let nbSel = null, nbTimer = 0, nbShown = null, nbEditing = false, nbQuery = "", nbTag = "", nbCaret = null;
+  // Phones show one thing at a time: the list, or the open page (nbOpen). Wider screens show both and ignore it.
+  let nbOpen = false, nbOpenNext = false, nbListY = 0, nbHoldY = null;
+  const nbPhone = matchMedia("(max-width: 760px)");
+  function nbShow() {   // after a page is opened: the phone's Back button should return to the list
+    nbOpen = true;
+    if (!nbPhone.matches) return;
+    history.scrollRestoration = "manual";   // nbClose puts the list back where it was
+    if (!(history.state && history.state.nb)) history.pushState({ nb: 1 }, "");
+    window.scrollTo(0, 0);
+  }
+  function nbClose() {
+    clearTimeout(nbTimer); save();
+    nbOpen = nbEditing = false; nbDropEmpty(null); render();
+    if (nbPhone.matches) window.scrollTo(0, nbListY);
+    if (history.state && history.state.nb) history.back();
+  }
+  window.addEventListener("popstate", () => { if (page === "notes" && nbOpen && nbPhone.matches) nbClose(); });
   const nbDate = ts => new Date(ts || Date.now()).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   const nbPlain = l => l.replace(/^\s*(#{1,2}\s+|- \[[ xX]\]\s+|[-*]\s+)/, "").replace(/\*\*(.+?)\*\*/g, "$1").trim();
   const nbSnippet = n => (n.text || "").split("\n").map(nbPlain).find(Boolean) || "";
@@ -9343,7 +9400,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const n = { id: newId(), title: "", text: "", created: Date.now(), updated: Date.now() };
     const notes = db.notes ||= [];
     notes.splice(notes.filter(x => x.pinned).length, 0, n);   // below the pinned pages
-    nbSel = n.id; nbEditing = true; nbQuery = ""; nbTag = ""; noteFocus = "title"; save(); if (page !== "notes") go("notes"); else render();
+    nbSel = n.id; nbEditing = true; nbQuery = ""; nbTag = ""; noteFocus = "title"; save(); nbListY = 0;
+    if (page !== "notes") { nbOpenNext = true; go("notes"); } else { nbOpen = true; render(); }
+    nbShow();
   }
   // inline marks: **bold**, #tags, links
   function nbInline(text) {
@@ -9354,7 +9413,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       if (m.index > last) frag.append(document.createTextNode(text.slice(last, m.index)));
       if (m[1]) frag.append(el("strong", null, m[1].slice(2, -2)));
       else if (m[2]) { const a = el("a", "nb-link", m[2]); a.href = m[2]; a.target = "_blank"; a.rel = "noopener noreferrer"; frag.append(a); }
-      else { const t = m[3].slice(1); const b = el("button", "nb-tagchip sl", "#" + t); b.type = "button"; b.title = "Show pages tagged #" + t; b.addEventListener("click", e => { e.stopPropagation(); nbTag = t.toLowerCase(); nbQuery = ""; render(); }); frag.append(b); }
+      else { const t = m[3].slice(1); const b = el("button", "nb-tagchip sl", "#" + t); b.type = "button"; b.title = "Show pages tagged #" + t; b.addEventListener("click", e => { e.stopPropagation(); nbTag = t.toLowerCase(); nbQuery = ""; nbListY = 0; if (nbPhone.matches) nbClose(); else render(); }); frag.append(b); }
       last = m.index + m[0].length;
     }
     if (last < text.length) frag.append(document.createTextNode(text.slice(last)));
@@ -9391,7 +9450,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const [a, b] = nbLineRange(x), v = x.value, lines = v.slice(a, b).split("\n");
     const has = { h: /^#\s+/, list: /^\s*[-*]\s+(?!\[[ xX]\])/, check: /^\s*- \[[ xX]\]\s?/ }[kind];
     const add = { h: "# ", list: "- ", check: "- [ ] " }[kind];
-    const all = lines.every(l => has.test(l) || !l.trim());
+    const all = lines.some(l => l.trim()) && lines.every(l => has.test(l) || !l.trim());   // an empty line gets the mark
     const out = lines.map(l => {
       if (!l.trim() && lines.length > 1) return l;
       const bare = l.replace(/^(#{1,2}\s+|\s*- \[[ xX]\]\s?|\s*[-*]\s+)/, "");
@@ -9415,7 +9474,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     db.tasks.push({ id: newId(), title: text, due: today(), done: false, created: Date.now(), repeat: "none", remind: "" });
     save(); toast(`Added to To-do for today: “${text.length > 40 ? text.slice(0, 40) + "…" : text}”`);
   }
-  if (WEB) { const goNb = go; go = function (p, ...rest) { if (page === "notes" && p !== "notes") nbDropEmpty(null); return goNb.call(this, p, ...rest); }; }
+  if (WEB) { const goNb = go; go = function (p, ...rest) { if (page === "notes" && p !== "notes") nbDropEmpty(null); nbOpen = nbOpenNext; nbOpenNext = false; return goNb.call(this, p, ...rest); }; }
   // Undo / redo per page (this tab only). Typing is grouped into bursts; toolbar actions and ticks are steps of their own.
   const nbHist = {};
   let nbForce = false;
@@ -9469,8 +9528,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     body.innerHTML = "";
     const notes = db.notes ||= [];
     if (nbShown !== nbSel || !document.querySelector("#p-notes.on .nb")) nbDropEmpty(nbSel);   // an empty page left behind earlier goes
-    if (!notes.some(n => n.id === nbSel)) { nbSel = notes[0] ? notes[0].id : null; nbEditing = false; }
-    const wrap = el("div", "nb"); body.append(wrap);
+    if (!notes.some(n => n.id === nbSel)) { nbSel = notes[0] ? notes[0].id : null; nbEditing = nbOpen = false; }
+    const wrap = el("div", "nb" + (nbOpen ? " open" : "") + (nbEditing ? " editing" : "")); body.append(wrap);
 
     // left: the pages
     const side = el("aside", "nb-side");
@@ -9505,7 +9564,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       it.append(top);
       const sn = nbSnippet(n); if (sn) it.append(el("div", "nb-it-s", sn));
       if (!q && !nbTag) it.append(dragHandle(n.title || "page"));
-      const open = () => { if (nbSel === n.id) return; nbDropEmpty(n.id); nbSel = n.id; nbEditing = false; render(); };
+      const open = () => { if (nbSel === n.id && !nbPhone.matches) return; nbListY = window.scrollY; nbDropEmpty(n.id); nbSel = n.id; nbEditing = false; nbOpen = true; render(); nbShow(); };
       it.addEventListener("click", e => { if (!e.target.closest(".drag")) open(); });
       it.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === it) { e.preventDefault(); open(); } });
       list.append(it);
@@ -9561,14 +9620,19 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       else { n.pinned = true; notes.unshift(n); }
       save(); render();
     });
-    const del = el("button", "btn text sl nb-del"); del.type = "button"; del.append(svg("delete"), document.createTextNode("Delete"));
+    const del = el("button", "btn text sl nb-del"); del.type = "button"; del.append(svg("delete"), el("span", "nb-tb-l", "Delete"));
     del.setAttribute("aria-label", "Delete this page");
     del.addEventListener("click", () => {
       const before = snapshot(); const i = notes.indexOf(n); if (i < 0) return;
       if ((n.title || "").trim() || (n.text || "").trim()) toBin("note", n.title || nbSnippet(n).slice(0, 60) || "Note", "Notes", [n], { t: "notes", trip: null }, i);
-      notes.splice(i, 1); nbSel = (notes[i] || notes[i - 1] || {}).id || null; nbEditing = false; save(); render(); snackbar("Page deleted", before);
+      notes.splice(i, 1); nbSel = (notes[i] || notes[i - 1] || {}).id || null; nbEditing = false; save();
+      if (nbPhone.matches) nbClose(); else render();
+      snackbar("Page deleted", before);
     });
-    bar.append(tools, meta, pin, del); main.append(bar);
+    const back = el("button", "icon-btn sl nb-back"); back.type = "button"; back.setAttribute("aria-label", "Back to all pages"); back.append(svg("back"));
+    back.addEventListener("click", nbClose);
+    for (const b of [back, pin, del]) b.addEventListener("pointerdown", e => e.preventDefault());   // the bar must not shift under the finger
+    bar.append(back, tools, meta, pin, del); main.append(bar);
 
     const paper = el("div", "nb-paper");
     const t = el("input", "nb-title"); t.type = "text"; t.placeholder = "Untitled"; t.value = n.title || ""; t.maxLength = 120; t.setAttribute("aria-label", "Page title"); t.enterKeyHint = "next";
@@ -9585,7 +9649,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     let x = null;
     if (nbEditing) {
       x = el("textarea", "nb-text"); x.placeholder = "Start writing…  # heading · - list · - [ ] checklist · **bold** · #tag"; x.value = n.text || ""; x.setAttribute("aria-label", "Page");
-      const grow = () => { x.style.height = "auto"; x.style.height = Math.max(x.scrollHeight, 480) + "px"; };
+      const grow = () => { const y = window.scrollY; x.style.height = "auto"; x.style.height = Math.max(x.scrollHeight, 480) + "px"; if (window.scrollY !== y) window.scrollTo(0, y); };   // measuring must not move the page
       x.addEventListener("input", () => { n.text = x.value.slice(0, 10000); commit(); grow(); });
       x.addEventListener("keydown", e => {
         if ((e.ctrlKey || e.metaKey) && (e.key === "b" || e.key === "B")) { e.preventDefault(); nbBold(x); return; }
@@ -9615,14 +9679,14 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         const row = e.target.closest("[data-line]"), ls = (n.text || "").split("\n");
         let pos = (n.text || "").length;
         if (row) { const li = Number(row.dataset.line); pos = ls.slice(0, li + 1).join("\n").length; }
-        nbEditing = true; nbCaret = pos; render();
+        nbHoldY = window.scrollY; nbEditing = true; nbCaret = pos; render();
       });
       paper.append(v);
     }
     t.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); nbEditing = true; nbCaret = 0; render(); } });
     main.append(paper); wrap.append(main);
     requestAnimationFrame(() => {
-      if (x && nbCaret != null) { x.focus(); x.setSelectionRange(nbCaret, nbCaret); nbCaret = null; noteFocus = null; return; }
+      if (x && nbCaret != null) { x.focus(); x.setSelectionRange(nbCaret, nbCaret); nbCaret = null; noteFocus = null; if (nbHoldY != null) window.scrollTo(0, nbHoldY); nbHoldY = null; return; }
       if (keepF && samePage && !noteFocus) { const f = keepF.cls.includes("nb-title") ? t : x; if (f) { f.focus(); try { f.setSelectionRange(keepF.a, keepF.b); } catch {} } }
       else if (noteFocus) { const f = noteFocus === "title" && !t.value ? t : x || t; f.focus(); if (f === x) x.setSelectionRange(x.value.length, x.value.length); }
       noteFocus = null;
