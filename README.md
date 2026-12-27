@@ -1,4 +1,4 @@
-# HomeDash
+# Aravi's Daybook
 
 A personal home-screen dashboard: to-do list with repeating tasks and reminders, Poy
 checklists, travel essentials, trip planner, workout logger and vehicle service / document

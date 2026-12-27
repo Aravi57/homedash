@@ -35,7 +35,7 @@ It is the user's own tool, not a productivity product: lists shaped exactly arou
 
 ## Brand Commitments
 
-Name: HomeDash (launcher label "Home"). No logo beyond the app icon (`web/icons/`: amber dots and bars on a near-black rounded square). The user said no visual element of the current look is fixed; they have liked: compact density, small icons, clean alignment, amber, Material-style controls.
+Name: Aravi's Daybook, also the launcher label (called HomeDash until 27 Dec 2026). No logo beyond the app icon (`web/icons/`: amber dots and bars on a near-black rounded square). The user said no visual element of the current look is fixed; they have liked: compact density, small icons, clean alignment, amber, Material-style controls.
 
 ## Evidence on Hand
 

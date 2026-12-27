@@ -123,7 +123,7 @@ public class Reminders extends BroadcastReceiver {
     /** Settings → Test reminder: fires a sample reminder in 5 seconds. */
     static void test(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        PendingIntent pi = pending(c, 999999, "Test reminder: this is how HomeDash reminders sound");
+        PendingIntent pi = pending(c, 999999, "Test reminder: this is how Aravi's Daybook reminders sound");
         long at = System.currentTimeMillis() + 5000;
         if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         else am.setExact(AlarmManager.RTC_WAKEUP, at, pi);

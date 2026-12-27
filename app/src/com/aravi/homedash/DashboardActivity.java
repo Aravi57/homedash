@@ -38,7 +38,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * HomeDash home screen: a WebView showing assets/index.html (the dashboard, to-do, Poy,
+ * Aravi's Daybook home screen: a WebView showing assets/index.html (the dashboard, to-do, Poy,
  * Travel essentials, Trip planner and apps). All data lives in the page's localStorage.
  * The "Android" JavaScript interface gives the page the few things only Android can do.
  */
@@ -174,7 +174,7 @@ public class DashboardActivity extends Activity {
 
     // ------------------------------------------------------------------ old native data
 
-    /** Tasks and Poy items saved by the earlier native HomeDash (SQLite), for a one-time import. */
+    /** Tasks and Poy items saved by the earlier native Aravi's Daybook (SQLite), for a one-time import. */
     private String readLegacyData() {
         File f = getDatabasePath("tasks.db");
         if (!f.exists()) return "null";
@@ -346,7 +346,7 @@ public class DashboardActivity extends Activity {
         /**
          * HTTPS request for AI and cloud sync, done natively (no browser CORS limits). Runs in the
          * background; the result goes to window.homedashHttp(id, status, text). status 0 = no
-         * connection or refused. Only the services HomeDash uses are allowed.
+         * connection or refused. Only the services Aravi's Daybook uses are allowed.
          */
         @JavascriptInterface
         public void httpRequest(String id, String method, String url, String headersJson, String body) {

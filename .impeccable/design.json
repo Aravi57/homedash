@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-13T14:50:03.744031Z",
-  "title": "Design System: HomeDash",
+  "title": "Design System: Aravi's Daybook",
   "extensions": {
     "colorMeta": {
       "primary": {
@@ -374,7 +374,7 @@
       "web-brand": {
         "scope": "web",
         "displayName": "Web brand",
-        "purpose": "HomeDash in the top bar."
+        "purpose": "Aravi's Daybook in the top bar."
       },
       "web-section": {
         "scope": "web",
@@ -561,7 +561,7 @@
       "scope": "web",
       "refersTo": "web-nav-link",
       "description": "Opaque stone bar with a hairline rule; the current link is a stone step with a hairline ring.",
-      "html": "<nav class=\"ds-top\"><b>HomeDash</b><a aria-current=\"page\">Home</a><a>To-do</a><a>Budget</a></nav>",
+      "html": "<nav class=\"ds-top\"><b>Aravi's Daybook</b><a aria-current=\"page\">Home</a><a>To-do</a><a>Budget</a></nav>",
       "css": ":host{--md-sys-color-primary:#8f6100;--md-sys-color-on-primary:#fff;--md-sys-color-surface:#f5f4f1;--md-sys-color-surface-container-low:#fdfcfa;--md-sys-color-surface-container:#efeee9;--md-sys-color-surface-container-high:#e9e7e2;--md-sys-color-surface-container-highest:#dfddd7;--md-sys-color-on-surface:#1c1b19;--md-sys-color-on-surface-variant:#57544e;--md-sys-color-tertiary:#2f7a4a;--md-sys-color-error:#c4312b;--hd-muted:#77736b;--hd-line:rgba(28,27,25,.08);--hd-line-strong:rgba(28,27,25,.14);--kolam-line:#a06b00;--hd-ease:cubic-bezier(0.22,1,0.36,1);font-family:Catamaran,system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;font-variant-numeric:tabular-nums}.ds-top{display:flex;align-items:center;gap:4px;padding:10px 24px;background:var(--md-sys-color-surface);box-shadow:0 1px 0 var(--hd-line)}.ds-top b{font:600 18px/24px inherit;font-family:inherit;margin-right:16px;color:var(--md-sys-color-on-surface)}.ds-top a{padding:6px 12px;border-radius:8px;font:500 15px/20px inherit;font-family:inherit;color:var(--md-sys-color-on-surface-variant);cursor:pointer;transition:background-color 150ms var(--hd-ease),color 150ms var(--hd-ease)}.ds-top a[aria-current]{background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);box-shadow:inset 0 0 0 1px var(--hd-line)}.ds-top a:hover{color:var(--md-sys-color-on-surface)}"
     },
     {
@@ -600,7 +600,7 @@
   ],
   "narrative": {
     "northStar": "The Finished Checklist",
-    "overview": "HomeDash keeps Material 3's roles (`--md-sys-color-*`) and its row, card and section anatomy, but finishes them in stone, hairlines and brass: warm-grey stone surfaces, 1px inset hairline rings instead of tinted blocks, and amber used as brass, only for the primary action, today, and the one figure that matters on a screen. The job is still consistency: every module screen reads and behaves like every other.\n\nDensity is compact by the user's preference: 48px rows, 44px touch targets, 20px icons, one 16px gutter. Depth is a quiet tonal step plus a hairline ring; only things that float (FAB, snackbar) cast a shadow. Colour carries meaning rather than decoration: amber marks today and the add action, red marks late, overspent and armed, green marks done and income, and everything else stays stone.\n\nType is Catamaran, self-hosted (the app bundles the same latin and latin-ext woff2 files as the website), at three weights in sentence case with tabular figures throughout. Motion is one curve (`cubic-bezier(0.22, 1, 0.36, 1)`), animating colour and transform only, with a 0.97 press scale; reduced-motion removes it.",
+    "overview": "Aravi's Daybook keeps Material 3's roles (`--md-sys-color-*`) and its row, card and section anatomy, but finishes them in stone, hairlines and brass: warm-grey stone surfaces, 1px inset hairline rings instead of tinted blocks, and amber used as brass, only for the primary action, today, and the one figure that matters on a screen. The job is still consistency: every module screen reads and behaves like every other.\n\nDensity is compact by the user's preference: 48px rows, 44px touch targets, 20px icons, one 16px gutter. Depth is a quiet tonal step plus a hairline ring; only things that float (FAB, snackbar) cast a shadow. Colour carries meaning rather than decoration: amber marks today and the add action, red marks late, overspent and armed, green marks done and income, and everything else stays stone.\n\nType is Catamaran, self-hosted (the app bundles the same latin and latin-ext woff2 files as the website), at three weights in sentence case with tabular figures throughout. Motion is one curve (`cubic-bezier(0.22, 1, 0.36, 1)`), animating colour and transform only, with a 0.97 press scale; reduced-motion removes it.",
     "keyCharacteristics": [
       "Material 3 roles on a warm-grey stone palette, full light and dark schemes, shared by app and browser.",
       "1px inset hairline rings define cards, panels and selected controls; no tinted blocks.",

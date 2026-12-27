@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds HomeDash.apk inside the eclipse-temurin:17-jdk container (no Gradle).
+# Builds AravisDaybook.apk inside the eclipse-temurin:17-jdk container (no Gradle).
 # Usage (from Windows Git Bash / PowerShell, in this folder):
 #   docker run --rm -v cardash-sdk:/sdk -v "$PWD":/work -w /work eclipse-temurin:17-jdk bash build.sh
 set -euo pipefail
@@ -53,7 +53,7 @@ fi
 KS_PASS=$(tr -d '\r\n' < keystore.pass)
 $BT/zipalign -f 4 $OUT/unsigned.apk $OUT/aligned.apk
 $BT/apksigner sign --ks keystore.jks --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
-  --out HomeDash.apk $OUT/aligned.apk
-$BT/apksigner verify HomeDash.apk
-ls -l HomeDash.apk
+  --out AravisDaybook.apk $OUT/aligned.apk
+$BT/apksigner verify AravisDaybook.apk
+ls -l AravisDaybook.apk
 echo "== Done"

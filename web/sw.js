@@ -1,4 +1,4 @@
-// Lets HomeDash open without internet. Only this site's own files are kept; your data never passes through here.
+// Lets Aravi's Daybook open without internet. Only this site's own files are kept; your data never passes through here.
 // Pages: always the newest from the network, the kept copy when offline or when the network takes over 5 seconds.
 // Fonts and icons: the kept copy first.
 const CACHE = "homedash-v1";

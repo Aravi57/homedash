@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ecebe7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-<title>HomeDash</title>
+<title>Aravi's Daybook</title>
 <meta name="description" content="To-do, notes, trips, meals and vehicle reminders in one place.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="HomeDash">
+<meta name="apple-mobile-web-app-title" content="Aravi's Daybook">
 <style>
   /* Material 3, CSS-only (no web components): every colour, type style, shape and motion value
      is a --md-sys-* token. Scheme generated from a warm amber seed (#F2B84B); light and dark
@@ -645,7 +645,7 @@
   .group .sec:first-child h3 { font: 600 17px/22px var(--md-ref-typeface); }
 
   /* =====================================================================
-     HomeDash v3: Material 3, executed at the finish of Google Tasks / Keep and
+     Aravi's Daybook v3: Material 3, executed at the finish of Google Tasks / Keep and
      Todoist. One type scale, flat tonal surfaces, round task checks, square
      checklist checks, consistent controls. This layer is last on purpose.
      ===================================================================== */
@@ -2008,7 +2008,7 @@
   .wb-pomo.on .wv-ic { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
   .wb-sum { margin-top: 8px; font: 400 12px/16px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
   @media (hover: hover) and (pointer: fine) { .wb-row:hover .wb-rn, .wb-big:hover .wb-v, .wb-pomo:hover .wv-name { color: var(--md-sys-color-primary); } }
-  /* ---------- Budget2: a very simple expense tracker (HomeDash look), one centred column ---------- */
+  /* ---------- Budget2: a very simple expense tracker (Aravi's Daybook look), one centred column ---------- */
   #b2-body { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 32px; }
   html.web #p-budget2 .bar { width: 100%; max-width: 600px; margin: 0 auto 4px; padding: 0; }
   .b2-card { background: var(--md-sys-color-surface-container-low); border-radius: 20px; box-shadow: inset 0 0 0 1px var(--hd-line, transparent); padding: 18px 20px; }
@@ -2096,7 +2096,7 @@
     .b2-left:hover, .b2-month-l:not(:disabled):hover { background: var(--md-sys-color-surface-container-high); }
   }
   @media (max-width: 520px) { .b2-total { font-size: 44px; line-height: 50px; } .b2-card { padding: 16px; } .b2-edit-grid { grid-template-columns: 1fr 1fr; } }
-  /* ---------- Budget (the Expense Tracker inside HomeDash) ---------- */
+  /* ---------- Budget (the Expense Tracker inside Aravi's Daybook) ---------- */
   :root { --m-inc: #146c43; --m-exp: #b3261e; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --m-inc: #8fd6a8; --m-exp: #f2b8b5; } }
   :root[data-theme="dark"] { --m-inc: #8fd6a8; --m-exp: #f2b8b5; }
@@ -2338,7 +2338,7 @@
     .m-acc:hover, .m-tpl:hover, .m-opt:hover { border-color: var(--md-sys-color-outline); }
   }
 
-  /* ---------- Budget wears the Expense Tracker's own theme (not HomeDash's): indigo brand, cool slate
+  /* ---------- Budget wears the Expense Tracker's own theme (not the rest of the app's): indigo brand, cool slate
      surfaces with bordered cards, the system font, gradient balance card and account cards. ---------- */
   #p-budget {
     --et-bg: #f5f6fb; --et-surface: #ffffff; --et-surface-2: #f1f3f9; --et-border: #e4e7f0; --et-text: #0f172a; --et-muted: #56657a;
@@ -2545,6 +2545,10 @@
   html.web .wt-tools .theme-btn svg.i { transition: transform 300ms var(--hd-ease); }
   html.web .wt-tools .theme-btn.is-dark svg.i { transform: rotate(180deg); }
   @media (prefers-reduced-motion: reduce) { html.web .wt-tools .theme-btn svg.i { transition: none; } }
+  @media (max-width: 420px) {   /* narrow phones: the name and the five buttons share one row */
+    html.web .wt-brand { font-size: 16px; }
+    html.web .wt-tools .icon-btn { width: 38px; min-width: 38px; height: 38px; min-height: 38px; }
+  }
 
   /* cards: soft white, big corners, a whisper of shadow */
   html.web .card, html.web .wpanel { background: var(--md-sys-color-surface-container-low); border-radius: var(--pl-r); box-shadow: inset 0 0 0 1px var(--hd-line), var(--pl-card-shadow); }
@@ -2942,8 +2946,8 @@
 </style>
 </head>
 <body>
-<header class="web-top" id="web-top" aria-label="HomeDash">
-  <button class="wt-brand sl" data-go="home" type="button">HomeDash</button>
+<header class="web-top" id="web-top" aria-label="Aravi's Daybook">
+  <button class="wt-brand sl" data-go="home" type="button">Aravi's Daybook</button>
   <nav class="wt-nav" aria-label="Modules">
     <button class="sl" data-go="home" type="button">Home</button>
     <button class="sl" data-go="todo" type="button">To-do</button>
@@ -3083,7 +3087,7 @@
   <div id="meal-body"></div>
 </section>
 
-<!-- Budget: the Expense Tracker, inside HomeDash -->
+<!-- Budget: the Expense Tracker, inside Aravi's Daybook -->
 <section class="page" id="p-budget" aria-label="Budget old">
   <header class="bar"><button class="icon-btn back sl" data-back aria-label="Back"><span data-icon="back"></span></button><h1>Budget old</h1>
     <div class="tools"><button class="icon-btn sl" id="budget-add" type="button" aria-label="Add a transaction" title="Add a transaction"><span data-icon="add"></span></button></div></header>
@@ -3130,7 +3134,7 @@
 
 <script>
 (() => {
-  // In a browser (no Android bridge) HomeDash uses its full-screen web layout ("Kolam" world).
+  // In a browser (no Android bridge) Aravi's Daybook uses its full-screen web layout ("Kolam" world).
   const WEB = !window.Android;
   if (WEB) document.documentElement.classList.add("web");
   // ------------------------------------------------------------------ storage
@@ -3562,7 +3566,7 @@
   }
   document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
   document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => go("home")));
-  // Called when Home is pressed while HomeDash is already open: show the dashboard.
+  // Called when Home is pressed while Aravi's Daybook is already open: show the dashboard.
   window.homedashHome = () => {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if (page !== "home") go("home");
@@ -4245,7 +4249,7 @@
   // automatically the first time the app is opened each day. In a browser, "Back up now"
   // downloads the file and Restore reads a file you pick.
   const hasBridge = name => !!(window.Android && Android[name]);
-  function backupJson() { return JSON.stringify({ app: "HomeDash", format: 1, saved: Date.now(), data: db }); }
+  function backupJson() { return JSON.stringify({ app: "Daybook", format: 1, saved: Date.now(), data: db }); }
   function backupNow(manual) {
     const name = `homedash-${today()}.json`;
     let ok = false, where = "";
@@ -4305,9 +4309,9 @@
 
   function restoreFrom(text) {
     let parsed;
-    try { parsed = JSON.parse(text); } catch { toast("That file isn't a HomeDash backup"); return; }
+    try { parsed = JSON.parse(text); } catch { toast("That file isn't a backup from Aravi's Daybook"); return; }
     const data = parsed && parsed.data;
-    if (!data || !Array.isArray(data.tasks)) { toast("That file isn't a HomeDash backup"); return; }
+    if (!data || !Array.isArray(data.tasks)) { toast("That file isn't a backup from Aravi's Daybook"); return; }
     const before = snapshot();
     db = data; save(); applyTheme(); go("home");
     snackbar("Backup restored", before);
@@ -4351,7 +4355,7 @@
       ? "Last backup: " + new Date(db.lastBackup).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
       : "No backup yet."));
     b.append(el("p", null, hasBridge("writeBackup")
-      ? "A backup is made automatically every day inside the app (last 14 kept). These are removed if HomeDash is uninstalled, so use Save a copy now and then to keep one in Documents or Google Drive."
+      ? "A backup is made automatically every day inside the app (last 14 kept). These are removed if Aravi's Daybook is uninstalled, so use Save a copy now and then to keep one in Documents or Google Drive."
       : "In a browser: Back up now keeps a copy in this browser; Save a copy downloads a file; Restore from a file reads one back. Turn on Cloud sync to keep everything safe across devices."));
     const acts = el("div", "actions backup-acts");
     const now = el("button", "btn filled sl", "Back up now"); now.type = "button";
@@ -4517,7 +4521,7 @@
   // anywhere on a card picks it up too; from then on that finger moves the card, not the page.
   // A quick flick still scrolls and a quick sideways swipe still opens Delete.
   let dragLock = false;
-  // HomeDash drags with its own code. The browser's built-in drag and drop (started by a long press on
+  // Aravi's Daybook drags with its own code. The browser's built-in drag and drop (started by a long press on
   // touch screens) would otherwise "drop" onto the page and navigate away from it.
   document.addEventListener("dragstart", e => e.preventDefault(), true);
   document.addEventListener("dragover", e => e.preventDefault(), true);
@@ -4714,9 +4718,9 @@
   }
 
   // ------------------------------------------------------------------ search
-  // ------------------------------------------------------------------ Budget: the Expense Tracker, inside HomeDash
+  // ------------------------------------------------------------------ Budget: the Expense Tracker, inside Aravi's Daybook
   // Accounts, transactions, budgets, investments and analysis. Everything lives in db.money, so it is
-  // kept on the device and syncs (encrypted) with the rest of HomeDash; there is no sign-in. Existing
+  // kept on the device and syncs (encrypted) with the rest of Aravi's Daybook; there is no sign-in. Existing
   // data comes over once with "Import from Expense Tracker". Category icons are from Lucide (ISC licence).
   const CAT_ICONS = {"House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","UtensilsCrossed":"<path d=\"m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8\"/><path d=\"M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7\"/><path d=\"m2.1 21.8 6.4-6.3\"/><path d=\"m19 5-7 7\"/>","ShoppingCart":"<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\"/><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\"/><circle cx=\"18\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>","Car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","ShoppingBag":"<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>","Smartphone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","Cookie":"<path d=\"M11 17h.01\"/><path d=\"M11.496 2c.324-.016.558.292.529.615a4 4 0 004.235 4.368.713.713 0 01.758.757 4 4 0 004.366 4.237c.323-.03.63.204.614.527a10 10 0 01-2.915 6.566A1 1 0 114.93 4.918 10 10 0 0111.496 2\"/><path d=\"M12 12h.01\"/><path d=\"M16 16h.01\"/><path d=\"M16 3h.01\"/><path d=\"M21 4h.01\"/><path d=\"M21 8h.01\"/><path d=\"M7 14h.01\"/><path d=\"M9 8h.01\"/>","HeartPulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","TrendingUp":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","CreditCard":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/><path d=\"M6 14h2\"/>","Package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","Briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","Coins":"<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\"/><path d=\"M15 6h1v4\"/><path d=\"m6.134 14.768.866-.5 2 3.464\"/><circle cx=\"16\" cy=\"8\" r=\"6\"/>","Wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","Banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","Receipt":"<path d=\"M12 17V7\"/><path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","Coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","Fuel":"<path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\"/><path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\"/><path d=\"M2 21h13\"/><path d=\"M3 9h11\"/>","Bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","Bike":"<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>","Plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","Wifi":"<path d=\"M12 20h.01\"/><path d=\"M2 8.82a15 15 0 0 1 20 0\"/><path d=\"M5 12.859a10 10 0 0 1 14 0\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/>","Tv":"<path d=\"m17 2-5 5-5-5\"/><rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\"/>","Lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","Wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","Shirt":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>","Scissors":"<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>","Pill":"<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/><path d=\"m8.5 8.5 7 7\"/>","Dumbbell":"<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\"/><path d=\"m2.5 21.5 1.4-1.4\"/><path d=\"m20.1 3.9 1.4-1.4\"/><path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\"/><path d=\"m9.6 14.4 4.8-4.8\"/>","GraduationCap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","BookOpen":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","Baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M15 12h.01\"/><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/><path d=\"M9 12h.01\"/>","PawPrint":"<circle cx=\"11\" cy=\"4\" r=\"2\"/><circle cx=\"18\" cy=\"8\" r=\"2\"/><circle cx=\"20\" cy=\"16\" r=\"2\"/><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\"/>","Gift":"<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>","Gamepad2":"<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\"/><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\"/><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\"/><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z\"/>","Tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","ArrowLeftRight":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>"};
   const CAT_COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#14b8a6", "#06b6d4", "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899", "#64748b", "#94a3b8"];
@@ -4997,7 +5001,7 @@
     if (!d.open) d.showModal();
   }
 
-  // ---- forms (inline panels, like the rest of HomeDash)
+  // ---- forms (inline panels, like the rest of Aravi's Daybook)
   function txForm(t, ix) {
     const m = M(), editing = !!t;
     const accs = m.accounts.filter(a => !a.archived || (t && (a.id === t.acc || a.id === t.to))).sort(bySort);
@@ -6232,7 +6236,7 @@
     p.append(el("h3", null, again ? "Import from Expense Tracker" : "Bring in your Expense Tracker"));
     p.append(el("p", null, again
       ? "Replaces everything in Budget with the imported data."
-      : "Load the Expense Tracker export file to copy your accounts, transactions, budgets, investments and categories into HomeDash. After that everything lives here and syncs with your other HomeDash devices."));
+      : "Load the Expense Tracker export file to copy your accounts, transactions, budgets, investments and categories into Aravi's Daybook. After that everything lives here and syncs with your other devices."));
     if (mImportMsg) p.append(el("p", "m-err", mImportMsg));
     const file = el("input"); file.type = "file"; file.accept = ".json,application/json"; file.hidden = true;
     file.addEventListener("change", async () => {
@@ -6711,7 +6715,7 @@
       const or = ai.provider === "openrouter";
       return {
         url: or ? "https://openrouter.ai/api/v1/chat/completions" : "https://api.openai.com/v1/chat/completions",
-        headers: { "content-type": "application/json", authorization: "Bearer " + key, ...(or ? { "X-Title": "HomeDash" } : {}) },
+        headers: { "content-type": "application/json", authorization: "Bearer " + key, ...(or ? { "X-Title": "Daybook" } : {}) },
         // OpenRouter models differ in JSON-mode support, so there the prompt alone asks for JSON.
         body: { model, ...(or ? {} : { response_format: { type: "json_object" } }),
           messages: [{ role: "system", content: system }, { role: "user", content: user }] },
@@ -6796,7 +6800,7 @@
   const gtTaskSig = t => [t.title, t.due || "", t.done ? 1 : 0].join("\u0001");
   const gtItemSig = i => [i.title, i.due || "", i.checked ? 1 : 0].join("\u0001");
   const gtRemoteSig = g => [g.title || "", g.due || "", g.status === "completed" ? 1 : 0].join("\u0001");
-  const gtNotes = t => [t.important ? "★ Important" : "", t.repeat && t.repeat !== "none" ? "Repeats " + (REPEAT_LABEL[t.repeat] || t.repeat).toLowerCase() + " (HomeDash makes the next one)" : "", t.remind ? "Reminder " + t.remind : ""].filter(Boolean).join("\n");
+  const gtNotes = t => [t.important ? "★ Important" : "", t.repeat && t.repeat !== "none" ? "Repeats " + (REPEAT_LABEL[t.repeat] || t.repeat).toLowerCase() + " (Aravi's Daybook makes the next one)" : "", t.remind ? "Reminder " + t.remind : ""].filter(Boolean).join("\n");
 
   async function gtSync(manual) {
     if (gtBusy || !gtKey()) return;
@@ -6831,7 +6835,7 @@
         if (!r) { drops.push(x); continue; }   // deleted in Google
         if (g.list !== x.list) { deletes.push({ id: g.id, list_id: g.list }); delete x.o.g; creates.push(x); continue; }   // moved list (e.g. Payment turned on)
         const lc = x.sig !== g.ls, rc = gtRemoteSig(r) !== g.rs;
-        if (lc) updates.push({ x, r });   // HomeDash wins when both changed
+        if (lc) updates.push({ x, r });   // Aravi's Daybook wins when both changed
         else if (rc) {   // take Google's version
           const done = r.status === "completed";
           if (x.kind === "task") {
@@ -6914,7 +6918,7 @@
     p.append(el("h3", null, "Google Tasks"));
     const on = !!gtKey();
     p.append(el("p", null, on
-      ? "Connected. To-do syncs with My Tasks, payments with your Payments list and High Priority with a High Priority list, both ways. Google keeps dates only, so times and repeats stay in HomeDash."
+      ? "Connected. To-do syncs with My Tasks, payments with your Payments list and High Priority with a High Priority list, both ways. Google keeps dates only, so times and repeats stay in Aravi's Daybook."
       : "Connect to sync To-do with Google Tasks both ways: tasks with My Tasks, payments with your Payments list, High Priority with its own list. Paste the key of your gtasks bridge (Supabase). It stays on this device and is left out of backups."));
     if (!on) {
       const row = el("div", "key-row");
@@ -7114,7 +7118,7 @@
     const f = el("form", "qa" + (qaBusy ? " busy" : ""));
     f.append(svg("sparkle"));
     const i = el("input", "inline-input qa-input"); i.type = "text"; i.value = qaText; i.disabled = qaBusy;
-    i.placeholder = qaBusy ? "Thinking…" : "Tell HomeDash… e.g. pay EB bill on 5th monthly 9am";
+    i.placeholder = qaBusy ? "Thinking…" : "Tell Aravi's Daybook… e.g. pay EB bill on 5th monthly 9am";
     i.setAttribute("aria-label", "Quick add with AI"); i.enterKeyHint = "send";
     i.addEventListener("input", () => { qaText = i.value; });
     const go = el("button", "icon-btn sl"); go.type = "submit"; go.setAttribute("aria-label", "Send"); go.append(svg("send")); go.disabled = qaBusy;
@@ -7984,7 +7988,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   }
 
   // ------------------------------------------------------------------ other tabs
-  // HomeDash open in two tabs: when one saves, the other takes the change in at once, merging it with
+  // Aravi's Daybook open in two tabs: when one saves, the other takes the change in at once, merging it with
   // anything it hasn't stored yet. Otherwise the older tab's next save would undo the newer tab's work.
   window.addEventListener("storage", e => {
     if (e.key === SYNC_KEY) { try { sync = JSON.parse(e.newValue) || {}; } catch { sync = {}; } updateSyncBtns(); return; }
@@ -8098,7 +8102,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
       sync.last = Date.now(); sync.err = "";
       if (manual) toast("Synced");
     } catch (e) {
-      sync.err = /was updated/i.test(e.message) ? "HomeDash was updated: reload the page (or update the app)" :
+      sync.err = /was updated/i.test(e.message) ? "Aravi's Daybook was updated: reload the page (or update the app)" :
         e.message === "offline" ? "Waiting for internet" : /operation-specific|decrypt|OperationError/i.test(e.message + e.name) ? "Wrong sync code" : e.message;
       if (manual) toast(sync.err);
     }
@@ -10545,7 +10549,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (c.sound) pomoChime();
     if ((c.notify || document.hidden || !document.hasFocus()) && "Notification" in window && Notification.permission === "granted") {
       try {
-        const n = new Notification(its.map(wrLabel).join("  ·  "), { body: "HomeDash break reminder · open the tab to mark it done or snooze", tag: "homedash-break", renotify: true, requireInteraction: true });
+        const n = new Notification(its.map(wrLabel).join("  ·  "), { body: "Aravi's Daybook break reminder · open the tab to mark it done or snooze", tag: "homedash-break", renotify: true, requireInteraction: true });
         n.onclick = () => { window.focus(); n.close(); };
       } catch {}
     }
@@ -11111,7 +11115,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         tabs.append(t);
       }
       const ai = el("div", "sdock-ai"); ai.append($("quick-add"));   // the AI quick-add box moves here from the top bar
-      ai.append(el("p", "sdock-hint sdock-aihint", "Tell HomeDash what to add: “pay EB bill on 5th monthly 9am”, “note: gate code 4512”, “Ooty trip 20 to 23 Jan”."));
+      ai.append(el("p", "sdock-hint sdock-aihint", "Tell Aravi's Daybook what to add: “pay EB bill on 5th monthly 9am”, “note: gate code 4512”, “Ooty trip 20 to 23 Jan”."));
       panel.append(tabs, inp, res, ai); sdock.append(bar, panel);
       try { searchDockMode = localStorage.getItem("homedash.sdockmode") || "search"; } catch { searchDockMode = "search"; }
       // a click or tap anywhere outside folds it
@@ -11357,7 +11361,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // WEB-ONLY:end
 
   // ------------------------------------------------------------------ keep screen on
-  // On: the screen won't time out while HomeDash is showing. Off: the phone's normal
+  // On: the screen won't time out while Aravi's Daybook is showing. Off: the phone's normal
   // screen timeout applies again. In the APK the Android wrapper sets FLAG_KEEP_SCREEN_ON;
   // in a browser the Screen Wake Lock API does the same. The choice is remembered.
   let wakeLock = null;

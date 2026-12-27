@@ -1,4 +1,4 @@
-# HomeDash final APK: what the Android wrapper must provide
+# Aravi's Daybook final APK: what the Android wrapper must provide
 
 The app is `web/index.html`. The final APK is a thin native wrapper (one WebView activity,
 registered as the HOME launcher) that loads that page from its assets. The page calls these

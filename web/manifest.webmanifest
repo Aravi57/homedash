@@ -1,6 +1,6 @@
 {
-  "name": "HomeDash",
-  "short_name": "HomeDash",
+  "name": "Aravi's Daybook",
+  "short_name": "Aravi's Daybook",
   "description": "To-do, notes, trips, meals, budget and vehicle reminders in one place.",
   "start_url": "./",
   "scope": "./",

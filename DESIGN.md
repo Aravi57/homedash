@@ -1,5 +1,5 @@
 ---
-name: HomeDash
+name: Aravi's Daybook
 description: A household home-screen dashboard on Material 3 roles, finished in stone, hairlines and brass.
 colors:
   # One palette for the app and the browser (light scheme). Dark values live in the sidecar.
@@ -354,15 +354,15 @@ components:
     typography: "{typography.budget-amount}"
 ---
 
-# Design System: HomeDash
+# Design System: Aravi's Daybook
 
-> **Scope.** HomeDash has two scoped parts. Sections 1 to 8 below govern the Android app. The browser view, which switches on only when there is no Android bridge (`html.web`), has its own part in the final section, **Web view (browser): Kolam**. Since the stone-and-hairlines layer, both parts share one palette (light and dark), one typeface (Catamaran) and one control shape; the web part differs in layout, the dot lattice, dotted rules and guide words. Where the two disagree, the web section wins in the browser and the app sections win in the app. The Budget module ships in both and is documented once, under Components.
+> **Scope.** Aravi's Daybook has two scoped parts. Sections 1 to 8 below govern the Android app. The browser view, which switches on only when there is no Android bridge (`html.web`), has its own part in the final section, **Web view (browser): Kolam**. Since the stone-and-hairlines layer, both parts share one palette (light and dark), one typeface (Catamaran) and one control shape; the web part differs in layout, the dot lattice, dotted rules and guide words. Where the two disagree, the web section wins in the browser and the app sections win in the app. The Budget module ships in both and is documented once, under Components.
 
 ## Overview
 
 **Creative North Star: "The Finished Checklist"**
 
-HomeDash keeps Material 3's roles (`--md-sys-color-*`) and its row, card and section anatomy, but finishes them in stone, hairlines and brass: warm-grey stone surfaces, 1px inset hairline rings instead of tinted blocks, and amber used as brass, only for the primary action, today, and the one figure that matters on a screen. The job is still consistency: every module screen reads and behaves like every other.
+Aravi's Daybook keeps Material 3's roles (`--md-sys-color-*`) and its row, card and section anatomy, but finishes them in stone, hairlines and brass: warm-grey stone surfaces, 1px inset hairline rings instead of tinted blocks, and amber used as brass, only for the primary action, today, and the one figure that matters on a screen. The job is still consistency: every module screen reads and behaves like every other.
 
 Density is compact by the user's preference: 48px rows, 44px touch targets, 20px icons, one 16px gutter. Depth is a quiet tonal step plus a hairline ring; only things that float (FAB, snackbar) cast a shadow. Colour carries meaning rather than decoration: amber marks today and the add action, red marks late, overspent and armed, green marks done and income, and everything else stays stone.
 
@@ -520,7 +520,7 @@ Icon above a short label: a 48px surface-container-low icon square with a hairli
 Inverse-surface with inverse-on-surface body-medium, 4px corners, 48px minimum, the snackbar shadow, an inverse-primary Undo.
 
 ### Budget (signature)
-The Expense Tracker inside HomeDash, kept in the Expense Tracker's own layout: tabs across the top, a coloured balance card, account tiles and rounded summary cards. It ships in the app and the browser with the same layout; only the grids widen on larger screens.
+The Expense Tracker inside Aravi's Daybook, kept in the Expense Tracker's own layout: tabs across the top, a coloured balance card, account tiles and rounded summary cards. It ships in the app and the browser with the same layout; only the grids widen on larger screens.
 
 - **Tabs:** Overview, Activity, Budgets, Investments, Analysis and Setup sit as a single row of chips under the page bar, scrolling sideways on narrow screens; the open tab is the selected chip.
 - **Balance card (Overview):** a primary-container card with 24px corners and 20px 20px 16px padding: "Total balance" in label-large at 80%, the balance at 600 36px/44px tabular, a note line beneath, then a three-column strip (Income, Spent, Net this month) on a translucent surface inset with 16px corners.
@@ -611,7 +611,7 @@ The stone palette of the app, with three state hues: turmeric, kumkum and leaf.
 - **Display** (400, 44px/48px, -0.02em): the Home date; in the customisable Home grid it scales with its card (`clamp(22px, 11cqi, 60px)`, line 1.05).
 - **Page title** (500, 30px/36px, -0.01em): module page titles.
 - **Today title** (600, 20px/26px): the Today card title. **Panel title** (title-card, 600 17px/24px): every other panel.
-- **Brand** (600, 18px/24px): "HomeDash" in the top bar.
+- **Brand** (600, 18px/24px): "Aravi's Daybook" in the top bar.
 - **Section** (600, 17px/22px): section headers on module pages.
 - **Body** (400, 15px/21px): week labels, meals table, empty states.
 - **Nav** (label-large, 500 15px/20px): module links.
