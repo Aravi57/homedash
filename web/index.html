@@ -1910,7 +1910,10 @@
   .tf-ht .tf-day { font-size: clamp(22px, 6.2vw, 32px); }
   /* no page title: the date leads, level with the tools where there is room beside the list */
   html.web #p-todo > .bar h1 { visibility: hidden; }
-  @media (min-width: 1160px) {
+  @media (min-width: 1000px) {
+    html.web .tf-cols { display: grid; grid-template-columns: minmax(0, 760px) 330px; justify-content: center; gap: 28px; }
+    html.web #todo-body .tf-cols > .tf { width: 100%; margin-inline: 0; }
+    .tf-side { position: sticky; top: 80px; align-self: start; margin-top: 66px; }
     html.web #p-todo > .bar { position: relative; z-index: 1; margin-bottom: -56px; pointer-events: none; }
     html.web #p-todo > .bar .tools, html.web #p-todo > .bar > button { pointer-events: auto; }
   }
@@ -1957,8 +1960,9 @@
     .tf-view svg { display: none; }
   }
   html.web #todo-body .tf-cal { padding: 12px; margin: 0 0 18px; }
-  .tf-cal-top { display: flex; align-items: center; gap: 4px; margin: 0 0 6px 8px; }
-  .tf-cal-top h3 { flex: 1; min-width: 0; margin: 0; font: 600 18px/24px var(--md-ref-typeface); }
+  .tf-cal-top { display: flex; align-items: center; gap: 4px; min-height: 40px; margin: 0 0 6px 8px; }
+  html.web .tf-cal-top .icon-btn { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
+  .tf-cal-top h3 { flex: 1; min-width: 0; margin: 0; white-space: nowrap; font: 600 17px/24px var(--md-ref-typeface); }
   .tf-cal-top .chip { height: 32px; } .tf-cal-prev svg.i { transform: rotate(180deg); }
   .tf-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
   .tf-cal-w { padding: 4px 0; text-align: center; font: 500 12px/16px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
@@ -1971,7 +1975,8 @@
   .tf-cal-dots.done { opacity: .4; }
   .tf-cal-d.late .tf-cal-dots { color: var(--md-sys-color-error); }
   .tf-cal-d.on .tf-cal-dots { color: inherit; }
-  .tf-calday { margin: 0 4px 10px; font: 600 18px/24px var(--md-ref-typeface); }
+  .tf-dayhead { display: flex; align-items: center; gap: 12px; margin: 0 4px 10px; } .tf-dayhead .chip { height: 32px; }
+  .tf-calday { flex: 1; min-width: 0; margin: 0; font: 600 18px/24px var(--md-ref-typeface); }
   .tf-payhint { margin: 4px 4px 18px; color: var(--hd-muted); font: 400 14px/20px var(--md-ref-typeface); }
   .tf-payic { display: inline-flex; vertical-align: -3px; margin-left: 8px; color: var(--md-sys-color-primary); }
   .tf-payic svg { width: 16px; height: 16px; }
@@ -3651,7 +3656,7 @@
   function go(p) {
     if (noteFinish) noteFinish(true);
     // WEB-ONLY:start
-    workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false; ptaskAdd = false; ptaskEdit = null; document.querySelectorAll(".wl-pop").forEach(e => e.remove()); taskAddDay = null; hgEditing = false;
+    workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false; ptaskAdd = false; ptaskEdit = null; document.querySelectorAll(".wl-pop").forEach(e => e.remove()); taskAddDay = focusCalDay = focusCalMonth = null; hgEditing = false;
     // WEB-ONLY:end
     noteEdit = null; noteAdd = false;
     // WEB-ONLY:start
@@ -11318,7 +11323,11 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // One calm column: Today (with a progress ring) and a quick-add bar on top, then collapsible
   // Overdue / Tomorrow / This week / Later / Completed groups. Rows keep tick, edit, drag and swipe-delete.
   var focusQuickDay = null, focusQuickKeep = false;
-  var focusCalDay = null, focusCalMonth = null;   // Calendar tab: the open day, and the month on show ("YYYY-MM")
+  var focusCalDay = null, focusCalMonth = null;   // calendar: the open day, and the month on show ("YYYY-MM")
+  // With room beside the list the calendar stays on the right; narrower screens have it as a tab. The CSS uses the same width.
+  const FOCUS_WIDE = "(min-width: 1000px)";
+  function focusWide() { return matchMedia(FOCUS_WIDE).matches; }
+  matchMedia(FOCUS_WIDE).addEventListener("change", () => { if (page === "todo") softRender(); });
   // Top bar sections (Home, To-do, Notes, ...): drag one sideways to change their order.
   // Mouse: press and drag. Touch: hold, then drag. The order is saved and synced (db.webNav).
   var navBound, navJustDragged;   // no initial values: webInit may call applyNavOrder before this line runs
@@ -11368,17 +11377,17 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }
   const FOCUS_FOLD = "homedash.todofold";
   function focusShowPay() { try { return localStorage.getItem("homedash.todoshowpay") !== "0"; } catch { return true; } }
-  function focusView() { try { const v = localStorage.getItem("homedash.todoview"); return v === "pay" || v === "must" || v === "cal" ? v : "all"; } catch { return "all"; } }
+  function focusView() { try { const v = localStorage.getItem("homedash.todoview"); return v === "pay" || v === "must" || (v === "cal" && !focusWide()) ? v : "all"; } catch { return "all"; } }
   const focusFolded = () => { try { return new Set(JSON.parse(localStorage.getItem(FOCUS_FOLD)) || ["later", "done"]); } catch { return new Set(["later", "done"]); } };
   function focusToggle(k) { const f = focusFolded(); f.has(k) ? f.delete(k) : f.add(k); try { localStorage.setItem(FOCUS_FOLD, JSON.stringify([...f])); } catch {} render(); }
-  // Calendar tab: one month, weeks from Monday. A dot per open task (three at most), a faint one when all are ticked.
+  // One month, weeks from Monday. Clicking a day opens its tasks; beside the list, clicking it again closes them. A dot per open task (three at most), a faint one when all are ticked.
   function focusCalendar(t0) {
-    const sel = focusCalDay || t0, month = focusCalMonth || sel.slice(0, 7);
+    const wide = focusWide(), sel = focusCalDay || (wide ? "" : t0), month = focusCalMonth || (sel || t0).slice(0, 7);
     const [y, m] = month.split("-").map(Number), first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate();
     const box = el("div", "card tf-cal"), top = el("div", "tf-cal-top");
-    const step = (name, icon, n) => { const b = iconBtn(icon, name, n < 0 ? "tf-cal-prev" : ""); b.addEventListener("click", () => { taskEdit = null; focusCalDay = sel; focusCalMonth = iso(new Date(y, m - 1 + n, 1)).slice(0, 7); render(); }); return b; };
+    const step = (name, icon, n) => { const b = iconBtn(icon, name, n < 0 ? "tf-cal-prev" : ""); b.addEventListener("click", () => { taskEdit = null; focusCalMonth = iso(new Date(y, m - 1 + n, 1)).slice(0, 7); render(); }); return b; };
     top.append(el("h3", null, first.toLocaleDateString(undefined, { month: "long", year: "numeric" })));
-    if (sel !== t0 || month !== t0.slice(0, 7)) {
+    if ((!wide && sel !== t0) || month !== t0.slice(0, 7)) {
       const b = el("button", "chip sl", "Today"); b.type = "button";
       b.addEventListener("click", () => { taskEdit = null; focusCalDay = focusCalMonth = null; render(); }); top.append(b);
     }
@@ -11394,7 +11403,11 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const dots = el("span", "tf-cal-dots" + (open ? "" : " done"));
       for (let i = 0; i < (open ? Math.min(open, 3) : tasks.length ? 1 : 0); i++) dots.append(el("i"));
       b.append(el("span", null, String(d)), dots);
-      b.addEventListener("click", () => { taskEdit = null; focusCalDay = day; focusCalMonth = month; render(); });
+      b.addEventListener("click", () => { 
+        taskEdit = null; focusCalMonth = month; focusCalDay = wide && day === sel ? null : day;
+        if (wide) { try { localStorage.setItem("homedash.todoview", "all"); } catch {} }
+        render();
+      });
       grid.append(b);
     }
     box.append(top, grid); return box;
@@ -11405,15 +11418,17 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const t0 = today(), next3 = [1, 2, 3].map(n => dayPlus(t0, n)), t3 = next3[2];
     const ord = (a, b) => a.due.localeCompare(b.due) || !!b.important - !!a.important || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created;
     const payView = focusView() === "pay";
-    const calView = focusView() === "cal";
-    const showPay = focusShowPay() || calView;   // the calendar always has every task
+    const wide = focusWide(), calView = focusView() === "cal" || (wide && !!focusCalDay);   // one day is open
+    const showPay = focusShowPay();
     const src = payView ? db.tasks.filter(t => t.payment) : showPay ? db.tasks : db.tasks.filter(t => !t.payment);
     const open = src.filter(t => !t.done);
     const todays = src.filter(t => t.due === t0).sort((a, b) => a.done - b.done || ord(a, b));
     const overdue = open.filter(t => t.due < t0).sort(ord);
     const later = open.filter(t => t.due > t3).sort(ord);
     const finished = src.filter(t => t.done && t.due !== t0).sort((a, b) => b.due.localeCompare(a.due));
-    const wrap = el("div", "tf" + (payView ? " pay" : "")); body.append(wrap);
+    const wrap = el("div", "tf" + (payView ? " pay" : ""));
+    if (wide) { const cols = el("div", "tf-cols"), side = el("aside", "tf-side"); side.setAttribute("aria-label", "Calendar"); side.append(focusCalendar(t0)); cols.append(wrap, side); body.append(cols); }
+    else body.append(wrap);
     // header: the day and date, and a progress ring for today
     const done = todays.filter(t => t.done).length, total = todays.length;
     const head = el("div", "tf-head");
@@ -11426,11 +11441,11 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const len = 2 * Math.PI * 16; fg.setAttribute("stroke-dasharray", `${total ? len * done / total : 0} ${len}`);
     sv.append(bg, fg); ring.append(sv, el("span", null, total ? `${done}/${total}` : "0"));
     head.append(ht, ring); wrap.append(head);
-    // All tasks | High Priority | Payments | Calendar
+    // All tasks | High Priority | Payments (| Calendar, where it does not fit on the right)
     const tabs = el("div", "tf-views"); tabs.setAttribute("role", "tablist");
     const mm = mustdo(), mustOpen = [...mm.items, ...mm.sections.flatMap(x => x.items)].filter(i => !i.checked).length;
     const pgTodo = $("p-todo"), fa = pgTodo && pgTodo.querySelector(".bar .fold-all"); if (fa) fa.hidden = true;
-    for (const [k, label, ic] of [["all", "All tasks", "checklist"], ["must", "High Priority", "star"], ["pay", "Payments", "card"], ["cal", "Calendar", "event"]]) {
+    for (const [k, label, ic] of [["all", "All tasks", "checklist"], ["must", "High Priority", "star"], ["pay", "Payments", "card"], ...(wide ? [] : [["cal", "Calendar", "event"]])]) {
       const b = el("button", "tf-view sl" + (focusView() === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", focusView() === k);
       b.append(svg(ic), el("span", null, label));
       b.addEventListener("click", () => { try { localStorage.setItem("homedash.todoview", k); } catch {} taskEdit = null; focusCalDay = focusCalMonth = null; render(); });
@@ -11464,7 +11479,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       vrow.append(sw);
     }
     wrap.append(vrow);
-    if (calView) wrap.append(focusCalendar(t0));
+    if (calView && !wide) wrap.append(focusCalendar(t0));
     // quick add (in the calendar it adds to the open day)
     const qd = calView ? focusCalDay || t0 : focusQuickDay || t0;
     const qa = el("div", "tf-add");
@@ -11511,7 +11526,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (calView) {   // the open day's tasks, finished ones last
       const tasks = db.tasks.filter(t => t.due === qd).sort((a, b) => a.done - b.done || ord(a, b));
       const dt = new Date(qd + "T12:00");
-      qa.before(el("h3", "tf-calday", dt.toLocaleDateString(undefined, Object.assign({ weekday: "long", day: "numeric", month: "long" }, dt.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}))));
+      const dh = el("div", "tf-dayhead"); qa.before(dh);
+      dh.append(el("h3", "tf-calday", dt.toLocaleDateString(undefined, Object.assign({ weekday: "long", day: "numeric", month: "long" }, dt.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}))));
+      if (wide) { const all = el("button", "chip sl", "All days"); all.type = "button"; all.addEventListener("click", () => { taskEdit = null; focusCalDay = null; render(); }); dh.append(all); }
       wrap.append(tasks.length ? list(tasks, false, qd) : el("p", "tf-payhint", "No tasks on this day."));
       focusInline();
       return;
