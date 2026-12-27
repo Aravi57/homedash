@@ -1998,7 +1998,7 @@
   .tf-cal-dots { display: flex; gap: 3px; height: 5px; color: var(--md-sys-color-primary); }
   .tf-cal-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
   .tf-cal-dots.done { opacity: .4; }
-  .tf-cal-d.late .tf-cal-dots { color: var(--md-sys-color-error); }
+  .tf-cal-d.late .tf-cal-dots { color: var(--overdue); }
   .tf-cal-d.on .tf-cal-dots { color: inherit; }
   .tf-dayhead { display: flex; align-items: center; gap: 12px; margin: 0 4px 10px; } .tf-dayhead .chip { height: 32px; }
   .tf-calday { flex: 1; min-width: 0; margin: 0; font: 600 18px/24px var(--md-ref-typeface); }
@@ -3092,6 +3092,8 @@
   html.web .task-float.over-cal :is(.t2, .hp-due, .hp-clr) { display: none; }
   html.web .tf-cal-d.drop-on { outline: none; border-radius: 12px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
   html.web .tf-cal-d.drop-on .tf-cal-dots { color: inherit; }
+  html.web .tf-cal-dots i.imp { background: light-dark(#d3180c, #ff5a4d); }
+  html.web .tf-cal-d:is(.on, .drop-on) .tf-cal-dots i.imp { background: light-dark(#ff8a80, #b3140a); }   /* on the filled day */
   html.web .tf-cal-dots i.hp { border-radius: 1px; transform: rotate(45deg) scale(.95); }
   html.web .tf-late-top .tf-late-all { margin-left: auto; }
   html.web .tf-late-all { flex: none; height: 30px; padding: 0 12px; }
@@ -11628,6 +11630,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // Every High Priority item, with the list it is in
   const focusMust = () => { const m = mustdo(); return [["mustdo:main", m.items], ...m.sections.map(x => ["mustsec:" + x.id, x.items])].flatMap(([key, items]) => items.map(it => ({ key, items, it }))); };
   // One month, weeks from Sunday. Clicking a day opens its tasks; beside the list, clicking it again closes them. A dot per open task (three at most), a faint one when all are ticked; High Priority deadlines count too, as diamonds.
+  // Important tasks come first, in red; other overdue ones are orange, like the Overdue outline.
   function focusCalendar(t0) {
     const wide = focusWide(), sel = focusCalDay || (wide ? "" : t0), month = focusCalMonth || (sel || t0).slice(0, 7);
     const [y, m] = month.split("-").map(Number), first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate();
@@ -11644,12 +11647,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     for (let i = first.getDay(); i > 0; i--) grid.append(el("span"));
     for (let d = 1; d <= days; d++) {
       const dt = new Date(y, m - 1, d), day = iso(dt), due = must.filter(x => x.it.due === day), openDue = due.filter(x => !x.it.checked).length;
-      const tasks = db.tasks.filter(t => t.due === day), all = tasks.length + due.length, open = tasks.filter(t => !t.done).length + openDue;
+      const tasks = db.tasks.filter(t => t.due === day), all = tasks.length + due.length, open = tasks.filter(t => !t.done).length + openDue, flagged = tasks.filter(t => !t.done && t.important).length;
       const b = el("button", "tf-cal-d sl" + (day === t0 ? " today" : "") + (day === sel ? " on" : "") + (open && day < t0 ? " late" : "")); b.type = "button"; b.dataset.day = day;
       b.setAttribute("aria-pressed", day === sel); if (day === t0) b.setAttribute("aria-current", "date");
-      b.setAttribute("aria-label", dt.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + (all ? `, ${all} task${all > 1 ? "s" : ""}, ${open} open` : ", no tasks"));
+      b.setAttribute("aria-label", dt.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + (all ? `, ${all} task${all > 1 ? "s" : ""}, ${open} open` + (flagged ? `, ${flagged} important` : "") : ", no tasks"));
       const dots = el("span", "tf-cal-dots" + (open ? "" : " done"));
-      for (let i = 0; i < (open ? Math.min(open, 3) : all ? 1 : 0); i++) dots.append(el("i", i < openDue ? "hp" : ""));
+      for (let i = 0; i < (open ? Math.min(open, 3) : all ? 1 : 0); i++) dots.append(el("i", i < flagged ? "imp" : i < flagged + openDue ? "hp" : ""));
       b.append(el("span", null, String(d)), dots);
       b.addEventListener("click", () => { 
         taskEdit = null; focusCalMonth = month; focusCalDay = wide && day === sel ? null : day;
