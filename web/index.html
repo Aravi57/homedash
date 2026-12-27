@@ -11346,7 +11346,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // ------------------------------------------------------------------ web To-do: the Focus list
   // One calm column: Today (with a progress ring) and a quick-add bar on top, then collapsible
   // Overdue / Tomorrow / This week / Later / Completed groups. Rows keep tick, edit, drag and swipe-delete.
-  var focusQuickDay = null, focusQuickKeep = false, focusDraft = "";   // focusDraft: what is typed in the add box, kept through redraws
+  var focusQuickDay = null, focusQuickKeep = false, focusHpDay = null, focusDraft = "";   // focusDraft: what is typed in the add box, kept through redraws
   var focusCalDay = null, focusCalMonth = null;   // calendar: the open day, and the month on show ("YYYY-MM")
   // With room beside the list the calendar stays on the right; narrower screens have it as a tab. The CSS uses the same width.
   const FOCUS_WIDE = "(min-width: 1000px)";
@@ -11474,7 +11474,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const fix = el("div", "tf-fix"); fix.append(head); wrap.append(fix);   // beside the calendar this part stays put and only the list scrolls
     // All tasks | High Priority | Payments (| Calendar, where it does not fit on the right)
     const tabs = el("div", "tf-views"); tabs.setAttribute("role", "tablist");
-    const mm = mustdo(), mustOpen = [...mm.items, ...mm.sections.flatMap(x => x.items)].filter(i => !i.checked).length;
+    const mm = mustdo(), mustView = focusView() === "must";
     const pgTodo = $("p-todo"), fa = pgTodo && pgTodo.querySelector(".bar .fold-all"); if (fa) fa.hidden = true;
     for (const [k, label, ic] of [["all", "All tasks", "checklist"], ["must", "High Priority", "star"], ["pay", "Payments", "card"], ...(wide ? [] : [["cal", "Calendar", "event"]])]) {
       const b = el("button", "tf-view sl" + (focusView() === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", focusView() === k);
@@ -11483,26 +11483,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       tabs.append(b);
     }
     const vrow = el("div", "tf-viewrow"); vrow.append(tabs);
-    if (focusView() === "must") {   // High Priority: the old Must-Do lists, moved in here
-      head.replaceChildren(el("div", "tf-ht"));
-      head.firstChild.append(el("h2", null, "High Priority"), el("div", "tf-date", mustOpen ? `${mustOpen} still to do` : mm.items.length || mm.sections.some(x => x.items.length) ? "All done" : "Nothing added yet"));
-      fix.append(vrow);
-      const hp = el("div", "tf-must"); wrap.append(hp);
-      clipBar(hp, [{ label: "Paste as section", sections: mm.sections }]);
-      checklistSection(hp, "mustdo:main", "High Priority", {
-        emptyText: mm.sections.length ? "Nothing loose here. Tap + to add one." : "Nothing yet. Tap + to add something important, or add a section to group them.",
-      });
-      renderSectionList(hp, "mustdo", mm.sections, "mustsec", false);
-      if (addingSection !== "mustdo") {
-        const add = el("button", "btn tonal sl tf-must-sec"); add.type = "button"; add.append(svg("folder"), document.createTextNode("Add a section"));
-        add.addEventListener("click", () => { addingSection = "mustdo"; addingTo = editing = sectionEdit = null; render(); });
-        hp.append(add);
-      }
-      foldAllTool("todo");
-      focusInline();
-      return;
-    }
-    if (!payView && !calView) {   // All tasks: show or hide the payment tasks
+    if (!payView && !calView && !mustView) {   // All tasks: show or hide the payment tasks
       const sw = el("button", "tf-sw sl" + (showPay ? " on" : "")); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", showPay);
       const track = el("span", "ps-track"); track.append(el("span", "ps-knob"));
       sw.append(el("span", null, "Show payments"), track);
@@ -11511,20 +11492,23 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     }
     fix.append(vrow);
     if (calView && !wide) fix.append(focusCalendar(t0));
-    // quick add (in the calendar it adds to the open day)
-    const qd = calView ? focusCalDay || t0 : focusQuickDay || t0;
+    // quick add. In the calendar it adds to the open day; in High Priority the day is an optional deadline, so none is
+    // chosen until you pick one, and clicking the chosen day again clears it.
+    const qd = calView ? focusCalDay || t0 : mustView ? focusHpDay : focusQuickDay || t0;
+    const setDay = day => { if (mustView) focusHpDay = day === qd ? null : day; else focusQuickDay = day; focusQuickKeep = true; render(); };
     const qa = el("div", "tf-add");
     const plus = el("span", "tf-add-ic"); plus.append(svg("add"));
-    const inp = el("input", "tf-add-in"); inp.type = "text"; inp.placeholder = payView ? "Add a payment…" : "Add a task…"; inp.maxLength = 200; inp.enterKeyHint = "done"; inp.value = focusDraft;
+    const inp = el("input", "tf-add-in"); inp.type = "text"; inp.placeholder = payView ? "Add a payment…" : mustView ? "Add a high priority task…" : "Add a task…"; inp.maxLength = 200; inp.enterKeyHint = "done"; inp.value = focusDraft;
     inp.setAttribute("aria-label", "Add a task");
     const chips = el("div", "tf-add-days");
-    const chip = (label, day) => { const c = el("button", "chip sl" + (qd === day ? " on" : ""), label); c.type = "button"; c.addEventListener("click", () => { focusQuickDay = day; focusQuickKeep = true; render(); }); return c; };
+    const chip = (label, day) => { const c = el("button", "chip sl" + (qd === day ? " on" : ""), label); c.type = "button"; c.addEventListener("click", () => setDay(day)); if (mustView) { c.title = "Deadline (optional)"; c.setAttribute("aria-pressed", qd === day); } return c; };
     const t1 = next3[0];
     chips.append(chip("Today", t0), chip("Tomorrow", t1));
-    const pick = el("label", "chip sl tf-pick" + (qd !== t0 && qd !== t1 ? " on" : ""));
-    const pi = el("input"); pi.type = "date"; pi.value = qd; pi.setAttribute("aria-label", "Pick a date");
-    pick.append(svg("event"), el("span", null, qd !== t0 && qd !== t1 ? friendly(qd) : "Pick date"), pi);
-    pi.addEventListener("change", () => { if (pi.value) { focusQuickDay = pi.value; focusQuickKeep = true; render(); } });
+    const other = !!qd && qd !== t0 && qd !== t1;   // a day picked from the date box
+    const pick = el("label", "chip sl tf-pick" + (other ? " on" : ""));
+    const pi = el("input"); pi.type = "date"; pi.value = qd || ""; pi.setAttribute("aria-label", "Pick a date");
+    pick.append(svg("event"), el("span", null, other ? friendly(qd) : "Pick date"), pi);
+    pi.addEventListener("change", () => { if (pi.value ? pi.value !== qd : mustView && qd) setDay(pi.value || qd); });
     // open the calendar wherever the chip is clicked (a hidden date box alone only opens from its own icon)
     pick.addEventListener("click", e => { try { pi.showPicker(); e.preventDefault(); } catch {} });
     chips.append(pick);
@@ -11532,6 +11516,10 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     inp.addEventListener("keydown", e => {
       if (e.key === "Enter") {
         const v = inp.value.trim().slice(0, 200); if (!v) return;
+        if (mustView) {
+          mustdo().items.push(Object.assign({ id: newId(), title: v, checked: false, created: Date.now() }, qd ? { due: qd } : {}));
+          inp.value = ""; focusHpDay = null; focusQuickKeep = true; save(); render(); toast("Added to High Priority"); return;
+        }
         db.tasks.push(Object.assign({ id: newId(), title: v, due: qd, done: false, created: Date.now(), repeat: "none", remind: "" }, payView ? { payment: true } : {}));
         inp.value = "";
         focusQuickDay = null;   // back to Today for the next one
@@ -11543,6 +11531,22 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     qa.append(plus, inp, chips); fix.append(qa);
     if (payView && !src.length) wrap.append(el("p", "tf-payhint", "No payments yet. Add one above, or open any task and turn on Payment."));
     if (focusQuickKeep || taskAdd === "todo") { focusQuickKeep = false; taskAdd = null; requestAnimationFrame(() => inp.focus()); }
+    if (mustView) {   // High Priority: the old Must-Do lists, moved in here
+      const hp = el("div", "tf-must"); wrap.append(hp);
+      clipBar(hp, [{ label: "Paste as section", sections: mm.sections }]);
+      checklistSection(hp, "mustdo:main", "High Priority", {
+        emptyText: mm.sections.length ? "Nothing loose here. Add one above." : "Nothing yet. Add something important above, or add a section to group them.",
+      });
+      renderSectionList(hp, "mustdo", mm.sections, "mustsec", false);
+      if (addingSection !== "mustdo") {
+        const add = el("button", "btn tonal sl tf-must-sec"); add.type = "button"; add.append(svg("folder"), document.createTextNode("Add a section"));
+        add.addEventListener("click", () => { addingSection = "mustdo"; addingTo = editing = sectionEdit = null; render(); });
+        hp.append(add);
+      }
+      foldAllTool("todo");
+      focusInline();
+      return;
+    }
     // today's list
     const row = (t, dates) => {
       if (taskEdit === t.id) return taskInputRow(t, "todo");
