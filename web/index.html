@@ -3087,6 +3087,26 @@
   html.web .task-float { border: 0; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
   html.web .tf-must .secblock.must-on > .card { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }   /* High Priority: the section the card will land in */
   html.web .tf-must .secblock.must-on.collapsed > .sec { border-radius: 18px; box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+  html.web .task-float.over-cal { width: 180px !important; min-height: 0; }   /* small over the calendar, so the days stay in sight */
+  html.web .task-float.over-cal .t1 { font-size: 14px; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.web .task-float.over-cal :is(.t2, .hp-due, .hp-clr) { display: none; }
+  html.web .tf-cal-d.drop-on { outline: none; border-radius: 12px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  html.web .tf-cal-d.drop-on .tf-cal-dots { color: inherit; }
+  html.web .tf-cal-dots i.hp { border-radius: 1px; transform: rotate(45deg) scale(.95); }
+  html.web .tf-late-top .tf-late-all { margin-left: auto; }
+  html.web .tf-late-all { flex: none; height: 30px; padding: 0 12px; }
+  html.web .tf-late-h { display: flex; align-items: center; gap: 8px; } html.web .tf-late-h .tf-gh { flex: 1; min-width: 0; }
+  html.web .tf-due .tf-gh svg.i { color: var(--md-sys-color-primary); }
+  html.web .tf-add-got { display: flex; flex-wrap: wrap; gap: 6px; } html.web .tf-add-got .chip { height: 32px; }
+  html.web .tf-add-got[hidden], html.web .tf-add-days[hidden] { display: none; }
+  html.web .chip select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; font-size: 16px; }
+  html.web .chip:has(select:focus-visible) { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  html.web .tf-ask { width: min(340px, calc(100vw - 32px)); padding: 22px; border: 0; border-radius: 24px; background: var(--glass-solid); color: var(--md-sys-color-on-surface); box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+  html.web .tf-ask::backdrop { background: rgba(0, 0, 0, .35); }
+  html.web .tf-ask h3 { margin: 0 0 4px; font: 600 18px/24px var(--md-ref-typeface); }
+  html.web .tf-ask p { margin: 0 0 16px; color: var(--hd-muted); font: 400 14px/20px var(--md-ref-typeface); overflow-wrap: anywhere; }
+  html.web .tf-ask .btn { width: 100%; justify-content: center; margin-top: 8px; }
+  html.web .tf-ask .tf-ask-all { color: var(--md-sys-color-error); }
   html.web .task-float.compact .t1 { font-size: 14px; line-height: 19px; }
   html.web .task-float.compact .t2 { font-size: 12px; line-height: 16px; }
   html.web .web-top { background: color-mix(in srgb, var(--lv-base) 62%, transparent); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
@@ -3496,8 +3516,11 @@
     return r;
   }
   // Delete a task. A repeating task goes as a whole series, including the next occurrence ticking created.
-  function deleteTask(t) {
+  function deleteTask(t, whole) {
     const series = t.repeat && t.repeat !== "none";
+    // WEB-ONLY:start
+    if (WEB && series && !whole) { askRepeat(t); return; }
+    // WEB-ONLY:end
     const before = snapshot();
     const sid = t.series || t.id;
     const inSeries = x => x.id === t.id || (series &&
@@ -3508,6 +3531,32 @@
     taskEdit = null; save(); render();
     snackbar(series ? "Repeating task deleted" + (n > 1 ? ` (${n})` : "") : "Task deleted", before);
   }
+
+  // WEB-ONLY:start
+  // Deleting a repeating task: this one only (the next one takes its place) or the whole series.
+  function askRepeat(t) {
+    const d = el("dialog", "tf-ask"); d.setAttribute("aria-labelledby", "tf-ask-h");
+    const h = el("h3", null, "Delete repeating task?"); h.id = "tf-ask-h";
+    d.append(h, el("p", null, `“${t.title}” · ${REPEAT_LABEL[t.repeat] || "Repeats"}`));
+    let choice = null;
+    const btn = (label, cls, c) => { const b = el("button", "btn sl " + cls, label); b.type = "button"; b.addEventListener("click", () => { choice = c; d.close(); }); d.append(b); return b; };
+    const one = btn("Only this one", "tonal", "one"); btn("All repeats", "tonal tf-ask-all", "all"); btn("Cancel", "text", null);
+    d.addEventListener("click", e => { if (e.target === d) d.close(); });   // outside the box
+    d.addEventListener("close", () => {
+      d.remove(); closeSwipe();
+      t = db.tasks.find(x => x.id === t.id);   // a sync may have replaced the data meanwhile
+      if (choice === "all" && t) { deleteTask(t, true); return; }
+      if (choice === "one" && t) {
+        const before = snapshot(), next = t.done || t.spawned ? null : addNext(t);
+        toBin("task", t.title, "To-do", [t], { t: "tasks" });
+        db.tasks = db.tasks.filter(x => x !== t); save();
+        snackbar(next ? `Deleted. Next one: ${friendly(next.due)}` : "Task deleted", before);
+      }
+      taskEdit = null; render();
+    });
+    document.body.append(d); d.showModal(); one.focus();
+  }
+  // WEB-ONLY:end
 
   // Inline task entry: text box plus a 📅 button to change the day (defaults to today).
   // Enter saves (and on a new task opens the next empty row); tapping away saves; empty text cancels.
@@ -3582,6 +3631,13 @@
       imp.addEventListener("pointerdown", () => { keepOpen = true; });
       imp.addEventListener("click", () => { important = !important; imp.classList.toggle("on", important); imp.setAttribute("aria-pressed", important); keepOpen = false; input.focus(); });
       chips.append(imp);
+      // repeat: a list to pick from, as there are too many choices to click through
+      const rl = el("label", "chip" + (repeat !== "none" ? " on" : "")), rs = el("select"); rs.setAttribute("aria-label", "Repeat");
+      for (const k of Object.keys(REPEAT_LABEL)) { const o = el("option", null, k === "none" ? "No repeat" : REPEAT_LABEL[k]); o.value = k; rs.append(o); }
+      rs.value = repeat;
+      rs.addEventListener("change", () => { repeat = rs.value; repText.textContent = REPEAT_LABEL[repeat]; rl.classList.toggle("on", repeat !== "none"); input.focus(); });
+      rs.addEventListener("blur", () => setTimeout(() => { if (!r.contains(document.activeElement)) finish(false); }, 150));
+      rl.append(svg("repeat"), repText, rs); rep.replaceWith(rl);
       if (t && place !== "todo") {   // delete this task; on the To-do page only a swipe deletes (a repeating one goes as a whole series; Undo brings it back)
         const dl = el("button", "chip sl task-del-chip"); dl.type = "button";
         dl.append(svg("delete"), el("span", null, "Delete"));
@@ -4608,12 +4664,16 @@
 
   // ------------------------------------------------------------------ repeating tasks & reminders
   const REPEATS = ["none", "daily", "weekly", "monthly"];
-  const REPEAT_LABEL = { none: "Repeat", daily: "Daily", weekly: "Weekly", monthly: "Monthly" };
+  const REPEAT_LABEL = { none: "Repeat", daily: "Daily", weekly: "Weekly", monthly: "Monthly",
+    yearly: "Yearly", weekdays: "Weekdays", weeks2: "Every 2 weeks", weeks3: "Every 3 weeks", weeks4: "Every 4 weeks" };   // these are chosen on the website
   function nextDue(day, rep) {
     const [y, m, d] = day.split("-").map(Number);
     const dt = new Date(y, m - 1, d);
     if (rep === "daily") dt.setDate(dt.getDate() + 1);
     if (rep === "weekly") dt.setDate(dt.getDate() + 7);
+    if (/^weeks[234]$/.test(rep)) dt.setDate(dt.getDate() + 7 * rep.slice(5));
+    if (rep === "weekdays") do dt.setDate(dt.getDate() + 1); while (dt.getDay() % 6 === 0);
+    if (rep === "yearly") return iso(new Date(y + 1, m - 1, Math.min(d, new Date(y + 1, m, 0).getDate())));   // 29 Feb becomes 28 Feb
     if (rep === "monthly") {
       const target = new Date(y, m, 1);                         // first of next month
       const last = new Date(y, m + 1, 0).getDate();             // days in next month
@@ -4622,15 +4682,17 @@
     }
     return iso(dt);
   }
-  // Ticking a repeating task schedules its next occurrence (once).
+  // Adds the next occurrence of a repeating task (once).
+  function addNext(t) {
+    t.series ||= t.id;   // links every occurrence, so the series can be deleted together
+    const next = { id: newId(), title: t.title, due: nextDue(t.due, t.repeat), done: false, created: Date.now(),
+      repeat: t.repeat, remind: t.remind || "", series: t.series, ...(t.payment ? { payment: true } : {}), ...(t.important ? { important: true } : {}) };
+    db.tasks.push(next); t.spawned = true; return next;
+  }
+  // Ticking a repeating task schedules its next occurrence.
   function completeTask(t) {
     t.done = !t.done;
-    if (t.done && t.repeat && t.repeat !== "none" && !t.spawned) {
-      t.series ||= t.id;   // links every occurrence, so the series can be deleted together
-      db.tasks.push({ id: newId(), title: t.title, due: nextDue(t.due, t.repeat), done: false, created: Date.now(),
-        repeat: t.repeat, remind: t.remind || "", series: t.series, ...(t.payment ? { payment: true } : {}), ...(t.important ? { important: true } : {}) });
-      t.spawned = true;
-    }
+    if (t.done && t.repeat && t.repeat !== "none" && !t.spawned) addNext(t);
     save(); render();
   }
   function taskMeta(t) {
@@ -9347,6 +9409,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       ox *= .86; ghost.style.width = rr.width * .86 + "px"; ghost.style.left = (x0 - ox) + "px";
     }
     // WEB-ONLY:end
+    // WEB-ONLY:start
+    const cal = calendarDrop(ghost, () => update());
+    // WEB-ONLY:end
     document.body.append(ghost);
     row.classList.add("drag-src");
     // the dock: Today, Tomorrow, then five more days
@@ -9370,6 +9435,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       clear(); target = null; index = Infinity;
       for (const c of dock.children) if (inside(c.getBoundingClientRect(), 4)) { target = c; c.classList.add("drop-on"); return; }
       // WEB-ONLY:start
+      if (cal.over(lastX, lastY)) { target = cal.cell; return; }
       if (window.scrollY > 0 && lastY < focusEdge(0)) return;   // over the fixed header: the rows under it are out of sight
       // WEB-ONLY:end
       let best = null, bd = Infinity;
@@ -9396,6 +9462,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       let v = 0;
       if (lastY < top) v = -Math.ceil((top - lastY) / 4);
       else if (lastY > bottom - 64 && lastY < bottom) v = Math.ceil((lastY - (bottom - 64)) / 4);
+      // WEB-ONLY:start
+      if (cal.inside) v = 0;   // the list stays put while a day is being chosen
+      // WEB-ONLY:end
       if (v) { window.scrollBy(0, v); update(); }
       raf = requestAnimationFrame(tick);
     };
@@ -9407,6 +9476,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         dragging = false; cancelAnimationFrame(raf);
         const t = cancelled ? null : target, at = index; clear();
         ghost.remove(); dock.remove(); row.classList.remove("drag-src"); body.classList.remove("dragging-task");
+        // WEB-ONLY:start
+        cal.stop(); if (t && t === cal.cell && t.dataset.day === task.due) return;   // dropped on its own day
+        // WEB-ONLY:end
         if (!t) return;
         const day = t.dataset.day, before = snapshot(), moved = day !== task.due;
         const others = db.tasks.filter(x => x !== task && !x.done && x.due === day)
@@ -9421,29 +9493,63 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }
 
   // WEB-ONLY:start
+  // The month calendar as a drop target. The card shrinks over it so the days stay in sight, and
+  // resting on an arrow turns the month.
+  function calendarDrop(ghost, again) {
+    let timer = 0, dir = 0;
+    const has = (e, x, y) => { const r = e.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+    const turn = n => {
+      const box = document.querySelector("#todo-body .tf-cal"); if (!box) return;
+      const [y, m] = box.dataset.month.split("-").map(Number);
+      focusCalMonth = iso(new Date(y, m - 1 + n, 1)).slice(0, 7);
+      box.replaceWith(focusCalendar(today())); again();
+    };
+    const self = {
+      inside: false, cell: null,
+      over(x, y) {
+        const box = document.querySelector("#todo-body .tf-cal");
+        self.inside = !!box && has(box, x, y); self.cell = null;
+        ghost.classList.toggle("over-cal", self.inside);
+        const arrow = self.inside && [...box.querySelectorAll(".tf-cal-top .icon-btn")].find(b => has(b, x, y));
+        const d = !arrow ? 0 : arrow.classList.contains("tf-cal-prev") ? -1 : 1;
+        if (d !== dir) { clearInterval(timer); dir = d; if (d) timer = setInterval(() => turn(d), 700); }
+        if (!self.inside) return false;
+        const h = ghost.offsetHeight;
+        ghost.style.left = Math.max(8, Math.min(x - 90, window.innerWidth - 188)) + "px";
+        ghost.style.top = (y + 26 + h > window.innerHeight ? y - 26 - h : y + 26) + "px";
+        self.cell = [...box.querySelectorAll(".tf-cal-d")].find(b => has(b, x, y)) || null;
+        if (self.cell) self.cell.classList.add("drop-on");
+        return true;
+      },
+      stop() { clearInterval(timer); },
+    };
+    return self;
+  }
   // High Priority: an item drops at any spot in any section. On a folded or empty section it goes to the end.
+  // Dropped on a calendar day, it gets that deadline.
   function mustDrag(row, x0, y0) {
     const item = row._item;
     // pressing here can close an edit box elsewhere, which redraws the list: carry on with the new copy of this row
-    if (!row.isConnected) row = [...document.querySelectorAll(".tf-must .row")].find(r => r._item === item);
+    if (!row.isConnected) row = [...document.querySelectorAll("#todo-body .row")].find(r => r._item === item);
     if (!item || !row) return null;
     const src = row.closest(".secblock"), hp = row.closest(".tf-must");
-    if (!src || !hp) return null;
     // no wider than the narrowest section, as sections can sit side by side
-    const rr = row.getBoundingClientRect(), width = Math.min(...[...hp.querySelectorAll(".secblock")].map(b => b.getBoundingClientRect().width)) * .86;
+    const rr = row.getBoundingClientRect(), width = Math.min(rr.width, ...(hp ? [...hp.querySelectorAll(".secblock")].map(b => b.getBoundingClientRect().width) : [])) * .86;
     const ox = Math.max(8, Math.min(x0 - rr.left, rr.width - 8)) * width / rr.width, oy = Math.max(8, Math.min(y0 - rr.top, rr.height - 8));
     const ghost = row.cloneNode(true);
     ghost.classList.add("drag-float", "task-float"); ghost.classList.remove("swipe-row", "swiped");
     ghost.querySelector(".swipe-del")?.remove();
     ghost.style.setProperty("--glass", getComputedStyle(row).getPropertyValue("--glass"));
     ghost.style.width = width + "px";
+    const cal = calendarDrop(ghost, () => update());
     document.body.append(ghost);
     row.classList.add("drag-src");
     let lastX = x0, lastY = y0, target = null, next = null, raf = 0, dragging = true;
-    const clear = () => hp.querySelectorAll(".must-on, .drop-before, .drop-after").forEach(x => x.classList.remove("must-on", "drop-before", "drop-after"));
+    const clear = () => $("todo-body").querySelectorAll(".must-on, .drop-before, .drop-after, .drop-on").forEach(x => x.classList.remove("must-on", "drop-before", "drop-after", "drop-on"));
     const update = () => {
       ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
       clear(); target = next = null;
+      if (cal.over(lastX, lastY) || !hp) return;   // hp is missing where a single day is open: only the calendar takes it there
       const y = Math.max(lastY, focusEdge(0));   // over the fixed header: the first spot in sight below it
       let bd = Infinity;
       for (const b of hp.querySelectorAll(".secblock")) {
@@ -9463,7 +9569,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const tick = () => {
       if (!dragging) return;
       const top = focusEdge(80), bottom = window.innerHeight - 80;
-      const v = lastY < top ? -Math.ceil((top - lastY) / 4) : lastY > bottom ? Math.ceil((lastY - bottom) / 4) : 0;
+      const v = cal.inside || !hp ? 0 : lastY < top ? -Math.ceil((top - lastY) / 4) : lastY > bottom ? Math.ceil((lastY - bottom) / 4) : 0;
       if (v) { window.scrollBy(0, v); update(); }
       raf = requestAnimationFrame(tick);
     };
@@ -9474,7 +9580,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       end(cancelled) {
         dragging = false; cancelAnimationFrame(raf); clear();
         ghost.remove(); row.classList.remove("drag-src");
-        if (cancelled || !target) return;
+        cal.stop();
+        if (!cancelled && cal.cell) {
+          const day = cal.cell.dataset.day; if (day === item.due) return;
+          const before = snapshot(); item.due = day; save(); render(); snackbar(`Deadline set to ${friendly(day)}`, before); return;
+        }
+        if (cancelled || !target || !src) return;
         const from = listItems(src.dataset.key), to = listItems(target.dataset.key), i = from.indexOf(item);
         if (i < 0) return;
         const before = snapshot();
@@ -11450,7 +11561,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // ------------------------------------------------------------------ web To-do: the Focus list
   // One calm column: Today (with a progress ring) and a quick-add bar on top, then collapsible
   // Overdue / Tomorrow / This week / Later / Completed groups. Rows keep tick, edit, drag and swipe-delete.
-  var focusQuickDay = null, focusQuickKeep = false, focusHpDay = null, focusDraft = "";   // focusDraft: what is typed in the add box, kept through redraws
+  var focusQuickDay = null, focusQuickKeep = false, focusHpDay = null, focusDraft = "", focusSkip = new Set();   // focusSkip: typed details to keep as plain words. focusDraft: what is typed in the add box, kept through redraws
   var focusCalDay = null, focusCalMonth = null;   // calendar: the open day, and the month on show ("YYYY-MM")
   // With room beside the list the calendar stays on the right; narrower screens have it as a tab. The CSS uses the same width.
   const FOCUS_WIDE = "(min-width: 1000px)";
@@ -11514,11 +11625,13 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   function focusView() { try { const v = localStorage.getItem("homedash.todoview"); return v === "pay" || v === "must" || (v === "cal" && !focusWide()) ? v : "all"; } catch { return "all"; } }
   const focusFolded = () => { try { return new Set(JSON.parse(localStorage.getItem(FOCUS_FOLD)) || ["later", "done"]); } catch { return new Set(["later", "done"]); } };
   function focusToggle(k) { const f = focusFolded(); f.has(k) ? f.delete(k) : f.add(k); try { localStorage.setItem(FOCUS_FOLD, JSON.stringify([...f])); } catch {} render(); }
-  // One month, weeks from Sunday. Clicking a day opens its tasks; beside the list, clicking it again closes them. A dot per open task (three at most), a faint one when all are ticked.
+  // Every High Priority item, with the list it is in
+  const focusMust = () => { const m = mustdo(); return [["mustdo:main", m.items], ...m.sections.map(x => ["mustsec:" + x.id, x.items])].flatMap(([key, items]) => items.map(it => ({ key, items, it }))); };
+  // One month, weeks from Sunday. Clicking a day opens its tasks; beside the list, clicking it again closes them. A dot per open task (three at most), a faint one when all are ticked; High Priority deadlines count too, as diamonds.
   function focusCalendar(t0) {
     const wide = focusWide(), sel = focusCalDay || (wide ? "" : t0), month = focusCalMonth || (sel || t0).slice(0, 7);
     const [y, m] = month.split("-").map(Number), first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate();
-    const box = el("div", "card tf-cal"), top = el("div", "tf-cal-top");
+    const box = el("div", "card tf-cal"), top = el("div", "tf-cal-top"), must = focusMust().filter(x => x.it.due); box.dataset.month = month;
     const step = (name, icon, n) => { const b = iconBtn(icon, name, n < 0 ? "tf-cal-prev" : ""); b.addEventListener("click", () => { taskEdit = null; focusCalMonth = iso(new Date(y, m - 1 + n, 1)).slice(0, 7); render(); }); return b; };
     top.append(el("h3", null, first.toLocaleDateString(undefined, { month: "long", year: "numeric" })));
     if ((!wide && sel !== t0) || month !== t0.slice(0, 7)) {
@@ -11530,12 +11643,13 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     for (let i = 0; i < 7; i++) { const w = el("span", "tf-cal-w", new Date(2024, 0, 7 + i).toLocaleDateString(undefined, { weekday: "short" })); w.setAttribute("aria-hidden", "true"); grid.append(w); }   // 7 Jan 2024 was a Sunday
     for (let i = first.getDay(); i > 0; i--) grid.append(el("span"));
     for (let d = 1; d <= days; d++) {
-      const dt = new Date(y, m - 1, d), day = iso(dt), tasks = db.tasks.filter(t => t.due === day), open = tasks.filter(t => !t.done).length;
-      const b = el("button", "tf-cal-d sl" + (day === t0 ? " today" : "") + (day === sel ? " on" : "") + (open && day < t0 ? " late" : "")); b.type = "button";
+      const dt = new Date(y, m - 1, d), day = iso(dt), due = must.filter(x => x.it.due === day), openDue = due.filter(x => !x.it.checked).length;
+      const tasks = db.tasks.filter(t => t.due === day), all = tasks.length + due.length, open = tasks.filter(t => !t.done).length + openDue;
+      const b = el("button", "tf-cal-d sl" + (day === t0 ? " today" : "") + (day === sel ? " on" : "") + (open && day < t0 ? " late" : "")); b.type = "button"; b.dataset.day = day;
       b.setAttribute("aria-pressed", day === sel); if (day === t0) b.setAttribute("aria-current", "date");
-      b.setAttribute("aria-label", dt.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + (tasks.length ? `, ${tasks.length} task${tasks.length > 1 ? "s" : ""}, ${open} open` : ", no tasks"));
+      b.setAttribute("aria-label", dt.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + (all ? `, ${all} task${all > 1 ? "s" : ""}, ${open} open` : ", no tasks"));
       const dots = el("span", "tf-cal-dots" + (open ? "" : " done"));
-      for (let i = 0; i < (open ? Math.min(open, 3) : tasks.length ? 1 : 0); i++) dots.append(el("i"));
+      for (let i = 0; i < (open ? Math.min(open, 3) : all ? 1 : 0); i++) dots.append(el("i", i < openDue ? "hp" : ""));
       b.append(el("span", null, String(d)), dots);
       b.addEventListener("click", () => { 
         taskEdit = null; focusCalMonth = month; focusCalDay = wide && day === sel ? null : day;
@@ -11545,6 +11659,60 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       grid.append(b);
     }
     box.append(top, grid); return box;
+  }
+  // Details typed at the end of a new task: "Pay rent 5 Jan monthly !" gives the date, the repeat and Important.
+  // Only the last words count, so the same words inside a title stay in it. skip: kinds to leave as words.
+  function quickParse(text, day, skip) {
+    const t0 = today(), got = { title: text.trim(), due: null, by: "", repeat: null, important: false };
+    const WD = "(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)";
+    const MO = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+    const wday = w => { const n = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(w.slice(0, 3).toLowerCase()), now = new Date(t0 + "T12:00").getDay(); return dayPlus(t0, (n - now + 7) % 7 || 7); };
+    const date = (d, mo, y) => {
+      const m = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(mo.slice(0, 3).toLowerCase());
+      const at = yr => { const x = new Date(yr, m, +d); return x.getMonth() === m && x.getDate() === +d ? iso(x) : null; };
+      if (y) return at(+y);
+      const now = +t0.slice(0, 4);
+      for (let yr = now; yr < now + 5; yr++) { const x = at(yr); if (x && x >= t0) return x; }   // the next one to come
+      return null;
+    };
+    const DAY = "(\\d{1,2})(?:st|nd|rd|th)?", YR = "(?:,? (20\\d\\d))?", ON = "(?:(?:on|by|due|from) )?";
+    const rules = [
+      ["important", "!+", () => ({ important: true })],
+      ["repeat", "every " + WD, m => ({ repeat: "weekly", due: wday(m[0]) })],
+      ["repeat", "(?:every|each) (?:2|two|other) weeks?|fortnightly", () => ({ repeat: "weeks2" })],
+      ["repeat", "every (?:3|three) weeks", () => ({ repeat: "weeks3" })],
+      ["repeat", "every (?:4|four) weeks", () => ({ repeat: "weeks4" })],
+      ["repeat", "daily|every ?day", () => ({ repeat: "daily" })],
+      ["repeat", "(?:on )?weekdays|every weekday", () => ({ repeat: "weekdays" })],
+      ["repeat", "weekly|every week", () => ({ repeat: "weekly" })],
+      ["repeat", "monthly|every month", () => ({ repeat: "monthly" })],
+      ["repeat", "yearly|annually|every year", () => ({ repeat: "yearly" })],
+      ["date", ON + "today", () => ({ due: t0 })],
+      ["date", ON + "(?:tomorrow|tmrw)", () => ({ due: dayPlus(t0, 1) })],
+      ["date", "in (\\d{1,3}) (day|week)s?", m => ({ due: dayPlus(t0, m[0] * (/^w/i.test(m[1]) ? 7 : 1)) })],
+      ["date", ON + "(20\\d\\d-\\d\\d-\\d\\d)", m => ({ due: iso(new Date(m[0] + "T12:00")) === m[0] ? m[0] : null })],
+      ["date", ON + DAY + " " + MO + YR, m => ({ due: date(m[0], m[1], m[2]) })],
+      ["date", ON + MO + " " + DAY + YR, m => ({ due: date(m[1], m[0], m[2]) })],
+      ["date", ON + "(?:next )?" + WD, m => ({ due: wday(m[0]) })],
+    ];
+    const seen = new Set(), keep = new Set(skip); let tail = "";   // tail: words kept in the name, to look past
+    for (let found = true; found;) {
+      found = false;
+      for (const [kind, re, make] of rules) {
+        if (seen.has(kind)) continue;
+        const m = got.title.match(new RegExp("^(.*?\\S)(\\s+)(?:" + re + ")$", "i")); if (!m) continue;
+        const x = make(m.slice(3)); if ("due" in x && !x.due) continue;   // no such date, like 31 Feb
+        seen.add(kind); found = true;
+        if (keep.has(kind)) { tail = got.title.slice(m[1].length) + tail; got.title = m[1]; break; }
+        if (x.due && (!got.due || kind === "date")) { got.due = x.due; got.by = kind; }
+        if (x.repeat) got.repeat = x.repeat;
+        if (x.important) got.important = true;
+        got.title = m[1]; break;
+      }
+    }
+    got.title += tail;
+    if (got.repeat === "weekdays" && !got.due && new Date(day + "T12:00").getDay() % 6 === 0) { got.due = nextDue(day, "weekdays"); got.by = "repeat"; }
+    return got;
   }
   function renderTodoFocus() {
     const body = $("todo-body"), typedIn = body.querySelector(".tf-add-in");
@@ -11622,22 +11790,41 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     pick.addEventListener("click", e => { try { pi.showPicker(); e.preventDefault(); } catch {} });
     chips.append(pick);
     if (calView) chips.hidden = true;
+    // what the typed words will set, shown while typing; clicking one keeps those words in the name instead
+    const got = el("div", "tf-add-got");
+    const parse = () => quickParse(inp.value.slice(0, 200), qd || t0, mustView ? ["repeat", "important"].concat([...focusSkip]) : focusSkip);   // a High Priority item only has a deadline
+    const showGot = () => {
+      if (!inp.value.trim()) focusSkip.clear();
+      const p = parse(); got.textContent = "";
+      const add = (kind, icon, label) => {
+        const c = el("button", "chip sl on" + (icon === "flag" ? " imp-chip" : "")); c.type = "button"; c.title = "Click to keep these words in the name"; c.append(svg(icon), el("span", null, label));
+        c.addEventListener("pointerdown", e => e.preventDefault());   // stay in the text box
+        c.addEventListener("click", () => { focusSkip.add(kind); showGot(); inp.focus(); }); got.append(c);
+      };
+      if (p.due) add(p.by, "event", friendly(p.due));
+      if (p.repeat) add("repeat", "repeat", REPEAT_LABEL[p.repeat]);
+      if (p.important) add("important", "flag", "Important");
+      got.hidden = !got.childElementCount; chips.hidden = calView || !!p.due;
+    };
+    inp.title = mustView ? "You can type the deadline too, like: Renew passport 5 Jan" : "You can type the details too, like: Pay rent 5 Jan monthly !";
+    inp.addEventListener("input", showGot); showGot();
     inp.addEventListener("keydown", e => {
       if (e.key === "Enter") {
-        const v = inp.value.trim().slice(0, 200); if (!v) return;
+        const p = parse(), v = p.title; if (!v) return;
+        const day = p.due || qd; focusSkip.clear();
         if (mustView) {
-          mustdo().items.push(Object.assign({ id: newId(), title: v, checked: false, created: Date.now() }, qd ? { due: qd } : {}));
+          mustdo().items.push(Object.assign({ id: newId(), title: v, checked: false, created: Date.now() }, day ? { due: day } : {}));
           inp.value = ""; focusHpDay = null; focusQuickKeep = true; save(); render(); toast("Added to High Priority"); return;
         }
-        db.tasks.push(Object.assign({ id: newId(), title: v, due: qd, done: false, created: Date.now(), repeat: "none", remind: "" }, payView ? { payment: true } : {}));
+        db.tasks.push(Object.assign({ id: newId(), title: v, due: day, done: false, created: Date.now(), repeat: p.repeat || "none", remind: "" }, payView ? { payment: true } : {}, p.important ? { important: true } : {}));
         inp.value = "";
         focusQuickDay = null;   // back to Today for the next one
         focusQuickKeep = true; save(); render();
-        if (qd !== t0 && !calView) toast(`Added to ${friendly(qd)}`);
+        if (day !== (calView ? qd : t0)) toast(`Added to ${friendly(day)}`);
       }
       if (e.key === "Escape") inp.blur();
     });
-    qa.append(plus, inp, chips); fix.append(qa);
+    qa.append(plus, inp, got, chips); fix.append(qa);
     if (payView && !src.length) wrap.append(el("p", "tf-payhint", "No payments yet. Add one above, or open any task and turn on Payment."));
     if (focusQuickKeep || taskAdd === "todo") { focusQuickKeep = false; taskAdd = null; requestAnimationFrame(() => inp.focus()); }
     const row = (t, dates, noEdit) => {
@@ -11645,12 +11832,26 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const r = taskRow(t, dates); r.querySelector(".drag").remove(); r.querySelector(".task-del").remove();   // drag the card itself, swipe to delete
       return r;
     };
+    // Overdue: one button moves everything shown there to today
+    const lateBtn = () => {
+      const b = el("button", "chip sl tf-late-all", "All to today"); b.type = "button"; b.setAttribute("aria-label", "Move all overdue tasks to today");
+      b.addEventListener("click", () => {
+        const ids = new Set(overdue.map(t => t.id));
+        const move = () => {
+          const before = snapshot(), late = db.tasks.filter(t => ids.has(t.id) && !t.done && t.due < t0); if (!late.length) return;
+          late.forEach(t => { t.due = t0; }); taskEdit = null; save(); render();
+          snackbar(`${late.length} task${late.length > 1 ? "s" : ""} moved to Today`, before);
+        };
+        taskEdit ? setTimeout(move, 200) : move();   // an open edit box saves itself first
+      });
+      return b;
+    };
     // Overdue, pinned on the left like the calendar on the right
     const left = focusLeft();
     if (left && overdue.length) {
       const pn = el("aside", "tf-late"), cd = el("div", "card"), hd = el("div", "tf-late-top"), ls = el("div", "list");
       pn.setAttribute("aria-label", "Overdue");
-      hd.append(el("h3", null, "Overdue"), el("span", "tf-gc", String(overdue.length)));
+      hd.append(el("h3", null, "Overdue"), el("span", "tf-gc", String(overdue.length)), lateBtn());
       for (const t of overdue) {
         const inList = calView && t.due === qd;   // its day is open in the middle: edit it there, not twice
         const r = row(t, true, inList);
@@ -11688,8 +11889,18 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const dh = el("div", "tf-dayhead"); qa.before(dh);
       dh.append(el("h3", "tf-calday", dt.toLocaleDateString(undefined, Object.assign({ weekday: "long", day: "numeric", month: "long" }, dt.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}))));
       if (wide) { const all = el("button", "chip sl", "All days"); all.type = "button"; all.addEventListener("click", () => { taskEdit = null; focusCalDay = null; render(); focusToTop(); }); dh.append(all); }
-      const blk = tasks.length ? list(tasks, false, qd) : el("p", "tf-payhint", "No tasks on this day.");
+      const due = focusMust().filter(x => x.it.due === qd).sort((a, b) => a.it.checked - b.it.checked);
+      const blk = tasks.length ? list(tasks, false, qd) : el("p", "tf-payhint", due.length ? "No other tasks on this day." : "No tasks on this day.");
       if (qd < t0 && tasks.some(t => !t.done)) blk.classList.add("late");
+      if (due.length) {   // High Priority items with this deadline
+        const g = el("section", "tf-group tf-due"), gh = el("div", "tf-gh"), c = el("div", "card list tf-list");
+        gh.append(svg("star"), el("span", "tf-gt", "High Priority"), el("span", "tf-gc", String(due.length)));
+        for (const { key, items, it } of due) {
+          if (editing === it.id) { c.append(inputRow(key, it)); continue; }
+          const r = itemRow(key, it, items); r.querySelector(".drag").remove(); cardDrag(r, (x, y) => mustDrag(r, x, y)); c.append(r);
+        }
+        g.append(gh, c); wrap.append(g);
+      }
       wrap.append(blk);
       focusInline();
       return;
@@ -11704,7 +11915,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const h = el("button", "tf-gh sl"); h.type = "button"; h.setAttribute("aria-expanded", !fold.has(key));
       h.append(svg(fold.has(key) ? "expandMore" : "expandLess"), el("span", "tf-gt", title), el("span", "tf-gc", String(tasks.length)));
       h.addEventListener("click", () => focusToggle(key));
-      g.append(h);
+      if (key === "overdue") { const top = el("div", "tf-late-h"); top.append(h, lateBtn()); g.append(top); } else g.append(h);
       if (!fold.has(key) && tasks.length) g.append(list(tasks, dates, day));
       else if (day) { const z = el("div", "dayblock tf-block tf-drop"); z.dataset.day = day; g.append(z); }   // still a drop target
       wrap.append(g);
