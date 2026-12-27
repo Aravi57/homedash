@@ -685,3 +685,11 @@ Fixed layout, a day column, Lunch and Dinner columns, dotted row rules, sentence
 - **Don't** set text in `--kolam-line`; it is a stroke colour.
 - **Don't** use a colour outside turmeric, kumkum and leaf to mean state.
 - **Don't** float add buttons over a page at 900px and wider; put the action in the page bar.
+
+### Lively background and glass (27 Dec 2026, web only, last wins)
+
+- **Background:** four soft colour fields (marigold, hibiscus, leaf, peacock) drift slowly behind every page, on two fixed layers that only move by `transform`. They stand still when the device asks for reduced motion.
+- **Cards:** see-through sheets (`--glass`) with a hairline ring and a lit top edge (`--glass-shadow`). Tiles inside a card use `--glass-strong`.
+- **No blur on cards.** The colours behind are already soft, and blurring every card on each frame is heavy on phones. Only the top bar and the phone note bar blur, because content scrolls under them.
+- **Dragged rows stay solid** (`--glass-solid`). Budget old keeps its own Expense Tracker theme.
+- **Contrast:** grey, red and green text were adjusted for the coloured background, so check them again if a colour field changes.

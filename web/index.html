@@ -2942,6 +2942,63 @@
   }
   html.web .nb-box { position: relative; }
   html.web .nb-box::after { content: ""; position: absolute; inset: -8px; }        /* easier to hit with a finger */
+  /* LIVELY BACKGROUND AND GLASS CARDS (web, last wins)
+     Slow drifting colour behind everything: marigold, hibiscus, leaf and peacock. Cards are see-through
+     sheets with a lit edge. They have no backdrop blur: the colours behind are already soft, and blurring
+     every card on every frame of the drift would make phones hot. Only bars that content scrolls under blur. */
+  html.web {
+    --lv-base: #f1e9dc; --lv-a: #ffcf7a; --lv-b: #fab6b9; --lv-c: #aadfb8; --lv-d: #a0d9e4;
+    --glass: rgba(255, 255, 255, .52); --glass-strong: rgba(255, 255, 255, .66); --glass-solid: #fbf8f3;
+    --glass-ring: rgba(255, 255, 255, .6); --glass-lit: rgba(255, 255, 255, .95);
+    --glass-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-lit), 0 1px 2px rgba(70, 45, 20, .05), 0 14px 34px -14px rgba(70, 45, 20, .24);
+    --md-sys-color-on-surface-variant: #494640; --hd-muted: #494640; --md-sys-color-error: #9e1b14; --md-sys-color-tertiary: #1f5e36;
+    background: var(--lv-base);
+  }
+  @media (prefers-color-scheme: dark) { html.web:not([data-theme="light"]) {
+    --lv-base: #0d0f12; --lv-a: #5e3906; --lv-b: #5f1b39; --lv-c: #134a2f; --lv-d: #0a4757;
+    --glass: rgba(255, 255, 255, .065); --glass-strong: rgba(255, 255, 255, .055); --glass-solid: #1d2023;
+    --glass-ring: rgba(255, 255, 255, .09); --glass-lit: rgba(255, 255, 255, .22);
+    --glass-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-lit), 0 14px 34px -14px rgba(0, 0, 0, .6);
+    --md-sys-color-on-surface-variant: #d3d0c9; --hd-muted: #cfccc5; --md-sys-color-error: #ffa99c; --md-sys-color-tertiary: #7fd8a0; } }
+  html.web[data-theme="dark"] {
+    --lv-base: #0d0f12; --lv-a: #5e3906; --lv-b: #5f1b39; --lv-c: #134a2f; --lv-d: #0a4757;
+    --glass: rgba(255, 255, 255, .065); --glass-strong: rgba(255, 255, 255, .055); --glass-solid: #1d2023;
+    --glass-ring: rgba(255, 255, 255, .09); --glass-lit: rgba(255, 255, 255, .22);
+    --glass-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-lit), 0 14px 34px -14px rgba(0, 0, 0, .6);
+    --md-sys-color-on-surface-variant: #d3d0c9; --hd-muted: #cfccc5; --md-sys-color-error: #ffa99c; --md-sys-color-tertiary: #7fd8a0;
+  }
+  /* red and green are pale in dark, so what sits on them is dark */
+  @media (prefers-color-scheme: dark) { html.web:not([data-theme="light"]) .pill.bad, html.web:not([data-theme="light"]) .work-ic.bad, html.web:not([data-theme="light"]) .chip.imp-chip.on, html.web:not([data-theme="light"]) .wr-pill.due { color: #1c1210; } }
+  html.web[data-theme="dark"] .pill.bad, html.web[data-theme="dark"] .work-ic.bad, html.web[data-theme="dark"] .chip.imp-chip.on, html.web[data-theme="dark"] .wr-pill.due { color: #1c1210; }
+  html.web body { background: transparent; }
+  html.web body::before, html.web body::after { content: ""; position: fixed; z-index: -1; inset: -30vmax; pointer-events: none; will-change: transform; }
+  html.web body::before { background:
+      radial-gradient(38vmax 34vmax at 34% 32%, var(--lv-a), color-mix(in srgb, var(--lv-a) 52%, transparent) 38%, transparent 74%),
+      radial-gradient(40vmax 36vmax at 70% 68%, var(--lv-d), color-mix(in srgb, var(--lv-d) 52%, transparent) 38%, transparent 74%);
+    animation: lv-drift-a 38s ease-in-out infinite alternate; }
+  html.web body::after { background:
+      radial-gradient(36vmax 34vmax at 68% 32%, var(--lv-b), color-mix(in srgb, var(--lv-b) 52%, transparent) 38%, transparent 74%),
+      radial-gradient(38vmax 34vmax at 32% 70%, var(--lv-c), color-mix(in srgb, var(--lv-c) 52%, transparent) 38%, transparent 74%);
+    animation: lv-drift-b 47s ease-in-out infinite alternate; }
+  @keyframes lv-drift-a { from { transform: translate3d(-7vmax, -4vmax, 0) rotate(-8deg); } to { transform: translate3d(8vmax, 6vmax, 0) rotate(16deg); } }
+  @keyframes lv-drift-b { from { transform: translate3d(6vmax, -6vmax, 0) rotate(10deg); } to { transform: translate3d(-8vmax, 5vmax, 0) rotate(-14deg); } }
+  @media (prefers-reduced-motion: reduce) { html.web body::before, html.web body::after { animation: none; } }
+
+  html.web .card, html.web .wpanel, html.web .panel, html.web .b2-card, html.web .vh-panel, html.web .wr, html.web .nb-side, html.web .nb-bar, html.web .nb-paper,
+  html.web #p-home .hero, html.web .whg > .whc-date, html.web .card.today, html.web .meal-card, html.web .next-trip { background: var(--glass); box-shadow: var(--glass-shadow); }
+  html.web .wt-nav, html.web .wt-tools .icon-btn { background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-lit); }
+  /* tiles that sit on a card, and the lists that are their own card */
+  html.web .wk-day.today, html.web .nb-item:not(.on), html.web .nb-search, html.web .tf-views, html.web .tf-add, html.web .trip-tile, html.web .wlist, html.web .pomo, html.web .btn.tonal:not(.web-fab) { background: var(--glass-strong); }
+  @media (min-width: 720px) { html.web #trips-body > .card.list > .row { background: var(--glass); box-shadow: var(--glass-shadow); } }
+  html.web .wlist { box-shadow: var(--glass-shadow); }
+  html.web .nb-search::placeholder { color: var(--hd-muted); opacity: 1; }
+  /* anything lifted while dragging stays solid, so the row under it doesn't show through */
+  html.web .dragging, html.web .row.dragging-task-row { background: var(--glass-solid); }
+  html.web .web-top { background: color-mix(in srgb, var(--lv-base) 45%, transparent); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); }
+  @media (max-width: 760px) {
+    html.web .nb-bar { background: color-mix(in srgb, var(--lv-base) 55%, transparent); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); box-shadow: none; }
+    html.web .nb-side, html.web .nb-paper { background: none; box-shadow: none; }
+  }
   /* WEB-ONLY:end */
 </style>
 </head>
