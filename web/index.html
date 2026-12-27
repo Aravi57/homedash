@@ -2007,6 +2007,11 @@
   .tf-gt { font: 600 16px/22px var(--md-ref-typeface); }
   .tf-gc { margin-left: 2px; padding: 0 8px; border-radius: 10px; font: 500 12px/20px var(--md-ref-typeface); color: var(--hd-muted); background: var(--md-sys-color-surface-container-high); }
   .tf-group.late .tf-gt { color: var(--md-sys-color-error); }
+  /* overdue: an orange outline round the card (red is for important tasks, which keep theirs inside it) */
+  html.web { --overdue: #b8500a; }
+  @media (prefers-color-scheme: dark) { html.web:not([data-theme="light"]) { --overdue: #ffb057; } }
+  html.web[data-theme="dark"] { --overdue: #ffb057; }
+  .tf-group.late .tf-block > .card.list, .tf-block.late > .card.list { outline: 2px solid var(--overdue); outline-offset: -1px; }
   .tf-group > .tf-block { margin-top: 6px; }
   .tf-group.done .row .t1 { color: var(--hd-muted); }
   .tf-drop { min-height: 6px; border-radius: 12px; }
@@ -11570,7 +11575,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const dh = el("div", "tf-dayhead"); qa.before(dh);
       dh.append(el("h3", "tf-calday", dt.toLocaleDateString(undefined, Object.assign({ weekday: "long", day: "numeric", month: "long" }, dt.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}))));
       if (wide) { const all = el("button", "chip sl", "All days"); all.type = "button"; all.addEventListener("click", () => { taskEdit = null; focusCalDay = null; render(); focusToTop(); }); dh.append(all); }
-      wrap.append(tasks.length ? list(tasks, false, qd) : el("p", "tf-payhint", "No tasks on this day."));
+      const blk = tasks.length ? list(tasks, false, qd) : el("p", "tf-payhint", "No tasks on this day.");
+      if (qd < t0 && tasks.some(t => !t.done)) blk.classList.add("late");
+      wrap.append(blk);
       focusInline();
       return;
     }
