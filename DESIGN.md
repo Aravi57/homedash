@@ -688,8 +688,8 @@ Fixed layout, a day column, Lunch and Dinner columns, dotted row rules, sentence
 
 ### Nature colours and glass cards (27 Dec 2026, web only, last wins)
 
-- **Background:** a still wash of pale green, white and pale blue. The user asked for no movement.
-- **Cards:** see-through sheets with a lit top edge, in leaf green (`--glass-green`), sky blue (`--glass-blue`) or white (`--glass-white`). The list "which card is which colour" in the CSS sets who gets what. Tiles inside a card use `--glass-strong`.
+- **Background:** a still wash of soft green into soft blue. The user asked for no movement and almost no white.
+- **Cards:** see-through sheets with a lit top edge, in leaf green (`--glass-green`), sky blue (`--glass-blue`) or aqua (`--glass-aqua`). The top bar and the note page use the lighter `--glass-pale`. The list "which card is which colour" in the CSS sets who gets what. Tiles inside a card use `--glass-strong`.
 - **Greeting card:** the one deep card, green into blue with white text (`--hero`).
 - **Accent:** deep leaf green replaces black for buttons and the current tab (pale green in dark). Red stays for overdue and important.
 - **No blur on cards.** The wash behind is already soft. Only the top bar and the phone note bar blur, because content scrolls under them.

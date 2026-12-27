@@ -2943,24 +2943,24 @@
   html.web .nb-box { position: relative; }
   html.web .nb-box::after { content: ""; position: absolute; inset: -8px; }        /* easier to hit with a finger */
   /* NATURE COLOURS AND GLASS CARDS (web, last wins)
-     A still wash of pale green, white and pale blue behind everything; cards are see-through sheets in leaf
-     green, sky blue or white with a lit edge, and the greeting is the one deep card. Nothing here moves.
+     A still wash of soft green into soft blue behind everything; cards are see-through sheets in leaf
+     green, sky blue or aqua with a lit edge; the user wants almost no white, and the greeting is the one deep card. Nothing here moves.
      No backdrop blur on cards: the wash behind is already soft. Only bars that content scrolls under blur. */
   html.web {
-    --lv-base: #edf6f2; --lv-wash: linear-gradient(160deg, #e2f2e8, #f7fbfc 48%, #dcedf7);
-    --glass-green: linear-gradient(150deg, rgba(96, 190, 134, .62), rgba(168, 222, 188, .5)); --glass-blue: linear-gradient(150deg, rgba(98, 176, 222, .6), rgba(170, 214, 240, .5)); --glass-white: linear-gradient(150deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .7));
-    --glass-strong: rgba(255, 255, 255, .62); --glass-solid: #f7fbf9; --hero: linear-gradient(115deg, #1a7547, #1b7095);
-    --glass-ring: rgba(255, 255, 255, .6); --glass-lit: rgba(255, 255, 255, .95);
+    --lv-base: #d3e9df; --lv-wash: linear-gradient(160deg, #cde8d7, #d4eae8 48%, #c6e0f0);
+    --glass-green: linear-gradient(150deg, rgba(96, 190, 134, .62), rgba(168, 222, 188, .5)); --glass-blue: linear-gradient(150deg, rgba(98, 176, 222, .6), rgba(170, 214, 240, .5)); --glass-aqua: linear-gradient(150deg, rgba(98, 194, 196, .58), rgba(160, 220, 222, .5)); --glass-pale: rgba(236, 248, 246, .55);
+    --glass-strong: rgba(236, 248, 246, .45); --glass-solid: #dff0ea; --hero: linear-gradient(115deg, #1a7547, #1b7095);
+    --glass-ring: rgba(255, 255, 255, .28); --glass-lit: rgba(255, 255, 255, .7);
     --glass-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-lit), 0 1px 2px rgba(16, 60, 50, .08), 0 14px 32px -14px rgba(16, 70, 70, .32);
-    --md-sys-color-surface: #edf6f2; --md-sys-color-surface-container-low: #fbfdfc; --md-sys-color-surface-container: #f0f6f3; --md-sys-color-surface-container-high: #dfeae5; --md-sys-color-surface-container-highest: #d0deda;
-    --md-sys-color-on-surface: #10201a; --md-sys-color-on-surface-variant: #33433d; --hd-muted: #384842;
-    --md-sys-color-primary: #17603d; --md-sys-color-on-primary: #ffffff; --md-sys-color-primary-container: #d3eadc; --md-sys-color-on-primary-container: #0f3d27;
-    --md-sys-color-secondary-container: #dfeae5; --md-sys-color-on-secondary-container: #10201a; --md-sys-color-tertiary: #17603d; --kolam-line: #17603d; --kolam-done: #22804f; --md-sys-color-error: #9e1b14;
-    --glass: var(--glass-white); background: var(--lv-base);
+    --md-sys-color-surface: #d3e9df; --md-sys-color-surface-container-low: #e6f3ee; --md-sys-color-surface-container: #dbede6; --md-sys-color-surface-container-high: #c8e0d7; --md-sys-color-surface-container-highest: #b8d4ca;
+    --md-sys-color-on-surface: #10201a; --md-sys-color-on-surface-variant: #2a3a34; --hd-muted: #2d3d37;
+    --md-sys-color-primary: #12532f; --md-sys-color-on-primary: #ffffff; --md-sys-color-primary-container: #d3eadc; --md-sys-color-on-primary-container: #0f3d27;
+    --md-sys-color-secondary-container: #dfeae5; --md-sys-color-on-secondary-container: #10201a; --md-sys-color-tertiary: #12532f; --kolam-line: #12532f; --kolam-done: #22804f; --md-sys-color-error: #8c1510;
+    --glass: var(--glass-aqua); background: var(--lv-base);
   }
   @media (prefers-color-scheme: dark) { html.web:not([data-theme="light"]) {
     --lv-base: #0b1518; --lv-wash: linear-gradient(160deg, #0c1c17, #0a1417 48%, #0a1926);
-    --glass-green: linear-gradient(150deg, rgba(44, 150, 96, .46), rgba(28, 96, 66, .34)); --glass-blue: linear-gradient(150deg, rgba(40, 128, 182, .46), rgba(26, 84, 124, .34)); --glass-white: linear-gradient(150deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .06));
+    --glass-green: linear-gradient(150deg, rgba(44, 150, 96, .46), rgba(28, 96, 66, .34)); --glass-blue: linear-gradient(150deg, rgba(40, 128, 182, .46), rgba(26, 84, 124, .34)); --glass-aqua: linear-gradient(150deg, rgba(36, 138, 144, .46), rgba(22, 90, 96, .34)); --glass-pale: rgba(150, 215, 215, .1);
     --glass-strong: rgba(255, 255, 255, .07); --glass-solid: #1a2927; --hero: linear-gradient(115deg, #176a42, #17607f);
     --glass-ring: rgba(255, 255, 255, .1); --glass-lit: rgba(255, 255, 255, .26);
     --glass-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-lit), 0 14px 34px -14px rgba(0, 0, 0, .6);
@@ -2970,7 +2970,7 @@
     --md-sys-color-secondary-container: #22322f; --md-sys-color-on-secondary-container: #f1f7f4; --md-sys-color-tertiary: #86dfa8; --kolam-line: #93dcb1; --kolam-done: #2f9a62; --md-sys-color-error: #ffb0a4; } }
   html.web[data-theme="dark"] {
     --lv-base: #0b1518; --lv-wash: linear-gradient(160deg, #0c1c17, #0a1417 48%, #0a1926);
-    --glass-green: linear-gradient(150deg, rgba(44, 150, 96, .46), rgba(28, 96, 66, .34)); --glass-blue: linear-gradient(150deg, rgba(40, 128, 182, .46), rgba(26, 84, 124, .34)); --glass-white: linear-gradient(150deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .06));
+    --glass-green: linear-gradient(150deg, rgba(44, 150, 96, .46), rgba(28, 96, 66, .34)); --glass-blue: linear-gradient(150deg, rgba(40, 128, 182, .46), rgba(26, 84, 124, .34)); --glass-aqua: linear-gradient(150deg, rgba(36, 138, 144, .46), rgba(22, 90, 96, .34)); --glass-pale: rgba(150, 215, 215, .1);
     --glass-strong: rgba(255, 255, 255, .07); --glass-solid: #1a2927; --hero: linear-gradient(115deg, #176a42, #17607f);
     --glass-ring: rgba(255, 255, 255, .1); --glass-lit: rgba(255, 255, 255, .26);
     --glass-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-lit), 0 14px 34px -14px rgba(0, 0, 0, .6);
@@ -2992,9 +2992,10 @@
   html.web :is(#settings-body > .panel, .b2-card, .vh-panel, .meal-groups, .wlist):nth-child(3n + 1), html.web #trips-body > .card.list > .row:nth-child(3n + 1) { --glass: var(--glass-green); }
   html.web .whg > :is(.whc-mustdo, .whc-trips, .whc-work), html.web .nb-bar,
   html.web :is(#settings-body > .panel, .b2-card, .vh-panel, .meal-groups, .wlist):nth-child(3n + 2), html.web #trips-body > .card.list > .row:nth-child(3n + 2) { --glass: var(--glass-blue); }
+  html.web .nb-paper { --glass: var(--glass-pale); }   /* the page you write on is the lightest sheet */
   /* the greeting: deep green into blue, white text */
   html.web #p-home .hero, html.web .whg > .whc-date { --md-sys-color-on-surface: #ffffff; --md-sys-color-on-surface-variant: #eef8f3; color: #ffffff; background: var(--hero); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .4), 0 14px 32px -14px rgba(16, 70, 70, .5); }
-  html.web .wt-nav, html.web .wt-tools .icon-btn { background: var(--glass-white); box-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-lit), 0 1px 3px rgba(16, 60, 50, .1); }
+  html.web .wt-nav, html.web .wt-tools .icon-btn { background: var(--glass-pale); box-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-lit), 0 1px 3px rgba(16, 60, 50, .1); }
   /* tiles that sit on a card, and the lists that are their own card */
   html.web .wk-day.today, html.web .nb-item:not(.on), html.web .nb-search, html.web .tf-views, html.web .tf-add, html.web .trip-tile, html.web .btn.tonal:not(.web-fab) { background: var(--glass-strong); }
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line); }
