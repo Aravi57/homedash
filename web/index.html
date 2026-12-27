@@ -2661,7 +2661,12 @@
   html.web .imp-ic svg.i { width: 15px; height: 15px; fill: currentColor; }
   html.web .row.imp:not(.done) .t1 { color: var(--md-sys-color-error); font-weight: 600; }
   html.web .row.imp:not(.done) .tick .box { border-color: var(--md-sys-color-error); border-width: 2px; }
-  html.web .row.imp:not(.done) { box-shadow: inset 3px 0 0 var(--md-sys-color-error); }
+  /* a red outline round the whole task, inside the card so its rounded corners never cut it */
+  html.web .row.imp:not(.done) { position: relative; }
+  html.web .row.imp:not(.done, .drop-after)::after { content: ""; position: absolute; inset: 1px 6px; border: 2px solid var(--md-sys-color-error); border-radius: 18px; pointer-events: none;
+    transform: translateX(var(--sx, 0px)); transition: transform 220ms var(--hd-ease); }   /* slides with the task when swiped */
+  html.web .row.imp.swiping::after { transition: none; }
+  @media (prefers-reduced-motion: reduce) { html.web .row.imp::after { transition: none; } }
   html.web .wk-it.imp:not(.done) .wk-lab { color: var(--md-sys-color-error); font-weight: 600; }
   html.web .wk-it.imp:not(.done) .wk-dot::before { border-color: var(--md-sys-color-error); border-width: 2px; }
   html.web .chip.imp-chip.on { background: var(--md-sys-color-error); color: #fff; }
