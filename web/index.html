@@ -1922,6 +1922,17 @@
     .tf-fix { position: sticky; z-index: 3; top: calc(64px + env(safe-area-inset-top, 0px)); display: flow-root; margin: -12px -28px 0; padding: 12px 28px 0; clip-path: inset(0); }
     .tf-fix::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: var(--lv-wash); }
     .tf-cols .inline-input { scroll-margin-top: 270px; }
+    /* Overdue: the calendar's twin on the left. A long list scrolls inside it */
+    .tf-late { position: fixed; z-index: 4; left: 20px; top: 0; bottom: 0; width: var(--cal); height: fit-content; margin-block: auto; }
+    html.web #todo-body .tf-late .card { display: flex; flex-direction: column; max-height: calc(100dvh - 160px); margin: 0; padding: 12px 0 6px; outline: 2px solid var(--overdue); outline-offset: -1px; }
+    .tf-late-top { display: flex; align-items: center; gap: 8px; margin: 0 20px 6px; min-height: 32px; }
+    .tf-late-top h3 { margin: 0; font: 600 17px/24px var(--md-ref-typeface); color: var(--md-sys-color-error); }
+    .tf-late .list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    html.web .tf-late .row.task { min-height: 44px; }
+    html.web .tf-late .row .name { padding: 6px 0; }
+    html.web #todo-body .tf-late .row.editing .chips { flex-wrap: wrap; overflow: visible; -webkit-mask: none; mask: none; }
+    html.web .tf-late .row .t1 { font-size: 14px; line-height: 19px; }
+    html.web .tf-late .row .t2 { font-size: 12px; line-height: 16px; }
     .tf-side { position: fixed; z-index: 4; right: 20px; top: 0; bottom: 0; width: var(--cal); height: fit-content; margin-block: auto; }
     html.web #todo-body .tf-side .tf-cal { margin: 0; }
     .tf-side .tf-cal-grid { min-height: 312px; align-content: start; }
@@ -11364,7 +11375,10 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   function focusToTop() { if (focusWide()) window.scrollTo(0, 0); }
   // Where the scrolling part of the page starts: under the fixed To-do header, or at d on every other page.
   function focusEdge(d) { const f = page === "todo" && focusWide() && document.querySelector(".tf-fix"); return f ? f.getBoundingClientRect().bottom : d; }
-  matchMedia(FOCUS_WIDE).addEventListener("change", () => { if (page === "todo") softRender(); });
+  // Wider still, Overdue has its own panel on the left; otherwise it is the first group in the list.
+  const FOCUS_LEFT = "(min-width: 1240px)";
+  function focusLeft() { return matchMedia(FOCUS_LEFT).matches; }
+  for (const q of [FOCUS_WIDE, FOCUS_LEFT]) matchMedia(q).addEventListener("change", () => { if (page === "todo") softRender(); });
   // Top bar sections (Home, To-do, Notes, ...): drag one sideways to change their order.
   // Mouse: press and drag. Touch: hold, then drag. The order is saved and synced (db.webNav).
   var navBound, navJustDragged;   // no initial values: webInit may call applyNavOrder before this line runs
@@ -11452,6 +11466,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   function renderTodoFocus() {
     const body = $("todo-body"), typedIn = body.querySelector(".tf-add-in");
     if (typedIn) focusDraft = typedIn.value;
+    const lateY = (body.querySelector(".tf-late .list") || {}).scrollTop || 0;
     body.innerHTML = "";
     taskTools($("todo-tools"), () => db.tasks, "todo", true);
     $("todo-tools").querySelector('[aria-label="Untick all"]').remove();
@@ -11467,7 +11482,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const later = open.filter(t => t.due > t3).sort(ord);
     const finished = src.filter(t => t.done && t.due !== t0).sort((a, b) => b.due.localeCompare(a.due));
     const wrap = el("div", "tf" + (payView ? " pay" : ""));
-    if (wide) { const cols = el("div", "tf-cols"), side = el("aside", "tf-side"); side.setAttribute("aria-label", "Calendar"); side.append(focusCalendar(t0)); cols.append(wrap, side); body.append(cols); }
+    const cols = el("div", "tf-cols");
+    if (wide) { const side = el("aside", "tf-side"); side.setAttribute("aria-label", "Calendar"); side.append(focusCalendar(t0)); cols.append(wrap, side); body.append(cols); }
     else body.append(wrap);
     // header: the day and date, and a progress ring for today
     const done = todays.filter(t => t.done).length, total = todays.length;
@@ -11541,6 +11557,25 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     qa.append(plus, inp, chips); fix.append(qa);
     if (payView && !src.length) wrap.append(el("p", "tf-payhint", "No payments yet. Add one above, or open any task and turn on Payment."));
     if (focusQuickKeep || taskAdd === "todo") { focusQuickKeep = false; taskAdd = null; requestAnimationFrame(() => inp.focus()); }
+    const row = (t, dates, noEdit) => {
+      if (taskEdit === t.id && !noEdit) return taskInputRow(t, "todo");
+      const r = taskRow(t, dates); r.querySelector(".drag").remove(); r.querySelector(".task-del").remove();   // drag the card itself, swipe to delete
+      return r;
+    };
+    // Overdue, pinned on the left like the calendar on the right
+    const left = focusLeft();
+    if (left && overdue.length) {
+      const pn = el("aside", "tf-late"), cd = el("div", "card"), hd = el("div", "tf-late-top"), ls = el("div", "list");
+      pn.setAttribute("aria-label", "Overdue");
+      hd.append(el("h3", null, "Overdue"), el("span", "tf-gc", String(overdue.length)));
+      for (const t of overdue) {
+        const inList = calView && t.due === qd;   // its day is open in the middle: edit it there, not twice
+        const r = row(t, true, inList);
+        if (taskEdit !== t.id || inList) { r._task = t; cardDrag(r, (x, y) => taskDrag(r, t, x, y)); }
+        ls.append(r);
+      }
+      cd.append(hd, ls); pn.append(cd); cols.append(pn); ls.scrollTop = lateY;
+    }
     if (mustView) {   // High Priority: the old Must-Do lists, moved in here
       const hp = el("div", "tf-must"); wrap.append(hp);
       clipBar(hp, [{ label: "Paste as section", sections: mm.sections }]);
@@ -11558,11 +11593,6 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       return;
     }
     // today's list
-    const row = (t, dates) => {
-      if (taskEdit === t.id) return taskInputRow(t, "todo");
-      const r = taskRow(t, dates); r.querySelector(".drag").remove(); r.querySelector(".task-del").remove();   // drag the card itself, swipe to delete
-      return r;
-    };
     const list = (tasks, dates, day) => {
       const blk = el("div", "dayblock tf-block"); if (day) blk.dataset.day = day;
       const c = el("div", "card list tf-list");
@@ -11596,7 +11626,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       else if (day) { const z = el("div", "dayblock tf-block tf-drop"); z.dataset.day = day; g.append(z); }   // still a drop target
       wrap.append(g);
     };
-    group("overdue", "Overdue", overdue, true, null, "late");
+    if (!left) group("overdue", "Overdue", overdue, true, null, "late");
     // the next three days, each its own group (Tomorrow always; the others only when they have tasks)
     next3.forEach((day, i) => group("d" + (i + 1), i === 0 ? "Tomorrow" : new Date(day + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }),
       open.filter(t => t.due === day).sort(ord), false, day, "", i === 0));   // only Tomorrow shows when empty
