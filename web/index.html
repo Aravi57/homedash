@@ -1910,8 +1910,9 @@
   .tf-ht .tf-day { font-size: clamp(22px, 6.2vw, 32px); }
   /* no page title: the date leads, level with the tools where there is room beside the list */
   html.web #p-todo > .bar h1 { visibility: hidden; }
+  html.web #p-todo .web-fab, html.web #todo-fab { display: none; }   /* tasks are added in the box above the list */
   @media (min-width: 1000px) {
-    html.web .tf-cols { --cal: 330px; display: grid; grid-template-columns: minmax(0, 1fr) var(--cal); gap: 24px; margin-right: -8px; }   /* the calendar ends level with the Add task button above it */
+    html.web .tf-cols { --cal: 330px; display: grid; grid-template-columns: minmax(0, 1fr) var(--cal); gap: 24px; margin-right: -8px; }   /* the calendar ends level with the page tools above it */
     /* the list is centred in the window (not in the space the calendar leaves), and narrows before it would touch the calendar */
     html.web #todo-body .tf-cols > .tf { --w: clamp(min(540px, 100%), 100% - var(--cal) - 16px, 760px); width: var(--w);
       margin-left: min(100% - var(--w), (100% + var(--cal) + 16px - var(--w)) / 2); margin-right: 0; }
@@ -11326,7 +11327,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // ------------------------------------------------------------------ web To-do: the Focus list
   // One calm column: Today (with a progress ring) and a quick-add bar on top, then collapsible
   // Overdue / Tomorrow / This week / Later / Completed groups. Rows keep tick, edit, drag and swipe-delete.
-  var focusQuickDay = null, focusQuickKeep = false;
+  var focusQuickDay = null, focusQuickKeep = false, focusDraft = "";   // focusDraft: what is typed in the add box, kept through redraws
   var focusCalDay = null, focusCalMonth = null;   // calendar: the open day, and the month on show ("YYYY-MM")
   // With room beside the list the calendar stays on the right; narrower screens have it as a tab. The CSS uses the same width.
   const FOCUS_WIDE = "(min-width: 1000px)";
@@ -11417,8 +11418,11 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     box.append(top, grid); return box;
   }
   function renderTodoFocus() {
-    const body = $("todo-body"); body.innerHTML = "";
+    const body = $("todo-body"), typedIn = body.querySelector(".tf-add-in");
+    if (typedIn) focusDraft = typedIn.value;
+    body.innerHTML = "";
     taskTools($("todo-tools"), () => db.tasks, "todo", true);
+    $("todo-tools").querySelector('[aria-label="Untick all"]').remove();
     const t0 = today(), next3 = [1, 2, 3].map(n => dayPlus(t0, n)), t3 = next3[2];
     const ord = (a, b) => a.due.localeCompare(b.due) || !!b.important - !!a.important || (a.order ?? 1e9) - (b.order ?? 1e9) || a.created - b.created;
     const payView = focusView() === "pay";
@@ -11488,7 +11492,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const qd = calView ? focusCalDay || t0 : focusQuickDay || t0;
     const qa = el("div", "tf-add");
     const plus = el("span", "tf-add-ic"); plus.append(svg("add"));
-    const inp = el("input", "tf-add-in"); inp.type = "text"; inp.placeholder = payView ? "Add a payment…" : "Add a task…"; inp.maxLength = 200; inp.enterKeyHint = "done";
+    const inp = el("input", "tf-add-in"); inp.type = "text"; inp.placeholder = payView ? "Add a payment…" : "Add a task…"; inp.maxLength = 200; inp.enterKeyHint = "done"; inp.value = focusDraft;
     inp.setAttribute("aria-label", "Add a task");
     const chips = el("div", "tf-add-days");
     const chip = (label, day) => { const c = el("button", "chip sl" + (qd === day ? " on" : ""), label); c.type = "button"; c.addEventListener("click", () => { focusQuickDay = day; focusQuickKeep = true; render(); }); return c; };
@@ -11506,6 +11510,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       if (e.key === "Enter") {
         const v = inp.value.trim().slice(0, 200); if (!v) return;
         db.tasks.push(Object.assign({ id: newId(), title: v, due: qd, done: false, created: Date.now(), repeat: "none", remind: "" }, payView ? { payment: true } : {}));
+        inp.value = "";
         focusQuickDay = null;   // back to Today for the next one
         focusQuickKeep = true; save(); render();
         if (qd !== t0 && !calView) toast(`Added to ${friendly(qd)}`);
