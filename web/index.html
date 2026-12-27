@@ -2992,9 +2992,9 @@
   html.web #trips-body > .card.list { -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* which card is which colour */
   html.web .whg > :is(.whc-today, .whc-meals, .whc-budget2), html.web #p-todo .card, html.web .nb-side, html.web .pomo,
-  html.web :is(#settings-body > .panel, .b2-card, .vh-panel, .meal-groups, .wlist):nth-child(3n + 1), html.web #trips-body > .card.list > .row:nth-child(3n + 1) { --glass: var(--glass-green); }
+  html.web :is(#settings-body > .panel, .b2-card, .vh-panel, .meal-groups, .wlist):nth-child(3n + 1), html.web #trip-body .secblock:nth-child(3n + 1) > .card, html.web #trips-body > .card.list > .row:nth-child(3n + 1) { --glass: var(--glass-green); }
   html.web .whg > :is(.whc-mustdo, .whc-trips, .whc-work), html.web .nb-bar,
-  html.web :is(#settings-body > .panel, .b2-card, .vh-panel, .meal-groups, .wlist):nth-child(3n + 2), html.web #trips-body > .card.list > .row:nth-child(3n + 2) { --glass: var(--glass-blue); }
+  html.web :is(#settings-body > .panel, .b2-card, .vh-panel, .meal-groups, .wlist):nth-child(3n + 2), html.web #trip-body .secblock:nth-child(3n + 2) > .card, html.web #trips-body > .card.list > .row:nth-child(3n + 2) { --glass: var(--glass-blue); }
   html.web .nb-paper { --glass: var(--glass-pale); }   /* the page you write on is the lightest sheet */
   /* the greeting: deep green into blue, white text */
   html.web #p-home .hero, html.web .whg > .whc-date { --md-sys-color-on-surface: #ffffff; --md-sys-color-on-surface-variant: #eef8f3; color: #ffffff; background: var(--hero); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .4), 0 14px 32px -14px rgba(16, 70, 70, .5); }
@@ -3004,6 +3004,12 @@
   html.web .wk-day.today { box-shadow: inset 0 0 0 1px var(--hd-line); }
   html.web .wlist, html.web .pomo { background: var(--glass); box-shadow: var(--glass-shadow); }
   @media (min-width: 720px) { html.web #trips-body > .card.list > .row { background: var(--glass); box-shadow: var(--glass-shadow); } }
+  html.web .meal-table, html.web .pt-sum { --glass: var(--glass-pale); background: var(--glass); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
+  html.web .meal-table thead th, html.web .vh-hrow { background: transparent; }
+  html.web .meal-table .today { background: var(--glass-strong); }
+  html.web .wcard, html.web .vh-tab:not(.on, .vh-add), html.web #trip-body .secblock > .sec { background: var(--glass-strong); }
+  html.web #trip-body .secblock > .card { background: var(--glass); }
+  html.web .pomo .pomo-go { color: var(--md-sys-color-on-primary); }   /* was near-black on the dark button when the theme follows the system */
   html.web .nb-search::placeholder { color: var(--hd-muted); opacity: 1; }
   /* anything lifted while dragging stays solid, so the row under it doesn't show through */
   html.web .dragging, html.web .row.dragging-task-row, html.web .drag-float { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
