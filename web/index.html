@@ -3082,6 +3082,11 @@
   html.web .nb-search::placeholder { color: var(--hd-muted); opacity: 1; }
   /* anything lifted while dragging stays solid, so the row under it doesn't show through */
   html.web .dragging, html.web .row.dragging-task-row, html.web .drag-float { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* To-do: a dragged card keeps its colour, only a little narrower */
+  html.web .task-float, html.web #todo-body .row.dragging { border: 0; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
+  html.web #todo-body .row.dragging { width: 86%; margin-inline: 7%; z-index: 5; background: var(--glass), light-dark(#76d29c, #063e3e); }
+  html.web .task-float.compact .t1 { font-size: 14px; line-height: 19px; }
+  html.web .task-float.compact .t2 { font-size: 12px; line-height: 16px; }
   html.web .web-top { background: color-mix(in srgb, var(--lv-base) 62%, transparent); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
   @media (max-width: 760px) {
     html.web .nb-bar { background: color-mix(in srgb, var(--lv-base) 62%, transparent); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: none; }
@@ -9325,12 +9330,19 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   function taskDrag(row, task, x0, y0) {
     const body = $("todo-body");
     const rr = row.getBoundingClientRect();
-    const ox = Math.max(8, Math.min(x0 - rr.left, rr.width - 8)), oy = Math.max(8, Math.min(y0 - rr.top, rr.height - 8));
+    let ox = Math.max(8, Math.min(x0 - rr.left, rr.width - 8)); const oy = Math.max(8, Math.min(y0 - rr.top, rr.height - 8));
     // the floating copy
     const ghost = row.cloneNode(true);
     ghost.classList.add("drag-float"); ghost.classList.remove("swipe-row", "swiped", "drag-src");
     ghost.querySelector(".swipe-del")?.remove();
     Object.assign(ghost.style, { width: rr.width + "px", left: (x0 - ox) + "px", top: (y0 - oy) + "px" });
+    // WEB-ONLY:start
+    if (WEB) {   // the same glass as the card it came from, and a little narrower; the grip stays under the pointer
+      ghost.classList.add("task-float"); if (row.closest(".tf-late")) ghost.classList.add("compact");
+      ghost.style.setProperty("--glass", getComputedStyle(row).getPropertyValue("--glass"));
+      ox *= .86; ghost.style.width = rr.width * .86 + "px"; ghost.style.left = (x0 - ox) + "px";
+    }
+    // WEB-ONLY:end
     document.body.append(ghost);
     row.classList.add("drag-src");
     // the dock: Today, Tomorrow, then five more days
