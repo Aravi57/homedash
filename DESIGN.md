@@ -694,3 +694,11 @@ Fixed layout, a day column, Lunch and Dinner columns, dotted row rules, sentence
 - **Accent:** deep leaf green replaces black for buttons and the current tab (pale green in dark). Red stays for overdue and important.
 - **Frost traps `position: fixed`.** Anything fixed inside a frosted card is placed against the card, not the screen. That is why the phone Notes list has `--frost: none`.
 - **Dragged rows stay solid** (`--glass-solid`). Budget old keeps its own Expense Tracker theme.
+
+#### Depth (27 Dec 2026)
+Light comes from above, and three levels carry the 3D look, all as variables in the same block:
+- `--glass-shadow` with `--slab`: cards are thick slabs, with a lit top edge, a shaded bottom, a solid 5px lower edge and layered shadows.
+- `--raise`: small buttons, the chosen tab, note rows, board cards and tiles stand up from the surface.
+- `--sink`: input boxes, the tab strip, progress tracks and today's column are pressed in.
+
+Main buttons are keys (`--key-edge`) that go down 3px when pressed. The background curves are layered sheets with their own shadows, drawn inside the still SVG. Hovering a Home card deepens its shadow; the card itself never moves. `.wboard` and `.work-right` scroll, which cuts shadows off, so they have padding taken back by a negative margin.
