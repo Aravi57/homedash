@@ -2688,12 +2688,14 @@
   html.web .icon-btn.hp-clr svg.i { width: 16px; height: 16px; }
   html.web .t2.due-today { color: var(--md-sys-color-error); font-weight: 600; }
   html.web .row.hp-late .tick .box { border-color: var(--md-sys-color-error); }
-  /* tasks: a trash button on each row (shows on hover with a mouse, always faintly on touch) and Delete in the editor */
+  /* tasks on Home: a trash button on each row (shows on hover with a mouse, always faintly on touch) and Delete in the editor */
   html.web .row.task .icon-btn.task-del { flex: none; width: 32px; height: 32px; color: var(--hd-muted); opacity: 0; transition: opacity 120ms ease-out, color 120ms ease-out; }
   html.web .row.task .icon-btn.task-del svg.i { width: 18px; height: 18px; color: inherit; fill: currentColor; }
   html.web .row.task:hover .icon-btn.task-del, html.web .row.task:focus-within .icon-btn.task-del { opacity: 1; }
   @media (hover: hover) and (pointer: fine) { html.web .row.task .icon-btn.task-del:hover { color: var(--md-sys-color-error); } }
   @media (pointer: coarse) { html.web .row.task .icon-btn.task-del { opacity: .55; } }
+  html.web .day-dock { z-index: 61; }   /* above the dragged card, so the day under it stays visible */
+  html.web .card-drag { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* To-do cards: drag from anywhere */
   html.web .chip.task-del-chip { color: var(--md-sys-color-error); }
   html.web .chip.task-del-chip svg.i { color: inherit; fill: currentColor; }
   /* Break reminders (Work page, right column) */
@@ -3505,7 +3507,7 @@
       imp.addEventListener("pointerdown", () => { keepOpen = true; });
       imp.addEventListener("click", () => { important = !important; imp.classList.toggle("on", important); imp.setAttribute("aria-pressed", important); keepOpen = false; input.focus(); });
       chips.append(imp);
-      if (t) {   // delete this task (a repeating one goes as a whole series; Undo brings it back)
+      if (t && place !== "todo") {   // delete this task; on the To-do page only a swipe deletes (a repeating one goes as a whole series; Undo brings it back)
         const dl = el("button", "chip sl task-del-chip"); dl.type = "button";
         dl.append(svg("delete"), el("span", null, "Delete"));
         dl.addEventListener("pointerdown", () => { keepOpen = true; });
@@ -4588,6 +4590,9 @@
     rows().forEach(row => {
       const handle = row.querySelector(":scope > .drag, :scope > .sec .drag, :scope > .row > .drag") || row.querySelector(".drag");
       if (!handle) return;
+      // WEB-ONLY:start
+      if (WEB && row.matches("#todo-body .row")) { handle.remove(); cardDrag(row, (x, y) => listDrag(container, row, rows, onMove, x, y)); return; }   // High Priority items
+      // WEB-ONLY:end
       bindDrag(handle, row, (x, y) => web2d ? sectionDrag(row, x, y) : listDrag(container, row, rows, onMove, x, y));
     });
   }
@@ -4634,6 +4639,42 @@
     });
     if (area) longPress(area, start, opts.skip);
   }
+  // WEB-ONLY:start
+  // To-do cards have no handle: any part of the card drags it. With a mouse the drag starts as soon as it moves,
+  // except straight left, which is the swipe that shows Delete. Touch and pen press and hold first.
+  function cardDrag(row, start) {
+    row.classList.add("card-drag");
+    longPress(row, start);
+    row.addEventListener("pointerdown", e => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || dragLock || e.target.closest("input, textarea, select, .swipe-del")) return;
+      const pid = e.pointerId, x0 = e.clientX, y0 = e.clientY;
+      let d = null;
+      const mv = ev => {
+        if (ev.pointerId !== pid) return;
+        if (!d) {
+          const mx = ev.clientX - x0, my = ev.clientY - y0;
+          if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;   // same limits as swipeDelete, so only one of them acts
+          const sideways = Math.abs(mx) > Math.abs(my) * 1.2;
+          if (sideways && (mx < 0 || row.classList.contains("swiped"))) { done(); return; }
+          d = start(x0, y0); if (!d) { done(); return; }
+          dragLock = true; closeSwipe();
+        }
+        ev.preventDefault(); d.move(ev.clientX, ev.clientY);
+      };
+      const done = ev => {
+        if (ev && ev.pointerId !== pid) return;
+        window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", done); window.removeEventListener("pointercancel", done);
+        if (!d) return;
+        // the click that ends a drag must not open or tick a card
+        const stop = c => { c.stopPropagation(); c.preventDefault(); };
+        window.addEventListener("click", stop, true); setTimeout(() => window.removeEventListener("click", stop, true), 50);
+        dragLock = false; d.end(!!ev && ev.type === "pointercancel"); d = null;
+      };
+      window.addEventListener("pointermove", mv, { passive: false });
+      window.addEventListener("pointerup", done); window.addEventListener("pointercancel", done);
+    });
+  }
+  // WEB-ONLY:end
   function longPress(area, start, skip) {
     area.addEventListener("touchstart", e => {
       if (e._lp || dragLock || e.touches.length !== 1) return;
@@ -9250,7 +9291,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       }
       if (!best) return;
       target = best; best.classList.add("drop-on");
-      const rows = [...best.querySelectorAll(".card.list > .row")].filter(r => r !== row && r._task);
+      const rows = [...best.querySelectorAll(".card.list > .row")].filter(r => r._task && r._task !== task);
       index = rows.length;
       for (let i = 0; i < rows.length; i++) { const r = rows[i].getBoundingClientRect(); if (lastY < r.top + r.height / 2) { index = i; break; } }
       if (rows.length) { if (index < rows.length) rows[index].classList.add("drop-before"); else rows[rows.length - 1].classList.add("drop-after"); }
@@ -11396,11 +11437,15 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (payView && !src.length) wrap.append(el("p", "tf-payhint", "No payments yet. Add one above, or open any task and turn on Payment."));
     if (focusQuickKeep || taskAdd === "todo") { focusQuickKeep = false; taskAdd = null; requestAnimationFrame(() => inp.focus()); }
     // today's list
-    const row = (t, dates) => taskEdit === t.id ? taskInputRow(t, "todo") : taskRow(t, dates);
+    const row = (t, dates) => {
+      if (taskEdit === t.id) return taskInputRow(t, "todo");
+      const r = taskRow(t, dates); r.querySelector(".drag").remove(); r.querySelector(".task-del").remove();   // drag the card itself, swipe to delete
+      return r;
+    };
     const list = (tasks, dates, day) => {
       const blk = el("div", "dayblock tf-block"); if (day) blk.dataset.day = day;
       const c = el("div", "card list tf-list");
-      tasks.forEach(t => { const r = row(t, dates); if (taskEdit !== t.id && !t.done) { r._task = t; taskDragHandle(r, t); } c.append(r); });
+      tasks.forEach(t => { const r = row(t, dates); if (taskEdit !== t.id && !t.done) { r._task = t; cardDrag(r, (x, y) => taskDrag(r, t, x, y)); } c.append(r); });
       blk.append(c); return blk;
     };
     if (todays.length) wrap.append(list(todays, false, t0));
