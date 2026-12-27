@@ -3084,8 +3084,9 @@
   /* anything lifted while dragging stays solid, so the row under it doesn't show through */
   html.web .dragging, html.web .row.dragging-task-row, html.web .drag-float { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* To-do: a dragged card keeps its colour, only a little narrower */
-  html.web .task-float, html.web #todo-body .row.dragging { border: 0; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
-  html.web #todo-body .row.dragging { width: 86%; margin-inline: 7%; z-index: 5; background: var(--glass), light-dark(#76d29c, #063e3e); }
+  html.web .task-float { border: 0; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
+  html.web .tf-must .secblock.must-on > .card { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }   /* High Priority: the section the card will land in */
+  html.web .tf-must .secblock.must-on.collapsed > .sec { border-radius: 18px; box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
   html.web .task-float.compact .t1 { font-size: 14px; line-height: 19px; }
   html.web .task-float.compact .t2 { font-size: 12px; line-height: 16px; }
   html.web .web-top { background: color-mix(in srgb, var(--lv-base) 62%, transparent); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
@@ -3661,6 +3662,7 @@
     // WEB-ONLY:start
     // High Priority items can carry an optional deadline
     if (WEB && /^must(do|sec):/.test(key)) {
+      r._item = it;
       const t0 = today();
       if (it.due) {
         const late = !it.checked && it.due < t0, due0 = !it.checked && it.due === t0;
@@ -4665,7 +4667,7 @@
       const handle = row.querySelector(":scope > .drag, :scope > .sec .drag, :scope > .row > .drag") || row.querySelector(".drag");
       if (!handle) return;
       // WEB-ONLY:start
-      if (WEB && row.matches("#todo-body .row")) { handle.remove(); cardDrag(row, (x, y) => listDrag(container, row, rows, onMove, x, y)); return; }   // High Priority items
+      if (WEB && row.matches("#todo-body .row")) { handle.remove(); cardDrag(row, (x, y) => mustDrag(row, x, y)); return; }   // High Priority items
       // WEB-ONLY:end
       bindDrag(handle, row, (x, y) => web2d ? sectionDrag(row, x, y) : listDrag(container, row, rows, onMove, x, y));
     });
@@ -9418,6 +9420,73 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     };
   }
 
+  // WEB-ONLY:start
+  // High Priority: an item drops at any spot in any section. On a folded or empty section it goes to the end.
+  function mustDrag(row, x0, y0) {
+    const item = row._item;
+    // pressing here can close an edit box elsewhere, which redraws the list: carry on with the new copy of this row
+    if (!row.isConnected) row = [...document.querySelectorAll(".tf-must .row")].find(r => r._item === item);
+    if (!item || !row) return null;
+    const src = row.closest(".secblock"), hp = row.closest(".tf-must");
+    if (!src || !hp) return null;
+    // no wider than the narrowest section, as sections can sit side by side
+    const rr = row.getBoundingClientRect(), width = Math.min(...[...hp.querySelectorAll(".secblock")].map(b => b.getBoundingClientRect().width)) * .86;
+    const ox = Math.max(8, Math.min(x0 - rr.left, rr.width - 8)) * width / rr.width, oy = Math.max(8, Math.min(y0 - rr.top, rr.height - 8));
+    const ghost = row.cloneNode(true);
+    ghost.classList.add("drag-float", "task-float"); ghost.classList.remove("swipe-row", "swiped");
+    ghost.querySelector(".swipe-del")?.remove();
+    ghost.style.setProperty("--glass", getComputedStyle(row).getPropertyValue("--glass"));
+    ghost.style.width = width + "px";
+    document.body.append(ghost);
+    row.classList.add("drag-src");
+    let lastX = x0, lastY = y0, target = null, next = null, raf = 0, dragging = true;
+    const clear = () => hp.querySelectorAll(".must-on, .drop-before, .drop-after").forEach(x => x.classList.remove("must-on", "drop-before", "drop-after"));
+    const update = () => {
+      ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
+      clear(); target = next = null;
+      const y = Math.max(lastY, focusEdge(0));   // over the fixed header: the first spot in sight below it
+      let bd = Infinity;
+      for (const b of hp.querySelectorAll(".secblock")) {
+        const r = b.getBoundingClientRect();
+        const dx = Math.max(r.left - lastX, 0, lastX - r.right); if (dx > 40) continue;   // let go beside the list: nothing moves
+        const d = Math.hypot(dx, Math.max(r.top - y, 0, y - r.bottom));
+        if (d < bd) { bd = d; target = b; }
+      }
+      if (!target) return;
+      target.classList.add("must-on");
+      if (target.classList.contains("collapsed")) return;
+      const rows = [...target.querySelectorAll(".list > .row")].filter(r => r._item && r._item !== item);
+      const at = rows.find(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+      if (at) { next = at._item; at.classList.add("drop-before"); }
+      else if (rows.length) rows[rows.length - 1].classList.add("drop-after");
+    };
+    const tick = () => {
+      if (!dragging) return;
+      const top = focusEdge(80), bottom = window.innerHeight - 80;
+      const v = lastY < top ? -Math.ceil((top - lastY) / 4) : lastY > bottom ? Math.ceil((lastY - bottom) / 4) : 0;
+      if (v) { window.scrollBy(0, v); update(); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    update();
+    return {
+      move(x, y) { lastX = x; lastY = y; update(); },
+      end(cancelled) {
+        dragging = false; cancelAnimationFrame(raf); clear();
+        ghost.remove(); row.classList.remove("drag-src");
+        if (cancelled || !target) return;
+        const from = listItems(src.dataset.key), to = listItems(target.dataset.key), i = from.indexOf(item);
+        if (i < 0) return;
+        const before = snapshot();
+        from.splice(i, 1);
+        const j = next ? to.indexOf(next) : -1;
+        to.splice(j < 0 ? to.length : j, 0, item);
+        save(); render();
+        if (to !== from) snackbar(`Moved to ${sectionOf(target.dataset.key).name || "High Priority"}`, before);
+      },
+    };
+  }
+  // WEB-ONLY:end
 
   // ------------------------------------------------------------------ swipe to delete
   // Rows carry no delete button. Swipe a row left (finger, pen or mouse) to reveal Delete; tap it to
