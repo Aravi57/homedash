@@ -1944,7 +1944,6 @@
   .tf-view { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; font: 500 14px/18px var(--md-ref-typeface); color: var(--md-sys-color-on-surface-variant); }
   .tf-view svg { width: 16px; height: 16px; }
   .tf-view.on { background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
-  .tf-view .tf-gc { margin-left: 2px; }
   .tf-payhint { margin: 4px 4px 18px; color: var(--hd-muted); font: 400 14px/20px var(--md-ref-typeface); }
   .tf-payic { display: inline-flex; vertical-align: -3px; margin-left: 8px; color: var(--md-sys-color-primary); }
   .tf-payic svg { width: 16px; height: 16px; }
@@ -11330,12 +11329,11 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     head.append(ht, ring); wrap.append(head);
     // All tasks | Payments
     const tabs = el("div", "tf-views"); tabs.setAttribute("role", "tablist");
-    const payOpen = db.tasks.filter(t => t.payment && !t.done).length;
     const mm = mustdo(), mustOpen = [...mm.items, ...mm.sections.flatMap(x => x.items)].filter(i => !i.checked).length;
     const pgTodo = $("p-todo"), fa = pgTodo && pgTodo.querySelector(".bar .fold-all"); if (fa) fa.hidden = true;
-    for (const [k, label, ic, n] of [["all", "All tasks", "checklist", 0], ["must", "High Priority", "star", mustOpen], ["pay", "Payments", "card", payOpen]]) {
+    for (const [k, label, ic] of [["all", "All tasks", "checklist"], ["must", "High Priority", "star"], ["pay", "Payments", "card"]]) {
       const b = el("button", "tf-view sl" + (focusView() === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", focusView() === k);
-      b.append(svg(ic), el("span", null, label)); if (n) b.append(el("span", "tf-gc", String(n)));
+      b.append(svg(ic), el("span", null, label));
       b.addEventListener("click", () => { try { localStorage.setItem("homedash.todoview", k); } catch {} taskEdit = null; render(); });
       tabs.append(b);
     }
