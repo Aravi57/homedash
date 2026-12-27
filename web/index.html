@@ -2764,6 +2764,7 @@
   @media (pointer: coarse) { html.web .row.task .icon-btn.task-del { opacity: .55; } }
   html.web .day-dock { z-index: 61; }   /* above the dragged card, so the day under it stays visible */
   html.web .card-drag { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* To-do cards: drag from anywhere */
+  html.web.card-dragging, html.web.card-dragging *, html.web .card-drag:active .name { cursor: grabbing !important; }   /* the closed hand, over whatever the pointer crosses */
   html.web .chip.task-del-chip { color: var(--md-sys-color-error); }
   html.web .chip.task-del-chip svg.i { color: inherit; fill: currentColor; }
   /* Break reminders (Work page, right column) */
@@ -4730,7 +4731,7 @@
           const sideways = Math.abs(mx) > Math.abs(my) * 1.2;
           if (sideways && (mx < 0 || row.classList.contains("swiped"))) { done(); return; }
           d = start(x0, y0); if (!d) { done(); return; }
-          dragLock = true; closeSwipe();
+          dragLock = true; closeSwipe(); document.documentElement.classList.add("card-dragging");
         }
         ev.preventDefault(); d.move(ev.clientX, ev.clientY);
       };
@@ -4741,6 +4742,7 @@
         // the click that ends a drag must not open or tick a card
         const stop = c => { c.stopPropagation(); c.preventDefault(); };
         window.addEventListener("click", stop, true); setTimeout(() => window.removeEventListener("click", stop, true), 50);
+        document.documentElement.classList.remove("card-dragging");
         dragLock = false; d.end(!!ev && ev.type === "pointercancel"); d = null;
       };
       window.addEventListener("pointermove", mv, { passive: false });
