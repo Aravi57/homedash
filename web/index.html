@@ -1911,8 +1911,8 @@
   /* no page title: the date leads, level with the tools where there is room beside the list */
   html.web #p-todo > .bar h1 { visibility: hidden; }
   @media (min-width: 1000px) {
-    html.web .tf-cols { display: grid; grid-template-columns: minmax(0, 760px) 330px; justify-content: center; gap: 28px; }
-    html.web #todo-body .tf-cols > .tf { width: 100%; margin-inline: 0; }
+    html.web .tf-cols { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 28px; margin-right: -8px; }   /* the calendar ends level with the Add task button above it */
+    html.web #todo-body .tf-cols > .tf { width: 100%; }
     .tf-side { position: sticky; top: 80px; align-self: start; margin-top: 66px; }
     html.web #p-todo > .bar { position: relative; z-index: 1; margin-bottom: -56px; pointer-events: none; }
     html.web #p-todo > .bar .tools, html.web #p-todo > .bar > button { pointer-events: auto; }
