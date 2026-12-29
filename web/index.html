@@ -3362,6 +3362,9 @@
   // the copy this tab last read or wrote, so changes made in another tab can be merged (see "other tabs")
   let lastStored = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })(), saveWarned = 0;
   function save() {
+    // WEB-ONLY:start
+    try { if (WEB && !syncApplying) expiryTasks(); } catch {}
+    // WEB-ONLY:end
     try { const j = JSON.stringify(db); localStorage.setItem(KEY, j); lastStored = j; }
     catch { try { if (Date.now() - saveWarned > 60000) { saveWarned = Date.now(); setTimeout(() => toast("Couldn't save: this browser's storage is full or blocked"), 0); } } catch {} }
     try { syncReminders(); } catch {} try { syncChanged(); } catch {} try { if (typeof gtSoon === "function") gtSoon(); } catch {} }
@@ -3828,6 +3831,9 @@
     shownDay = today();
     try { ensureWeekPlan(); } catch {}
     try { purgeBin(); } catch {}
+    // WEB-ONLY:start
+    try { if (WEB && expiryTasks()) save(); } catch {}
+    // WEB-ONLY:end
     try { updateSyncBtns(); } catch {}
     if (WEB) webChrome();
     if (WEB && typeof renderSearchDock === "function") renderSearchDock();
@@ -7706,6 +7712,41 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
     }
     return list.filter(r => r.at > now);
   }
+
+  // WEB-ONLY:start
+  // Each document and licence with an expiry date has a To-do task on that date. db.expiryTodo[doc id] is the date
+  // the task was made for: a new expiry date moves the open task, while a task that was ticked, deleted or dragged to
+  // another day is left alone. The task's id comes from the document and the date, so two synced devices make the same one.
+  function expiryTasks() {
+    if (sync.code && !syncFirstDone) return false;   // automatic changes wait for the first sync
+    const docs = new Map();
+    for (const v of vehicles()) for (const d of v.docs || []) docs.set(String(d.id), { d, title: `${v.name} ${d.kind} expires` });
+    for (const l of licences()) docs.set(String(l.id), { d: l, title: `${l.name} expires` });
+    const made = db.expiryTodo || {};
+    let changed = false;
+    // no document or no date any more: its open task goes too
+    const lost = t => t.expiryOf != null && !t.done && !(docs.get(String(t.expiryOf)) || { d: {} }).d.expires;
+    if (db.tasks.some(lost)) { db.tasks = db.tasks.filter(t => !lost(t)); changed = true; }
+    for (const k of Object.keys(made)) if (!docs.has(k) || !docs.get(k).d.expires) { delete made[k]; changed = true; }
+    for (const [k, { d, title }] of docs) {
+      if (!d.expires) continue;
+      const open = db.tasks.find(t => String(t.expiryOf) === k && !t.done);
+      if (made[k] !== d.expires) {
+        const [y, m, day] = d.expires.split("-").map(Number);
+        const id = 1e15 + d.id * 1e5 + Math.round(Date.UTC(y, m - 1, day) / 864e5);
+        if (open) db.tasks = db.tasks.filter(t => t !== open);
+        if (!db.tasks.some(t => t.id === id)) db.tasks.push({ created: Date.now(), repeat: "none", remind: "", ...open,
+          id, title: open && open.title !== open.expiryTitle ? open.title : title, due: d.expires, done: false, expiryOf: d.id, expiryTitle: title });
+        made[k] = d.expires; changed = true;
+      } else if (open && open.expiryTitle !== title) {   // the vehicle or document was renamed
+        if (open.title === open.expiryTitle) open.title = title;
+        open.expiryTitle = title; changed = true;
+      }
+    }
+    if (changed) db.expiryTodo = made;
+    return changed;
+  }
+  // WEB-ONLY:end
 
   // ---------- page
   function renderVehicles() {
