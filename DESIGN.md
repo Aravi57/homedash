@@ -118,25 +118,6 @@ typography:
     fontSize: "15px"
     fontWeight: 400
     lineHeight: "21px"
-  budget-balance:
-    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
-    fontSize: "36px"
-    fontWeight: 600
-    lineHeight: "44px"
-    letterSpacing: "-0.5px"
-    fontFeature: "\"tnum\""
-  budget-figure:
-    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
-    fontSize: "20px"
-    fontWeight: 600
-    lineHeight: "28px"
-    fontFeature: "\"tnum\""
-  budget-amount:
-    fontFamily: "Catamaran, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
-    fontSize: "15px"
-    fontWeight: 500
-    lineHeight: "20px"
-    fontFeature: "\"tnum\""
 rounded:
   extra-small: "4px"
   small: "8px"
@@ -314,44 +295,6 @@ components:
     typography: "{typography.label-large}"
     rounded: "{rounded.control}"
     padding: "0 16px"
-  # Budget (app and browser): the Expense Tracker layout
-  budget-tab:
-    textColor: "{colors.on-surface-variant}"
-    typography: "{typography.label-large}"
-    rounded: "{rounded.small}"
-  budget-hero:
-    backgroundColor: "{colors.primary-container}"
-    textColor: "{colors.on-primary-container}"
-    typography: "{typography.budget-balance}"
-    rounded: "24px"
-    padding: "20px 20px 16px"
-  budget-account-tile:
-    backgroundColor: "{colors.surface-container}"
-    textColor: "{colors.on-surface}"
-    rounded: "18px"
-    width: "172px"
-    height: "104px"
-    padding: "12px 14px"
-  budget-card:
-    backgroundColor: "{colors.surface-container-low}"
-    rounded: "{rounded.large}"
-    padding: "14px 16px 16px"
-  budget-stat:
-    backgroundColor: "{colors.surface-container-low}"
-    textColor: "{colors.on-surface}"
-    typography: "{typography.budget-figure}"
-    rounded: "{rounded.large}"
-    padding: "12px 14px"
-  budget-meter:
-    backgroundColor: "{colors.surface-container-highest}"
-    rounded: "4px"
-    height: "8px"
-  budget-category-icon:
-    rounded: "{rounded.medium}"
-    size: "40px"
-  budget-amount:
-    textColor: "{colors.on-surface}"
-    typography: "{typography.budget-amount}"
 ---
 
 # Design System: Aravi's Daybook
@@ -397,7 +340,7 @@ Stone neutrals with one brass accent and two state hues. Values above are the li
 
 ### Neutral
 - **Stone** (surface): page background, the app bar and the browser top bar.
-- **Rice Paper** (surface-container-low): web panels and Home cards, the next-trip card, tile icon squares, Budget cards and stat tiles.
+- **Rice Paper** (surface-container-low): web panels and Home cards, the next-trip card, tile icon squares.
 - **Worn Stone** (surface-container): app cards, including the Today card.
 - **Step Stone** (surface-container-high): the current nav link, tonal buttons, selected chips.
 - **Deep Stone** (surface-container-highest): meter tracks and selected form options.
@@ -416,7 +359,7 @@ Stone neutrals with one brass accent and two state hues. Values above are the li
 
 ## Typography
 
-**Display Font:** none in the app; the largest text is the Budget balance numeral (36px) and the 22px Home date.
+**Display Font:** none in the app; the largest text is the 22px Home date.
 **Body Font:** Catamaran (with system-ui, -apple-system, "Segoe UI", Roboto, sans-serif), self-hosted variable woff2.
 
 **Character:** One Tamil/Latin humanist sans at three working weights: 400 to read, 500 to label, 600 to title. Sentence case everywhere, no added tracking on UI text, tabular figures on the whole body.
@@ -519,24 +462,6 @@ Icon above a short label: a 48px surface-container-low icon square with a hairli
 ### Snackbar
 Inverse-surface with inverse-on-surface body-medium, 4px corners, 48px minimum, the snackbar shadow, an inverse-primary Undo.
 
-### Budget (signature)
-The Expense Tracker inside Aravi's Daybook, kept in the Expense Tracker's own layout: tabs across the top, a coloured balance card, account tiles and rounded summary cards. It ships in the app and the browser with the same layout; only the grids widen on larger screens.
-
-- **Tabs:** Overview, Activity, Budgets, Investments, Analysis and Setup sit as a single row of chips under the page bar, scrolling sideways on narrow screens; the open tab is the selected chip.
-- **Balance card (Overview):** a primary-container card with 24px corners and 20px 20px 16px padding: "Total balance" in label-large at 80%, the balance at 600 36px/44px tabular, a note line beneath, then a three-column strip (Income, Spent, Net this month) on a translucent surface inset with 16px corners.
-- **Account tiles:** a sideways-scrolling row of 172px by 104px tiles in surface-container with 18px corners; each shows the name, a small type badge (secondary-container), the balance at 600 20px/26px and, for cards, the owed and available lines. The tile being edited gets a 1px primary border.
-- **Cards:** every other block (Quick add, Credit cards, Spending this month, Recent activity, each budget, each holding, charts) is a surface-container-low card with 16px corners, a title-medium heading and a trailing text link. At 900px and wider the Overview cards sit in two columns; budgets go two-up from 760px; holdings two-up from 760px and three-up from 1200px.
-- **Stat tiles:** headline figures (Investments, Analysis) are surface-container-low tiles with 16px corners, a label-medium label over a 600 20px/28px tabular value; two per row, four (six on Analysis) at 900px and wider.
-- **Meters:** budget bars are 8px tracks in surface-container-highest with 4px ends; the fill is green, turns primary near the limit and red past it. Category bars on Overview and Analysis are 6px.
-- **Category icons:** a 40px rounded square (32px small) tinted with the category's own colour at 15% and the icon in that colour; transfers use indigo.
-- **Rows:** transactions use the shared row, a description over a category and account line, the amount right-aligned at 500 15px tabular: on-surface for spending, green for income.
-- **Charts:** monthly bars in green (income) and red (spending); savings halves green up and red down; the investment donut uses each type's colour on a surface-container-highest track.
-- **Add transaction:** the page bar's 44px add icon button, in the app and the browser.
-- **Entry:** the amount field is a 600 40px/52px tabular numeral centred over a 2px underline that turns primary on focus; options and category choices are 48px tiles with 14px corners and an outline-variant border, selected in secondary-container with a primary border.
-- **Hover (fine pointers only):** account tiles, templates and options take an outline border.
-
-**The Two Hue Rule (Budget).** Green is income, gains and budgets in hand; red is spending in charts, overspend, owed and negative. Primary marks a budget close to its limit and the selected option. Category colour tints only its own icon.
-
 ### State layers and motion
 - **Curve:** `--hd-ease: cubic-bezier(0.22, 1, 0.36, 1)` for every transition; colour and transform only.
 - **Durations:** 150ms for colour, 120ms for the press transform.
@@ -626,7 +551,7 @@ Whole-width pages with a 28px side gutter (24px in the top bar), 22px gaps on th
 - **Home at 1200px and wider:** two tracks, a 300–360px left column (date, Today with overdue, Must-Do) and a fluid main column. In the main column, the Week ahead runs full width over a row of Meals (1.5fr) beside Trips and Vehicles (at least 280px).
 - **1199px and below:** the week becomes an agenda, one day per row, the trip lane is hidden and trips appear as dashed-dot rows on their days.
 - **1100px and below:** Home stacks to one column; module links move to their own horizontally scrolling row in the top bar.
-- **900px and wider:** module pages go multi-column, the floating add buttons become header actions, and Budget's cards go two-up.
+- **900px and wider:** module pages go multi-column and the floating add buttons become header actions.
 - **720px and below:** one column, 16px gutters, quick-add drops to its own full-width row, the back button returns.
 
 **The Whole Width Rule.** In the browser no page is a centred phone column; module pages fill the width with columns that avoid breaking a section across them.
@@ -663,7 +588,7 @@ Fixed layout, a day column, Lunch and Dinner columns, dotted row rules, sentence
 **The Same Furniture Rule.** Every Home panel lists records the same way: a full-width button row, dotted rule between rows, a 34px circle icon, a 600 name over muted meta lines (turmeric when soon, kumkum when due or expired). Must-Do reuses the week's dot rows so it ticks in place.
 
 #### Header actions
-**The Header Actions Rule.** At 900px and wider, a page's floating add button is replaced by a button in the page bar: a primary-filled 10px-corner button with its label (Budget keeps its 44px add icon button). Below 900px the FAB or icon button returns.
+**The Header Actions Rule.** At 900px and wider, a page's floating add button is replaced by a button in the page bar: a primary-filled 10px-corner button with its label. Below 900px the FAB or icon button returns.
 
 #### Interaction floor
 **The Fine Pointer Rule.** Hover styles apply only under `(hover: hover) and (pointer: fine)`. The browser also gets the mobile-native floor: no tap highlight, no text-size adjust, `touch-action: manipulation` and no text selection on buttons, 16px inputs so phones do not zoom. Pages switch instantly (no fade).
@@ -693,7 +618,7 @@ Fixed layout, a day column, Lunch and Dinner columns, dotted row rules, sentence
 - **Greeting card:** the one deep card, green into blue with white text (`--hero`).
 - **Accent:** deep leaf green replaces black for buttons and the current tab (pale green in dark). Red stays for overdue and important.
 - **Frost traps `position: fixed`.** Anything fixed inside a frosted card is placed against the card, not the screen. That is why the phone Notes list has `--frost: none`.
-- **Dragged rows stay solid** (`--glass-solid`). Budget old keeps its own Expense Tracker theme.
+- **Dragged rows stay solid** (`--glass-solid`).
 
 #### Depth (27 Dec 2026)
 Light comes from above, and three levels carry the 3D look, all as variables in the same block:
