@@ -6459,6 +6459,7 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
   // Each document and licence with an expiry date has a To-do task on that date. db.expiryTodo[doc id] is the date
   // the task was made for: a new expiry date moves the open task, while a task that was ticked, deleted or dragged to
   // another day is left alone. The task's id comes from the document and the date, so two synced devices make the same one.
+  // These tasks are important. Each is flagged once (expiryImp), so a flag taken off by hand stays off until the date changes.
   function expiryTasks() {
     if (sync.code && !syncFirstDone) return false;   // automatic changes wait for the first sync
     const docs = new Map();
@@ -6478,12 +6479,13 @@ Fit the destination, season, length and notes. Skip items already listed. At mos
         const id = 1e15 + d.id * 1e5 + Math.round(Date.UTC(y, m - 1, day) / 864e5);
         if (open) db.tasks = db.tasks.filter(t => t !== open);
         if (!db.tasks.some(t => t.id === id)) db.tasks.push({ created: Date.now(), repeat: "none", remind: "", ...open,
-          id, title: open && open.title !== open.expiryTitle ? open.title : title, due: d.expires, done: false, expiryOf: d.id, expiryTitle: title });
+          id, title: open && open.title !== open.expiryTitle ? open.title : title, due: d.expires, done: false, important: true, expiryOf: d.id, expiryTitle: title, expiryImp: true });
         made[k] = d.expires; changed = true;
       } else if (open && open.expiryTitle !== title) {   // the vehicle or document was renamed
         if (open.title === open.expiryTitle) open.title = title;
         open.expiryTitle = title; changed = true;
       }
+      if (open && made[k] === d.expires && !open.expiryImp && db.tasks.includes(open)) { open.important = open.expiryImp = true; changed = true; }   // made before they were flagged
     }
     if (changed) db.expiryTodo = made;
     return changed;
