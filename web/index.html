@@ -2557,7 +2557,7 @@
   html.web .nb-title::placeholder, html.web .nb-text::placeholder { color: var(--hd-muted); opacity: .8; }
   html.web .nb-blank { display: grid; place-items: center; color: var(--hd-muted); text-align: center; }
   @media (max-width: 760px) {
-    html.web .nb { grid-template-columns: 1fr; }
+    html.web .nb { grid-template-columns: minmax(0, 1fr); }   /* a long title must not widen the list */
     html.web .nb-side { position: static; max-height: 400px; }   /* room for the search, tags and about four pages */
     html.web .nb-paper { padding: 24px 20px 32px; min-height: 420px; }
     html.web .nb-title { font-size: 26px; }
@@ -2841,6 +2841,21 @@
   html.web .nb-item.on { border-color: var(--md-sys-color-primary); }
   html.web .nb-list { gap: 8px; margin: 2px -12px 0; padding: 12px 12px 6px; border-top: 1.5px solid var(--nb-split); }
   html.web .nb-split { flex: none; height: 0; margin: 4px 0; border-top: 1.5px solid var(--nb-split); }   /* between the pinned pages and the rest */
+  /* sub-pages: set in under their page; + adds one, the arrow folds them */
+  html.web .nb-item { display: flex; align-items: center; gap: 2px; }
+  html.web .nb-item.nb-sub { margin-left: calc(min(var(--nb-d), 6) * 20px); padding-block: 8px; }
+  html.web .nb-item.nb-sub .nb-it-t { font-weight: 500; font-size: 14px; }
+  html.web .nb-ib { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-block: -4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: .7; cursor: pointer; }
+  html.web .nb-ib:last-of-type { margin-right: -8px; }
+  html.web .nb-ib svg.i { width: 18px; height: 18px; fill: currentColor; color: inherit; }
+  html.web .nb-ib:is(:hover, :focus-visible) { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
+  html.web .nb-item.nb-into { outline: 2.5px solid var(--md-sys-color-primary); outline-offset: 1px; background-image: linear-gradient(color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent) 0 100%); }   /* while dragging: becomes a sub-page of this one */
+  html.web .nb-line { position: absolute; z-index: 4; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--md-sys-color-primary); pointer-events: none; }
+  html.web .nb-item.dragging { box-shadow: 0 10px 24px rgba(0, 20, 16, .35); }
+  html.web .nb-item.dragging:not(.on) { background: var(--glass-solid); }
+  html.web .nb-item.nb-with { opacity: .45; }   /* the sub-pages of the page being dragged go with it */
+  html.web .nb-list { position: relative; }
+  @media (min-width: 761px) { html.web .nb-list { overflow-x: hidden; } }
   html.web .nb-tsep { width: 1.5px; height: 22px; margin: 0 6px; background: var(--nb-split); }
   @media (min-width: 761px) and (max-width: 1180px) {   /* narrower windows: icons only, so "Edited ... words" fits */
     html.web .nb-bar { gap: 8px; } html.web .nb-bar .nb-tb-l { display: none; } html.web .nb-tb-dot { font-size: 22px; line-height: 1; }
@@ -2855,6 +2870,8 @@
     html.web .nb-bar { border-width: 0 0 1.5px; border-color: var(--nb-split); }
     html.web .nb-list { margin: 2px 0 0; padding: 14px 0 0; }
     html.web .nb-item.on { border-color: var(--nb-edge); }
+    html.web .nb-item.nb-sub, html.web .nb-item.nb-sub.on { padding-block: 11px; }
+    html.web .nb-item .nb-ib { width: 44px; height: 44px; margin-block: -12px; }
     html.web .nb-paper { padding-top: 0; }
   }
   /* NATURE COLOURS AND GLASS CARDS (web, last wins)
@@ -8578,17 +8595,34 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   const nbPlain = l => l.replace(/^\s*(#{1,2}\s+|- \[[ xX]\]\s+|[-*]\s+)/, "").replace(/\*\*(.+?)\*\*/g, "$1").trim();
   const nbSnippet = n => (n.text || "").split("\n").map(nbPlain).find(Boolean) || "";
   const nbName = n => (n.title || "").trim() || nbSnippet(n).slice(0, 60) || "Untitled";   // a page with no title goes by its first line
+  // Sub-pages: a page with "parent" (another page's id) sits under it, to any depth. If that page is gone, or two
+  // devices put pages under each other, it shows as a main page.
+  function nbUp(notes, n) {
+    const up = n.parent && notes.find(x => x.id === n.parent) || null;
+    for (let p = up, i = 0; p; p = p.parent && notes.find(x => x.id === p.parent)) if (p === n || ++i > 200) return p === n ? null : up;
+    return up;
+  }
+  const nbKids = (notes, n) => notes.filter(x => x.parent === n.id && nbUp(notes, x));
+  const nbRoot = (notes, n) => { let u; while ((u = nbUp(notes, n))) n = u; return n; };
+  const nbDepth = (notes, n) => { let d = 0; while ((n = nbUp(notes, n))) d++; return d; };
+  const nbFlat = (notes, n, skip) => [n, ...(skip && skip(n) ? [] : nbKids(notes, n).flatMap(k => nbFlat(notes, k, skip)))];   // the page and all under it
+  const nbTree = notes => { const tops = notes.filter(n => !nbUp(notes, n)); return [...tops.filter(n => n.pinned), ...tops.filter(n => !n.pinned)]; };   // pinned first
+  function nbTidy(notes) { notes.splice(0, notes.length, ...nbTree(notes).flatMap(n => nbFlat(notes, n))); }   // saved in the order shown, so the phone app has it too
+  const nbUnfold = (notes, n) => { const f = []; for (; n; n = nbUp(notes, n)) f.push("nb:" + n.id); if (f.some(isFolded)) setFolded(f, false); };
   function nbDropEmpty(keep) {   // a page left with no title and no text is removed quietly
     const notes = nbNotes();
-    const i = notes.findIndex(n => n.id !== keep && !(n.title || "").trim() && !(n.text || "").trim());
+    const i = notes.findIndex(n => n.id !== keep && !(n.title || "").trim() && !(n.text || "").trim() && !nbKids(notes, n).length);
     if (i >= 0) { notes.splice(i, 1); save(); }
   }
-  function nbNew() {
+  function nbNew(up) {   // up: the page it goes under
     if (!nbOn()) nbUse("main");
-    nbDropEmpty(null);
+    if (!up) nbDropEmpty(null);
     const n = { id: newId(), title: "", text: "", created: Date.now(), updated: Date.now() };
     const notes = nbNotes();
-    notes.splice(notes.filter(x => x.pinned).length, 0, n);   // below the pinned pages
+    if (up) { n.parent = up.id; notes.push(n); nbUnfold(notes, up); }   // last under its page
+    else notes.unshift(n);
+    nbTidy(notes);   // a new page goes below the pinned ones
+    if (up) nbDropEmpty(n.id);
     nbSel = n.id; nbEditing = true; nbQuery = ""; noteFocus = "title"; save(); nbListY = 0;
     if (!nbOn()) { nbOpenNext = true; go("notes"); } else { nbOpen = true; render(); }
     nbShow();
@@ -8708,6 +8742,72 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     e.preventDefault();
     if (!nbUndo(redo)) toast(redo ? "Nothing to redo" : "Nothing to undo");
   });
+  // Dragging in the page list. Onto the middle of any page: under that page. Between two pages: moves it there, as deep as
+  // the card it is dropped beside; where the gap allows several depths, pulling left or right picks one.
+  function nbDrag(list, row, n, x0, y0) {
+    const notes = nbNotes(), STEP = 20, own = new Set(nbFlat(notes, n).map(k => k.id)), was = nbDepth(notes, n);
+    const all = [...list.querySelectorAll(".nb-item")].map(r => ({ r, p: notes.find(x => String(x.id) === r.dataset.id) })).filter(o => o.p);
+    const rows = all.filter(o => !own.has(o.p.id)), home = all.slice(0, all.findIndex(o => o.r === row)).length;   // home: the gap it came from
+    rows.forEach(o => { o.d = nbDepth(notes, o.p); });
+    all.forEach(o => { if (o.r !== row && own.has(o.p.id)) o.r.classList.add("nb-with"); });
+    const line = el("div", "nb-line"); line.hidden = true; list.append(line);
+    const scr = () => list.scrollTop + window.scrollY, start = y0 + scr(), top0 = row.getBoundingClientRect().top + scr(), h0 = row.offsetHeight;
+    const max = list.scrollHeight - list.clientHeight;   // the dragged card must not make the list longer
+    let x = x0, y = y0, drop = null, on = true, raf = 0;
+    row.classList.add("dragging");
+    const r0 = row.getBoundingClientRect(); row.style.transformOrigin = `${x0 - r0.left}px ${y0 - r0.top}px`;
+    const update = () => {
+      row.style.transform = `translate(${Math.max(-60, Math.min(14, x - x0))}px, ${y + scr() - start}px) scale(.78)`;   // smaller, so the page under it stays in sight
+      rows.forEach(o => o.r.classList.remove("nb-into")); line.hidden = true; drop = null;
+      const inHome = y >= top0 - scr() && y <= top0 + h0 - scr();
+      let gap = home, base = was, lineY = null;
+      const L = list.getBoundingClientRect();
+      if (!inHome) {
+        let best = null;
+        rows.forEach((o, i) => { const b = o.r.getBoundingClientRect(), d = y < b.top ? b.top - y : y > b.bottom ? y - b.bottom : 0; if (!best || d < best.d) best = { o, i, b, d }; });
+        if (!best) return;
+        const { o, i, b } = best, f = (y - b.top) / b.height;
+        if (f > .28 && f < .72) { drop = { up: o.p }; o.r.classList.add("nb-into"); return; }
+        const after = f >= .5;
+        gap = after ? i + 1 : i; base = after && gap === rows.length && best.d > 12 ? 0 : o.d;   // well below the last one: a main page
+        lineY = after ? b.bottom + 4 : b.top - 4;
+      }
+      const P = rows[gap - 1], N = rows[gap], lo = N ? N.d : 0, hi = Math.max(lo, P ? P.d : 0, inHome ? was : 0);
+      const dx = x - x0, k = Math.max(lo, Math.min(hi, base + (Math.abs(dx) > 24 ? Math.trunc(dx / 24) : 0)));
+      if (inHome) { if (k === was) return; lineY = top0 - scr() - 4; }   // back where it started
+      let sib = P && P.p, d = P ? P.d : 0;
+      while (sib && d > k) { sib = nbUp(notes, sib); d--; }
+      drop = d === k && sib ? { sib, up: nbUp(notes, sib) } : { first: true, up: k ? sib : null };
+      line.hidden = false;
+      line.style.top = lineY - L.top - list.clientTop + list.scrollTop + "px";
+      const pad = parseFloat(getComputedStyle(list).paddingLeft) || 0;
+      line.style.left = pad + Math.min(k, 6) * STEP + "px"; line.style.right = pad + "px";
+    };
+    const tick = () => {
+      if (!on) return;
+      const own2 = max > 1 && getComputedStyle(list).overflowY !== "visible", b = own2 ? list.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+      const v = y < b.top + 40 ? -8 : y > b.bottom - 40 ? 8 : 0;
+      if (v) { const at = scr(); if (own2) list.scrollTop = Math.min(list.scrollTop + v, max); else window.scrollBy(0, v); if (scr() !== at) update(); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick); update();
+    return {
+      move(xx, yy) { x = xx; y = yy; update(); },
+      end(cancelled) {
+        on = false; cancelAnimationFrame(raf); line.remove();
+        if (!cancelled && drop) {
+          const state = () => notes.map(p => p.id + ":" + (p.parent || "")).join(), before = snapshot(), from = state(), oldUp = nbUp(notes, n);
+          notes.splice(notes.indexOf(n), 1);
+          if (drop.up) { n.parent = drop.up.id; delete n.pinned; } else delete n.parent;
+          if (drop.sib) notes.splice(notes.indexOf(drop.sib) + 1, 0, n); else if (drop.first) notes.unshift(n); else notes.push(n);
+          nbTidy(notes);
+          if (drop.up) nbUnfold(notes, drop.up);
+          if (state() !== from) { save(); render(); snackbar(drop.up && drop.up !== oldUp ? `Moved under “${nbName(drop.up)}”` : oldUp && !drop.up ? "Now a main page" : "Page moved", before); return; }
+        }
+        render();
+      },
+    };
+  }
   function renderNotebook(body) {
     // keep the caret where it was if something re-renders while typing
     const act = document.activeElement, keepF = act && act.closest && act.closest(".nb-paper") ? { cls: act.className, a: act.selectionStart, b: act.selectionEnd } : null;
@@ -8724,38 +8824,45 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const side = el("aside", "nb-side");
     const head = el("div", "nb-head"); head.append(el("h2", null, "Pages"));
     const add = el("button", "icon-btn add sl"); add.type = "button"; add.setAttribute("aria-label", "New page"); add.title = "New page (N)"; add.append(svg("add"));
-    add.addEventListener("click", nbNew); head.append(add); side.append(head);
+    add.addEventListener("click", () => nbNew()); head.append(add); side.append(head);
     // search
     const sq = el("input", "nb-search"); sq.type = "search"; sq.placeholder = "Search pages"; sq.value = nbQuery; sq.setAttribute("aria-label", "Search pages");
     sq.addEventListener("input", () => { nbQuery = sq.value; const pos = sq.selectionStart; render(); const s2 = document.querySelector(".nb-search"); if (s2) { s2.focus(); s2.setSelectionRange(pos, pos); } });
     sq.addEventListener("keydown", e => { if (e.key === "Escape") { nbQuery = ""; render(); } });
     side.append(sq);
     const delPage = n => {
-      const before = snapshot(); const i = notes.indexOf(n); if (i < 0) return;
-      if ((n.title || "").trim() || (n.text || "").trim()) toBin(...(nbScope === "work" ? ["wnote", nbName(n), "Work notes", [n], { t: "wnotes" }, i] : ["note", n.title || nbSnippet(n).slice(0, 60) || "Note", "Notes", [n], { t: "notes", trip: null }, i]));
-      notes.splice(i, 1);
-      if (nbSel === n.id) { nbSel = (notes[i] || notes[i - 1] || {}).id || null; nbEditing = false; }
+      const before = snapshot(); nbTidy(notes); const i = notes.indexOf(n); if (i < 0) return;
+      const up = nbUp(notes, n), gone = nbFlat(notes, n), subs = gone.length - 1;   // its sub-pages go with it, and come back with it
+      if (subs || (n.title || "").trim() || (n.text || "").trim()) toBin(...(nbScope === "work" ? ["wnote", nbName(n), "Work notes", gone, { t: "wnotes" }, i] : ["note", n.title || nbSnippet(n).slice(0, 60) || "Note", "Notes", gone, { t: "notes", trip: null }, i]));
+      notes.splice(i, gone.length);
+      if (gone.some(x => x.id === nbSel)) { nbSel = (up || notes[i] || notes[i - 1] || {}).id || null; nbEditing = false; }
       save();
       if (nbOpen && nbPhone.matches) nbClose(); else render();
-      snackbar("Page deleted", before);
+      snackbar(subs ? `Page and ${subs} sub-page${subs > 1 ? "s" : ""} deleted` : "Page deleted", before);
     };
     const q = nbQuery.trim().toLowerCase();
-    const shown = notes.filter(n => !q || ((n.title || "") + "\n" + (n.text || "")).toLowerCase().includes(q));
+    const openUp = nbShown !== nbSel && nbUp(notes, notes.find(n => n.id === nbSel) || {});
+    if (openUp) nbUnfold(notes, openUp);   // the page being opened is always in sight
+    const shown = !q ? (shut => nbTree(notes).flatMap(n => nbFlat(notes, n, x => shut.has("nb:" + x.id))))(foldedSet()) : notes.filter(n => ((n.title || "") + "\n" + (n.text || "")).toLowerCase().includes(q));
     const list = el("div", "nb-list");
     for (const [i, n] of shown.entries()) {
-      if (i && !n.pinned && shown[i - 1].pinned) list.append(el("div", "nb-split"));   // pinned pages above the line
-      const it = el("div", "nb-item sl" + (n.id === nbSel ? " on" : "") + (n.pinned ? " pinned" : "")); it.dataset.sort = ""; it.dataset.id = n.id;
-      it.setAttribute("role", "button"); it.tabIndex = 0; it.setAttribute("aria-label", "Open " + nbName(n) + (n.pinned ? " (pinned)" : ""));
+      const up = nbUp(notes, n), kids = q ? [] : nbKids(notes, n);
+      if (i && !up && !n.pinned && nbRoot(notes, shown[i - 1]).pinned) list.append(el("div", "nb-split"));   // pinned pages above the line
+      const it = el("div", "nb-item sl" + (n.id === nbSel ? " on" : "") + (n.pinned ? " pinned" : "") + (up && !q ? " nb-sub" : "")); it.dataset.id = n.id;
+      if (up && !q) it.style.setProperty("--nb-d", nbDepth(notes, n));
+      it.setAttribute("role", "button"); it.tabIndex = 0; it.setAttribute("aria-label", "Open " + nbName(n) + (up ? ", under " + nbName(up) : "") + (n.pinned ? " (pinned)" : ""));
       if (n.id === nbSel) it.setAttribute("aria-current", "true");
       it.append(el("div", "nb-it-t", nbName(n)));
-      if (!q) it.append(dragHandle(n.title || "page"));
+      const ib = (icon, label, fn) => { const b = el("button", "nb-ib sl"); b.type = "button"; b.title = label; b.setAttribute("aria-label", label + ": " + nbName(n)); b.append(svg(icon)); b.addEventListener("click", e => { e.stopPropagation(); fn(); }); it.append(b); return b; };
+      if (kids.length) { const f = "nb:" + n.id, shut = isFolded(f); ib(shut ? "expandMore" : "expandLess", shut ? "Show sub-pages" : "Hide sub-pages", () => { setFolded([f], !shut); render(); }).setAttribute("aria-expanded", !shut); }
+      if (!q) ib("add", "New sub-page", () => nbNew(n));
+      if (!q) cardDrag(it, (x, y) => nbDrag(list, it, n, x, y));
       swipeDelete(it, "Delete page " + nbName(n), () => delPage(n));
       const open = () => { if (nbSel === n.id && !nbPhone.matches) return; nbListY = window.scrollY; nbDropEmpty(n.id); nbSel = n.id; nbEditing = false; nbOpen = true; render(); nbShow(); };
       it.addEventListener("click", e => { if (!e.target.closest(".drag")) open(); });
       it.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === it) { e.preventDefault(); open(); } });
       list.append(it);
     }
-    if (!q) sortable(list, (from, to) => { const before = snapshot(); moveIn(notes, from, to); save(); render(); snackbar("Pages reordered", before); });
     if (!notes.length) list.append(el("p", "nb-none x-info", "No pages yet. Tap + to start one."));
     else if (!shown.length) list.append(el("p", "nb-none", "No pages match."));
     if (q) { const clr = el("button", "btn text sl nb-clear", "Show all pages"); clr.type = "button"; clr.addEventListener("click", () => { nbQuery = ""; render(); }); list.append(clr); }
@@ -8801,9 +8908,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     pin.title = n.pinned ? "Unpin" : "Pin to the top"; pin.setAttribute("aria-label", pin.title); pin.setAttribute("aria-pressed", !!n.pinned);
     pin.addEventListener("click", () => {
       const i = notes.indexOf(n); if (i < 0) return;
-      notes.splice(i, 1);
-      if (n.pinned) { delete n.pinned; notes.splice(notes.filter(x => x.pinned).length, 0, n); }   // first after the pinned ones
-      else { n.pinned = true; notes.unshift(n); }
+      notes.splice(i, 1); notes.unshift(n);
+      if (n.pinned) delete n.pinned; else n.pinned = true;   // unpinned: first after the pinned ones
+      nbTidy(notes);
       save(); render();
     });
     const del = el("button", "btn text sl nb-del"); del.type = "button"; del.append(svg("delete"), el("span", "nb-tb-l", "Delete"));
@@ -8813,6 +8920,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     back.addEventListener("click", nbClose);
     for (const b of [back, pin, del]) b.addEventListener("pointerdown", e => e.preventDefault());   // the bar must not shift under the finger
     bar.append(back, tools, meta, el("span", "nb-tsep"), pin, del); main.append(bar);
+    if (nbUp(notes, n)) pin.remove();   // a sub-page stays with its page
 
     const paper = el("div", "nb-paper");
     const t = el("input", "nb-title"); t.type = "text"; t.placeholder = "Untitled"; t.value = n.title || ""; t.maxLength = 120; t.setAttribute("aria-label", "Page title"); t.enterKeyHint = "next";
@@ -8820,6 +8928,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const sideSync = () => {
       const it = item(); if (!it) return;
       it.querySelector(".nb-it-t").textContent = nbName(n);
+      it.querySelectorAll(".nb-ib").forEach(b => b.setAttribute("aria-label", b.title + ": " + nbName(n)));
     };
     const commit = () => { n.updated = Date.now(); nbRecord(n); setMeta(); sideSync(); clearTimeout(nbTimer); nbTimer = setTimeout(save, 400); };
     t.addEventListener("input", () => { n.title = t.value.slice(0, 120); commit(); });
