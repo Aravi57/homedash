@@ -1698,9 +1698,9 @@
   /* a sideways drag on the board must never turn into the browser's swipe-back */
   .wboard { overscroll-behavior-x: contain; }
   html.web, html.web body { overscroll-behavior-x: none; }
-  .wlist { flex: 0 0 272px; display: flex; flex-direction: column; max-height: calc(100vh - 210px); padding: 8px; border-radius: 14px;
+  .wlist { flex: 0 0 272px; min-width: 0; display: flex; flex-direction: column; max-height: calc(100vh - 210px); padding: 8px; border-radius: 14px;
     background: var(--md-sys-color-surface-container); box-shadow: inset 0 0 0 1px var(--hd-line); }
-  .wl-head { display: flex; align-items: center; gap: 4px; padding: 2px 2px 8px 6px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .wl-head { display: flex; align-items: center; gap: 4px; padding: 2px 2px 8px 6px; cursor: grab; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   .wl-title { flex: 1; min-width: 0; text-align: left; font: 600 15px/20px var(--md-ref-typeface); padding: 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
   .wl-count { font: 500 12px/16px var(--md-ref-typeface); color: var(--hd-muted); }
   .wl-head .wl-more { width: 30px; height: 30px; border-radius: 8px; color: var(--hd-muted); }
@@ -1722,6 +1722,7 @@
   .wl-menu-btn.danger, .wl-menu-btn.danger svg.i { color: var(--md-sys-color-error); }
   .wl-name-in { height: 32px; }
   .wl-cards { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 8px; padding: 2px; scrollbar-width: thin; }
+  .wl-cards > .wcard { flex: none; }   /* a long list scrolls; its cards never get squashed */
   .wcard { position: relative; display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px 8px 4px; border-radius: 10px; cursor: pointer; text-align: left;
     background: var(--md-sys-color-surface-container-low); box-shadow: 0 1px 0 var(--hd-line-strong), inset 0 0 0 1px var(--hd-line); user-select: none; -webkit-user-select: none; }
   @media (hover: hover) and (pointer: fine) { .wcard:hover { box-shadow: 0 1px 0 var(--hd-line-strong), inset 0 0 0 1px var(--hd-line-strong); } }
@@ -1773,6 +1774,7 @@
   .wlist-float { z-index: 60; pointer-events: none; overflow: hidden; transform: rotate(2deg); box-shadow: 0 12px 32px rgba(0,0,0,.3); }
   .wcard.wc-drop-before::before { content: ""; position: absolute; left: 4px; right: 4px; top: -6px; height: 3px; border-radius: 2px; background: var(--md-sys-color-primary); }
   .wl-cards.wc-drop-end::after { content: ""; display: block; height: 3px; margin: 0 4px; border-radius: 2px; background: var(--md-sys-color-primary); }
+  .wl-main > .wl-head { box-sizing: border-box; min-height: 40px; padding-right: 10px; }
   html.web .wlist.wl-main { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }   /* the main board among its sub-boards */
   .wlist.wl-drop { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
   .wlist { position: relative; }
@@ -9252,10 +9254,13 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (workTab === "notes") { nbUse("work"); renderNotebook(root); return; }   // clears the page itself, keeping the cursor
     if (workTab === "appraisal") { renderAppraisal(root); return; }
     const was = boardScroll(root) || {};
-    root.innerHTML = "";
+    workReady = null; root.innerHTML = "";
     if (workTab === "pomo") { const box = el("div", "work-pomo"); root.append(box); renderPomo(box); }
     else { renderBoardSide(root); boardScroll(root, was); }
+    const f = workReady; workReady = null; if (f) f();
   }
+  let workReady = null;
+  function workFocus(fn) { workReady = fn; }   // puts the cursor in as soon as the page is drawn
   // Where the board and each list were scrolled to, so a redraw doesn't jump back to the start.
   function boardScroll(root, was) {
     const w = root.querySelector(".wboard"); if (!w) return null;
@@ -9312,7 +9317,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       });
       // a press elsewhere saves at once; the redraw waits for the click, so that press still does its job
       saveOnOutside(box, () => { keep(); const f = () => setTimeout(() => { if (page === "work" && workTab === "appraisal") render(); }, 60);
-        document.addEventListener("pointerup", f, { once: true }); });
+        document.addEventListener("pointerup", f, { once: true }); }, true);
       box.append(x); return box;
     }
     const c = el("div", "wcard ap-card"); c.dataset.id = e.id; c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", "Edit card " + e.text.slice(0, 60));
@@ -9391,22 +9396,22 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         const i = el("input", "inline-input wb-name-in"); i.value = b.name; i.maxLength = 60; i.setAttribute("aria-label", "Board name");
         const done = () => { if (!workBoardEdit) return; const v = i.value.trim(); if (v) b.name = v; workBoardEdit = false; save(); render(); };
         i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workBoardEdit = false; render(); } });
-        i.addEventListener("blur", done);
-        bar.append(i); requestAnimationFrame(() => { i.focus(); i.select(); });
+        i.addEventListener("blur", () => { if (!workPress) done(); }); saveOnOutside(i, done);
+        bar.append(i); workFocus(() => { i.focus(); i.select(); });
         continue;
       }
       const c = el("button", "chip sl wb-chip" + (b === board ? " on" : "")); c.type = "button";
       c.append(svg("board"), document.createTextNode(b.name));
       c.title = b === board ? "Tap to rename" : "Open " + b.name;
-      c.addEventListener("click", () => { if (b === board) workBoardEdit = true; else { w.current = b.id; workArmed = null; save(); } render(); });
+      c.addEventListener("click", () => { if (b === curBoard()) workBoardEdit = true; else { w.current = b.id; workArmed = null; save(); } render(); });
       bar.append(c);
     }
     if (workBoardNew) {
       const i = el("input", "inline-input wb-name-in"); i.placeholder = "Board name"; i.maxLength = 60;
       const done = () => { if (!workBoardNew) return; const v = i.value.trim(); workBoardNew = false; if (v) { newBoard(v); save(); } render(); };
       i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workBoardNew = false; render(); } });
-      i.addEventListener("blur", done);
-      bar.append(i); requestAnimationFrame(() => i.focus());
+      i.addEventListener("blur", () => { if (!workPress) done(); }); saveOnOutside(i, done);
+      bar.append(i); workFocus(() => i.focus());
     } else {
       const add = el("button", "chip sl"); add.type = "button"; add.append(svg("add"), document.createTextNode("Board"));
       add.addEventListener("click", () => { workBoardNew = true; render(); });
@@ -9444,7 +9449,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const ok = el("button", "btn filled sl", "Add"); ok.type = "button"; ok.addEventListener("click", () => done(true));
       const x = el("button", "btn text sl", "Cancel"); x.type = "button"; x.addEventListener("click", () => { workAddList = false; render(); });
       row.append(ok, x); addCol.append(i, row);
-      requestAnimationFrame(() => i.focus());
+      saveOnOutside(addCol, () => done(false));
+      workFocus(() => i.focus());
       wrap.append(addCol);
     }
     box.append(wrap);
@@ -9537,8 +9543,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const ok = el("button", "btn filled sl", "Add card"); ok.type = "button"; ok.addEventListener("click", () => done(true));
       const x = el("button", "btn text sl", "Cancel"); x.type = "button"; x.addEventListener("click", () => { workAddCard = null; render(); });
       row.append(ok, x); col.append(i, row);
-      saveOnOutside(col, () => done(false), i);
-      requestAnimationFrame(() => { i.focus(); cards.scrollTop = cards.scrollHeight; });
+      saveOnOutside(col, () => done(false));
+      workFocus(() => { i.focus(); cards.scrollTop = cards.scrollHeight; });
     } else {
       const b = el("button", "wl-add-card sl"); b.type = "button"; b.append(svg("add"), document.createTextNode("Add a card"));
       b.addEventListener("click", () => { workAddCard = TODAY_ID; workEditCard = null; workAddList = false; render(); });
@@ -9547,15 +9553,21 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     return col;
   }
 
-  // An open editor on the Work page saves and closes when you press anywhere outside it.
-  let workOutside = null;
-  function saveOnOutside(box, fn, first) { workOutside = { box, fn, first }; }
+  // An open editor on the Work page saves and closes when you press anywhere outside it. It closes on the click, not
+  // on the press: the redraw would otherwise take away the button being pressed. A press that turns into a scroll leaves it open.
+  let workOutside = null, workPress = null, workPressT = 0;
+  function saveOnOutside(box, fn, now) { workOutside = { box, fn, now }; }   // now: fn does its own waiting
+  const workPressDone = () => { const o = workPress; clearTimeout(workPressT); workPress = null; if (o) o.fn(); };
   document.addEventListener("pointerdown", e => {
+    if (workPress) workPressDone();
     const o = workOutside; if (!o) return;
     if (!o.box.isConnected) { workOutside = null; return; }
     if (o.box.contains(e.target) || e.target.closest(".snackbar, .wl-pop")) return;
-    workOutside = null; o.fn();
+    workOutside = null; if (o.now === true) o.fn(); else workPress = o;
   }, true);
+  document.addEventListener("click", workPressDone, true);
+  document.addEventListener("pointerup", () => { if (workPress) { clearTimeout(workPressT); workPressT = setTimeout(workPressDone, 250); } }, true);   // a drag ends without a click
+  document.addEventListener("pointercancel", () => { const o = workPress; workPress = null; if (o && o.box.isConnected && !workOutside) workOutside = o; }, true);
 
   function renderList(board, list, wrap) {
     const col = el("div", "wlist" + (list.main ? " wl-main" : "")); col.dataset.id = list.id;
@@ -9565,8 +9577,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const i = el("input", "inline-input wl-name-in"); i.value = list.name; i.maxLength = 60; i.setAttribute("aria-label", "Sub-board name");
       const done = () => { if (workEditList !== list.id) return; const v = i.value.trim(); if (v) list.name = v; workEditList = null; save(); render(); };
       i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workEditList = null; render(); } });
-      i.addEventListener("blur", done);
-      head.append(i); requestAnimationFrame(() => { i.focus(); i.select(); });
+      i.addEventListener("blur", () => { if (!workPress) done(); }); saveOnOutside(i, done);
+      head.append(i); workFocus(() => { i.focus(); i.select(); });
     } else {
       const t = el("button", "wl-title", list.name); t.type = "button"; t.title = "Rename sub-board";
       const rename = () => { workEditList = list.id; render(); };
@@ -9597,8 +9609,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const ok = el("button", "btn filled sl", "Add card"); ok.type = "button"; ok.addEventListener("click", () => done(true));
       const x = el("button", "btn text sl", "Cancel"); x.type = "button"; x.addEventListener("click", () => { workAddCard = null; render(); });
       row.append(ok, x); col.append(i, row);
-      saveOnOutside(col, () => done(false), i);
-      requestAnimationFrame(() => { i.focus(); cards.scrollTop = cards.scrollHeight; });
+      saveOnOutside(col, () => done(false));
+      workFocus(() => { i.focus(); cards.scrollTop = cards.scrollHeight; });
     } else {
       const b = el("button", "wl-add-card sl"); b.type = "button"; b.append(svg("add"), document.createTextNode("Add a card"));
       b.addEventListener("click", () => { workAddCard = list.id; workEditCard = null; workAddList = false; render(); });
@@ -9677,7 +9689,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (est) { const l = el("label", "pt-est-l wc-est"); l.append(el("span", null, "Est pomodoros"), est); est.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); finish(); } }); box.append(l); }
     box.append(acts);
     saveOnOutside(box, finish);
-    requestAnimationFrame(() => { grow(t); grow(d); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
+    workFocus(() => { grow(t); grow(d); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
     return box;
   }
 
