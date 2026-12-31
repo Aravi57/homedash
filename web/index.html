@@ -1623,6 +1623,7 @@
     html.web #p-work .wb-area .wlist { max-height: calc(100cqh - 106px); }   /* room for the button below the lists */
     html.web #p-work .wb-area:has(.wb-sub > .wboard) .wlist { max-height: max(220px, 64cqh); }
   }
+  @media (max-width: 899px) { html.web .wb-sub { scroll-margin-top: 120px; } }   /* clear of the top bar */
   @media (max-width: 760px) {   /* an open work note fills the phone screen, as on Notes */
     html.web:has(#p-work.on .nb.open) .web-top, html.web #p-work:has(.nb.open) > :is(.bar, .work-fix) { display: none; }
     html.web #p-work:has(.nb.open) { padding-top: 0; }
@@ -1768,8 +1769,14 @@
   .wc-acts .btn { min-height: 34px; padding: 0 16px; }
   .wl-add-row { display: flex; gap: 6px; margin-top: 8px; } .wl-add-row .btn { min-height: 34px; padding: 0 12px; }
   .wl-add-card, .wl-add-btn { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 6px; padding: 8px 8px; border-radius: 10px; color: var(--md-sys-color-on-surface-variant); font: 500 14px/20px var(--md-ref-typeface); text-align: left; }
+  /* boards and sub-boards drag by their names */
+  .wb-float { z-index: 60; pointer-events: none; box-shadow: 0 10px 24px rgba(0,0,0,.3) !important; background: var(--md-sys-color-surface-container-high); }
+  .wb-float.on { background: var(--md-sys-color-primary); }
+  .wb-chip.drag-srcn { opacity: .35; }
+  html.web .wb-bar .chip.wb-into { outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  html.web .wb-bar .chip.wb-before { box-shadow: -5px 0 0 0 var(--md-sys-color-primary) !important; } html.web .wb-bar .chip.wb-after { box-shadow: 5px 0 0 0 var(--md-sys-color-primary) !important; }
   /* sub-boards, below the board's lists */
-  .wb-sub { padding-top: 14px; border-top: 1px solid var(--hd-line-strong); }
+  .wb-sub { scroll-margin-top: 0; padding-top: 14px; border-top: 1px solid var(--hd-line-strong); }
   .wl-add-card svg.i, .wl-add-btn svg.i { width: 18px; height: 18px; }
   .wl-add { background: transparent; box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
   .wl-add .inline-input { height: 36px; }
@@ -9521,7 +9528,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       }
       const c = el("button", "chip sl wb-chip" + (b === board ? " on" : "")); c.type = "button";
       c.append(svg("board"), document.createTextNode(b.name));
-      c.title = b === board ? "Tap to rename" : "Open " + b.name;
+      c.title = b === board ? "Tap to rename" : "Open " + b.name; boardChipDrag(b, c);
       c.addEventListener("click", () => { if (b === curBoard()) workBoardEdit = true; else { w.current = b.id; workArmed = null; save(); } render(); });
       bar.append(c);
     }
@@ -9572,9 +9579,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         continue;
       }
       const c = el("button", "chip sl wb-chip" + (sub === open ? " on" : "")); c.type = "button"; c.setAttribute("aria-expanded", sub === open);
-      c.append(svg("board"), document.createTextNode(sub.name)); c.title = sub === open ? "Tap to rename" : "Open " + sub.name;
+      c.append(svg("board"), document.createTextNode(sub.name)); c.title = sub === open ? "Tap to rename" : "Open " + sub.name; boardChipDrag(sub, c);
       c.addEventListener("click", () => {
-        if (workSubOpen[main.id] === sub.id) workSubEdit = sub.id; else { workSubOpen[main.id] = sub.id; workArmed = null; workSubShow(); }
+        if (workSubOpen[main.id] === sub.id) workSubEdit = sub.id; else { workSubOpen[main.id] = sub.id; workArmed = null; workSubShow = true; }
         render();
       });
       bar.append(c);
@@ -9583,7 +9590,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const i = el("input", "inline-input wb-name-in"); i.placeholder = "Sub-board name"; i.maxLength = 60;
       const done = () => {
         if (workSubEdit !== "new") return; const v = i.value.trim(); workSubEdit = null;
-        if (v) { const sub = { id: newId(), name: v, created: Date.now(), lists: [] }; (main.subs ||= []).push(sub); workSubOpen[main.id] = sub.id; workSubShow(); save(); }
+        if (v) { const sub = { id: newId(), name: v, created: Date.now(), lists: [] }; (main.subs ||= []).push(sub); workSubOpen[main.id] = sub.id; workSubShow = true; save(); }
         render();
       };
       i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workSubEdit = null; render(); } });
@@ -9602,9 +9609,14 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       toBin("sub", open.name, main.name, [open], { t: "subboards", board: main.id }, i);
       main.subs.splice(i, 1); workArmed = null; save(); render(); snackbar(`Sub-board “${open.name}” deleted`, before);
     });
-    bar.append(del); sec.dataset.sub = open.id; sec.append(renderBoardRow(open, area)); return sec;
+    bar.append(del); sec.dataset.sub = open.id; sec.append(renderBoardRow(open, area));
+    if (workSubShow) {
+      workSubShow = false;
+      workFocus(() => { const room = area.scrollHeight > area.clientHeight + 1 ? area.clientHeight : innerHeight - 130; sec.scrollIntoView({ block: sec.offsetHeight > room ? "start" : "nearest" }); });
+    }
+    return sec;
   }
-  const workSubShow = () => workFocus(() => { const e = document.querySelector(".wb-sub"); if (e) e.scrollIntoView({ block: "nearest" }); });   // brings the opened lists into view
+  let workSubShow = false;   // a sub-board was just opened: bring its lists into view once drawn
   // the lists of a board or sub-board, side by side; Today comes first on the board itself
   function renderBoardRow(board, area) {
     const wrap = el("div", "wboard"); wrap.dataset.board = board.id;
@@ -9870,11 +9882,72 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     for (const w of area.querySelectorAll(".wboard")) { const r = (w.closest(".wb-sub") || w).getBoundingClientRect(), d = Math.max(r.top - y, y - r.bottom, 0); if (d < bd) { bd = d; best = w; } }
     return best || area;
   }
+  // ---------- drag: boards and sub-boards, by their names ----------
+  // Between two names it goes there: at the top as a board, below the lists as a sub-board of the open board.
+  // On the middle of another board's name it becomes a sub-board of that board. Its own sub-boards come along beside it.
+  function boardChipDrag(b, chip) {
+    chip.dataset.board = b.id; chip.classList.add("wb-drag");
+    bindDrag(chip, chip, (x, y) => workBoardDrag(b, chip, x, y), { mouseOnly: true });
+  }
+  const inRect = (r, x, y, m = 0) => x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m;
+  const chipClear = () => document.querySelectorAll(".wb-into, .wb-before, .wb-after").forEach(x => x.classList.remove("wb-into", "wb-before", "wb-after"));
+  // the board or sub-board whose name is under the pointer, for a list or card held over it
+  function boardChipAt(x, y, not) {
+    chipClear();
+    const c = [...document.querySelectorAll("#work-page .wb-chip[data-board]")].find(c => inRect(c.getBoundingClientRect(), x, y, 3)), b = c && allBoards().find(b => String(b.id) === c.dataset.board);
+    if (!b || b.lists.includes(not)) return null;
+    c.classList.add("wb-into"); return b;
+  }
+  function moveBoard(b, parent, ref, after) {   // parent: null for a board of its own; ref: the one it goes next to
+    const w = work(), cur = curBoard(), main = mainOf(b), before = snapshot();
+    w.current = cur === b && parent ? parent.id : cur.id;
+    const from = main === b ? w.boards : main.subs; from.splice(from.indexOf(b), 1);
+    let group = [b];
+    if (parent) { group = [b, ...(b.subs || [])]; delete b.subs; }
+    const to = parent ? (parent.subs ||= []) : w.boards, i = to.indexOf(ref);
+    to.splice(i < 0 ? to.length : i + (after ? 1 : 0), 0, ...group);
+    if (parent && cur === b) workSubOpen[parent.id] = b.id;
+    save(); if ((main === b) !== !parent || (parent && main !== parent)) snackbar(parent ? `“${b.name}” is now a sub-board of “${parent.name}”` : `“${b.name}” is now a board`, before);
+  }
+  function workBoardDrag(b, chip, x0, y0) {
+    const r0 = chip.getBoundingClientRect(), ox = x0 - r0.left, oy = y0 - r0.top, area = document.querySelector(".wb-area"), open = curBoard();
+    const ghost = chip.cloneNode(true); ghost.classList.add("drag-float", "wb-float"); Object.assign(ghost.style, { width: r0.width + "px", height: r0.height + "px", left: r0.left + "px", top: r0.top + "px" });
+    document.body.append(ghost); chip.classList.add("drag-srcn");
+    let lastX = x0, lastY = y0, goal = null, raf = 0, on = true;
+    const nearest = bar => {
+      let best = null, bd = Infinity;
+      for (const c of bar.querySelectorAll(".wb-chip[data-board]")) { if (c === chip) continue; const r = c.getBoundingClientRect(), d = Math.max(r.left - lastX, lastX - r.right, 0) + 4 * Math.max(r.top - lastY, lastY - r.bottom, 0); if (d < bd) { bd = d; best = c; } }
+      return best;
+    };
+    const update = () => {
+      ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
+      chipClear(); goal = null;
+      const sec = area.querySelector(".wb-sub"), top = document.querySelector("#work-page > .wb-bar"), at = c => allBoards().find(x => String(x.id) === c.dataset.board);
+      const inTop = inRect(top.getBoundingClientRect(), lastX, lastY, 14) && (lastY < area.getBoundingClientRect().top || !area.contains(document.elementFromPoint(lastX, lastY)));
+      if (inTop) {
+        const c = nearest(top); if (!c) { goal = { parent: null, ref: null, after: true }; return; }
+        const r = c.getBoundingClientRect(), f = (lastX - r.left) / r.width, t = at(c);
+        if (inRect(r, lastX, lastY) && f > .28 && f < .72) { if (t !== mainOf(b)) { goal = { parent: t, ref: null, after: true }; c.classList.add("wb-into"); } return; }
+        goal = { parent: null, ref: t, after: f >= .5 }; c.classList.add(goal.after ? "wb-after" : "wb-before");
+      } else if (b !== open && inRect(sec.getBoundingClientRect(), lastX, lastY, 10)) {
+        const bar = sec.querySelector(".wb-bar"), c = nearest(bar);
+        if (!c) { goal = { parent: open, ref: null, after: true }; const a = bar.querySelector(".wb-add-sub"); if (a) a.classList.add("wb-before"); return; }
+        const r = c.getBoundingClientRect(); goal = { parent: open, ref: at(c), after: lastX > r.left + r.width / 2 }; c.classList.add(goal.after ? "wb-after" : "wb-before");
+      }
+    };
+    const tick = () => { if (!on) return; workEdgeScroll(area, null, lastY); update(); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); update();
+    return {
+      move(x, y) { lastX = x; lastY = y; update(); },
+      end(cancelled) { on = false; cancelAnimationFrame(raf); ghost.remove(); chip.classList.remove("drag-srcn"); chipClear(); if (goal && !cancelled) moveBoard(b, goal.parent, goal.ref, goal.after); render(); },
+    };
+  }
+
   function workEdgeScroll(area, x, y) {
     const wrap = workRowAt(area, y), a = area.getBoundingClientRect();
     if (area.classList.contains("wb-area") && area.scrollHeight > area.clientHeight) { if (y < a.top + 48) area.scrollTop -= Math.ceil((a.top + 48 - y) / 4); else if (y > a.bottom - 48) area.scrollTop += Math.ceil((y - (a.bottom - 48)) / 4); }
     const r = wrap.getBoundingClientRect(), e = 64;
-    if (x < r.left + e) wrap.scrollLeft -= Math.ceil((r.left + e - x) / 4);
+    if (x == null) {} else if (x < r.left + e) wrap.scrollLeft -= Math.ceil((r.left + e - x) / 4);
     else if (x > r.right - e) wrap.scrollLeft += Math.ceil((x - (r.right - e)) / 4);
     const vh = window.innerHeight;
     if (y < 72) window.scrollBy(0, -Math.ceil((72 - y) / 5)); else if (y > vh - 72) window.scrollBy(0, Math.ceil((y - (vh - 72)) / 5));
@@ -9885,11 +9958,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const ghost = elc.cloneNode(true); ghost.classList.add("drag-float", "wcard-float"); ghost.classList.remove("swipe-row", "swiped", "swiping"); ghost.querySelector(".swipe-del")?.remove();
     Object.assign(ghost.style, { width: r0.width + "px", left: (x0 - ox) + "px", top: (y0 - oy) + "px" });
     document.body.append(ghost); elc.classList.add("drag-srcn");
-    let lastX = x0, lastY = y0, target = null, index = 0, raf = 0, on = true;
+    let lastX = x0, lastY = y0, target = null, onto = null, index = 0, raf = 0, on = true;
     const clear = () => wrap.querySelectorAll(".wc-drop-before, .wc-drop-end, .wl-drop").forEach(x => x.classList.remove("wc-drop-before", "wc-drop-end", "wl-drop"));
     const update = () => {
       ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
       clear(); target = null;
+      onto = fromList.pomo ? null : boardChipAt(lastX, lastY, fromList); if (onto) return;
       let best = null, bd = Infinity;
       for (const col of workRowAt(wrap, lastY).querySelectorAll(".wlist[data-id]")) {
         const r = col.getBoundingClientRect();
@@ -9914,7 +9988,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       move(x, y) { lastX = x; lastY = y; update(); },
       end(cancelled) {
         on = false; cancelAnimationFrame(raf); ghost.remove(); elc.classList.remove("drag-srcn");
-        const t = cancelled ? null : target, at = index; clear();
+        const t = cancelled ? null : target, at = index; clear(); chipClear();
+        if (onto && !cancelled) {
+          const before = snapshot(), i = fromList.cards.indexOf(card); if (i >= 0) fromList.cards.splice(i, 1);
+          if (!onto.lists.length) onto.lists.push({ id: newId(), name: "Tasks", cards: [] });
+          onto.lists[0].cards.push(card); save(); snackbar(`Moved to ${boardPath(onto)} · ${onto.lists[0].name}`, before);
+        }
         if (t) {
           const to = t.dataset.id === POMO_ID ? pomoList() : t.dataset.id === TODAY_ID ? todayList() : allBoards().flatMap(b => b.lists).find(l => String(l.id) === t.dataset.id);
           if (to) {
@@ -9933,11 +10012,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const ghost = col.cloneNode(true); ghost.classList.add("drag-float", "wlist-float");
     Object.assign(ghost.style, { width: r0.width + "px", left: (x0 - ox) + "px", top: (y0 - oy) + "px", maxHeight: Math.min(r0.height, 360) + "px" });
     document.body.append(ghost); col.classList.add("drag-srcn");
-    let lastX = x0, lastY = y0, target = null, into = null, after = false, raf = 0, on = true;
+    let lastX = x0, lastY = y0, target = null, into = null, onto = null, after = false, raf = 0, on = true;
     const clear = () => wrap.querySelectorAll(".wl-drop-before, .wl-drop-after").forEach(x => x.classList.remove("wl-drop-before", "wl-drop-after"));
     const update = () => {
       ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
       clear(); target = into = null;
+      onto = boardChipAt(lastX, lastY, list); if (onto) return;
       let best = null, bd = Infinity;
       const row = workRowAt(wrap, lastY); into = withSubs(mainOf(board)).find(b => String(b.id) === row.dataset.board);
       for (const c of row.querySelectorAll(".wlist[data-id]:not(.wl-today)")) {
@@ -9957,7 +10037,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       move(x, y) { lastX = x; lastY = y; update(); },
       end(cancelled) {
         on = false; cancelAnimationFrame(raf); ghost.remove(); col.classList.remove("drag-srcn");
-        const t = cancelled ? null : target; clear();
+        const t = cancelled ? null : target; clear(); chipClear();
+        if (onto && !cancelled) { const before = snapshot(); board.lists.splice(board.lists.indexOf(list), 1); onto.lists.push(list); save(); snackbar(`“${list.name}” moved to ${boardPath(onto)}`, before); }
         if (into && !cancelled) {   // within its board, or over to another one on the page
           board.lists.splice(board.lists.indexOf(list), 1);
           const ti = t ? into.lists.findIndex(l => String(l.id) === t.dataset.id) + (after ? 1 : 0) : 0;
