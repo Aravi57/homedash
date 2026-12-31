@@ -1621,7 +1621,7 @@
     html.web #p-work .wl-cards { padding-top: 2px; }
     html.web #p-work .wlist { box-sizing: border-box; }
     html.web #p-work .wb-area .wlist { max-height: calc(100cqh - 106px); }   /* room for the button below the lists */
-    html.web #p-work .wb-area:has(.wb-sub) .wlist { max-height: max(220px, 64cqh); }
+    html.web #p-work .wb-area:has(.wb-sub > .wboard) .wlist { max-height: max(220px, 64cqh); }
   }
   @media (max-width: 760px) {   /* an open work note fills the phone screen, as on Notes */
     html.web:has(#p-work.on .nb.open) .web-top, html.web #p-work:has(.nb.open) > :is(.bar, .work-fix) { display: none; }
@@ -1770,8 +1770,6 @@
   .wl-add-card, .wl-add-btn { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 6px; padding: 8px 8px; border-radius: 10px; color: var(--md-sys-color-on-surface-variant); font: 500 14px/20px var(--md-ref-typeface); text-align: left; }
   /* sub-boards, below the board's lists */
   .wb-sub { padding-top: 14px; border-top: 1px solid var(--hd-line-strong); }
-  .wb-add-sub { display: flex; align-items: center; gap: 6px; margin: 0 0 24px; padding: 9px 16px 9px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--hd-line-strong); color: var(--md-sys-color-on-surface-variant); font: 500 14px/20px var(--md-ref-typeface); }
-  .wb-add-sub svg.i { width: 18px; height: 18px; }
   .wl-add-card svg.i, .wl-add-btn svg.i { width: 18px; height: 18px; }
   .wl-add { background: transparent; box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
   .wl-add .inline-input { height: 36px; }
@@ -5403,7 +5401,7 @@
     for (const t of db.tasks) if (has(t.title)) hits.push({ icon: "checklist", h: t.title, s: "To-do · " + friendly(t.due) + (t.done ? " · done" : ""), go: () => go("todo") });
     // WEB-ONLY:start
     if (WEB && db.work) for (const b of allBoards()) for (const l of b.lists || []) for (const c of l.cards || [])
-      if (has(c.title) || has(c.desc)) hits.push({ icon: "board", h: c.title, s: "Work · " + boardPath(b) + " · " + l.name, go: () => { db.work.current = mainOf(b).id; goWork("boards"); } });
+      if (has(c.title) || has(c.desc)) hits.push({ icon: "board", h: c.title, s: "Work · " + boardPath(b) + " · " + l.name, go: () => { const m = mainOf(b); db.work.current = m.id; if (m !== b) workSubOpen[m.id] = b.id; goWork("boards"); } });
     if (WEB && db.work) for (const e of work().appraisal) if (has(e.text))
       hits.push({ icon: "badge", h: e.text.split("\n").find(has).slice(0, 60), s: "Work · Appraisal · " + apLabel(e.at), go: () => { apOpen(e.at); goWork("appraisal"); } });
     if (WEB && db.work) for (const n of db.work.notes || []) if (has(n.title) || has(n.text))
@@ -9555,38 +9553,58 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
 
     const area = el("div", "wb-area"); area.dataset.board = board.id; box.append(area);
     area.append(renderBoardRow(board, area));
-    for (const sub of board.subs || []) area.append(renderSubBoard(board, sub, area));
-    const more = el("button", "wb-add-sub sl"); more.type = "button"; more.append(svg("add"), document.createTextNode("Add a sub-board"));
-    more.addEventListener("click", () => {   // added at once, with its name ready to type over
-      const sub = { id: newId(), name: "Sub-board", created: Date.now(), lists: [] };
-      (board.subs ||= []).push(sub); workSubEdit = sub.id; workAddList = false; workAddCard = workEditCard = workEditList = null; save(); render();
-    });
-    area.append(more);
+    area.append(renderSubBoards(board, area));
     area.addEventListener("scroll", () => { if (document.querySelector(".wl-pop")) closeListPop(); }, { passive: true });
     if (workArmed && workArmed.startsWith("list:")) requestAnimationFrame(() => openListPop(board, area));
   }
-  function renderSubBoard(main, sub, area) {
-    const sec = el("section", "wb-sub"), bar = el("div", "wb-bar"); sec.dataset.sub = sub.id; sec.setAttribute("aria-label", sub.name);
-    if (workSubEdit === sub.id) {
-      const i = el("input", "inline-input wb-name-in"); i.value = sub.name; i.maxLength = 60; i.setAttribute("aria-label", "Sub-board name");
-      const done = () => { if (workSubEdit !== sub.id) return; const v = i.value.trim(); if (v) sub.name = v; workSubEdit = null; save(); render(); };
+  // The sub-boards' names side by side, like the boards' own at the top. A click on one shows its lists below; a click on the open one renames it.
+  const workSubOpen = {};   // the open sub-board of each board, until the page is reloaded
+  function renderSubBoards(main, area) {
+    const sec = el("section", "wb-sub"), bar = el("div", "wb-bar"), subs = main.subs || [], open = subs.find(x => x.id === workSubOpen[main.id]);
+    sec.setAttribute("aria-label", "Sub-boards");
+    for (const sub of subs) {
+      if (sub === open && workSubEdit === sub.id) {
+        const i = el("input", "inline-input wb-name-in"); i.value = sub.name; i.maxLength = 60; i.setAttribute("aria-label", "Sub-board name");
+        const done = () => { if (workSubEdit !== sub.id) return; const v = i.value.trim(); if (v) sub.name = v; workSubEdit = null; save(); render(); };
+        i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workSubEdit = null; render(); } });
+        i.addEventListener("blur", () => { if (!workPress) done(); }); saveOnOutside(i, done);
+        bar.append(i); workFocus(() => { i.focus(); i.select(); });
+        continue;
+      }
+      const c = el("button", "chip sl wb-chip" + (sub === open ? " on" : "")); c.type = "button"; c.setAttribute("aria-expanded", sub === open);
+      c.append(svg("board"), document.createTextNode(sub.name)); c.title = sub === open ? "Tap to rename" : "Open " + sub.name;
+      c.addEventListener("click", () => {
+        if (workSubOpen[main.id] === sub.id) workSubEdit = sub.id; else { workSubOpen[main.id] = sub.id; workArmed = null; workSubShow(); }
+        render();
+      });
+      bar.append(c);
+    }
+    if (workSubEdit === "new") {
+      const i = el("input", "inline-input wb-name-in"); i.placeholder = "Sub-board name"; i.maxLength = 60;
+      const done = () => {
+        if (workSubEdit !== "new") return; const v = i.value.trim(); workSubEdit = null;
+        if (v) { const sub = { id: newId(), name: v, created: Date.now(), lists: [] }; (main.subs ||= []).push(sub); workSubOpen[main.id] = sub.id; workSubShow(); save(); }
+        render();
+      };
       i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workSubEdit = null; render(); } });
       i.addEventListener("blur", () => { if (!workPress) done(); }); saveOnOutside(i, done);
-      bar.append(i); workFocus(() => { sec.scrollIntoView({ block: "nearest" }); i.focus({ preventScroll: true }); i.select(); });
+      bar.append(i); workFocus(() => i.focus());
     } else {
-      const c = el("button", "chip sl wb-chip on"); c.type = "button"; c.title = "Tap to rename"; c.append(svg("board"), document.createTextNode(sub.name));
-      c.addEventListener("click", () => { workSubEdit = sub.id; render(); }); bar.append(c);
+      const add = el("button", "chip sl wb-add-sub"); add.type = "button"; add.append(svg("add"), document.createTextNode("Sub-board"));
+      add.addEventListener("click", () => { workSubEdit = "new"; render(); }); bar.append(add);
     }
-    const key = "board:" + sub.id, armed = workArmed === key, del = el("button", "btn text sl wb-del" + (armed ? " danger" : "")); del.type = "button";
+    sec.append(bar); if (!open) return sec;
+    const key = "board:" + open.id, armed = workArmed === key, del = el("button", "btn text sl wb-del" + (armed ? " danger" : "")); del.type = "button";
     del.textContent = armed ? "Tap again to delete this sub-board" : "Delete sub-board";
     del.addEventListener("click", () => {
       if (workArmed !== key) { workArmed = key; render(); setTimeout(() => { if (workArmed === key) { workArmed = null; render(); } }, 3000); return; }
-      const before = snapshot(), i = main.subs.indexOf(sub);
-      toBin("sub", sub.name, main.name, [sub], { t: "subboards", board: main.id }, i);
-      main.subs.splice(i, 1); workArmed = null; save(); render(); snackbar(`Sub-board “${sub.name}” deleted`, before);
+      const before = snapshot(), i = main.subs.indexOf(open);
+      toBin("sub", open.name, main.name, [open], { t: "subboards", board: main.id }, i);
+      main.subs.splice(i, 1); workArmed = null; save(); render(); snackbar(`Sub-board “${open.name}” deleted`, before);
     });
-    bar.append(del); sec.append(bar, renderBoardRow(sub, area)); return sec;
+    bar.append(del); sec.dataset.sub = open.id; sec.append(renderBoardRow(open, area)); return sec;
   }
+  const workSubShow = () => workFocus(() => { const e = document.querySelector(".wb-sub"); if (e) e.scrollIntoView({ block: "nearest" }); });   // brings the opened lists into view
   // the lists of a board or sub-board, side by side; Today comes first on the board itself
   function renderBoardRow(board, area) {
     const wrap = el("div", "wboard"); wrap.dataset.board = board.id;
