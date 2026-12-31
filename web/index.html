@@ -1691,9 +1691,6 @@
   /* the name box sits where the board's button was and is as wide as the name */
   html.web .wb-bar .wb-name-in { flex: none; box-sizing: border-box; width: 180px; field-sizing: content; min-width: 120px; max-width: min(280px, 100%); height: var(--wb-h, 32px); min-height: 0; margin: 0; }
   @supports (field-sizing: content) { html.web .wb-bar .wb-name-in { width: auto; } }
-  /* sub-boards: a second row under the main boards, set in with a line; the main board they belong to keeps an outline */
-  .wb-subs { margin-left: 12px; padding-left: 12px; border-left: 2px solid var(--md-sys-color-primary); }
-  html.web .wb-chip.up { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
   .wb-del { margin-left: auto; color: var(--hd-muted); }
   .wb-bar .btn.wb-del { color: var(--hd-muted); }
   .wb-bar .btn.wb-del.danger { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
@@ -1776,6 +1773,14 @@
   .wlist-float { z-index: 60; pointer-events: none; overflow: hidden; transform: rotate(2deg); box-shadow: 0 12px 32px rgba(0,0,0,.3); }
   .wcard.wc-drop-before::before { content: ""; position: absolute; left: 4px; right: 4px; top: -6px; height: 3px; border-radius: 2px; background: var(--md-sys-color-primary); }
   .wl-cards.wc-drop-end::after { content: ""; display: block; height: 3px; margin: 0 4px; border-radius: 2px; background: var(--md-sys-color-primary); }
+  /* sub-boards inside a list: each a sunken group with its own name, cards and Add a card */
+  .wl-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 0 2px 2px; }
+  .wl-body > .wl-cards, .wl-sub > .wl-cards { overflow: visible; }
+  .wl-sub { margin-top: 10px; padding: 6px; border-radius: 12px; background: color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent); box-shadow: inset 0 0 0 1px var(--hd-line-strong); }
+  .wl-sub > .wl-head { cursor: default; padding-bottom: 6px; } .wl-sub .wl-title { font-size: 14px; }
+  .wl-sub.wl-drop { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+  .wl-head, .wl-add-card, .wl-new, .wl-sub-in { flex: none; }
+  html.web .wl-sub-in { width: 100%; height: 36px; margin-top: 6px; }
   .wlist.wl-drop { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
   .wlist { position: relative; }
   .wlist.wl-drop-before::before, .wlist.wl-drop-after::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--md-sys-color-primary); }
@@ -3743,7 +3748,7 @@
   function go(p) {
     if (noteFinish) noteFinish(true);
     // WEB-ONLY:start
-    workEditCard = workAddCard = workEditList = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false; ptaskAdd = false; ptaskEdit = null; document.querySelectorAll(".wl-pop").forEach(e => e.remove()); taskAddDay = focusCalDay = focusCalMonth = null; hgEditing = false;
+    workEditCard = workAddCard = workEditList = workAddSub = null; workAddList = false; workBoardEdit = false; workArmed = null; pomoSettings = false; ptaskAdd = false; ptaskEdit = null; document.querySelectorAll(".wl-pop").forEach(e => e.remove()); taskAddDay = focusCalDay = focusCalMonth = null; hgEditing = false;
     // WEB-ONLY:end
     noteEdit = null; noteAdd = false;
     // WEB-ONLY:start
@@ -5380,8 +5385,8 @@
     const has = s => s && s.toLowerCase().includes(q);
     for (const t of db.tasks) if (has(t.title)) hits.push({ icon: "checklist", h: t.title, s: "To-do · " + friendly(t.due) + (t.done ? " · done" : ""), go: () => go("todo") });
     // WEB-ONLY:start
-    if (WEB && db.work) for (const b of db.work.boards || []) for (const l of b.lists || []) for (const c of l.cards || [])
-      if (has(c.title) || has(c.desc)) hits.push({ icon: "board", h: c.title, s: "Work · " + boardPath(b) + " · " + l.name, go: () => { db.work.current = b.id; goWork("boards"); } });
+    if (WEB && db.work) for (const b of db.work.boards || []) for (const l of allLists(b)) for (const c of l.cards || [])
+      if (has(c.title) || has(c.desc)) hits.push({ icon: "board", h: c.title, s: "Work · " + listPath(b, l), go: () => { db.work.current = b.id; goWork("boards"); } });
     if (WEB && db.work) for (const e of work().appraisal) if (has(e.text))
       hits.push({ icon: "badge", h: e.text.split("\n").find(has).slice(0, 60), s: "Work · Appraisal · " + apLabel(e.at), go: () => { apOpen(e.at); goWork("appraisal"); } });
     if (WEB && db.work) for (const n of db.work.notes || []) if (has(n.title) || has(n.text))
@@ -9123,7 +9128,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (h.t === "appraisal") return work().appraisal;
     if (h.t === "boards") return work().boards;
     if (h.t === "lists") { const b = work().boards.find(x => x.id === h.board); return b ? b.lists : null; }
-    if (h.t === "cards") { const b = work().boards.find(x => x.id === h.board); const l = b && b.lists.find(x => x.id === h.list); return l ? l.cards : null; }
+    if (h.t === "cards") { const b = work().boards.find(x => x.id === h.board); const l = b && allLists(b).find(x => x.id === h.list); return l ? l.cards : null; }
+    if (h.t === "subs") { const b = work().boards.find(x => x.id === h.board); const l = b && b.lists.find(x => x.id === h.list); return l ? (l.subs ||= []) : null; }
     // WEB-ONLY:end
     if (h.t === "docs") { if (h.key === "lic") return licences(); const v = vehicles().find(x => "v" + x.id === h.key); return v ? (v.docs ||= []) : null; }
     return null;
@@ -9185,7 +9191,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   // ------------------------------------------------------------------ work (web view only)
   // Sections: Trello-style boards (boards > lists > cards; drag cards and lists), a Pomodoro timer like
   // pomofocus.io, notes for work (the Notes page's notebook on its own list), the appraisal tracker. Boards, notes, settings and counts sync; the running timer belongs to this device.
-  var workEditCard = null, workAddCard = null, workEditList = null, workAddList = false, workBoardEdit = false, workBoardNew = false, workArmed = null, pomoSettings = false;
+  var workEditCard = null, workAddCard = null, workEditList = null, workAddSub = null, workAddList = false, workBoardEdit = false, workBoardNew = false, workArmed = null, pomoSettings = false;
   function work() {
     const w = db.work ||= {};
     w.boards ||= [];
@@ -9207,9 +9213,8 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     w.notes ||= [];           // work notes (separate from the Notes page)
     return w;
   }
-  function newBoard(name, parent) {
+  function newBoard(name) {
     const b = { id: newId(), name, created: Date.now(), lists: [] };   // starts empty: add your own lists
-    if (parent) b.parent = parent.id;   // a sub-board; kept in the same list as the others
     work().boards.push(b); work().current = b.id; return b;
   }
   function curBoard() {
@@ -9217,11 +9222,11 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (!w.boards.length) { newBoard("My board"); save(); }
     return w.boards.find(b => b.id === w.current) || w.boards[0];
   }
-  // The board a sub-board is under, or null for a main board (also when the board it was under is gone).
-  const boardUp = b => b.parent != null && work().boards.find(x => x.id === b.parent && x.parent == null) || null;
-  const subBoards = b => work().boards.filter(x => boardUp(x) === b);
-  const boardPath = b => { const up = boardUp(b); return (up ? up.name + " › " : "") + b.name; };
-  const findCard = id => { for (const b of work().boards) for (const l of b.lists) { const c = l.cards.find(x => x.id === id); if (c) return { b, l, c }; } return null; };
+  // A list can hold sub-boards (list.subs), each a small list of its own: {id, name, cards}.
+  const allLists = b => (b.lists || []).flatMap(l => [l, ...(l.subs || [])]);
+  const listUp = (b, list) => b.lists.find(l => (l.subs || []).includes(list)) || null;   // the list a sub-board is in
+  const listPath = (b, list) => { const up = listUp(b, list); return b.name + " · " + (up ? up.name + " › " : "") + list.name; };
+  const findCard = id => { for (const b of work().boards) for (const l of allLists(b)) { const c = l.cards.find(x => x.id === id); if (c) return { b, l, c }; } return null; };
 
   const WORK_TABS = [["boards", "Boards", "board"], ["pomo", "Pomodoro", "timer"], ["notes", "Notes", "note"], ["appraisal", "Appraisal tracker", "badge"]];
   const WORK_TAB_KEY = "homedash.worktab";   // the section last open, on this device
@@ -9237,7 +9242,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       b.append(svg(icon), document.createTextNode(label));
       b.addEventListener("click", () => {
         if (workTab === k) return;
-        nbOpen = nbEditing = false; workEditCard = workAddCard = workEditList = null; workAddList = workBoardEdit = workBoardNew = false; workArmed = null;
+        nbOpen = nbEditing = false; workEditCard = workAddCard = workEditList = workAddSub = null; workAddList = workBoardEdit = workBoardNew = false; workArmed = null;
         setWorkTab(k); render(); window.scrollTo(0, 0);
       });
       box.append(b);
@@ -9251,9 +9256,18 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const root = $("work-page"), apTop = document.querySelector(".work-fix > .ap-top"); if (apTop) apTop.remove();
     if (workTab === "notes") { nbUse("work"); renderNotebook(root); return; }   // clears the page itself, keeping the cursor
     if (workTab === "appraisal") { renderAppraisal(root); return; }
+    const was = boardScroll(root) || {};
     root.innerHTML = "";
     if (workTab === "pomo") { const box = el("div", "work-pomo"); root.append(box); renderPomo(box); }
-    else renderBoardSide(root);
+    else { renderBoardSide(root); boardScroll(root, was); }
+  }
+  // Where the board and each list were scrolled to, so a redraw doesn't jump back to the start.
+  function boardScroll(root, was) {
+    const w = root.querySelector(".wboard"); if (!w) return null;
+    const parts = [...w.querySelectorAll(":scope > .wlist[data-id]")].map(c => [c.dataset.id, c.querySelector(":scope > .wl-body") || c.querySelector(":scope > .wl-cards")]);
+    if (!was) return { board: w.dataset.board, x: w.scrollLeft, y: Object.fromEntries(parts.map(([id, e]) => [id, e.scrollTop])) };
+    if (was.board !== w.dataset.board) return;
+    w.scrollLeft = was.x; for (const [id, e] of parts) if (was.y[id]) e.scrollTop = was.y[id];
   }
 
   // ---------- appraisal tracker ----------
@@ -9374,60 +9388,52 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
 
   // ---------- boards ----------
   function renderBoardSide(box) {
-    const w = work(), board = curBoard(), up = boardUp(board), main = up || board, subs = subBoards(main);
-    // board switcher: the main boards, and under them the open one's sub-boards, if it has any
-    const bar = el("div", "wb-bar"), subBar = subs.length ? el("div", "wb-bar wb-subs") : null;
-    const nameBox = (value, done, stop) => {
-      const i = el("input", "inline-input wb-name-in"); i.value = value; i.maxLength = 60;
-      i.addEventListener("keydown", e => { if (e.key === "Enter") done(i.value.trim()); if (e.key === "Escape") stop(); });
-      i.addEventListener("blur", () => done(i.value.trim()));
-      requestAnimationFrame(() => { i.focus(); i.select(); });
-      return i;
-    };
-    const chip = b => {
+    const w = work(), board = curBoard();
+    // board switcher
+    const bar = el("div", "wb-bar");
+    for (const b of w.boards) {
       if (workBoardEdit && b === board) {
-        const i = nameBox(b.name, v => { if (!workBoardEdit) return; if (v) b.name = v; workBoardEdit = false; save(); render(); }, () => { workBoardEdit = false; render(); });
-        i.setAttribute("aria-label", "Board name"); return i;
+        const i = el("input", "inline-input wb-name-in"); i.value = b.name; i.maxLength = 60; i.setAttribute("aria-label", "Board name");
+        const done = () => { if (!workBoardEdit) return; const v = i.value.trim(); if (v) b.name = v; workBoardEdit = false; save(); render(); };
+        i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workBoardEdit = false; render(); } });
+        i.addEventListener("blur", done);
+        bar.append(i); requestAnimationFrame(() => { i.focus(); i.select(); });
+        continue;
       }
-      const c = el("button", "chip sl wb-chip" + (b === board ? " on" : b === up ? " up" : "")); c.type = "button";
-      if (b === board) c.setAttribute("aria-current", "true");
-      if (!boardUp(b)) c.append(svg("board"));
-      c.append(document.createTextNode(b.name));
+      const c = el("button", "chip sl wb-chip" + (b === board ? " on" : "")); c.type = "button";
+      c.append(svg("board"), document.createTextNode(b.name));
       c.title = b === board ? "Tap to rename" : "Open " + b.name;
       c.addEventListener("click", () => { if (b === board) workBoardEdit = true; else { w.current = b.id; workArmed = null; save(); } render(); });
-      return c;
-    };
-    const adder = (kind, label, parent) => {   // kind: "main" or "sub"
-      if (workBoardNew === kind) {
-        const i = nameBox("", v => { if (!workBoardNew) return; workBoardNew = false; if (v) { newBoard(v, parent); save(); } render(); }, () => { workBoardNew = false; render(); });
-        i.placeholder = label + " name"; i.setAttribute("aria-label", label + " name"); return i;
-      }
-      const add = el("button", "chip sl wb-add"); add.type = "button"; add.dataset.kind = kind; add.append(svg("add"), document.createTextNode(label));
-      add.addEventListener("click", () => { workBoardNew = kind; render(); });
-      return add;
-    };
-    const mains = w.boards.filter(b => !boardUp(b));
-    for (const b of mains) bar.append(chip(b));
-    bar.append(adder("main", "Board", null));
-    for (const b of subs) subBar.append(chip(b));
-    (subBar || bar).append(adder("sub", "Sub-board", main));
-    if (up || mains.length > 1) {
-      const armed = workArmed === "board:" + board.id, gone = [board, ...(up ? [] : subs)], n = gone.length - 1, what = up ? "sub-board" : "board";
+      bar.append(c);
+    }
+    if (workBoardNew) {
+      const i = el("input", "inline-input wb-name-in"); i.placeholder = "Board name"; i.maxLength = 60;
+      const done = () => { if (!workBoardNew) return; const v = i.value.trim(); workBoardNew = false; if (v) { newBoard(v); save(); } render(); };
+      i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workBoardNew = false; render(); } });
+      i.addEventListener("blur", done);
+      bar.append(i); requestAnimationFrame(() => i.focus());
+    } else {
+      const add = el("button", "chip sl"); add.type = "button"; add.append(svg("add"), document.createTextNode("Board"));
+      add.addEventListener("click", () => { workBoardNew = true; render(); });
+      bar.append(add);
+    }
+    if (w.boards.length > 1) {
+      const armed = workArmed === "board:" + board.id;
       const del = el("button", "btn text sl wb-del" + (armed ? " danger" : "")); del.type = "button";
-      del.textContent = !armed ? "Delete " + what : "Tap again to delete this " + what + (n ? ` and its ${n} sub-board${n > 1 ? "s" : ""}` : "");
+      del.textContent = armed ? "Tap again to delete this board" : "Delete board";
       del.addEventListener("click", () => {
         if (!armed) { workArmed = "board:" + board.id; render(); setTimeout(() => { if (workArmed === "board:" + board.id) { workArmed = null; render(); } }, 3000); return; }
         const before = snapshot(), i = w.boards.indexOf(board);
-        toBin("board", board.name, up ? up.name : "Work", gone, { t: "boards" }, i);
-        w.boards = w.boards.filter(b => !gone.includes(b)); w.current = (up || mains[mains.indexOf(board) - 1] || mains[1]).id; workArmed = null;
-        save(); render(); snackbar(`${up ? "Sub-board" : "Board"} “${board.name}” deleted`, before);
+        toBin("board", board.name, "Work", [board], { t: "boards" }, i);
+        w.boards.splice(i, 1); w.current = (w.boards[Math.max(0, i - 1)] || {}).id; workArmed = null;
+        save(); render(); snackbar(`Board “${board.name}” deleted`, before);
       });
-      (up ? subBar : bar).append(del);
+      bar.append(del);
     }
-    box.append(bar); if (subBar) box.append(subBar);
+    box.append(bar);
 
     // lists
-    const wrap = el("div", "wboard");
+    const wrap = el("div", "wboard"); wrap.dataset.board = board.id;
     wrap.append(renderTodayList(board, wrap));
     for (const list of board.lists) wrap.append(renderList(board, list, wrap));
     // add a list
@@ -9460,11 +9466,11 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
   }
   function openListPop(board, wrap) {
     document.querySelectorAll(".wl-pop").forEach(e => e.remove());
-    const id = workArmed.slice(5), list = board.lists.find(l => String(l.id) === id);
-    const btn = wrap.querySelector(`.wlist[data-id="${id}"] .wl-more`);
+    const id = workArmed.slice(5), list = allLists(board).find(l => String(l.id) === id), up = list && listUp(board, list);
+    const btn = wrap.querySelector(`[data-id="${id}"] > .wl-head .wl-more`);
     if (!list || !btn) { workArmed = null; return; }
-    const pop = el("div", "wl-pop"); pop.setAttribute("role", "menu"); pop.setAttribute("aria-label", "List actions");
-    const head = el("div", "wp-pop-head"); head.append(el("span", null, "List actions"));
+    const pop = el("div", "wl-pop"); pop.setAttribute("role", "menu"); pop.setAttribute("aria-label", up ? "Sub-board actions" : "List actions");
+    const head = el("div", "wp-pop-head"); head.append(el("span", null, up ? "Sub-board actions" : "List actions"));
     const x = iconBtn("close", "Close", "wp-pop-x"); x.addEventListener("click", closeListPop); head.append(x);
     pop.append(head);
     const item = (icon, label, fn, cls) => {
@@ -9472,14 +9478,15 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       b.append(svg(icon), document.createTextNode(label)); b.addEventListener("click", fn); pop.append(b); return b;
     };
     item("add", "Add card", () => { closeListPop(); workAddCard = list.id; workEditCard = null; render(); });
-    item("edit", "Rename list", () => { closeListPop(); workEditList = list.id; render(); });
+    if (!up) item("board", "Add sub-board", () => { closeListPop(); workAddSub = list.id; workAddCard = workEditCard = null; render(); });
+    item("edit", up ? "Rename sub-board" : "Rename list", () => { closeListPop(); workEditList = list.id; render(); });
     pop.append(el("div", "wp-pop-sep"));
-    const n = list.cards.length;
-    item("delete", n ? `Delete list (${n} card${n > 1 ? "s" : ""})` : "Delete list", () => {
-      const before = snapshot(), i = board.lists.indexOf(list);
+    const n = list.cards.length + (list.subs || []).reduce((k, x) => k + x.cards.length, 0), what = up ? "sub-board" : "list";
+    item("delete", n ? `Delete ${what} (${n} card${n > 1 ? "s" : ""})` : "Delete " + what, () => {
+      const before = snapshot(), home = up ? up.subs : board.lists, i = home.indexOf(list);
       closeListPop();
-      toBin("list", list.name, boardPath(board), [list], { t: "lists", board: board.id }, i);
-      board.lists.splice(i, 1); save(); render(); snackbar(`List “${list.name}” deleted`, before);
+      toBin("list", list.name, up ? board.name + " · " + up.name : board.name, [list], up ? { t: "subs", board: board.id, list: up.id } : { t: "lists", board: board.id }, i);
+      home.splice(i, 1); save(); render(); snackbar(`${up ? "Sub-board" : "List"} “${list.name}” deleted`, before);
     }, "danger");
     document.body.append(pop);
     const r = btn.getBoundingClientRect(), w = 264;
@@ -9557,17 +9564,19 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     workOutside = null; o.fn();
   }, true);
 
-  function renderList(board, list, wrap) {
-    const col = el("div", "wlist"); col.dataset.id = list.id;
+  // up: the list this one is a sub-board of. A list with sub-boards scrolls as one: its cards, then each sub-board.
+  function renderList(board, list, wrap, up) {
+    const col = el("div", up ? "wl-sub" : "wlist"), subs = up ? [] : list.subs || []; col.dataset.id = list.id;
+    const box = subs.length ? el("div", "wl-body") : col;
     const head = el("div", "wl-head");
     if (workEditList === list.id) {
-      const i = el("input", "inline-input wl-name-in"); i.value = list.name; i.maxLength = 60; i.setAttribute("aria-label", "List name");
-      const done = () => { const v = i.value.trim(); if (v) list.name = v; workEditList = null; save(); render(); };
+      const i = el("input", "inline-input wl-name-in"); i.value = list.name; i.maxLength = 60; i.setAttribute("aria-label", up ? "Sub-board name" : "List name");
+      const done = () => { if (workEditList !== list.id) return; const v = i.value.trim(); if (v) list.name = v; workEditList = null; save(); render(); };
       i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workEditList = null; render(); } });
       i.addEventListener("blur", done);
       head.append(i); requestAnimationFrame(() => { i.focus(); i.select(); });
     } else {
-      const t = el("button", "wl-title", list.name); t.type = "button"; t.title = "Rename list";
+      const t = el("button", "wl-title", list.name); t.type = "button"; t.title = up ? "Rename sub-board" : "Rename list";
       t.addEventListener("click", () => { workEditList = list.id; render(); });
       head.append(t, el("span", "wl-count", String(list.cards.length)));
       const open = workArmed === "list:" + list.id;
@@ -9575,12 +9584,12 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       more.setAttribute("aria-expanded", open);
       more.addEventListener("click", () => { workArmed = open ? null : "list:" + list.id; render(); });
       head.append(more);
-      bindDrag(head, head, (x, y) => workListDrag(board, list, col, wrap, x, y), { mouseOnly: true, skip: ".wl-more, .wl-title:focus" });
+      if (!up) bindDrag(head, head, (x, y) => workListDrag(board, list, col, wrap, x, y), { mouseOnly: true, skip: ".wl-more, .wl-title:focus" });
     }
     col.append(head);
     const cards = el("div", "wl-cards"); cards.dataset.list = list.id;
     for (const card of list.cards) cards.append(workEditCard === card.id ? cardEditor(board, list, card) : renderCard(board, list, card, wrap));
-    col.append(cards);
+    box.append(cards); if (box !== col) col.append(box);
     if (workAddCard === list.id) {
       const i = el("textarea", "inline-input wc-new"); i.placeholder = "Enter a title for this card"; i.rows = 2;
       const done = keep => { const v = i.value.trim().slice(0, 300); if (v) list.cards.push({ id: newId(), title: v, created: Date.now() }); workAddCard = keep && v ? list.id : null; save(); render(); };
@@ -9588,12 +9597,25 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const row = el("div", "wl-add-row");
       const ok = el("button", "btn filled sl", "Add card"); ok.type = "button"; ok.addEventListener("click", () => done(true));
       const x = el("button", "btn text sl", "Cancel"); x.type = "button"; x.addEventListener("click", () => { workAddCard = null; render(); });
-      row.append(ok, x); col.append(i, row);
-      saveOnOutside(col, () => done(false), i);
-      requestAnimationFrame(() => { i.focus(); cards.scrollTop = cards.scrollHeight; });
+      const f = el("div", "wl-new"); row.append(ok, x); f.append(i, row); box.append(f);
+      saveOnOutside(box === col ? col : f, () => done(false), i);
+      requestAnimationFrame(() => { i.focus(); if (box === col && !up) cards.scrollTop = cards.scrollHeight; });
     } else {
       const b = el("button", "wl-add-card sl"); b.type = "button"; b.append(svg("add"), document.createTextNode("Add a card"));
       b.addEventListener("click", () => { workAddCard = list.id; workEditCard = null; workAddList = false; render(); });
+      box.append(b);
+    }
+    for (const s of subs) box.append(renderList(board, s, wrap, list));
+    if (up) return col;
+    if (workAddSub === list.id) {
+      const i = el("input", "inline-input wl-sub-in"); i.placeholder = "Sub-board name"; i.maxLength = 60; i.setAttribute("aria-label", "Sub-board name");
+      const done = () => { if (workAddSub !== list.id) return; const v = i.value.trim(); workAddSub = null; if (v) (list.subs ||= []).push({ id: newId(), name: v, cards: [] }); save(); render(); };
+      i.addEventListener("keydown", e => { if (e.key === "Enter") done(); if (e.key === "Escape") { workAddSub = null; render(); } });
+      i.addEventListener("blur", done);
+      col.append(i); requestAnimationFrame(() => i.focus());
+    } else {
+      const b = el("button", "wl-add-card wl-add-sub sl"); b.type = "button"; b.append(svg("add"), document.createTextNode("Sub-board"));
+      b.addEventListener("click", () => { workAddSub = list.id; workAddCard = workEditCard = null; workAddList = false; render(); });
       col.append(b);
     }
     return col;
@@ -9638,7 +9660,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const before = snapshot(), i = list.cards.indexOf(card); if (i < 0) return;
     if (list.today) toBin("card", card.title, "Today", [card], { t: "today" }, i);
     else if (list.pomo) { toBin("ptask", card.title, "Pomodoro tasks", [card], { t: "ptasks" }, i); if (pomo().taskId === card.id) { pomo().taskId = null; pomoSave(); } }
-    else toBin("card", card.title, boardPath(board) + " · " + list.name, [card], { t: "cards", board: board.id, list: list.id }, i);
+    else toBin("card", card.title, listPath(board, list), [card], { t: "cards", board: board.id, list: list.id }, i);
     list.cards.splice(i, 1);
     if (workEditCard === card.id) workEditCard = null;
     save(); render(); snackbar("Card deleted", before);
@@ -9687,25 +9709,33 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     const ghost = elc.cloneNode(true); ghost.classList.add("drag-float", "wcard-float"); ghost.classList.remove("swipe-row", "swiped", "swiping"); ghost.querySelector(".swipe-del")?.remove();
     Object.assign(ghost.style, { width: r0.width + "px", left: (x0 - ox) + "px", top: (y0 - oy) + "px" });
     document.body.append(ghost); elc.classList.add("drag-srcn");
-    let lastX = x0, lastY = y0, target = null, index = 0, raf = 0, on = true;
+    let lastX = x0, lastY = y0, target = null, col = null, index = 0, raf = 0, on = true;
     const clear = () => wrap.querySelectorAll(".wc-drop-before, .wc-drop-end, .wl-drop").forEach(x => x.classList.remove("wc-drop-before", "wc-drop-end", "wl-drop"));
     const update = () => {
       ghost.style.left = (lastX - ox) + "px"; ghost.style.top = (lastY - oy) + "px";
-      clear(); target = null;
+      clear(); target = col = null;
       let best = null, bd = Infinity;
-      for (const col of wrap.querySelectorAll(".wlist[data-id]")) {
-        const r = col.getBoundingClientRect();
+      for (const c of wrap.querySelectorAll(".wlist[data-id]")) {
+        const r = c.getBoundingClientRect();
         const d = lastX < r.left ? r.left - lastX : lastX > r.right ? lastX - r.right : 0;
-        if (d < bd) { bd = d; best = col; }
+        if (d < bd) { bd = d; best = c; }
       }
       if (!best || bd > 60) return;
+      // inside a list: the sub-board under the pointer, or the list's own cards above the first one
+      col = best; const subs = [...best.querySelectorAll(".wl-sub")];
+      if (subs.length && lastY >= Math.max(subs[0].getBoundingClientRect().top, best.querySelector(".wl-body").getBoundingClientRect().top)) best = subs.filter(x => x.getBoundingClientRect().top <= lastY).pop();
       target = best; best.classList.add("wl-drop");
-      const cs = [...best.querySelectorAll(".wl-cards > .wcard")].filter(c => c !== elc);
+      const cs = [...best.querySelectorAll(":scope > .wl-cards > .wcard, :scope > .wl-body > .wl-cards > .wcard")].filter(c => c !== elc);
       index = cs.length;
       for (let i = 0; i < cs.length; i++) { const r = cs[i].getBoundingClientRect(); if (lastY < r.top + r.height / 2) { index = i; break; } }
       if (index < cs.length) cs[index].classList.add("wc-drop-before"); else best.querySelector(".wl-cards").classList.add("wc-drop-end");
     };
-    const tick = () => { if (!on) return; workEdgeScroll(wrap, lastX, lastY); update(); raf = requestAnimationFrame(tick); };
+    const colScroll = () => {   // a list too long to show scrolls while the card is held near its top or bottom
+      const b = col && (col.querySelector(":scope > .wl-body") || col.querySelector(":scope > .wl-cards")); if (!b || b.scrollHeight <= b.clientHeight) return;
+      const r = b.getBoundingClientRect(), e = 40;
+      if (lastY < r.top + e) b.scrollTop -= Math.ceil((r.top + e - lastY) / 5); else if (lastY > r.bottom - e) b.scrollTop += Math.ceil((lastY - (r.bottom - e)) / 5);
+    };
+    const tick = () => { if (!on) return; workEdgeScroll(wrap, lastX, lastY); colScroll(); update(); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick); update();
     return {
       move(x, y) { lastX = x; lastY = y; update(); },
@@ -9714,7 +9744,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
         const t = cancelled ? null : target, at = index; clear();
         wrap._sx = wrap.scrollLeft;
         if (t) {
-          const to = t.dataset.id === POMO_ID ? pomoList() : t.dataset.id === TODAY_ID ? todayList() : board.lists.find(l => String(l.id) === t.dataset.id);
+          const to = t.dataset.id === POMO_ID ? pomoList() : t.dataset.id === TODAY_ID ? todayList() : allLists(board).find(l => String(l.id) === t.dataset.id);
           if (to) {
             const i = fromList.cards.indexOf(card); if (i >= 0) fromList.cards.splice(i, 1);
             to.cards.splice(Math.min(at, to.cards.length), 0, card);
