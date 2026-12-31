@@ -9714,7 +9714,7 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
       const open = workArmed === "list:" + list.id;
       const more = iconBtn("more", (open ? "Close actions for " : "Actions for ") + list.name, "wl-more" + (open ? " on" : ""));
       more.setAttribute("aria-expanded", open);
-      more.addEventListener("click", () => { workArmed = open ? null : "list:" + list.id; render(); });
+      more.addEventListener("click", () => { workArmed = workArmed === "list:" + list.id ? null : "list:" + list.id; render(); });
       const plus = iconBtn("add", "Add a sub-board to " + list.name, "wl-plus"); plus.title = "Add a sub-board";
       plus.addEventListener("click", () => {   // added at once, with its name ready to type over
         const sub = { id: newId(), name: "Sub-board", cards: [] };
