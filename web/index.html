@@ -9241,9 +9241,9 @@ Reply with JSON only: {"days":[{"day":"Mon","lunch":{"protein":str,"fiber":str,"
     if (h.t === "wnotes") return work().notes;
     if (h.t === "appraisal") return work().appraisal;
     if (h.t === "boards") return work().boards;
-    if (h.t === "subboards") { const b = work().boards.find(x => x.id === h.board); return b ? (b.subs ||= []) : null; }
+    if (h.t === "subboards") { const b = allBoards().find(x => x.id === h.board); return b ? (mainOf(b).subs ||= []) : null; }   // its board may be a sub-board itself by now
     if (h.t === "lists") { const b = allBoards().find(x => x.id === h.board); return b ? b.lists : null; }
-    if (h.t === "cards") { const b = allBoards().find(x => x.id === h.board); const l = b && (b.lists.find(x => x.id === h.list) || (h.list === "main" && b.lists[0])); return l ? l.cards : null; }
+    if (h.t === "cards") { const b = allBoards().find(x => x.id === h.board), l = allBoards().flatMap(x => x.lists).find(x => x.id === h.list) || (h.list === "main" && b && b.lists[0]); return l ? l.cards : null; }   // its list may be on another board by now
     if (h.t === "subs") { const b = work().boards.find(x => x.id === h.board); return b ? b.lists : null; }
     // WEB-ONLY:end
     if (h.t === "docs") { if (h.key === "lic") return licences(); const v = vehicles().find(x => "v" + x.id === h.key); return v ? (v.docs ||= []) : null; }
